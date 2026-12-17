@@ -61,7 +61,8 @@ pipeline doesn't mean Azure quietly undid everything for you.
 | Custom provider pipelines | Validate and apply modules with Azure CLI, Bicep and Terraform tasks | Team owns state, identities, ordering, validation and failure recovery |
 | ALM4Dataverse | Declares pinned modules, validates during BUILD and deploys before solution imports | Requires Azure credentials, target variables and supported tooling versions |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse declares infrastructure in top-level `modules` entries with explicit type,
 path, scope and parameters. Parameters name CI environment variables rather than storing
@@ -82,6 +83,8 @@ See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding
 [Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
 [Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
 [Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

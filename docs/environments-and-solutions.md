@@ -39,13 +39,16 @@ Power Platform Pipelines links one development environment and managed target st
 
 Custom pipelines place no inherent limit on topology, solution count or branching model. Teams implement feature environments, dependency-ordered imports, managed and unmanaged targets, data and validation with Build Tools, GitHub Actions and PAC CLI, and own branch mapping, credentials, pinning, retries, partial-failure recovery and platform updates. See the [custom pipeline reference map](custom-pipeline-reference.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md#environments-solutions-and-branching)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 Solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments at deployment. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments are not required. See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 For the environment side, start with [environment roles and topology](environment-topology.md). For solution design, artefacts and branching, start with [solutions and branching](solutions-and-branching.md).
+
+</aside>
 
 ## Strengths and fit boundaries
 

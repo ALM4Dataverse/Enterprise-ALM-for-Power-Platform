@@ -78,7 +78,8 @@ more than one target. Write down what happens after a failed deployment and how 
 recover. If a current process feels painful, use the [anti-patterns section](anti-patterns.md)
 to find the weakest control before redesigning everything.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is one implementation of the practices in this section, based on
 repository-driven delivery with Azure DevOps or GitHub Actions. It assumes separate
@@ -87,6 +88,8 @@ deployment downstream and one immutable build promoted through targets. It doesn
 your topology, design your solution boundaries or run your recovery drills; those remain
 team decisions. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 page explains where the framework stops.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

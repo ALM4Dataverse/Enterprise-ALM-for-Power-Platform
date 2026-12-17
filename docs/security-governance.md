@@ -37,7 +37,8 @@ Custom pipelines give you the deepest control over the supply chain. You choose 
 
 Maintained frameworks and accelerators, including ALM4Dataverse, package conventions, stage handling and generated provider files so teams don't rebuild everything from scratch. That cuts down on bespoke automation, but it doesn't hand you governance on a plate. You still own environments, identities, approvals, credentials, provider configuration and recovery, and the shared automation becomes a dependency you review and update.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse works with the provider's security model rather than replacing it. Its generated workflows and pipelines encode a specific permission set, credential pattern and packaging approach. Tenant governance, provider settings and environment data remain yours.
 
@@ -47,6 +48,8 @@ The two focused chapters explain how that works in practice:
 - [Governance and operations](governance-and-operations.md#how-alm4dataverse-approaches-this) covers declarative security assignments, read-only environment analysis, the CLI operations that support governance, and the controls you still own.
 
 Its limits matter just as much. ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/), [GitHub credentials](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/), and [updating and credential rotation](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access). Plan and runner limits are in [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/).
+
+</aside>
 
 ## Fit boundaries and trade-offs
 

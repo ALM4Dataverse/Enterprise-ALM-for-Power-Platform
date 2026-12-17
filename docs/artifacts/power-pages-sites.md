@@ -56,7 +56,8 @@ release evidence. A successful upload doesn't tell you whether the site actually
 | Custom pipelines | Scripted download, profile selection, upload, deletion review and verification | Build and upload step ordered with solution deployment | Team owns credentials, profile values, storage and rollback plan |
 | ALM4Dataverse | `classicPowerPagesSites` entries with PAC CLI and profiles | `codeSites` project paths and solution integration | Requires supported release, permissions and target verification |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats classic Power Pages sites as top-level `classicPowerPagesSites`
 entries. Each entry names the site, repository path, website ID, data model and optional
@@ -79,6 +80,8 @@ See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable
 [Adding Dataverse components: Power Pages sites](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-pages-sites),
 [Classic Power Pages sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#classic-power-pages-sites) and
 [Power Pages code sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -101,7 +101,8 @@ Only versioned source belongs in Git. The CI provider holds protected values and
 | Custom Azure DevOps or GitHub pipelines | A layout the team designs with PAC CLI, Build Tools or Actions, reviewed through Git and built in CI | Team owns packaging, identities, error handling, validation and security |
 | Scripts or third-party accelerators | Whatever scripts or products package or sync | Support, format and exit paths vary |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats the application repository as the durable definition of an application and the shared repository as a versioned dependency. Each application repository holds unpacked source, `alm-config.psd1`, optional data and assets, hooks, and generated callers; shared implementation lives in a shared repository referenced explicitly. EXPORT writes changes to a branch, BUILD creates a numbered package, and DEPLOY installs it with target settings.
 
@@ -112,6 +113,8 @@ ALM4Dataverse treats the application repository as the durable definition of an 
 - **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
 
 The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) documents the files and ownership rules, and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) lists the boundaries ALM4Dataverse leaves to your team.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

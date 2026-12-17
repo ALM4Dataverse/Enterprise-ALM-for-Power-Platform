@@ -62,7 +62,8 @@ asked to approve it and what deployed. Backup and restore steps have been rehear
 Exceptions are documented, time-limited and reviewed. And when a control fails, you can
 find out which one and why.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is a framework, not a security service. It uses provider identities,
 approvals, environment controls and secret stores, and its generated workflows and
@@ -73,6 +74,8 @@ deployment reports so you can trace what happened. It doesn't choose your roles,
 changes, run restore drills or enforce every branch policy; see
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 and [security, governance and operations](security-governance.md).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

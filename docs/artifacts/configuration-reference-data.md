@@ -62,7 +62,8 @@ transform and load (ETL) fits volume, history, scheduling and integrations. See 
 | Built-in pipelines | Validate deployment settings and promote solutions | Table data is outside solution packages and needs a separate process |
 | Custom pipelines and ALM4Dataverse | Version selected records, match natural keys, apply after solutions and order deletions | Team owns table selection, retention, privacy and integration boundaries |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats configured `data` entries as part of the release artefact. EXPORT
 writes selected records to JSON folders after solutions are exported and versioned. BUILD
@@ -84,6 +85,8 @@ See [Version configuration data](https://alm4dataverse.github.io/stable/usage/ve
 [Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/),
 [Configuration data reference](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data) and
 [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

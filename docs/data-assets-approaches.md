@@ -6,7 +6,7 @@ description: "Compare how manual imports, Git integration, Power Platform Pipeli
 
 Approaches to data, assets, and hooks differ less in what's technically possible than in what they give you out of the box, how they extend, and who owns the result. You can move a configuration row with a portal click, a Power Automate flow, a script, or an export schema. What matters is whether the next release is repeatable, auditable, and safe.
 
-This page compares the common options and then sets out how ALM4Dataverse approaches the same problem. For the rules behind the comparison, see [moving data and assets safely in ALM](data-movement-principles.md). For what belongs in a release at all, see [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md).
+This page compares the common options and adds an ALM4Dataverse footnote for one implementation's particular choices. For the rules behind the comparison, see [moving data and assets safely in ALM](data-movement-principles.md). For what belongs in a release at all, see [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md).
 
 ## How common ALM approaches handle data, assets, and hooks
 
@@ -36,7 +36,8 @@ The trade-off is ownership. You design the artefact layout, validation route, re
 
 CMT and its PowerShell module remain useful for configuration and test data, especially where schemas exist. Community tools and third-party ALM products add exporters, settings managers, and data movement features; evaluate them on maintenance, security, licensing, and exit path. The ALM Accelerator for Power Platform is deprecated, so existing use is a migration consideration rather than a target design. ALM4Dataverse is one configurable framework among these options.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Detailed rules live in the linked guides; this summary maps the framework to the principles in [moving data and assets safely in ALM](data-movement-principles.md).
 
@@ -54,6 +55,8 @@ ALM4Dataverse treats the release as a composite artefact and makes several non-s
 
 > [!TIP]
 > **Use the simplest mechanism that fits.** Use declarative configuration data for small, structured rows, a hook only for release-specific logic, and external integration for large or continuous movement.
+
+</aside>
 
 ## Strengths, limitations, and fit boundaries
 

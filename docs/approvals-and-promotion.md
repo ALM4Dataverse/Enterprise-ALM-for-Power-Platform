@@ -96,11 +96,12 @@ The approaches differ in how strongly they identify the artefact, where approval
 | Custom Azure DevOps or GitHub pipelines | Provider waits for approval and runs your job, but doesn't ensure it deploys the approved build rather than rebuilding | Azure DevOps approvals and checks; GitHub environments, required reviewers and rulesets, subject to plan limits | Flexible gates and identity integration; you implement and maintain build identity, idempotency, retention and runbooks |
 | ALM4Dataverse | Numbered package recorded in `build-version.json` and a source build tag; DEPLOY deploys it without rebuilding | Provider-native gates: Azure DevOps approvals and checks, GitHub environment protection or the `manual-gate-tag` fallback | Build-once deployment with dependency order, hooks and data; doesn't create environments, approve for you, test behaviour or guarantee recovery |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is a Git-based implementation of build-once, promote-many that uses the host platform's native approval controls and one configuration file for application settings. It doesn't create environments, test the application, or guarantee recovery.
 
-### Promotion and approval behaviour
+**Promotion and approval behaviour**
 
 - **Exact build promotion.** BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag. DEPLOY deploys it without rebuilding. Azure DevOps uses the selected BUILD pipeline artefact; GitHub accepts an exact Release tag, BUILD name, or run ID, preferring the Release asset over the Actions artefact fallback. A blank selector chooses the latest successful build, so promotion should name the build.
 - **Ordered environments.** Each branch lists its deployment environments in promotion order in `alm-config.psd1`, and deployment promotes the package through them in sequence.
@@ -109,6 +110,8 @@ ALM4Dataverse is a Git-based implementation of build-once, promote-many that use
 - **Pre-deployment analysis.** Optional COMPARE runs read-only Environment Analysis, comparing the environment with the last deployed and proposed builds and reporting drift and deployment impact. It's a **PREVIEW** feature whose results may be incomplete or incorrect. It changes nothing and doesn't gate DEPLOY; runs fail on confirmed drift, while impact alone doesn't fail them. See the [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
 
 After approval, deployment covers Dynamics 365 app minimum versions, organisation and Power Platform settings, infrastructure modules, solutions in dependency order, staged upgrades, data migrations, process ownership and activation, publishing, data and SharePoint templates, security assignments, and post-deployment settings. Technical completion is recorded only then; the [DEPLOY guide](https://alm4dataverse.github.io/stable/usage/deploying/) documents the order and solution decision table.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -160,7 +160,8 @@ Several words mean different things depending on who's saying them. **Environmen
 - **XML**: the markup language of the classic solution layout and FetchXML.
 - **YAML**: the configuration and solution source format used by pipeline definitions and Dataverse Git integration.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is an MIT-licensed open-source implementation of repository-based delivery on Azure DevOps or GitHub Actions. It's one approach among several, not a prerequisite for these practices. If you use it, these are the words its configuration and generated files use. It doesn't create environments, approve changes for you, test your application or guarantee recovery.
 
@@ -172,6 +173,8 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - **Generated caller**: the small workflow or pipeline file in the application repository that starts an operation and passes settings to the shared implementation; setup generates it, so keep it generated.
 - **IMPORT**: builds the current branch and installs it unmanaged into the development environment to seed or synchronise it. Deployment hooks run here too, so they must be repeatable and target-aware.
 - **Shared repository and ref**: the shared automation source named by `repository` and `ref` in configuration; pin a release tag or commit for reviewed adoption. Azure DevOps setup imports a copy; GitHub references it directly.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

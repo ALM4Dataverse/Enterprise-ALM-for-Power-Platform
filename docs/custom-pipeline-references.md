@@ -8,9 +8,12 @@ Building a custom Power Platform pipeline means stitching together official tool
 
 Use it as a lookup rather than a reading list. If you're deciding what a stage has to do, start with the [lifecycle stages reference](lifecycle-stages-reference.md). If you're checking a specific control before security review, use the [checklist](custom-pipeline-checklist.md). The [reference map hub](custom-pipeline-reference.md) explains what a custom pipeline must own, a minimum-viable blueprint and the fit boundaries. The groups below follow the concerns you'll meet as you build: ALM concepts first, then the CLI and packaging APIs, build and provider automation, Dataverse and asset APIs, identity and admin, testing and migration, and finally provider and standards references.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse builds on these primitives as shared automation templates and scripts wrapped in conventions. Configuration lives in `alm-config.psd1`, and guided setup generates the provider files and shared repository structure. The [reference map hub](custom-pipeline-reference.md#how-alm4dataverse-approaches-this) maps each lifecycle stage to the ALM4Dataverse mechanism and its documentation, and the [checklist](custom-pipeline-checklist.md#how-alm4dataverse-approaches-this) covers the permission, secret and recovery behaviour built into its generated files. It's one maintained framework among several, and its shared automation is a dependency you update and review.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

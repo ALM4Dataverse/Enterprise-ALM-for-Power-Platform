@@ -44,7 +44,8 @@ Power Platform Pipelines orchestrates deployments rather than source control: it
 
 Custom Azure DevOps or GitHub pipelines centre delivery on Git. Teams choose an unpacked layout, capture source with PAC CLI or provider tasks and actions, review through Git, and build packages in CI. [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) provide building blocks; the team owns orchestration, settings, validation and security.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse implements a repository-centric flow on Azure DevOps or GitHub. Each application repository holds unpacked source, `alm-config.psd1`, optional data and assets, hooks, and generated callers; shared implementation lives in a shared repository referenced explicitly. EXPORT writes changes to a branch, BUILD creates a numbered package, and DEPLOY installs it with target settings.
 
@@ -57,6 +58,8 @@ ALM4Dataverse treats the application repository as the durable definition of an 
 - **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
 
 ALM4Dataverse doesn't replace branch policies, testing or backups. Configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page lists boundaries, and [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) maps branches to environments.
+
+</aside>
 
 ## Strengths, limitations, and fit boundaries
 

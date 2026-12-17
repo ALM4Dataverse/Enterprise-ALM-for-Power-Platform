@@ -51,11 +51,14 @@ Define acceptance criteria and what you'll check after deployment: installed ver
 | Custom Azure DevOps or GitHub pipelines | Can run checker, API, UI and smoke tests and publish results | You build and maintain tests, data and reporting |
 | Other accelerators and scripts | Varies by product | Check what verification is built in and what stays manual |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse can make validation part of BUILD. Optional Solution Checker analysis fails the build on findings at or above the threshold, and optional deployment validation imports or upgrades the package and runs hooks in a validation environment, failing the build if that goes wrong. Reports stay with the build artefacts, and preview Environment Analysis compares an environment with its deployed and proposed builds, reporting drift and impact. Technical completion is recorded after the whole sequence.
 
 None of that proves the process works. Solution Checker is static analysis, validation is not a reset, and Environment Analysis doesn't simulate deployment, gate DEPLOY or assess everything. ALM4Dataverse supplies no unit, UI or load tests and no UAT sign-off. You still decide acceptance criteria, write functional tests, manage test data, watch monitoring and decide what to do when verification fails; see [troubleshooting](https://alm4dataverse.github.io/stable/usage/troubleshooting/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

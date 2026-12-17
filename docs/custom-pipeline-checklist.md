@@ -80,7 +80,8 @@ You get deep control over token permissions, federation, secret scoping, action 
 
 A framework such as ALM4Dataverse encodes a permission set, pinned dependencies and retry guidance, which reduces bespoke work. You still review its defaults against your own policy and keep ownership of provider settings, identities, secrets and recovery.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse isn't a substitute for doing these checks, but it builds many of them into the generated workflows and shared scripts. Review the defaults against your own policy rather than assuming they're right for every environment.
 
@@ -90,6 +91,8 @@ ALM4Dataverse isn't a substitute for doing these checks, but it builds many of t
 - **Repeatable deployment and recovery guidance.** Provider environment approvals and gates still govern promotion, and `DEPLOY` uses target settings, hooks, ownership activation and deployment history. `COMPARE` provides a read-only environment analysis report as a preview feature whose results can be incomplete. Retry and redeploy guidance is documented, and provider environment tags, history and deployment records give you evidence to work from.
 
 Its limits matter here too. ALM4Dataverse does not create environments, prove an application works, or guarantee rollback; those remain yours. It expects environment conventions and provider configuration, and its shared automation is a dependency to update and review. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) for the split of responsibilities.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -56,7 +56,8 @@ template applied, not that the site works.
 | Custom pipelines | Export, store, validate and apply templates through PnP PowerShell or scripts | Team owns permissions, site URLs, idempotency and verification |
 | ALM4Dataverse | Configured template sets with EXPORT capture, BUILD validation and DEPLOY application | Requires SharePoint permissions, PnP PowerShell and target URL variables |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse supports SharePoint PnP template sets through the top-level `sharepointpnp`
 setting. Each set names a repository folder and optionally overrides the site URL variable,
@@ -74,6 +75,8 @@ the appropriate SharePoint permissions.
 
 See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
 [SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

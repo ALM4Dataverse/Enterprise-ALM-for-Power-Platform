@@ -88,7 +88,8 @@ deployment order. The trade-off? You own the layout, version policy, validation 
 recovery. ALM4Dataverse implements that pattern as a configurable framework for teams
 that want consistent solution handling without writing every step themselves.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse keeps each configured solution in `solutions` in dependency order and
 treats the build as one immutable artefact. EXPORT copies configured solutions from the
@@ -108,6 +109,8 @@ artefact. See [Solutions and Solution Checker in guided setup](https://alm4datav
 Environment Analysis previews installed solution versions, component differences and
 unassessed areas before deployment, so you can see what's about to change before you pull
 the trigger.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

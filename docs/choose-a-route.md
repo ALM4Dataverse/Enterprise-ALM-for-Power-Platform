@@ -86,7 +86,8 @@ scale, the [anti-patterns section](anti-patterns.md) helps diagnose common cause
 [choosing and migrating](choosing-an-approach.md) helps decide whether to improve, replace
 or combine approaches.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 Whichever route you pick, ALM4Dataverse is one option rather than a prerequisite. If you
 choose it, its shared Azure DevOps or GitHub automation implements export, build,
@@ -94,6 +95,8 @@ deployment, import, validation, approvals and evidence around your configuration
 choose another route, the principles, comparisons and anti-patterns still apply. The
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 page explains what ALM4Dataverse automates and what your team still owns.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

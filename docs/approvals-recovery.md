@@ -53,13 +53,16 @@ Pipelines fits organisations wanting maker-led deployment from Power Apps with m
 
 Custom pipelines fit organisations with platform engineering capacity and specific validation, multi-solution, or integration needs. They fit poorly when no one owns pipeline code, secrets, retention, and runbooks.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is a Git-based implementation of build-once, promote-many that uses the host platform's native approval controls and one configuration file for application settings. It doesn't create environments, test the application, or guarantee recovery.
 
 BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag; DEPLOY deploys it without rebuilding and promotes the package through the environments listed in promotion order. Azure DevOps stages wait for configured approvals and checks, while GitHub uses environment protection in `environment-approval` mode or a `manual-gate-tag` fallback for plans without private-repository approvals. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature; it changes nothing and doesn't gate DEPLOY. Recovery is treated as a forward-fix and restore decision, not automated undo, and the records ALM4Dataverse leaves are deployment pointers, tags, run logs and reports rather than backups.
 
 For the exact behaviour, configuration details and links, see [promoting one build through ordered environments](approvals-and-promotion.md#how-alm4dataverse-approaches-this) and [recovering from a failed deployment](recovery.md#how-alm4dataverse-approaches-this).
+
+</aside>
 
 ## Fit boundaries and trade-offs
 

@@ -134,11 +134,14 @@ Map each branch to its build and environments deliberately; in a main and develo
 | Power Platform Pipelines | One solution per deployment, one development environment per solution, managed only, no data | Sequential stages with validation and optional approvals | Managed target licensing and enforcement; no multi-solution or data deployment; no cross-tenant deployment |
 | Custom Azure DevOps or GitHub pipelines | Any number of solutions in dependency order plus data and assets | Branch policies, PR validation, environment approvals, tags and artefact stores | Team owns pipeline code, pinning, secrets, retries and maintenance |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 In ALM4Dataverse, solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments at deployment. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments are not required.
 
 Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/). See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

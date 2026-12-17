@@ -42,11 +42,14 @@ Power Platform Pipelines exports the solution when a maker requests deployment, 
 
 A custom pipeline can implement every principle here or violate every one. It can run on pull requests, build immutable packages, resolve target settings from a secret store, require approval and publish evidence. It also makes the team responsible for dependency pinning, token scopes, retries, partial imports and platform changes. Power Platform Build Tools and Microsoft's GitHub Actions provide building blocks; the [custom pipeline reference map](custom-pipeline-reference.md) lists them by stage.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse encodes several principles in shared Azure DevOps and GitHub automation. EXPORT writes solution source and increments versions into an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build using target-specific connection references, environment values and process owners and installs managed solutions by default, and IMPORT synchronises a development environment from source. Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion.
 
 The framework doesn't supply judgement or your whole operating model. Branch policies, functional testing, backups and recovery, identity scoping, secret rotation, retention and hook safety remain your team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). For branch mapping see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); for deployment mechanics see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+
+</aside>
 
 ## Assessing an existing process
 

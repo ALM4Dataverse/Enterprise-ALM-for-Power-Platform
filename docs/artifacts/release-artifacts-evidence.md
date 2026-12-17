@@ -56,7 +56,8 @@ forward-fix or recreation plan and know which artefacts and logs recovery needs.
 | Custom provider pipelines | Full control over manifest, checksums, storage, promotion and evidence | Team owns artefact layout, retention, permissions and verification |
 | ALM4Dataverse | Immutable numbered builds, manifest and script/artefact records | Requires provider artefact storage, retention and accompanying test evidence |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse builds numbered immutable artefacts from reviewed source and records the
 source commit, build identity, pinned tool and dependency versions, included solutions,
@@ -72,6 +73,8 @@ functional tests. See [Building releases](https://alm4dataverse.github.io/stable
 [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/),
 [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and
 [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

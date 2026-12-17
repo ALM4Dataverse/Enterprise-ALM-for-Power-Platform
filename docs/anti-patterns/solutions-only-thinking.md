@@ -105,7 +105,8 @@ include them in the release plan rather than bolt them on after a failed deploym
 | Custom Azure DevOps or GitHub pipelines | Can package and deploy solutions, data, infrastructure, assets and hooks in order | You have to discover the whole system, assign owners and write the steps; a solution-only pipeline saves little over a manual one |
 | ALM4Dataverse | Config-driven composite artefact with solutions, data, assets, hooks, mappings, modules and more | It still needs you to identify and configure what belongs outside the solution |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse takes the composite-release view seriously. `alm-config.psd1` can declare
 not just `solutions` but also `data`, `assets`, `hooks`, component `mappings`, `modules`,
@@ -121,6 +122,8 @@ invent your inventory, create Azure resources or connections, choose owners or w
 smoke tests. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 page sets out the boundary, and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
 lists the options.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

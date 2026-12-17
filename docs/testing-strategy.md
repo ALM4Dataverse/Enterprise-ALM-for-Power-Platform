@@ -96,7 +96,8 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 The approaches differ in built-in validation, test effort and where approval sits. Manual checks and maker portals suit low-risk changes, but gates rely on discipline and evidence is weak. Git integration and Power Platform Pipelines add pre-deployment checks, approvals, delegated deployments and gated extensions via Power Automate or a custom host, within managed environment and licensing limits. Custom Azure DevOps or GitHub pipelines run any scripted suite with branch policies, required checks, environment approvals and artefact retention, but you own maintenance and runner security. ALM4Dataverse adds optional Solution Checker and BUILD deployment validation, provider merge gates and a preview drift comparison, with no functional test suite. Third-party tools add mocking, unit and UI testing. For the full comparison, see [Power Platform ALM testing and validation](testing-validation.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a preview comparison workflow.
 
@@ -109,6 +110,8 @@ ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a pr
 **Read-only comparison with Environment Analysis.** PREVIEW: COMPARE compares an environment with its last deployed and proposed builds, reporting drift and potential impact for solutions, data, settings, security, infrastructure and other items. Confirmed drift fails a scheduled or manual run; impact alone doesn't. The report doesn't simulate deployment and marks some areas not assessed or partially assessed. Scheduled analysis is off by default. See [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and [Environment analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
 
 **What you still own.** ALM4Dataverse supplies no unit, UI or load tests, or UAT sign-off. Test data seeding and cleanup remain yours, often through scripts, hooks or environment automation. Hooks run during validation and must be safe against the validation target. Use the [troubleshooting guide](https://alm4dataverse.github.io/stable/usage/troubleshooting/) for checker, hook and import failures.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

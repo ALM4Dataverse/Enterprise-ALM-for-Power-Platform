@@ -60,13 +60,16 @@ The first table compares delivery capabilities; the second compares operating ch
 
 Start with the simplest model that meets real requirements, then move when a boundary hurts. With managed environments and one solution, Pipelines plus optional Git integration can provide reviewed, repeatable deployment. Multi-solution builds, data, assets, or hooks need a provider pipeline, ALM4Dataverse, or another supported accelerator. Manual export and import is a temporary bridge, not production control.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is one option in the landscape for teams using Azure DevOps or GitHub that want a shared implementation of repository-based delivery. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better, and the [README comparison](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-compares) summarises feature coverage.
 
 The framework keeps a small application repository per application and a shared automation repository referenced by an explicit `repository` and `ref`. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup. EXPORT writes unpacked source from development to a branch. BUILD produces a numbered package with pinned dependencies, optional Solution Checker, and optional deployment validation. DEPLOY installs the selected package in dependency order and applies target connections, environment values, process ownership, security assignments, hooks, and optional infrastructure or data moves. Authorisation uses provider features: Azure DevOps environment approvals and locks, or GitHub environment reviewers where the plan supports them, with manual gate tags as a fallback that records order rather than independent approval. Managed environments aren't required for target deployment.
 
 ALM4Dataverse isn't a managed service. The team owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades. Its [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page lists these obligations; [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) covers setup choices; and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compares provider constraints. Environment Analysis is **PREVIEW** and may be incomplete or incorrect. [Source control](source-control.md) covers repository structure and [build and artefacts](build-and-artifacts.md) covers packaging.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

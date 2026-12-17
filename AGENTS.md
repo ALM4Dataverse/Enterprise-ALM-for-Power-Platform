@@ -19,8 +19,8 @@ The docs-site shell, navigation and landing-page styling live in
 
 - Treat Microsoft platform features, Power Platform Pipelines, custom Azure DevOps and
   GitHub pipelines, scripts and accelerators with equal seriousness.
-- ALM4Dataverse is one approach among several. Keep its subsection under
-  `## How ALM4Dataverse approaches this` proportional and never rank it first by default.
+- ALM4Dataverse is one approach among several. Keep the ALM4Dataverse footnote
+  under the general explanation proportional and never rank it first by default.
 - State limitations, licensing or plan requirements, preview status and deprecated
   tools explicitly. Do not invent capabilities or claim one model is universally best.
 - Point to official Microsoft Learn, Azure DevOps, GitHub, Entra and repository
@@ -31,8 +31,10 @@ The docs-site shell, navigation and landing-page styling live in
 
 - One H1 per page and a unique 140–160 character frontmatter `description`.
 - Sentence-case H2/H3 headings, no skipped heading levels.
-- A neutral comparison of approaches where relevant, including one consistent
-  `## How ALM4Dataverse approaches this` section.
+- A neutral comparison of approaches where relevant. Explain the general techniques and
+  tools as the main content, then place one consistent ALM4Dataverse footnote under that
+  explanation using `<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">`
+  with `<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>`.
 - End with `## References and custom-pipeline building blocks` and `## Related reading`.
 - Internal page links are relative sibling paths such as `principles.md`. Links to
   ALM4Dataverse documentation use the published versioned site URL

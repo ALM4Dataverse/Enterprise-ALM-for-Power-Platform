@@ -44,11 +44,14 @@ Use workload identity federation where you can, so there's no stored secret. Whe
 | Custom Azure DevOps or GitHub pipelines | Variable groups, Key Vault links, environment variables and scoped secrets | You configure scoping, federation, validation and rotation |
 | Other accelerators and scripts | Varies by product | Check where credentials live and how they're rotated |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse keeps target values out of the application repository. Connections, process owners, environment-variable values and credentials live in GitHub environment variables and explicitly mapped secrets, or Azure DevOps variable groups and per-environment service connections. Composite actions receive only selected secrets, and the docs recommend workload identity federation over client secrets. Deployment validates resolved values before changing the target.
 
 It doesn't do security governance for you. It doesn't configure Key Vault, Conditional Access or DLP, set expiry policy, or decide who reads each environment's secrets. Its build checks are guard rails, not a secret scanner, so review hook output and configuration data like code. Secret scope, rotation, access reviews and a history cleanup plan remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -6,7 +6,7 @@ description: "Compare how Power Platform build, packaging and release artefact a
 
 A build takes a reviewed source commit and turns it into a release artefact that later stages select by exact identity. In a healthy Power Platform process, the package you validated in test is the package you deploy to production. It isn't exported, compiled or repacked on the way. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk. A real release also carries data, hooks, scripts, assets and pinned tooling.
 
-So where does the detail live? This page is the hub. Below you'll find a comparison of how common approaches handle builds and artefacts, how ALM4Dataverse fits in, the pitfalls to watch for, and the references to go deeper. Two companion pages take the technical detail:
+So where does the detail live? This page is the hub. Below you'll find a comparison of how common approaches handle builds and artefacts, an ALM4Dataverse footnote, the pitfalls to watch for, and the references to go deeper. Two companion pages take the technical detail:
 
 - [Building and validating a Power Platform release](build-process.md) covers build inputs, triggers and identities, the build sequence step by step, static and deployment validation, and reproducible builds with dependency pinning.
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) covers what a release artefact contains, how build, solution and release versions differ, managed and unmanaged packages, and how to store, retain and promote artefacts.
@@ -25,13 +25,16 @@ So where does the detail live? This page is the hub. Below you'll find a compari
 
 For the technical detail behind these differences, read [Building and validating a Power Platform release](build-process.md) and [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse's BUILD workflow or pipeline turns a branch commit into a numbered package selected by exact identity in later deployment stages. It reads solutions in dependency order from `alm-config.psd1`, runs mapped build commands, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact. [Building and validating a Power Platform release](build-process.md) walks through that sequence, the validation options and dependency pinning.
 
 The build version combines branch-based `MAJOR.MINOR` lines with the CI run number and a branch suffix. Solution version reservations and content claims are documented in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/); the collision guard is enabled by default and requires the build identity to fetch `origin` and create tags. Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them yourself when a failed build must block merges.
 
 Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. GitHub cleanup protects pointer-referenced Releases, writes metadata tags before deletion, and leaves source and gate tags alone; Azure DevOps retention follows project policy. [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) explains the versioning, contents, storage and promotion detail. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+</aside>
 
 ## Pitfalls and controls
 

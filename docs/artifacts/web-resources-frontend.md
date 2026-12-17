@@ -54,7 +54,8 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 | Git integration and Power Platform Pipelines | Solution web resources can be synced as solution source | Does not replace a custom asset build or pin front-end dependencies |
 | Custom pipelines | Pipeline runs the front-end build and maps output into the solution package | Team owns toolchain pinning, mapping, validation and secret handling |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse supports both simple web resources and bundled front-end output through
 component `mappings` on a solution entry. A mapping can declare a build command and map the
@@ -70,6 +71,8 @@ from the lockfile when the configured build command runs. See
 [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
 [The `mappings` configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and
 [Build processing](https://alm4dataverse.github.io/stable/config/alm-config/#build-processing).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

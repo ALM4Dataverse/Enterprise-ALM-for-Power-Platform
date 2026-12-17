@@ -88,7 +88,8 @@ It's a poor fit when the team wants deployment capability without owning that pr
 
 ALM Accelerator for Power Platform is another historical accelerator; Microsoft has deprecated it in favour of Power Platform Pipelines, source-control integration, and extended pipelines, so treat it as a migration source rather than a new design choice. The [approaches comparison](approaches.md) and [frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) cover these trade-offs in more depth.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is one implementation of the reference map, distributed as shared automation templates and scripts with generated application pipelines or workflows. It wraps PAC CLI, Dataverse and Power Platform admin operations, and provider features in conventions so each application does not rebuild every stage from scratch. Configuration lives in `alm-config.psd1`, and guided setup generates provider files and the shared repository structure.
 
@@ -105,6 +106,8 @@ ALM4Dataverse is one implementation of the reference map, distributed as shared 
 | **Governance and operations** | Shared repository treated as a versioned dependency with pinned refs and optional upstream release tracking; explicit split of platform and customer responsibilities | [Updating and customizing](https://alm4dataverse.github.io/stable/usage/updating/), [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) |
 
 Its fit boundaries matter as much as its features. ALM4Dataverse does not create environments, prove an application works, or guarantee rollback; those remain yours. It expects environment conventions and provider configuration, and its shared automation is a dependency to update and review. If built-in pipeline capabilities suffice, Power Platform Pipelines may be a smaller commitment; if you need control over every stage, the custom blueprint is the more direct route.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

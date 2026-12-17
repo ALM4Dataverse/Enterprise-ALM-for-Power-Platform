@@ -61,7 +61,8 @@ deployment records. You want a trail you can audit, not a second copy of your se
 | Custom Azure DevOps or GitHub pipelines | Provider variable groups, environments, secret stores and federated identities | Team owns variable schema, validation, rotation, logs and manual prerequisites |
 | ALM4Dataverse | Target environment settings and secret stores, with generated deployment settings | Connections and some identities remain environment administration |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse keeps target-specific values in the CI provider's environment configuration
 rather than in `alm-config.psd1`. Deployment reads the selected environment's variables
@@ -81,6 +82,8 @@ See [Deployment settings, connections and identities](../deployment-settings.md)
 [Configure deployment settings in guided setup](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
 [Configure authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
 [Adding Dataverse components: Organization-wide settings](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

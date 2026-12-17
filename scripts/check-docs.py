@@ -43,6 +43,8 @@ def heading_slugs(text: str) -> set[str]:
         match = HEADING_RE.match(line)
         if match:
             slugs.add(slugify(match.group(2)))
+        for id_match in re.finditer(r'\bid="([^"]+)"', line):
+            slugs.add(id_match.group(1))
     return slugs
 
 

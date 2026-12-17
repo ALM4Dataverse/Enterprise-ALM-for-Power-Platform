@@ -41,11 +41,14 @@ None of these starting points is mutually exclusive. Built-in Git integration ca
 
 My advice is to start with the simplest model that meets real requirements, then move when a boundary starts to hurt. With managed environments and one solution, Pipelines plus optional Git integration can give you reviewed, repeatable deployment. Multi-solution builds, data, assets, or hooks need a provider pipeline, ALM4Dataverse, or another supported accelerator. Manual export and import is a temporary bridge, not production control.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is one option in this landscape, aimed at teams using Azure DevOps or GitHub that want a shared implementation of repository-based delivery. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup. Managed environments aren't required for target deployment.
 
-It isn't a managed service. Your team still owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades, and the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page sets those out. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better. For a full description of what the framework automates, see [How ALM4Dataverse approaches this](approach-comparison.md#how-alm4dataverse-approaches-this) in the comparison.
+It isn't a managed service. Your team still owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades, and the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page sets those out. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better. For a full description of what the framework automates, see [ALM4Dataverse footnote](approach-comparison.md#how-alm4dataverse-approaches-this) in the comparison.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

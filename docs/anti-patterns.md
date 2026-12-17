@@ -45,11 +45,14 @@ The scan table is a starting point, not a scorecard. Be honest, then focus your 
 
 For the detail behind each fix, start with [environments and solutions](environments-and-solutions.md), [source control](source-control.md), [builds and artefacts](build-and-artifacts.md), [deployment settings](deployment-settings.md), [testing and validation](testing-validation.md), [approvals and recovery](approvals-recovery.md) and [security and governance](security-governance.md). The [custom pipeline reference map](custom-pipeline-reference.md) lists official building blocks for each stage.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse encodes several fixes above in shared Azure DevOps and GitHub automation. EXPORT writes reviewed source to an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build with target-specific settings and installs managed solutions by default, and IMPORT synchronises development from source. Approvals use provider environment controls, tags and release records preserve deployment history, and optional Solution Checker, deployment validation and preview Environment Analysis add checks around promotion.
 
 It's a framework, not a cure. It doesn't remove anyone's production access, design solution boundaries, clean up unmanaged layers, choose approvers, write your tests or guarantee recovery. Branch policies, backups, identity scoping, secret rotation, retention and hook safety remain the team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Anti-patterns are mostly operating decisions, and no tool can make those for you.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -82,7 +82,8 @@ rollback.
 | Custom Azure DevOps or GitHub pipelines | Scripts or tasks at chosen pipeline stages | Team owns packaging, credentials, target checks, retry safety and monitoring |
 | ALM4Dataverse | PowerShell hooks at fixed export, build and deployment points | Hooks are trusted code; scripts must be packaged and steps designed for validation and retries |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse runs configured `hooks` at fixed lifecycle points, including export stages
 such as `postExportSolution`, build stages such as `preBuild` and deployment stages such
@@ -104,6 +105,8 @@ See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 [Configure deployment assets and hooks in guided setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/),
 [`hooks` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks) and the
 [advanced data import and export hook example](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

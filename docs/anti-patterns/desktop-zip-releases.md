@@ -46,11 +46,14 @@ You don't have to fix everything at once. First stop emailing files: keep source
 | Custom Azure DevOps or GitHub pipelines | Reviewed source, built packages, retained artefacts and recorded deployments | You build and maintain the pipeline, identity and retention |
 | Other accelerators and scripts | Varies by product | Check support, maintenance and exit path; ALM Accelerator is deprecated |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse replaces the desktop handoff with generated provider pipelines. EXPORT writes unpacked source to an application branch, BUILD packs a numbered package with a manifest and dependency lock, and DEPLOY promotes that exact build identity into each target with environment-specific settings applied at deployment. Packages and reports are stored as provider artefacts, and on GitHub the archive attaches to a prerelease Release so a retained copy survives Actions expiry. Source and deployment tags record what was built and where it went.
 
 The framework doesn't remove your responsibilities. You still configure branch protection and reviewers, decide retention, check hooks and assets, and stop people importing zips around the pipeline. ALM4Dataverse is maintained by the team using it, not a managed service; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

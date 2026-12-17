@@ -51,11 +51,14 @@ Any change to an input, including hooks, mappings, script defaults or a pinned v
 | Custom Azure DevOps or GitHub pipelines | Can build once, publish an immutable artefact and deploy it with target settings | You must design and enforce it; nothing stops a rebuild |
 | Other accelerators and scripts | Varies by implementation | Check how artefacts are identified and retained |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 BUILD turns a reviewed commit into a numbered package recorded in `build-version.json` and a source tag. DEPLOY promotes that build without repacking it. On Azure DevOps the release uses the selected BUILD pipeline artefact; on GitHub it accepts an exact Release tag, BUILD name or run ID and prefers the Release asset. Target connections, environment values and process owners are applied during deployment, not compiled in.
 
 Two details matter. A blank selector chooses the latest successful build, so name the build. Tags and pointers record identity and order; they aren't copies of the package or backups. Retention, cleanup schedules, branch policies and reviewed hook changes remain your responsibility; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -39,7 +39,7 @@ This guide doesn't cover application design, licensing negotiation, detailed ten
 
 Power Platform teams can choose from several ways to move solutions between environments. Some teams export and import solution files by hand. Some use the source control integration built into Power Apps. Some use Power Platform Pipelines, the in-product deployment feature. Others build their own Azure DevOps pipelines or GitHub workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or GitHub Actions. ALM4Dataverse is an open-source implementation of the last pattern.
 
-Each page explains these common approaches at comparable depth and covers their fit, cost and limits. A section headed **How ALM4Dataverse approaches this** appears once on each page to describe that implementation's particular choices separately from the comparison.
+Each page explains these common approaches at comparable depth and covers their fit, cost and limits. An **ALM4Dataverse footnote** sits under that general explanation on each page, describing one implementation's particular choices separately from the comparison.
 
 The approaches compared across the guide are:
 
@@ -102,11 +102,14 @@ Most readers arrive with a specific decision. The diagram below routes the most 
 
 If you're new to the topic, start with [principles](principles.md) and then [environments and solutions](environments-and-solutions.md). Those two pages establish the vocabulary and design choices that every later page builds on. If you already have a working process, start with [approaches](approaches.md) and use the assessment guidance in [principles](principles.md) to find the weakest control point before changing tools. For one-line definitions and a quick starting screen, use [Quick answers](quick-answers.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. It organises delivery around four operations that map to the lifecycle in Figure 1: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
 
 It's one option, not a prerequisite for the practices in this guide. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

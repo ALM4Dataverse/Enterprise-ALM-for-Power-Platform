@@ -62,7 +62,8 @@ assignments or Entra credentials for you. The official references describe the p
 pieces; your team still has to choose which parts to automate and which to keep as
 deliberate manual steps.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse builds mapped components during its build stage from repository-relative
 paths. A solution entry can declare `mappings` for plug-in assemblies, plug-in packages or
@@ -81,6 +82,8 @@ See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/a
 [Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
 [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
 [`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

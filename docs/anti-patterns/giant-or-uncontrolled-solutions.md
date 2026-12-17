@@ -46,11 +46,14 @@ If you split, keep one publisher and prefix per application, keep tables togethe
 | Custom Azure DevOps or GitHub pipelines | Can deploy several solutions in a configured order | Boundary design and dependency rules are yours |
 | Other accelerators and scripts | Varies by implementation | Check multi-solution support and ordering |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is designed for multi-solution releases: `alm-config.psd1` lists the solutions, BUILD packs them in dependency order, and DEPLOY installs them in that order as part of one numbered build. That removes manual ordering when a release spans several solutions, and source tags and deployment records show what went out together.
 
 It doesn't design your solution boundaries or untangle a circular dependency. Choosing publishers, deciding what belongs together, moving components and testing a clean install are team decisions. It also expects the documented XML layout and doesn't prevent overlapping unmanaged components. Treat release ordering as a safety net, not a substitute for sensible design; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

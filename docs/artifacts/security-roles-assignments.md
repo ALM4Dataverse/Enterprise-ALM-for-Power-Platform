@@ -64,7 +64,8 @@ same thing as a permission that works.
 | Custom scripts or hooks | Automate assignments with Dataverse APIs or PowerShell | Team owns idempotency, ordering, permission checks and error handling |
 | ALM4Dataverse | Declarative `securityAssignments` applied after deployment | Does not create users, roles, profiles or connections; those remain administration |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse supports optional `securityAssignments` in `alm-config.psd1`. Assignments
 apply environment-specific Dataverse security after configured data and the `postDeploy`
@@ -87,6 +88,8 @@ membership as unassessed.
 See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
 [Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
 [`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

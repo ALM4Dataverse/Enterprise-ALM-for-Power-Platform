@@ -47,11 +47,14 @@ Restrict write access downstream, require approval for production changes, and u
 | Custom Azure DevOps or GitHub pipelines | Can deploy managed by default and check layers | You configure and enforce it; nothing stops a manual import |
 | Other accelerators and scripts | Varies by implementation | Check the default deployment type and exception handling |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse installs managed solutions by default in DEPLOY, choosing install, update, upgrade or skip from the target's installed state and applying target settings at deployment. IMPORT synchronises development from source, where unmanaged belongs. A solution can opt into unmanaged deployment with `deployUnmanaged` where genuinely needed, so the default is visible in configuration rather than accidental.
 
 It won't clean up an environment for you. Removing existing unmanaged layers, deciding on exceptions and protecting against data loss during migration are team decisions needing testing and a clear owner. ALM4Dataverse doesn't manage environment roles, block manual imports or guarantee recovery if a layer removal goes wrong; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

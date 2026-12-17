@@ -55,7 +55,8 @@ environment, you want to know before users do.
 | Custom pipelines with PAC CLI or provider actions | Builds the project and applies the chosen solution-patch or publish method | Team owns toolchain pinning, order, secret handling and validation |
 | ALM4Dataverse | Declares Code App project paths and a publish method per solution | Requires a supported release and a Node.js-capable build environment |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse lets a solution entry list Code App project directories in `codeApps`. During
 BUILD and IMPORT it installs dependencies from the lockfile with `npm ci`, runs the project
@@ -73,6 +74,8 @@ values through deployment configuration. See
 [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
 [Node.js for Code Apps](https://alm4dataverse.github.io/stable/config/alm-config/#nodejs-for-code-apps) and
 [`solutions`](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

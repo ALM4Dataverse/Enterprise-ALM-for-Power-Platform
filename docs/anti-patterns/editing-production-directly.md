@@ -54,11 +54,14 @@ Finally, reconcile what's there. Export production edits into source, review the
 | Custom Azure DevOps or GitHub pipelines | An enforced build, settings and approval path for normal releases | Access design, hotfix process and reconciliation |
 | Other accelerators and scripts | Varies by product and ownership | Check support, access model and exit path |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse gives you a controlled production path to point people at. EXPORT writes source to an application branch, BUILD creates a numbered immutable package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners. IMPORT synchronises development from source. Build identities and deployment tags show what went where.
 
 It doesn't fix the operating model on its own. It doesn't configure Dataverse roles, remove anyone's production access, create a hotfix process or guarantee recovery. Optional Environment Analysis (preview, and may be incomplete or incorrect) can confirm drift, but the team decides what to do. Access, branch policies, backups and routing changes through the release path remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

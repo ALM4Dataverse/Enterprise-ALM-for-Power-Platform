@@ -90,11 +90,14 @@ Guided setup can create or reuse the app registration and service connection, cr
 
 Manual imports usually run as whoever is doing the import, often the process owner, so production consistency depends on memory and hand re-entry. Power Platform Pipelines improves on that by validating connections and variables upfront, letting admins preconfigure connections, and allowing delegated deployments where a service principal deploys with approval and sharing. Its trade-offs are managed targets, limited settings beyond connection references and variables, no custom `DeploymentSettings.json` in the maker experience for stage-owner delegation, and objects belonging to the deploying identity. Built-in Git integration doesn't address target identity at all. Custom pipelines give full control of secrets, rotation, approvals and evidence, but you own discovery, ownership, sharing validation and audit. ALM4Dataverse provides per-environment WIF or client secret, discovery, ownership, settings maps, security assignments and identity separation, while connections and users remain your responsibility. Whichever you choose, separate identities per environment, prefer federation and record expiry and rotation ownership for every remaining credential.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse's pattern is one application identity and one process owner per environment. Guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings; it warns when identities are reused until you separate them. A solution can override the process owner with `serviceAccountUpnConfigKey`, and plug-in managed identities are configured with `managedIdentities`, with their application ID replaced per environment and federated credential values reported for Entra ID. Deployment reads only the process owner's UPN and assigns and activates processes for that user.
 
 The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only. Setup doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing; those remain provisioning tasks for your team.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

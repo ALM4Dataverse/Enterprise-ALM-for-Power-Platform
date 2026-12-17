@@ -86,7 +86,8 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
 
 None of this is about picking the most sophisticated tool for its own sake. Manual export is fine for prototypes and recovery, but it doesn't give you a build identity, automated validation or pinned tooling. Built-in Git integration gets maker source under control and leaves the release gap to you. Power Platform Pipelines gives low-effort promotion with preflight checks, but handles one solution at a time, so multi-solution products with data and hooks usually need something else. Custom pipelines give full control over triggers, checks and pinning, at the cost of owning all of it. Evaluate any tool on pinned dependencies, verifiable identity, visible retention and a workable exit path; Microsoft deprecated the ALM Accelerator for Power Platform, so check that before standardising on it.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse's generated BUILD caller turns a branch commit into a numbered package that later deployment stages select by exact identity. It reads solutions in dependency order from `alm-config.psd1`, runs mapped `buildCommand` entries, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
 
@@ -95,6 +96,8 @@ A **build version** identifies build, branch and run. ALM4Dataverse derives it f
 The **solution version collision guard** fingerprints each package in an annotated `alm4dv/solution-content/<solution>/<version>` tag. Identical rebuilds pass, while different content under a claimed version fails BUILD. Claims are append-only and may remain after a later failure, intentionally leaving a version gap; the guard is enabled by default and requires the build identity to fetch `origin` and create tags. See the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard).
 
 Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them when a failed build must block merges. On GitHub the generated workflow triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or merge queue. For outputs, Azure DevOps publishes the `artifacts` pipeline artefact and a source tag; GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

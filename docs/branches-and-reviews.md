@@ -77,13 +77,16 @@ The [environment and solutions page](environments-and-solutions.md) covers topol
 | Custom Azure DevOps or GitHub pipelines | Branch policies, PR validation, environment approvals, tags and artefact stores | Provider secret stores, variable groups and workload identity federation, with the team owning scopes, rotation and runner hardening | Team owns pipeline code, pinning, retries and maintenance |
 | Scripts or third-party accelerators | Varies by implementation | Support and isolation vary | Scripts without an owner, tests, pinning or credential isolation are a common risk |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse works alongside the branch policies and environment controls of whichever provider you use, rather than replacing them. EXPORT writes solution source and increments versions into an application branch. Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance, and setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion. Setup and APPLY-CONFIG generate workflow or pipeline files from `alm-config.psd1`, and shared automation is pinned explicitly through `repository` and `ref`. GitHub can use the public shared repository directly or a fork; Azure DevOps setup imports a copy. Credentials, connection IDs, environment-variable values and process owners stay in GitHub environments and secrets or Azure DevOps service connections, variable groups and environments.
 
 ALM4Dataverse doesn't replace branch policies, testing or backups. Configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets, and remember that the manual gate-tag mode records order, not independent approval. Azure DevOps setup expects the organisation and Dataverse environments to share an Entra tenant, and required-reviewer approvals depend on your GitHub plan. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

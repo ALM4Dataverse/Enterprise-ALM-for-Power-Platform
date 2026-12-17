@@ -70,7 +70,8 @@ Classifying content for a release package is only the first step. Each artefact 
 
 How you deliver each artefact matters as much as what you put in it. The [principles for moving data and assets safely](data-movement-principles.md) cover declarative, imperative and ETL choices, ordering, retries, privacy, secrets and ownership. For the neutral comparison of approaches and the detailed ALM4Dataverse mapping, see [how common ALM approaches handle data, assets, and hooks](data-assets-approaches.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Configuration data is selected through the `data` setting. Paths in `assets` copy hook scripts, templates and other files verbatim into the build artefact. PowerShell `hooks` run at fixed lifecycle points, including `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and `postDeploy`. Component mappings and configured modules cover adjacent assets such as plug-in packages, web resources, Code Apps, Bicep or Terraform modules, classic Power Pages sites and SharePoint PnP templates. Environment Analysis (PREVIEW) adds a read-only comparison before deployment.
 
@@ -78,6 +79,8 @@ It doesn't replace ETL, master data management or end-to-end tests. Hooks are tr
 
 > [!TIP]
 > **Use the simplest mechanism that fits.** Use declarative configuration data for small, structured rows, a hook only for release-specific logic, and external integration for large or continuous movement.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

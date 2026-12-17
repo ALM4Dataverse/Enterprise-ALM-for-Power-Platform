@@ -87,7 +87,8 @@ publishing. Checks happen before promotion where they can, and post-deployment s
 tests prove the result works. Approval gates sit before deployment, and recovery plans are
 tested before you need them.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse implements this pipeline as shared Azure DevOps and GitHub automation driven
 by `alm-config.psd1`. BUILD creates one numbered immutable artefact and records its
@@ -99,6 +100,8 @@ comparison before deployment and explicitly marks areas it can't assess. The wor
 depends on your configuration, identities, tests and recovery plan; the
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 page explains the split.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

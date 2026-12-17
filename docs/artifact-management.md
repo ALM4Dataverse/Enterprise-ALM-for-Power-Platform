@@ -84,11 +84,14 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 A copied zip from manual export has no inherent link to a reviewed commit, tool versions or import settings, so it works for prototypes and recovery but not controlled promotion. Built-in Git integration solves source control and nothing else in the release path. Power Platform Pipelines gives build-once artefact promotion with preflight validation and tamper-protected stages on managed environments, but covers solutions plus connection references and environment variables, keeps one solution per deployment, and leaves data, external assets and cross-tenant deployment out of scope. Custom pipelines let you design any store, retention rule and promotion gate you like, as long as you accept the maintenance. Whatever you choose, make retention deliberate and keep an exit path; Microsoft deprecated the ALM Accelerator for Power Platform, so check pinned dependencies, verifiable identity, visible retention and exit path before standardising.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse's generated BUILD caller packages a branch commit with shared scripts and configuration, with built-in SemVer, content claims, validation, a dependency lock and provider storage; later stages select that package by exact identity. Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset.
 
 Retention follows the provider. Azure DevOps follows project or pipeline retention policy. On GitHub, cleanup keeps the newest configured Releases per branch (default 10) plus active `deployed/<environment>` pointer targets, writes an `alm4dataverse/metadata/<release-tag>` metadata tag before deletion, leaves source and gate tags alone, has no dry run, and can remove a fixed baseline Release not referenced by an active pointer. The exact packaging tree is documented under [Artefact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout), and the tags in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/). See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

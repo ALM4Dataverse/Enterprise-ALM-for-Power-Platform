@@ -67,11 +67,14 @@ Custom pipelines give you full control over stages, artefacts, validation, data,
 
 A maintained framework, such as ALM4Dataverse, packages stages, conventions, data and asset handling and generated provider pipelines. You adopt its conventions and shared automation lifecycle, and you still own environments, identities, approvals, credentials and recovery. Setup and updates add a dependency.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is one maintained implementation of this map. It wraps PAC CLI, Dataverse and Power Platform admin operations, and provider features in shared automation templates and scripts, so each application doesn't have to rebuild every stage from scratch. Configuration lives in `alm-config.psd1`, and guided setup generates provider files and the shared repository structure. The [reference map hub](custom-pipeline-reference.md#how-alm4dataverse-approaches-this) maps each stage to the ALM4Dataverse mechanism and the documentation that covers it; the [checklist](custom-pipeline-checklist.md#how-alm4dataverse-approaches-this) covers the permissions, secret handling and recovery defaults built into the generated files.
 
 Its fit boundaries matter just as much. ALM4Dataverse does not create environments, prove an application works, or guarantee rollback; those remain yours. It expects environment conventions and provider configuration, and its shared automation is a dependency to update and review.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

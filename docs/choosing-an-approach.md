@@ -107,11 +107,14 @@ Move the source of truth first, then a non-production target, then production. F
 > artefacts through the agreed retention period, and remove old credentials only after a
 > repeated deployment and recovery check succeed.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse fits the repository-based branch of this decision when a team uses Azure DevOps or GitHub and wants a shared, configuration-driven implementation of multi-solution releases with data, assets, hooks, and provider approvals without managed targets. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup, so the team doesn't have to build every packaging and ordering step from scratch.
 
 It is an opinionated framework, not a managed service. The team still owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades, and should weigh the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) choices, and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) before adopting it. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) is a fair place to check whether Power Platform Pipelines or a hand-built pipeline would suit you better.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

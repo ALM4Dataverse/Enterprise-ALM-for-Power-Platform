@@ -52,11 +52,14 @@ Where a client secret or certificate is unavoidable, give each environment its o
 | Custom Azure DevOps or GitHub pipelines | Service connections, federated credentials, scoped tokens and environment secrets | You configure every scope, subject and rotation |
 | Other accelerators and scripts | Varies by product | Check how identities are scoped, stored and rotated |
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse recommends workload identity federation over client secrets, creates per-environment application identities during setup, and warns when identities or service accounts are reused. It validates federated credential subjects, supports rotating credentials, and declares job-level token permissions in generated GitHub workflows. GitHub secrets are mapped per environment and only selected secrets reach composite actions; Azure DevOps uses per-environment service connections and variable groups authorised for specific pipelines.
 
 The limits matter. Standard setup grants the application user System Administrator and System Customizer because imports need broad rights; narrower roles must be tested. It doesn't configure Conditional Access, DLP, tenant admin roles or access reviews, and can't stop a team reusing one identity everywhere. Those choices stay with you; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

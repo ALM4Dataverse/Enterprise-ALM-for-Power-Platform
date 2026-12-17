@@ -76,13 +76,16 @@ Custom pipelines let you choose the identity, secret store, approval gate, audit
 
 A framework such as ALM4Dataverse can package security assignments, deployment gates and environment analysis so you're not building them from scratch. You still own tenant governance, provider configuration, environment lifecycle and recovery, and you review the framework's defaults and shared updates as part of your operating model.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse works inside the platform's governance model. It applies the controls that belong to deployment and gives you declarative tooling for some common governance tasks; tenant-wide policy and environment lifecycle remain yours.
 
 - **Security assignments and environment controls.** Declarative `securityAssignments` applies roles, column security profiles, and owner-team membership after data and hooks. It does not create users, teams, roles, or connections, and broad `Replace` or default-team rules carry warnings. Provider approvals and branch policies still govern promotion.
 - **Read-only analysis and operations tooling.** Optional COMPARE reports drift and security-assignment changes without modifying the environment; it is a **PREVIEW** feature. The `alm4d` CLI supports identity, approval, environment, and plan commands, and the project dashboard provides a **PREVIEW** view of deployments and approvals.
 - **Clear limits.** ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/), and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

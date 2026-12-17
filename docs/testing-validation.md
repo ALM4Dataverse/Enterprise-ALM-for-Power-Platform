@@ -59,11 +59,14 @@ Custom pipelines can implement the whole portfolio: checker tasks, .NET and Java
 
 Test Studio, Playwright samples, FakeXrmEasy, Azure Load Testing, and Azure Test Plans complement rather than complete an ALM strategy. ALM Accelerator for Power Platform is deprecated and shouldn't be chosen for new implementations. ALM4Dataverse and commercial products package validation and promotion mechanics, but you still decide what to test and what evidence is required.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a preview comparison workflow. PAC Solution Checker can run against packed solution zips before deployment validation, with findings at or above a configurable threshold failing the build. Deployment validation authenticates against a named validation environment, packages the artefact, and runs the normal deployment script there, so an import, upgrade, or hook failure fails the build. Merge gating isn't created for you: you make validation a required check with an Azure DevOps build validation branch policy or a GitHub ruleset or branch protection required check. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature whose results may be incomplete or incorrect; it reports drift and deployment impact and doesn't gate DEPLOY. ALM4Dataverse supplies no unit, UI, or load tests, or UAT sign-off.
 
-For the detailed behaviour, configuration keys, shared validation environment caveats and exact links, see [How ALM4Dataverse approaches this](testing-strategy.md#how-alm4dataverse-approaches-this) in the test strategy page.
+For the detailed behaviour, configuration keys, shared validation environment caveats and exact links, see [ALM4Dataverse footnote](testing-strategy.md#how-alm4dataverse-approaches-this) in the test strategy page.
+
+</aside>
 
 ## Strengths, limitations, and fit boundaries
 

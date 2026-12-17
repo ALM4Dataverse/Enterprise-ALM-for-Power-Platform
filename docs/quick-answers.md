@@ -59,11 +59,14 @@ Whatever tool you pick, begin with separate development, test and production env
   requirements stated here reflect official documentation at the time of writing and
   should be checked against Microsoft Learn before a design decision depends on them.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse is an MIT-licensed, open-source option in that landscape, for teams using Azure DevOps or GitHub. It organises delivery around four operations: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
 
 It's one option, not a prerequisite for the practices in this guide. The [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [FAQ](https://alm4dataverse.github.io/stable/faqs/) explain what it automates, what your team still owns and where other approaches may fit better.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

@@ -109,7 +109,8 @@ What changes is how much of the supply chain you secure yourself.
 - **Custom Azure DevOps and GitHub pipelines.** You choose the runner model, token permissions, federation subjects, secret storage, action or task pinning, artefact handling and policy checks. That's the deepest control, and the most room for misconfiguration: a permissive token, an unpinned action, a long-lived secret or a shared runner can undermine sound governance. They fit organisations with platform security expertise and a maintenance owner.
 - **Maintained frameworks and accelerators**, including ALM4Dataverse. They package conventions, provider files and shared automation. You still review their permissions, pinned dependencies and update process, and keep ownership of provider settings, identities, secrets and recovery.
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse works with the provider's security model rather than replacing it. Its generated workflows and pipelines encode a specific permission set, credential pattern and packaging approach, while tenant governance, provider settings and environment data remain yours.
 
@@ -119,6 +120,8 @@ ALM4Dataverse works with the provider's security model rather than replacing it.
 - **Pinned, reviewable automation.** Shared workflows pin third-party actions to reviewed commits, setup and runtime dependencies are pinned in configuration, and deployment packages snapshot shared scripts and the dependency lock. Upstream release tracking opens pull requests instead of updating shared code silently; audit fork differences and changed permissions before merging.
 
 Provider approvals and branch policies still govern promotion; tenant governance, provider configuration and environment lifecycle belong to you. Declarative security assignments, read-only environment analysis and the `alm4d` governance commands are covered in [governance and operations](governance-and-operations.md#how-alm4dataverse-approaches-this).
+
+</aside>
 
 ## References and custom-pipeline building blocks
 

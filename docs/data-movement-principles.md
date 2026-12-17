@@ -84,7 +84,8 @@ Fit boundaries matter. Heavy transactional data or near-real-time integration be
 
 Hybrid patterns are common: Pipelines in Power Platform for solution promotion with a custom pipeline for Azure resources, or `data` for release configuration with separate ETL for business data. Every item needs one owner, one source of truth, and a defined order relative to its dependencies. For the full comparison by approach, see [comparing ALM approaches for data, assets, and hooks](data-assets-approaches.md).
 
-## How ALM4Dataverse approaches this
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
 
 ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Detailed rules live in the linked guides; this section maps the framework to the principles above.
 
@@ -100,6 +101,8 @@ ALM4Dataverse treats the release as a composite artefact and makes several non-s
 > **Use the simplest mechanism that fits.** Use declarative configuration data for small,
 > structured rows, a hook only for release-specific logic, and external integration for
 > large or continuous movement.
+
+</aside>
 
 ## References and custom-pipeline building blocks
 
