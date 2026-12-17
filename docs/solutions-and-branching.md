@@ -56,7 +56,7 @@ Solution versions aren't build versions. A Dataverse solution has a four-part ve
 
 ## Managing the solution artefact
 
-A solution is both the unit of packaging and the unit of deployment state. Treat it as a release artefact: know which package kind is built, which version is installed where, and what Dataverse should do when the package reaches a target.
+Treat a solution as a release artefact: know which package kind is built, which version is installed where, and what Dataverse should do when it reaches a target.
 
 ### What travels inside a solution
 
@@ -101,26 +101,15 @@ A branch model defines where work lives, how it's reviewed and what counts as re
 
 *Figure 2. Branches organise review; numbered builds are promoted unchanged through environments with target-specific settings.*
 
-Figure 2 separates source history from artefact promotion: one commit produces one numbered build that moves through validation and approval instead of being rebuilt per environment.
+I'd avoid long-lived `dev`, `test` and `prod` environment branches: merging to deploy creates false conflicts, skips checks and leaves production's source unclear. Trunk-based flow with short-lived feature branches and optional release branches suits most teams; see [Azure Repos branching guidance](https://learn.microsoft.com/en-us/azure/devops/repos/git/git-branching-guidance?view=azure-devops) and [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow). [Branching strategies and environments](branching-strategies.md) compares the main-only, main and develop, hotfix and feature-branch models, pairs each with its development environments, and explains how changes merge.
 
-| Model | Review and hotfix | Watch out for |
-| --- | --- | --- |
-| Main only (trunk) | Pull requests optional; fix on `main`, build, promote | Weak review; unsuitable when changes need independent verification |
-| Main and develop | Pull request and build validation; fix from `main` or `develop`, merge forward | Exporting to `main` bypasses the gate |
-| Release branch or tag | Pull request and validation on the release line; fix on the branch, merge back | Multiple release lines need clear tag and artefact tracking |
-| Feature branch per feature | Pull request and checks; fix from `main`, cherry-pick to a release line | Credentials per branch; stale branches and environments |
-
-I'd avoid long-lived `dev`, `test` and `prod` environment branches: merging to deploy creates false conflicts, skips checks and leaves production's source unclear. Trunk-based flow with short-lived feature branches and optional release branches suits most teams; see [Azure Repos branching guidance](https://learn.microsoft.com/en-us/azure/devops/repos/git/git-branching-guidance?view=azure-devops) and [GitHub flow](https://docs.github.com/en/get-started/using-github/github-flow).
-
-Promote the same build identity through environments. If test runs a build from a `test` branch and production from a `prod` branch, the artefact tested isn't the artefact released. Every failure returns to development for a new build.
+Promote the same build identity through environments. If test runs a build from a `test` branch and production from a `prod` branch, the artefact tested isn't the artefact released. Failures return to development for a new build.
 
 ![Promotion states from develop through validate, test, UAT and pre-production to production, with rejection and failed-check paths back to develop](assets/diagrams/promotion-state-flow.svg)
 
 *Figure 3. Promotion states: one build moves from develop through validate, test, UAT and pre-production to production; rejection and failed checks return it to development.*
 
-Hotfixes don't need a separate unmanaged path. Branch from the released source or tag, make the smallest fix, run the same validation, promote through expedited but explicit approvals, and merge the fix back to the main line. If a stage is skipped, record who approved the exception and why.
-
-Map each branch to its build and environments deliberately; in a main and develop model, `develop` exports feed integration and `main` builds feed production. Protect branches that feed production with provider policies or rulesets, require reviews and validation, scope credentials per environment, and treat pipeline definitions, hooks and shared templates as privileged changes. Put approvals on downstream environments, not only the source branch.
+A branch only isolates work when its development environment isolates it too, and parallel work needs separate environments or an explicit reservation. Map each branch to its build and target deliberately, protect branches that feed production with provider policies or rulesets, and put approvals on downstream environments too.
 
 > [!TIP]
 > **Protect the path, not just the branch.** Put approvals on downstream environments too, and require review for pipeline definitions, hooks and shared templates.
@@ -168,6 +157,7 @@ Branches map to development targets by convention, such as `main` to `Dev-main` 
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Environment roles and topology](environment-topology.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)

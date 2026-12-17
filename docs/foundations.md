@@ -40,9 +40,12 @@ are split into solutions and how branches turn into releases.
   this topic, including how the common approaches handle it.
 - [Environment roles and topology](environment-topology.md) covers development, test and
   production roles, tenant and region boundaries, managed environments and recovery.
+- [Branching strategies and environments](branching-strategies.md) covers one branch per
+  environment, the four common branch models and how changes merge with or without source
+  control.
 - [Designing solutions and branching](solutions-and-branching.md) covers managed and
   unmanaged solutions, publisher ownership, dependencies, update and upgrade decisions and
-  branching and promotion models.
+  how branching and promotion models fit together.
 
 ## Source control and repositories
 

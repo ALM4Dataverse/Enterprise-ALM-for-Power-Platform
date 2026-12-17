@@ -10,6 +10,7 @@ In my experience, source control is the first habit that makes everything else i
 
 - [Structuring a Power Platform source repository](repository-structure.md) covers why source control isn't enough on its own, what belongs in Git and what doesn't, unpacked solution source versus packed artefacts, and repository structures from single-app repositories to monorepos.
 - [Branches, reviews, and repository hygiene](branches-and-reviews.md) covers branch protection, approvals, secrets and repository hygiene, choosing Azure DevOps or GitHub, and a decision checklist for a new repository.
+- [Branching strategies and environments](branching-strategies.md) covers how branches map to development environments, from one shared branch to isolated feature branches, and how changes merge with source control or manual hand-offs.
 
 Configuration keys and commands stay in the linked references.
 
@@ -107,6 +108,7 @@ The trade-off is **control versus operating cost**. More control over source lay
 
 - [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git, solution source formats, and repository structures.
 - [Branches, reviews, and repository hygiene](branches-and-reviews.md) - branch protection, approvals, secrets, provider choice, and a repository checklist.
+- [Branching strategies and environments](branching-strategies.md) - branch-to-environment mapping, parallel work and merging changes.
 - [Power Platform ALM principles and best practices](principles.md) - source of truth, review, ownership, and release control principles.
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md) - environment topology, solution segmentation, and branch models.
 - [Power Platform ALM approaches compared](approaches.md) - fit, trade-offs, hybrid patterns, and exit paths across manual, built-in, custom, and framework approaches.

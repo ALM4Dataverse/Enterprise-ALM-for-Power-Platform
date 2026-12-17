@@ -20,6 +20,7 @@ python generate_icons.py   # writes icons/*.svg
 python generate.py         # renders *.d2 to ../../docs/assets/diagrams/*.svg
 python generate_svg.py     # builds the custom lifecycle SVG
 python generate_sequences.py  # builds the sequence-flow SVGs
+python generate_branch_diagrams.py  # builds the Git branch strategy SVGs
 ```
 
 `generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
@@ -33,6 +34,7 @@ last character. Each node that carries an icon uses `label.near: top-center` and
 - `*.d2` — structural and comparison diagrams.
 - `generate_svg.py` - hand-composed lifecycle overview diagram.
 - `generate_sequences.py` - hand-composed sequence-flow diagrams.
+- `generate_branch_diagrams.py` - hand-composed Git branch strategy diagrams pairing branches with development environments.
 - `generate_icons.py` - icon source definitions.
 - `generate.py` - D2 batch renderer and SVG post-processing.
 

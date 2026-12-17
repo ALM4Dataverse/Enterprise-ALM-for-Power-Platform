@@ -25,11 +25,14 @@ Several words mean different things depending on who's saying them. **Environmen
 ## Environments, solutions and branching
 
 - **Azure DevOps environment**: a pipeline resource recording deployment history and holding approvals, checks and exclusive locks. Credentials and settings live in a service connection and same-named variable group.
-- **Build validation environment**: an optional non-production Dataverse environment where BUILD runs deployment validation. Imports, hooks and data mutate it in place, so serialize shared use.
+- **Branch environment**: a development environment belonging to one branch at a time. Parallel branches need separate branch environments, or an explicitly serialised reservation for one stream at a time. See [branching strategies and environments](branching-strategies.md).
+- **Branch-to-environment mapping**: linking a branch to the development target and credentials automation uses for export and import, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`.
+- **Build validation environment**: an optional non-production Dataverse environment where BUILD runs deployment validation. Imports, hooks and data mutate it in place, so serialise shared use.
 - **Circular dependency**: solutions depending on each other directly or indirectly, so none can be installed or removed first cleanly. Group by real dependencies and deploy in fixed order.
 - **Dataverse environment**: a Power Platform environment with a Dataverse database, identified by its URL such as `https://contoso-test.crm.dynamics.com`; automation exports from, imports into or deploys to it.
 - **Development environment**: where makers work on a branch or feature. Unmanaged solutions live here, and it's never a release target.
 - **Environment**: in Power Platform, the container for apps, data, flows and connections, bound to one tenant and region with one Dataverse database at most. GitHub and Azure DevOps also use it for deployment protection.
+- **Environment reservation**: an explicit, time-limited claim on a shared development environment for one branch or stream, with serialised exports, imports and handover. It serialises access; it doesn't isolate parallel work.
 - **GitHub environment**: a named set of GitHub Actions variables, secrets and protection rules such as `Dev-main` or `PROD`; it can select a Dataverse environment, but it isn't one.
 - **Install, update, upgrade and skip**: how a target treats an incoming solution: install when absent, skip the same version, update within the same major and minor line (typically additive), or upgrade to a new major or minor, staging a managed layer that can remove components and data. Resolve pending upgrades first; uninstalling also deletes custom-table data.
 - **Managed environment**: an environment with premium governance (environment groups, sharing limits, solution checker enforcement, longer backup retention); carries licence obligations and is required for Power Platform Pipelines targets.
@@ -47,6 +50,7 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Branch policy**: Azure Repos branch controls such as required reviewers, linked work items and build validation; Azure DevOps's counterpart to GitHub rulesets and protected branches.
 - **Dataverse Git integration**: built-in syncing of unmanaged solutions and objects between a developer environment and Azure DevOps or GitHub; maker source control, not deployment, so pair with Pipelines or provider pipelines.
 - **Git**: the version control system behind Azure Repos and GitHub; it records intent and history, but doesn't validate packages, resolve settings or approve deployments.
+- **Merge**: combining commits from one branch into another as source. Git merges the text of unpacked solution files and conflicts need a person to resolve them; a merged commit must still be built and validated, because Dataverse can't merge environments. See [branching strategies and environments](branching-strategies.md).
 - **Pull request (PR)**: a reviewed proposal to merge one branch into another; review approves source changes, not a deployment.
 - **Tag**: a named pointer to a commit used for releases, build identity, content claims, deployment pointers and gates. Treat release and deployment tags as append-only and never move or fabricate them.
 - **Unpacked solution source**: the solution decomposed into Git-tracked files and packed back into a zip for deployment; layouts are classic XML (`Other/Solution.xml`) or YAML (`solution.yml`, canvas app `.pa.yaml`).
@@ -100,7 +104,7 @@ Several words mean different things depending on who's saying them. **Environmen
 ## Testing, validation and recovery
 
 - **Backup and restore**: backups default to seven days (28 in production managed environments). Restores target a sandbox matching the managed property; restoring production means switching it to sandbox and back, after which flows are off and connections need reauthorising. A deployment artefact isn't a backup.
-- **Deployment validation**: installing the built package, hooks included, into a real validation environment to prove it imports or upgrades. It mutates the environment, so use a disposable target or serialize builds; it doesn't prove users can work.
+- **Deployment validation**: installing the built package, hooks included, into a real validation environment to prove it imports or upgrades. It mutates the environment, so use a disposable target or serialise builds; it doesn't prove users can work.
 - **End-to-end (UI) test**: automated or manual testing of user journeys. Playwright samples cover canvas and model-driven apps, custom pages and Gen UX; Test Studio is a low-code canvas option. Focus on high-value journeys.
 - **Forward fix**: correcting a failed release with a new reviewed and approved build while keeping newer data and platform changes; often safer than undoing an upgrade or migration.
 - **Recovery**: the planned response to a failed or damaging change: forward fix, conditional redeploy, restore or rebuild. Each restores a different state and has limits.
@@ -193,6 +197,7 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - [Power Platform ALM Fieldbook (Preview)](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)

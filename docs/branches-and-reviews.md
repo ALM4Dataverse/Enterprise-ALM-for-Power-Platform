@@ -10,7 +10,7 @@ This page covers branch controls, approvals, secrets hygiene, choosing between A
 
 ## Branches, reviews, and protecting the release path
 
-Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built. Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the supported models.
+Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built. Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [branching strategies and environments](branching-strategies.md) page explains how each model pairs branches with development environments and how changes merge; the [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the models supported by ALM4Dataverse.
 
 | Control | GitHub | Azure DevOps |
 | --- | --- | --- |
@@ -117,6 +117,7 @@ ALM4Dataverse doesn't replace branch policies, testing or backups. Configure rev
 - [Power Platform ALM principles and best practices](principles.md) - source of truth, review, ownership, and release control principles.
 - [Core principles for trustworthy delivery](core-principles.md) - the eleven principles, anti-patterns and ownership.
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md) - environment topology, solution segmentation, and branch models.
+- [Branching strategies and environments](branching-strategies.md) - one branch per environment, branch models and merging changes.
 - [Power Platform ALM approaches compared](approaches.md) - fit, trade-offs, hybrid patterns, and exit paths across manual, built-in, custom, and framework approaches.
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md) - how source becomes an immutable package.
 - [Power Platform ALM security, governance, and operations](security-governance.md) - trust boundaries, supply-chain security and access governance.

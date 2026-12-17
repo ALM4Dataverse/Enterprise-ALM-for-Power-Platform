@@ -79,7 +79,7 @@ The guide is organised into the groups below. Every page can be read on its own,
 | Foundations | [Power Platform ALM principles and best practices](principles.md) · [Core principles](core-principles.md) |
 | Anti-patterns | [Anti-patterns overview](anti-patterns.md) · [Editing production directly](anti-patterns/editing-production-directly.md) · [Desktop zip releases](anti-patterns/desktop-zip-releases.md) · [Rebuilding for every environment](anti-patterns/rebuilding-for-every-environment.md) · [Target values and secrets in Git](anti-patterns/target-values-and-secrets-in-git.md) · [Giant or uncontrolled solutions](anti-patterns/giant-or-uncontrolled-solutions.md) · [Unmanaged customisations downstream](anti-patterns/unmanaged-customizations-downstream.md) · [Broad, long-lived credentials](anti-patterns/broad-long-lived-credentials.md) · [Approval after deployment](anti-patterns/approval-after-deployment.md) · [Successful import as a working release](anti-patterns/successful-import-as-working-release.md) · [Solutions-only thinking](anti-patterns/solutions-only-thinking.md) |
 | Section landings | [Foundations](foundations.md) · [Delivery pipeline](delivery-pipeline.md) · [Operations and reference](operations-and-reference.md) · [Choose a route](choose-a-route.md) |
-| Environments and solutions | [Power Platform environments, solutions and branching models](environments-and-solutions.md) · [Environment topology](environment-topology.md) · [Solutions and branching](solutions-and-branching.md) |
+| Environments and solutions | [Power Platform environments, solutions and branching models](environments-and-solutions.md) · [Environment topology](environment-topology.md) · [Branching strategies and environments](branching-strategies.md) · [Solutions and branching](solutions-and-branching.md) |
 | Source control | [Power Platform source control and repository structure](source-control.md) · [Repository structure](repository-structure.md) · [Branches and reviews](branches-and-reviews.md) |
 | Approaches | [Power Platform ALM approaches](approaches.md) · [Approaches compared](approach-comparison.md) · [Choosing an approach](choosing-an-approach.md) |
 | Builds and deployment settings | [Power Platform builds, packages and release artefacts](build-and-artifacts.md) · [Build process](build-process.md) · [Artefact management](artifact-management.md) · [Dependencies and pinning](dependencies-and-pinning.md) · [Dataverse deployment settings, connections and identities](deployment-settings.md) · [Settings and secrets](settings-and-secrets.md) · [Deployment identities](deployment-identities.md) |
@@ -151,6 +151,7 @@ It's one option, not a prerequisite for the practices in this guide. Teams can a
 - [Quick answers](quick-answers.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches](approaches.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)

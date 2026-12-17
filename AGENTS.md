@@ -150,6 +150,7 @@ python generate_icons.py
 python generate.py
 python generate_svg.py
 python generate_sequences.py
+python generate_branch_diagrams.py
 ```
 
 - D2 v0.11.0 or newer is required. Set `D2_BIN` to its executable or put `d2` on PATH.

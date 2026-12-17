@@ -6,10 +6,11 @@ description: "How Power Platform environments, Dataverse solutions, and branchin
 
 Three decisions shape most Power Platform releases: which environments exist and what each is for, how customisations are divided into Dataverse solutions, and how branches and promotion move a change to production. In my view these three decisions belong together. Make them together and you get a release path that's easy to reason about. Make them separately and you'll get unexplained solution layers, import dependency errors, developers overwriting each other, and a production environment nobody can confidently rebuild.
 
-This page is the hub for those three decisions. It compares how common approaches handle them and shows where each one fits. The practical detail lives in two focused pages:
+This page is the hub for those three decisions. It compares how common approaches handle them and shows where each one fits. The practical detail lives in three focused pages:
 
 - [Environment roles and topology](environment-topology.md) covers environment types, tenant and region boundaries, managed environments and licensing, shared versus isolated development, and lifecycle operations such as backup, reset, copy and delete.
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md) covers solution boundaries, publishers, dependencies, the solution artefact, install versus update versus upgrade, and branching and promotion models.
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md) covers solution boundaries, publishers, dependencies, the solution artefact, install versus update versus upgrade, and how branching and promotion models fit together.
+- [Branching strategies and environments](branching-strategies.md) covers one branch per environment, the single-branch, develop and main, hotfix and feature-branch models, and how changes merge with source control or fall back to hand reconciliation without it.
 
 ## How common approaches handle environments, solutions and branches
 
@@ -46,7 +47,7 @@ ALM4Dataverse connects to existing environments and doesn't create, copy or rese
 
 Solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments at deployment. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments are not required. See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-For the environment side, start with [environment roles and topology](environment-topology.md). For solution design, artefacts and branching, start with [solutions and branching](solutions-and-branching.md).
+For the environment side, start with [environment roles and topology](environment-topology.md). For branch-to-environment mapping and merging, start with [branching strategies and environments](branching-strategies.md). For solution design and artefacts, start with [solutions and branching](solutions-and-branching.md).
 
 </aside>
 
@@ -85,6 +86,7 @@ The trade-off is always **control versus operating cost**. More control over top
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)

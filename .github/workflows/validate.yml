@@ -37,6 +37,10 @@ jobs:
           test -f docs/assets/diagrams/configuration-layers.svg
           test -f docs/assets/diagrams/custom-pipeline-map.svg
           test -f docs/assets/diagrams/environment-topology.svg
+          test -f docs/assets/diagrams/branching-single-main.svg
+          test -f docs/assets/diagrams/branching-develop-main.svg
+          test -f docs/assets/diagrams/branching-hotfix-streams.svg
+          test -f docs/assets/diagrams/branching-feature-isolation.svg
           test -f docs/assets/diagrams/promotion-and-recovery.svg
           test -f docs/assets/diagrams/quality-gates.svg
           test -f docs/assets/diagrams/release-package-anatomy.svg

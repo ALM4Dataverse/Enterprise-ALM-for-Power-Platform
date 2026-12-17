@@ -33,6 +33,10 @@ In short, Pipelines is the shortest path for maker-led, single-solution releases
 
 Whatever tool you pick, begin with separate development, test and production environments, a custom solution publisher, managed deployment to downstream environments, and a written recovery plan. Those choices matter more than the name of the pipeline.
 
+## How should branches map to environments?
+
+Give each active branch or stream its own development environment. A branch only isolates work when its environment does too: two branches sharing one Dev environment share one unmanaged layer, so unfinished edits mix before any export. If you can't afford an environment per branch, reserve a shared environment for one stream at a time and serialise exports and imports. The [branching strategies and environments](branching-strategies.md) page compares the single-branch, develop and main, hotfix and feature-branch models and explains how changes merge with source control or degrade into manual reconciliation without it.
+
 ## What does this guide not cover?
 
 - **Step-by-step ALM4Dataverse setup.** Use the
@@ -88,6 +92,7 @@ It's one option, not a prerequisite for the practices in this guide. The [reposi
 - [Choosing a Power Platform ALM approach](choosing-an-approach.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform builds, packages and release artefacts](build-and-artifacts.md)
 - [Custom pipeline reference map](custom-pipeline-reference.md)

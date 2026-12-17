@@ -8,9 +8,9 @@ An environment is a container for apps, flows, data and connections, bound to on
 
 Get the topology right and the rest of your ALM design gets simpler. Get it wrong and you'll spend release nights working out which environment is allowed to talk to which, who can edit production and where your backups actually live.
 
-![Power Platform environment topology showing tenant boundary, branch development environments, validation, test, UAT, pre-production, production, and a pipelines host](assets/diagrams/environment-topology.svg)
+![Power Platform delivery path from development through validation, UAT and pre-production to production, with shared platform controls for managed environments, environment groups, backups, regions and tenants alongside](assets/diagrams/environment-topology.svg)
 
-*Figure 1. A typical topology separates development, validation, testing, approval and production, with a pipelines host outside the release path.*
+*Figure 1. A typical path promotes one build from development through validation, UAT and pre-production to production, with shared platform controls alongside.*
 
 ## Environment roles and topology
 
@@ -53,7 +53,9 @@ Power Platform Pipelines requires every target to be managed. Enforcement began 
 
 ### Shared and isolated development environments
 
-A shared development environment per branch or team has the lowest overhead, but concurrent edits can overwrite each other and exports include all current changes. An environment per branch or per developer or feature isolates work and can be short-lived and recreated from source, at the cost of more environments, provisioning and cleanup. Microsoft's [team development guidance](https://learn.microsoft.com/en-us/power-platform/alm/team-development-alm) recommends developer isolation with the active solution unmanaged and dependencies managed. Many teams start shared and move to isolated environments as concurrency grows; I'd move sooner if two makers are regularly overwriting each other.
+Treat each development environment as belonging to one branch at a time. A shared development environment per branch or team has the lowest overhead, but concurrent edits can overwrite each other and exports include all current changes. An environment per branch or feature isolates work and can be short-lived and recreated from source, at the cost of more environments, provisioning, target configuration and cleanup. Microsoft's [team development guidance](https://learn.microsoft.com/en-us/power-platform/alm/team-development-alm) recommends developer isolation with the active solution unmanaged and dependencies managed. Many teams start shared and move to isolated environments as concurrency grows; I'd move sooner if two makers are regularly overwriting each other.
+
+If an environment must be shared between streams, reserve it explicitly for one branch at a time and serialise exports, imports and validation runs. Parallel streams need separate environments, not a queue for the same one. [Branching strategies and environments](branching-strategies.md) compares the common branch models, pairs them with development environments and explains how changes merge.
 
 ### Environment lifecycle, recreation and recovery
 
@@ -114,6 +116,7 @@ Deployment uses existing environments listed with their credentials and target s
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)

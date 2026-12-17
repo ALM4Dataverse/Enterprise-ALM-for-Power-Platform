@@ -29,8 +29,9 @@ ALM4Dataverse is included as one approach among several rather than the assumed 
 
 All diagrams are generated as SVG into `docs/assets/diagrams/` and follow the same
 field-notebook language: warm paper, navy ink, red margin rule, binder holes, highlighter
-accents and line icons. Process flows live as D2 sources, sequence diagrams are built by
-`generate_sequences.py`, and the lifecycle overview is built by `generate_svg.py`.
+accents and line icons. Flow diagrams live as D2 sources, sequence diagrams are built by
+`generate_sequences.py`, the lifecycle overview is built by `generate_svg.py`, and the
+Git branch strategy diagrams are built by `generate_branch_diagrams.py`.
 
 See [tools/alm-guide-diagrams/README.md](tools/alm-guide-diagrams/README.md) for the
 regeneration workflow.

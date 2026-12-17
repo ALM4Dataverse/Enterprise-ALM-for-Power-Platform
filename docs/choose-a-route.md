@@ -23,7 +23,9 @@ Start with the ideas and vocabulary before diving into pipeline mechanics:
    links to the common anti-patterns each on their own page.
 5. [Environments, solutions and branching](environments-and-solutions.md) covers the
    environment topology and solution boundaries you'll need for everything else.
-6. Keep the [glossary](glossary.md) open when a term is ambiguous.
+6. [Branching strategies and environments](branching-strategies.md) pairs branches with
+   development environments and explains how changes merge.
+7. Keep the [glossary](glossary.md) open when a term is ambiguous.
 
 ## Choosing an approach
 
