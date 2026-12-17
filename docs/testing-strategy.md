@@ -4,7 +4,7 @@ description: "Build a Power Platform test portfolio, manage test data and shared
 
 # A Power Platform testing strategy for ALM
 
-A test portfolio only earns its keep when it fits how your app is built and what a failed gate lets through. Power Platform apps mix configuration, Power Fx, JavaScript, plug-ins, flows, integrations, data and permissions, so no single tool covers everything. This page covers the test layers, test data, where checks run and what ALM can and cannot prove. For validation, testing, deployment success and implementation tabs, see [Power Platform ALM testing and validation](testing-validation.md).
+A test portfolio only earns its keep when it fits how your app is built and what a failed gate lets through. Power Platform apps mix configuration, Power Fx, JavaScript, plug-ins, flows, integrations, data and permissions, so no single tool covers everything. This page covers the test layers, test data, where checks run and what ALM can and cannot prove, with implementation tabs for the three enterprise routes. For the distinction between validation, testing and deployment success, see [Power Platform ALM testing and validation](testing-validation.md).
 
 ## A test portfolio for Power Platform
 
@@ -32,7 +32,7 @@ A few platform-specific realities shape the portfolio:
 
 Tests are only as trustworthy as their data and environment. Test data should be deterministic enough to assert on, isolated enough that parallel runs don't collide, and approved for its environment. Script-generated synthetic data is easiest to control and reset. Production copies need privacy and residency review, masking where necessary and a controlled process; never put production personal data in source control or lower environments without justification.
 
-For isolation, use unique keys or prefixes per run, create fixtures through APIs or scripts, and clean up or recreate environments on a schedule. Seeding can use Configuration Migration Tool schemas, the PowerShell module, `pac data`, Dataverse Web API scripts or hooks. When hooks are shared with production deployments, make them target-aware so sample data is skipped in production, as shown in [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target). Keep test data out of production release artefacts unless it's genuinely production configuration.
+For isolation, use unique keys or prefixes per run, create fixtures through APIs or scripts, and clean up or recreate environments on a schedule. Seeding can use Configuration Migration Tool schemas, PowerShell modules such as `Rnwood.Dataverse.Data.PowerShell`, `pac data`, Dataverse Web API scripts or hooks. When hooks are shared with production deployments, make them target-aware so sample data is skipped in production, as shown in [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target). Keep test data out of production release artefacts unless it's genuinely production configuration.
 
 Shared validation and test environments create hazards. A validation environment shared by several branches can receive concurrent imports, hooks and data changes that interfere with each other. It isn't reset automatically after validation, upgrades aren't reversed by a later baseline deployment, and its state drifts from production in ways that change what validation proves. Options include serialising runs, separate targets per active branch, deliberate refresh from a known baseline, and limited hook side effects. Managed Environments add governance such as checker enforcement, but don't make a shared environment an isolated test fixture.
 
@@ -97,13 +97,13 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a preview comparison workflow.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
     **PAC Solution Checker in BUILD.** When `solutionCheck.enabled` is true globally or per solution, BUILD runs `pac solution check` against packed solution zips before deployment validation. Findings at or above `solutionCheck.failThreshold` (default `Critical`) fail the build and stop validation deployment. Configuration covers geography, rule sets, exclusions, rule overrides and concurrency; reports include a summary Markdown file, aggregate JSON, per-solution output and a report artefact where supported. Guided setup enables Solution Checker automatically with BUILD validation unless you review the checker step. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/#pac-solution-checker), [Solution Check configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solution-check-pac-solution-check) and [Solutions and Solution Checker](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
 
     **Deployment validation in BUILD.** A branch can name a validation environment. BUILD authenticates, checks `WhoAmI`, packages the artefact, and runs the normal deployment script from the artefact there, importing or upgrading solutions and running hooks; any import, upgrade or hook failure fails the build. An optional baseline release can deploy first so validation starts from the target's installed-solution baseline, but doesn't reset or downgrade the environment. One shared validation environment can serve several branches, so serialisation or separate targets matter. Successful validation proves deployment completed, not that end-user behaviour is correct. See [BUILD validation](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation), [Dataverse validation environment](https://alm4dataverse.github.io/stable/usage/building-releases/#dataverse-validation-environment) and [Optional baseline release](https://alm4dataverse.github.io/stable/usage/building-releases/#optional-baseline-release).
 
-    **Provider-side merge gates.** BUILD workflows trigger on pushes and branch builds; ALM4Dataverse doesn't create branch protection. Make validation a merge gate with an Azure DevOps build validation branch policy or a GitHub ruleset or required check on the BUILD status. On GitHub, BUILD triggers on pushes rather than `pull_request`, so merge-result validation needs a separate pull-request workflow. See [Use BUILD as a merge gate](https://alm4dataverse.github.io/latest/usage/building-releases/#use-build-as-a-merge-gate).
+    **Provider-side merge gates.** BUILD workflows trigger on pushes and branch builds; ALM4Dataverse doesn't create branch protection. Make validation a merge gate with an Azure DevOps build validation branch policy or a GitHub ruleset or required check on the BUILD status. On GitHub, BUILD triggers on pushes rather than `pull_request`, so merge-result validation needs a separate pull-request workflow. See [Use BUILD as a merge gate](https://alm4dataverse.github.io/stable/usage/building-releases/#use-build-as-a-merge-gate).
 
     **Read-only comparison with Environment Analysis.** PREVIEW: COMPARE compares an environment with its last deployed and proposed builds, reporting drift and potential impact for solutions, data, settings, security, infrastructure and other items. Confirmed drift fails a scheduled or manual run; impact alone doesn't. The report doesn't simulate deployment and marks some areas not assessed or partially assessed. Scheduled analysis is off by default. See [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and [Environment analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
 
@@ -111,15 +111,19 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 === "Custom Azure DevOps pipeline"
 
-    Layer tests in the pipeline: pull-request validation for syntax, schema and unit tests; a build step with `PowerPlatformChecker@2`; deployment validation of the managed package into a disposable environment; and a post-deployment smoke suite. Use Azure Pipelines test tasks or scripts for Pester, Playwright, API and data checks, and publish TRX/JUnit or HTML results as artefacts. Require the validation job or check through branch policies.
+    Start with the [custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Keep test identities and data separate from production, and make the validation environment disposable or serialised. Don't treat a green Build validation run as functional proof; run real-user smoke tests with representative roles against the target after deployment. Use environment approvals for when the release may proceed, not as a substitute for evidence.
+    Layer tests in the pipeline: pull-request validation for syntax, schema and unit tests; a build step that runs `PowerPlatformChecker@2`; deployment validation of the managed package into a disposable environment; and a post-deployment smoke suite. Use Azure Pipelines test tasks or scripts for Pester, Playwright, API and data checks, and publish TRX, JUnit or HTML results as artefacts.
+
+    Keep test identities and data separate from production, and make the validation environment disposable or serialised. Don't treat a green BUILD validation run as functional proof; run real-user smoke tests with representative roles against the target after deployment. Treat approvals as deciding when the release may proceed, not as a substitute for evidence.
 
 === "Custom GitHub Actions workflow"
 
-    Layer tests in workflows: pull-request jobs for syntax, unit tests and `check-solution@v1`; a build job that packs and stores the managed artefact; a validation workflow that imports it into a disposable environment with `import-solution@v1`; and a post-deployment smoke job against the target. Use Playwright, Pester or API tests as normal steps and upload reports/logs as workflow artefacts.
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Require the validation workflow through ruleset status checks. Keep validation secrets in a dedicated `validation` environment and permissions minimal. On the deployment side, test with representative user roles after import, inspect run histories and data, and record the tested commit and environment. Don't rely on a required job passing as proof that end users can complete the task.
+    Layer tests in workflows: pull-request jobs for syntax, unit tests and `check-solution@v1`; a build job that packs and stores the managed artefact; a validation workflow that imports it into a disposable environment with `import-solution@v1`; and a post-deployment smoke job against the target. Use Playwright, Pester or API tests as normal steps and upload reports and logs as workflow artefacts.
+
+    On the deployment side, test with representative user roles after import, inspect run histories and data, and record the tested commit and environment. Don't rely on a required job passing as proof that end users can complete the task.
 
 ## References and implementation resources
 
@@ -127,13 +131,15 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 - [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) and [Power Platform Playwright samples overview](https://learn.microsoft.com/en-us/power-platform/developer/playwright-samples/overview).
 - [Recommendations for performance testing](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/performance-test).
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments), [Reset an environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment), and [Microsoft Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data).
-- [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines), [Azure Pipelines branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies), [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), and [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools).
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines), [Azure Pipelines branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies), [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools), and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions).
 
 ## Related reading
 
 - [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
+- [Power Platform source control and repository structure](source-control.md)
+- [Power Platform ALM approaches](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)

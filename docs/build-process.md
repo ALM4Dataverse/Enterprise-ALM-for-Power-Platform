@@ -1,12 +1,12 @@
 ---
-description: "How Power Platform builds resolve inputs, choose triggers and identities, validate solutions, and pin dependencies for predictable, repeatable releases."
+description: "How Power Platform builds resolve inputs, validate solutions and pin dependencies, with concrete ALM4Dataverse, Azure DevOps and GitHub steps."
 ---
 
 # Building and validating a Power Platform release
 
 A build isn't just a YAML job that zips up a solution. It's the point where reviewed source, configuration, data, assets and tooling become one versioned artefact, and the point where you get to prove that the package can be produced consistently and installed cleanly before anything reaches a real environment.
 
-This page covers what goes into a build, what triggers it, which identity runs it, the sequence of steps you'll see in any Power Platform build, how static and deployment validation fit, and how to pin dependencies for repeatable builds. For what ends up inside the artefact and how to store and promote it, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md). For the hub overview and implementation tabs, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md).
+This page covers what goes into a build, what triggers it, which identity runs it, the sequence of steps you'll see in any Power Platform build, how static and deployment validation fit, and how to pin dependencies for repeatable builds. For what ends up inside the artefact and how to store and promote it, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md). For the hub overview, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md); the implementation tabs below give concrete tasks, actions and YAML for all three enterprise routes.
 
 ## Build inputs, triggers, and identities
 
@@ -15,31 +15,31 @@ A build only works as well as the inputs it resolves. These are the four that ma
 | Input | Source | Purpose |
 | --- | --- | --- |
 | Source commit | Selected branch, tag, or commit SHA | Fixes reviewed source, projects, assets, and hooks |
-| Application configuration | `alm-config.psd1` over shared defaults | Declares solutions, mappings, assets, hooks, checks, and pinned tools |
-| Solution source and mapped projects | `solutions/<name>/` and `buildCommand` projects | Packed into managed and unmanaged archives |
+| Application configuration | Application manifest or `alm-config.psd1` over shared defaults | Declares solutions, mappings, assets, hooks, checks and pinned tools |
+| Solution source and mapped projects | `solutions/<name>/` and mapped build projects (such as `buildCommand` projects in ALM4Dataverse) | Packed into managed and unmanaged archives |
 | Data, assets, and tool pinning | Configured paths, hook output, shared ref, modules, NuGet, PAC CLI, Node.js, CLIs | Copied or resolved into the artefact and lock |
 
-Builds run on branch pushes, manual runs, or an export dispatch on GitHub Actions. A failed build only blocks merges if you've configured a build validation branch policy on Azure DevOps or a required status check on GitHub. Watch out for the generated GitHub workflow: it triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or a merge queue. See [BUILD as a merge gate](https://alm4dataverse.github.io/latest/usage/building-releases/#use-build-as-a-merge-gate).
+Builds run on branch pushes, manual runs, or an export dispatch on GitHub Actions. A failed build only blocks merges if you've configured a build validation branch policy on Azure DevOps or a required status check on GitHub. Watch out for the generated GitHub workflow: it triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or a merge queue. See [BUILD as a merge gate](https://alm4dataverse.github.io/stable/usage/building-releases/#use-build-as-a-merge-gate).
 
-The **build identity** is the CI platform identity running the build, not the developer's account. It needs permission to read the repository, publish artefacts or Releases, and create source and content-claim tags. Solution Checker and deployment validation each need an identity for their service or environment; a package-only build needs no Dataverse target. Keep the build identity separate from setup and deployment identities, grant job-specific permissions, and protect branches, hooks and shared refs that execute under it. [Security, governance, and operations](security-governance.md) covers supply-chain controls.
+The **build identity** is the CI platform identity running the build, not the developer's account. It needs permission to read the repository, publish artefacts or Releases, and create the tags used for build identity and version claims. Solution Checker and deployment validation each need an identity for their service or environment; a package-only build needs no Dataverse target. Keep the build identity separate from setup and deployment identities, grant job-specific permissions, and protect branches, hooks and shared refs that execute under it. [Security, governance, and operations](security-governance.md) covers supply-chain controls.
 
 ## The build sequence step by step
 
-These stages are typical of any Power Platform build. ALM4Dataverse implements them directly; custom pipelines using PAC CLI and provider tasks follow the same sequence.
+These stages are typical of any Power Platform build. ALM4Dataverse implements them directly; custom Azure DevOps pipelines and custom GitHub Actions workflows follow the same sequence with their own tasks and actions.
 
 ![Build job sequence from trigger through solution packing, optional checks or validation, artefact publishing, selection of the exact build and deployment to Dataverse](assets/diagrams/build-sequence.svg)
 
 *Figure 1. Build sequence from a reviewed commit to the artefact store and an unchanged deployment to a target environment.*
 
-1. **Resolve source and configuration.** Check out the commit, merge `alm-config.psd1` over defaults, and fail early on invalid version lines, missing assets, or unknown solutions.
+1. **Resolve source and configuration.** Check out the commit, load the application manifest or configuration (in ALM4Dataverse, `alm-config.psd1` merged over shared defaults), and fail early on invalid version lines, missing assets or unknown solutions.
 2. **Prepare pinned tooling.** Install PAC CLI, modules, NuGet packages, Node.js for code apps or sites, and configured CLIs.
-3. **Run mapped commands.** Execute `buildCommand` entries to compile, bundle, sign, or generate content before packing.
+3. **Run mapped commands.** Run mapped build commands, such as ALM4Dataverse `buildCommand` entries, to compile, bundle, sign or generate content before packing.
 4. **Pack both package types.** Produce managed and unmanaged zips in dependency order using derived mappings.
-5. **Run optional checks.** When enabled, `pac solution check` fails BUILD on findings at or above the threshold.
-6. **Claim and validate.** Create content-claim tags after checks pass, then optionally deploy a baseline and candidate to the validation environment using normal deployment and hooks.
-7. **Assemble, publish, and record.** Copy the publishable tree, refuse symbolic links, Terraform state, or `.terraform` directories, publish artefacts and reports, create the source tag, and on GitHub attach the archive to a prerelease Release. Failed-build diagnostics never become release packages.
+5. **Run optional checks.** When enabled, static analysis fails the build on findings at or above your configured threshold.
+6. **Claim and validate.** Record version or content claims after checks pass, then optionally deploy a baseline and candidate to the validation environment using normal deployment and hooks.
+7. **Assemble, publish and record.** Copy the publishable tree, exclude symbolic links, Terraform state and `.terraform` directories, publish artefacts and reports, create the source tag, and attach a durable copy to a GitHub Release where your process needs one. Failed-build diagnostics never become release packages.
 
-`preBuild` and `postBuild` hooks extend assembly; deployment hooks also run during validation, so they must tolerate validation targets. See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+Build hooks extend assembly, and deployment hooks also run during validation, so they must tolerate validation targets. In ALM4Dataverse these are `preBuild`, `postBuild` and the deployment hooks; see [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Validation during build
 
@@ -49,9 +49,9 @@ These stages are typical of any Power Platform build. ALM4Dataverse implements t
 
 *Figure 2. Version claims, static checks, and deployment validation decide whether a build becomes a publishable artefact.*
 
-**PAC Solution Checker** statically analyses packed solutions, reporting findings by severity without importing them or assessing runtime behaviour. Configure it globally with `solutionCheck` and override per solution; the fail threshold defaults to `Critical`, with rule set, geography, exclusions, overrides and parallel limit configurable. Authentication uses the runner's non-interactive Azure identity: client secret, GitHub OIDC, Azure DevOps federation, or managed identity through DefaultAzureCredential. Reports include `summary.md`, `solution-check-summary.json`, per-solution logs and a `solution-check-report` artefact. See [Solution Check configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solution-check-pac-solution-check).
+**PAC Solution Checker** statically analyses packed solutions, reporting findings by severity without importing them or assessing runtime behaviour. Authenticate it with a non-interactive pipeline identity or service connection that can reach the checker service, configure rule sets and exclusions, and set a fail threshold that matches your risk appetite. In ALM4Dataverse, `solutionCheck` sets the defaults and per-solution overrides; the fail threshold defaults to `Critical`, and reports include `summary.md`, `solution-check-summary.json`, per-solution logs and a `solution-check-report` artefact. See [Solution Check configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solution-check-pac-solution-check).
 
-**Deployment validation** asks whether the package installs or upgrades in a real environment. The validation environment is updated in place and mutated by solutions, hooks and data migrations; concurrent builds sharing it interfere. An optional **baseline** deploys a prior successful build first, selected by a pointer such as `@TEST` or a fixed build identifier. If baseline resolution, download or deployment fails, BUILD stops before the candidate; a baseline doesn't restore a snapshot or guarantee a downgrade. Use a target that's safe to rebuild, serialise builds sharing it, and see the [BUILD validation guide](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
+**Deployment validation** asks whether the package installs or upgrades in a real environment. The validation environment is updated in place and mutated by solutions, hooks and data migrations; concurrent builds sharing it interfere. An optional **baseline** deploys a prior successful build first, selected by a recorded build identity or a pointer such as `@TEST` in ALM4Dataverse. If baseline resolution, download or deployment fails, stop before the candidate; a baseline doesn't restore a snapshot or guarantee a downgrade. Use a target that's safe to rebuild, serialise builds sharing it, and see the [deployment validation guidance](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
 
 > [!WARNING]
 > **A validation environment is mutated by design.** Imports, hooks and baseline deployments
@@ -60,7 +60,7 @@ These stages are typical of any Power Platform build. ALM4Dataverse implements t
 
 ## Reproducible builds and dependency pinning
 
-Reproducibility has two layers. **Release identity** means deployment uses a published artefact and never rebuilds it; that part is mandatory. **Build repeatability** means a future rebuild resolves predictable inputs, and that's a spectrum because hosted images, cloud services and package feeds aren't fully under your control. For what counts as a dependency and what pinned versus floating versions mean for repeatability and security, see [Dependencies and pinning](dependencies-and-pinning.md). The table below maps those controls to ALM4Dataverse configuration.
+Reproducibility has two layers. **Release identity** means deployment uses a published artefact and never rebuilds it; that part is mandatory. **Build repeatability** means a future rebuild resolves predictable inputs, and that's a spectrum because hosted images, cloud services and package feeds aren't fully under your control. For what counts as a dependency and what pinned versus floating versions mean for repeatability and security, see [Dependencies and pinning](dependencies-and-pinning.md). The table below maps those controls to ALM4Dataverse configuration as a worked example.
 
 | Dependency | Typical configuration | What the build records | Main limit |
 | --- | --- | --- | --- |
@@ -79,17 +79,21 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse's generated BUILD caller turns a branch commit into a numbered package that later deployment stages select by exact identity. It reads solutions in dependency order from `alm-config.psd1`, runs mapped `buildCommand` entries, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    A **build version** identifies build, branch and run. ALM4Dataverse derives it from a `MAJOR.MINOR` line, the CI run number as `PATCH`, and a normalised branch name as the prerelease identifier: `main` at base `2.1` yields `2.1.42-main`, while `feat/abc` at base `1.0` yields `1.0.43-feat-abc`. The branch suffix remains after promotion; there's no stable promotion workflow. `build-version.json` records version, branch, commit, provider and run ID, and an annotated source tag such as `v2.1.42-main` points to the commit. See [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/#build-source-identity-and-github-releases).
+    The generated BUILD caller reads solutions in dependency order from `alm-config.psd1`, runs mapped `buildCommand` entries, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
 
-    The **solution version collision guard** fingerprints each package in an annotated `alm4dv/solution-content/<solution>/<version>` tag. Identical rebuilds pass, while different content under a claimed version fails BUILD. Claims are append-only and may remain after a later failure, intentionally leaving a version gap; the guard is enabled by default and requires the build identity to fetch `origin` and create tags. See the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard).
+    Build versions combine a `MAJOR.MINOR` line, the CI run number as `PATCH` and a normalised branch suffix: `main` at base `2.1` yields `2.1.42-main`, while `feat/abc` at base `1.0` yields `1.0.43-feat-abc`. The branch suffix remains after promotion; there's no stable promotion workflow. `build-version.json` records version, branch, commit, provider and run ID, and an annotated source tag such as `v2.1.42-main` points to the commit. See [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/#build-source-identity-and-github-releases).
 
-    Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them when a failed build must block merges. On GitHub the generated workflow triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or merge queue. For outputs, Azure DevOps publishes the `artifacts` pipeline artefact and a source tag; GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+    The solution version collision guard fingerprints each package in an annotated `alm4dv/solution-content/<solution>/<version>` tag. Identical rebuilds pass, while different content under a claimed version fails BUILD. Claims are append-only and may remain after a later failure, intentionally leaving a version gap; the guard is enabled by default and requires the build identity to fetch `origin` and create tags. See the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard).
+
+    Solution Checker runs with the runner's non-interactive Azure identity (client secret, GitHub OIDC, Azure DevOps federation or managed identity through DefaultAzureCredential). Configure `solutionCheck` globally or per solution with thresholds and overrides; deployment validation can deploy a baseline and candidate to a configured environment. The generated GitHub workflow triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or merge queue; configure branch policies or rulesets when a failed build must block merges. On Azure DevOps, BUILD publishes the `artifacts` pipeline artefact and a source tag; on GitHub, it publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 === "Custom Azure DevOps pipeline"
 
-    Use the Power Platform Build Tools in a build pipeline, with a development service connection for export and no target service connection for a package-only build. A minimal sequence is:
+    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
+    The example below shows an end-to-end export and pack path; in a release pipeline, keep export in a separate sync job and pack the reviewed source commit on every build. Unpack unmanaged source as `Unmanaged` even when you pack a managed package.
 
     ```yaml
     steps:
@@ -108,7 +112,7 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
         inputs:
           SolutionInputFile: $(Build.ArtifactStagingDirectory)/ContosoCore.zip
           SolutionTargetFolder: solutions/ContosoCore
-          SolutionType: Managed
+          SolutionType: Unmanaged
       - task: PowerPlatformPackSolution@2
         inputs:
           SolutionSourceFolder: solutions/ContosoCore
@@ -123,11 +127,13 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
         artifact: release-$(Build.BuildId)
     ```
 
-    Set the service connection and branch conditions as variables, pin task versions and add a deployment job or separate pipeline for optional BUILD validation against a disposable target environment.
+    Configure the checker's `ErrorLevel`/`ErrorThreshold` or `FailOnPowerAppsCheckerAnalysisError` inputs when it must block a build, and add a deployment job or separate pipeline for optional validation against a disposable target environment. Deployment jobs should never export or pack.
 
 === "Custom GitHub Actions workflow"
 
-    Use a clean hosted runner, explicit Node and tool setup, and Microsoft's Power Platform Actions. They authenticate with an application user's `app-id`, `client-secret` and `tenant-id`; use an environment or repository secret scoped to the workflow. The equivalent workflow is:
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
+
+    The workflow below packs from committed source, runs `check-solution@v1` and uploads the archive; supply the development URL and application credentials from environment variables and secrets as described in the baseline.
 
     ```yaml
     jobs:
@@ -158,7 +164,7 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
               path: out/
     ```
 
-    Add `export-solution@v1` and `unpack-solution@v1` steps before packing when the workflow exports from development as well. For workload identity federation instead of a client secret, use `pac` CLI steps with GitHub OIDC (`id-token: write`) and a federated Entra credential; `powerplatform-actions` currently expects application credentials.
+    Add `export-solution@v1` and `unpack-solution@v1` steps in a separate sync workflow when you export from development. `check-solution@v1` uploads checker logs to the workflow run; it doesn't expose ALM4Dataverse-style severity thresholds, so inspect the report, add a step that fails on the findings you care about, or rely on Solution Checker enforcement in managed environments when you need a blocking gate.
 
 ## References and implementation resources
 

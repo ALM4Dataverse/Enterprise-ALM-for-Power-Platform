@@ -1,5 +1,5 @@
 ---
-description: "Definitions of Power Platform and Dataverse ALM terms: environments, solutions, builds, artefacts, settings, identities, data, testing and recovery."
+description: "Definitions of Power Platform and Dataverse ALM terms, including the three enterprise routes, implementation tabs, CMR apps, artefacts and recovery."
 ---
 
 # Power Platform Enterprise ALM Bible glossary
@@ -7,6 +7,8 @@ description: "Definitions of Power Platform and Dataverse ALM terms: environment
 Glossaries can be dull, so I've tried to make this one useful. Entries are grouped by the part of delivery they belong to and run alphabetically within each group. Definitions are short on purpose, with links to the chapters that cover the subject properly.
 
 Several words mean different things depending on who's saying them. **Environment** is the worst offender: a Dataverse environment holds apps and data, a GitHub environment holds rules and secrets, and an Azure DevOps environment is a deployment target and approval hook. **Build validation** is similarly overloaded, and so is **artefact**. Where a term is ambiguous, the entry says which sense I mean. Outside literal filenames such as `artifacts.zip`, I use **artefact** for general build output; where a filename, command or product label uses "artifact", I've kept its spelling.
+
+Every chapter uses the same **Implementation by approach** tab structure for the three enterprise routes: ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow. Provider-specific terms and acronyms used in those tabs are defined here alongside the general ALM vocabulary.
 
 ## Delivery lifecycle and operations
 
@@ -19,12 +21,14 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Copilot Studio agent**: an agent authored in Microsoft Copilot Studio, packaged as a solution component and promoted through environments with connection references and environment variables; channels, sharing, authentication and telemetry remain partly environment-specific. Local definition authoring and deployment through the preview `msagent` CLI is distinct from CMR app deployment. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
 - **Deployment success and technical success**: deployment success is the pipeline record that automation finished; technical success is what automation observed. Neither proves the app works or is approval.
 - **Drift**: a difference between what source or the last deployed build expects and what's in an environment, from manual edits, connections or data. See [security and governance](security-governance.md).
+- **Enterprise route**: one of the three implementation approaches this book covers in depth: ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow. Power Platform Pipelines and manual delivery remain context and comparison, not implementation tabs. See [Power Platform ALM approaches](approaches.md).
 - **Evidence**: records of what was built, approved, deployed where and verified: build identities, approvals, logs, test results and reports. Keep secrets and personal data out.
 - **Feature flag**: a runtime switch that enables or disables behaviour for an environment, audience or rollout ring without rebuilding the artefact; requires ownership, testing of both paths, audit and retirement. Not a substitute for deployment approval or schema rollback.
 - **Gate**: a condition that must pass before a stage runs, such as a passing build, approval or exclusive lock. A useful gate blocks a specific failure and leaves evidence.
 - **Harness (Copilot Studio)**: the runtime layer between the AI model and an agent's configuration that decides what context, tools and steps to use. Current harnesses include Microsoft Copilot, Customer Conversation and standard; the harness affects capabilities, billing and upgrade behaviour. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Hotfix**: a faster controlled path for an urgent fix: branch from released source, build once, run minimum checks, get expedited approval, promote and merge back. Not a bypass.
 - **Idempotency**: repeating an operation without duplicating records or corrupting data; essential once retries and replays happen.
+- **Implementation tabs (Implementation by approach)**: the single `## Implementation by approach` tab group near the end of every chapter, with tabs for the three enterprise routes: ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow. Read the general technique and neutral comparison first, then choose your route's tab for concrete steps.
 - **Microsoft Copilot harness**: Copilot Studio's reasoning-heavy harness, formerly named the GitHub Copilot harness until the October 2026 rename; supports skills, memory, workflows, MCP servers and connected agents, uses usage-based Copilot Credits and is distinct from the GitHub Copilot coding assistant. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Promotion**: moving one identified build through an ordered sequence of environments without rebuilding it.
 - **Release cadence**: the planned rhythm for putting changes into production; choose it from change volume, risk, testing capacity, support cover and platform timing, and make it predictable.
@@ -172,14 +176,19 @@ Several words mean different things depending on who's saying them. **Environmen
 - **DLP**: data loss prevention.
 - **ETL**: extract, transform and load.
 - **GUID**: globally unique identifier; primary keys can differ between environments for the same logical record.
+- **OIDC**: OpenID Connect, the token standard behind workload identity federation; GitHub jobs request a token with `id-token: write`, while Azure DevOps uses a federated service connection.
 - **PAC CLI**: Power Platform CLI, invoked as `pac`.
 - **PCF**: Power Apps Component Framework, used for custom controls.
 - **PR**: pull request.
+- **RBAC**: role-based access control; Azure RBAC and Power Platform API RBAC roles scope what a service principal can do.
+- **RPA**: robotic process automation, as in Power Automate desktop flows.
+- **SDK**: software development kit, as in the CMR SDK.
 - **SemVer**: semantic versioning, the `MAJOR.MINOR.PATCH` scheme behind build versions such as `2.1.42-main`.
 - **SPA**: single-page application, as in Power Pages code sites.
+- **SPN**: service principal, the Entra application identity a pipeline service connection authenticates as; appears in task inputs such as `PowerPlatformSPN`.
 - **UAT**: user acceptance testing.
 - **UPN**: user principal name, a sign-in name such as `svc-dataverse@contoso.com`.
-- **WIF**: workload identity federation.
+- **WIF**: workload identity federation, also called OpenID Connect (OIDC) federation.
 - **XML**: the markup language of the classic solution layout and FetchXML.
 - **YAML**: the configuration and solution source format used by pipeline definitions and Dataverse Git integration.
 
@@ -188,7 +197,7 @@ Several words mean different things depending on who's saying them. **Environmen
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse is an MIT-licensed open-source implementation of repository-based delivery on Azure DevOps or GitHub Actions. It's one approach among several, not a prerequisite for these practices. If you use it, these are the words its configuration and generated files use. It doesn't create environments, approve changes for you, test your application or guarantee recovery.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse is an MIT-licensed open-source implementation of repository-based delivery on Azure DevOps or GitHub Actions. It's one approach among several, not a prerequisite for these practices. If you use it, these are the words its configuration and generated files use. It doesn't create environments, approve changes for you, test your application or guarantee recovery.
 
     - **`alm-config.psd1` and APPLY-CONFIG**: the application repository's non-secret configuration, merged over defaults, declaring solutions, branches, assets, hooks, data, checks and pinned tools. Setup and APPLY-CONFIG generate provider callers; edit configuration and regenerate rather than hand-editing.
     - **BUILD**: packs a source commit into a numbered immutable artefact: managed and unmanaged solution zips, assets and data, a deployment scripts snapshot, a dependency lock and `build-version.json`. It optionally runs Solution Checker and deployment validation; DEPLOY never runs it.
@@ -201,11 +210,15 @@ Several words mean different things depending on who's saying them. **Environmen
 
 === "Custom Azure DevOps pipeline"
 
+    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
     In Azure DevOps terms, an **environment** is a deployment target with checks and approvals, a **service connection** holds the target's authentication, a **variable group** holds non-sensitive configuration and Key Vault-linked secrets, and a **library** holds shared variables and secrets. **Pipeline artefacts** connect build and deployment runs. A **Power Platform service connection** binds a pipeline job to an environment with an Entra application.
 
     Use the glossary term as a search prompt in Azure DevOps: **service connection** for deployment identities, **variable group** for environment values, **environment** for approval and lock controls, **pipeline artefact** for build-once promotion, and **branch policy** for source review. The same words appear in the custom Azure DevOps pipeline tabs on each page.
 
 === "Custom GitHub Actions workflow"
+
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
     In GitHub Actions terms, an **environment** is a deployment target with protection rules, reviewers and scoped secrets/variables; a **workflow** is the YAML pipeline; a **job** runs on a **runner**; an **action** is a reusable step; and a **ruleset** or protected branch controls review and merge. **Workflow artefacts** and **GitHub Releases** retain built packages, while **OIDC** supplies short-lived identity tokens when federation is configured.
 

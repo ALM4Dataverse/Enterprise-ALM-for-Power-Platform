@@ -88,9 +88,8 @@ For each item, pick a clear owner, one source of truth, a deployment order and a
 verification step. Keep the left side of the inventory small: a solution for everything it
 can genuinely carry, a simple declarative data process for small reference sets, and
 proper infrastructure or integration tooling for the rest. Not every gap needs a hook or
-a bespoke pipeline;
-
-Microsoft's own guidance on [ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm)
+a bespoke pipeline. Microsoft's own guidance on
+[ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm)
 and the [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools)
 covers the platform pieces for configuration data, while the [Power Pages ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm)
 and [PnP PowerShell](https://pnp.github.io/powershell/) cover site content. The key is to
@@ -101,41 +100,25 @@ include them in the release plan rather than bolt them on after a failed deploym
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse takes the composite-release view seriously. `alm-config.psd1` can declare
-    not just `solutions` but also `data`, `assets`, `hooks`, component `mappings`, `modules`,
-    `classicPowerPagesSites`, `sharepointpnp`, `managedIdentities` and `securityAssignments`.
-    BUILD packages those pieces into one numbered artefact, and DEPLOY applies them in a
-    defined sequence around solution import. Environment Analysis (preview) can compare
-    configured data, modules, portals, SharePoint and more, and explicitly reports areas it
-    can't assess.
-
-    That doesn't mean every project needs every setting. It means the pipeline has a place
-    for each piece once you've established that the system needs it. ALM4Dataverse won't
-    invent your inventory, create Azure resources or connections, choose owners or write your
-    smoke tests. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-    page sets out the boundary, and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
-    lists the options.
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. Extend `alm-config.psd1` beyond `solutions` with `data`, `assets`, `hooks`, `modules`, `classicPowerPagesSites`, `sharepointpnp` and `securityAssignments`, and configure component `mappings` and `managedIdentities` on solution entries where needed. BUILD packages those pieces into one numbered artefact and DEPLOY applies them in a defined sequence around solution import. Environment Analysis (preview) reports drift and deployment impact across configured data, modules, portals and SharePoint template files and marks what it can't assess, but ALM4Dataverse won't invent your inventory, create Azure resources or connections, choose owners or write smoke tests; see the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Treat the solution as one item in a composite release. Add pipeline steps for configuration data (`PowerPlatformExportData@2`/`PowerPlatformImportData@2`), custom assets copied into the artefact, infrastructure via Bicep/Terraform, classic Power Pages upload and reviewed hook scripts. Order these after the schema they depend on and verify their results.
-
-    Capture the assets from the reviewed commit into the build artefact and record checksums or counts. Give each artefact type an owner, an idempotent contract and a verification check. Don't bury long manual checklists in a deployment runbook or assume a successful solution import means the app is ready.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Treat the solution as one item in a composite release and add explicit ordered steps for configuration data (`PowerPlatformExportData@2`/`PowerPlatformImportData@2`), custom assets copied into the build artefact, Bicep or Terraform infrastructure, classic Power Pages upload and reviewed hook scripts. Order each step after the schema it depends on, give every artefact type an owner, an idempotent contract and a verification check, and record checksums or row counts. Don't assume a successful solution import means the application is ready.
 
 === "Custom GitHub Actions workflow"
 
-    Treat the solution as one item in a composite workflow: add steps for data (`export-data@v1`/`import-data@v1`), assets and hooks copied into the release artefact, infrastructure, portals and verification. Put the ordered steps in a reusable workflow or job and pass environment values through secrets and variables.
-
-    Upload all artefacts from the reviewed commit, verify counts or checksums and retain evidence. Give each asset type an owner and a retry-safe contract. Don't rely on a manual post-deployment checklist when a workflow step or test can make the dependency and verification explicit.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Treat the solution as one item in a composite workflow and add ordered steps for data (`export-data@v1`/`import-data@v1`), assets and hooks copied into the release artefact, infrastructure, portals and verification. Put the ordered steps in a reusable workflow or job, upload all artefacts from the reviewed commit, verify counts or checksums and retain the evidence. Give each asset type an owner and a retry-safe contract; don't rely on a manual post-deployment checklist when a workflow step or test can make the dependency and verification explicit.
 
 ## References and implementation resources
 
-- [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) - where solutions fit in the wider lifecycle.
-- [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) and [Microsoft Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) - moving rows outside solutions.
-- [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [connection references](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) - target-specific settings and connections.
-- [Power Pages ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm) and [PnP PowerShell](https://pnp.github.io/powershell/) - portal and SharePoint site artefacts.
-- [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) and [Terraform on Azure overview](https://learn.microsoft.com/en-us/azure/developer/terraform/overview) - Azure resources the application depends on.
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - what ALM4Dataverse packages and what the team owns.
+- [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — where solutions fit in the wider lifecycle.
+- [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) and [Microsoft Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) — moving rows outside solutions.
+- [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [connection references](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) — target-specific settings and connections.
+- [Power Pages ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm) and [PnP PowerShell](https://pnp.github.io/powershell/) — portal and SharePoint site artefacts.
+- [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) and [Terraform on Azure overview](https://learn.microsoft.com/en-us/azure/developer/terraform/overview) — Azure resources the application depends on.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions for data, deployment and verification.
+- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) — what ALM4Dataverse packages and what the team owns.
 
 ## Related reading
 

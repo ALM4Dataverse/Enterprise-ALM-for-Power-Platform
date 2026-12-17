@@ -9,7 +9,7 @@ environment variable values, client secrets and process-owner accounts differ by
 Keeping definitions in source and supplying values at deployment time is what makes a
 build reproducible without leaking credentials or development values into production. It's
 also what lets you promote the same artefact through every stage and actually trust the
-result.
+result, whichever implementation route you use.
 
 ## Why environment settings need a separate contract
 
@@ -59,11 +59,12 @@ deployment records. You want a trail you can audit, not a second copy of your se
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse keeps target-specific values in the CI provider's environment configuration
-    rather than in `alm-config.psd1`. Deployment reads the selected environment's variables
-    and secrets, checks required values and the target identity before importing, and records
-    what was applied. In other words, it fails early if something's missing rather than
-    finding out partway through an import.
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    Target-specific values live in the CI provider's environment configuration rather than in
+    `alm-config.psd1`. Deployment reads the selected environment's variables and secrets,
+    checks required values and the target identity before importing, and records what was
+    applied, so it fails before an import rather than partway through one.
 
     Guided setup discovers the selected solutions' connection references and environment
     variables, lets you enter target values, and warns about missing required values without
@@ -80,15 +81,19 @@ deployment records. You want a trail you can audit, not a second copy of your se
 
 === "Custom Azure DevOps pipeline"
 
-    Use Azure DevOps variable groups for non-sensitive target values, Key Vault-linked groups for secrets and one group per environment. Commit only a deployment settings template generated from the solution; render the settings file in the deployment job and pass it to `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true`. Fail the job if a required connection reference or environment variable is missing.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Create and share connections before deployment; the pipeline supplies the target connection ID but doesn't create consent or sharing. For secret environment variables, store the Key Vault secret reference in the target environment, not the raw value in Git or logs. Record which target and settings version were applied without logging secrets.
+    Commit only a deployment settings template generated from the solution with `pac solution create-settings`, render the settings file in the deployment job, and pass it to `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true`. Fail the job if a required connection reference or environment variable is missing.
+
+    For secret environment variables, store the Key Vault secret reference in the target environment, not the raw value in Git or logs. Record which target and settings version were applied without logging secrets.
 
 === "Custom GitHub Actions workflow"
 
-    Use GitHub environment variables and secrets scoped to each target. Render the deployment settings file from a committed template inside the deployment job and pass it to `import-solution@v1` with `use-deployment-settings-file: true`; never commit or upload the rendered file. Prefer one environment per target so secrets can't leak across test and production jobs.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Create, consent and share target connections before deployment, and store only the connection ID in environment configuration. Use Key Vault-backed secret environment variables in Dataverse for secrets, with target-specific secret references and least-privilege vault access. Add a validation step for missing variables and mask secret values in logs.
+    Render the deployment settings file from a template generated with `pac solution create-settings` inside the deployment job and pass it to `import-solution@v1` with `use-deployment-settings-file: true`; never commit or upload the rendered file.
+
+    Use Key Vault-backed secret environment variables in Dataverse for secrets, with target-specific secret references and least-privilege vault access. Add a validation step for missing variables and mask secret values in logs.
 
 ## References and implementation resources
 

@@ -39,21 +39,15 @@ Use workload identity federation where you can, so there's no stored secret. Whe
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse keeps target values out of the application repository. Connections, process owners, environment-variable values and credentials live in GitHub environment variables and explicitly mapped secrets, or Azure DevOps variable groups and per-environment service connections. Composite actions receive only selected secrets, and the docs recommend workload identity federation over client secrets. Deployment validates resolved values before changing the target.
-
-    It doesn't do security governance for you. It doesn't configure Key Vault, Conditional Access or DLP, set expiry policy, or decide who reads each environment's secrets. Its build checks are guard rails, not a secret scanner, so review hook output and configuration data like code. Secret scope, rotation, access reviews and a history cleanup plan remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. Map connection references with `DataverseConnRef_*` variables and pass sensitive values through each stage's `secrets-json` input so composite actions receive only the selected secrets; deployment validates resolved values before changing the target. ALM4Dataverse doesn't configure Key Vault, Conditional Access or DLP, set expiry policy, decide who reads each environment's secrets or act as a secret scanner. Its build checks are guard rails, so review hook output and configuration data like code, and keep secret scope, rotation, access reviews and history cleanup as your responsibility; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Keep only templates and key names in Git. Store non-sensitive target values in environment-scoped variable groups and secrets in Key Vault-linked groups; render `settings.json` inside the deployment job from those variables. Add secret scanning and a pull-request check that rejects populated connection IDs, tokens, passwords or client secrets.
-
-    Use `PowerPlatformImportSolution@2` with the rendered deployment settings file and avoid echoing it. Mask secrets in logs, restrict variable group access to the deployment pipeline, and rotate any secret that has ever been committed.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Keep only the deployment settings template and key names in Git. Add secret scanning and a pull-request check that rejects populated connection IDs, tokens, passwords or client secrets, and avoid echoing the rendered settings file. If a secret has ever been committed, rotate it: deleting the line or rewriting history doesn't make the exposed credential safe.
 
 === "Custom GitHub Actions workflow"
 
-    Keep target values in GitHub environment variables and credentials in environment or organisation secrets, and render deployment settings inside the deployment job. Enable secret scanning and push protection, add a validation step for accidentally committed connection IDs or populated settings files, and never upload rendered settings as workflow artefacts.
-
-    Use `import-solution@v1` with the deployment settings file and avoid printing it. Store only non-sensitive configuration defaults in repository variables. If a secret is exposed, rotate it, review access and remove it from history according to your incident process.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Enable secret scanning and push protection, add a validation step that rejects accidentally committed connection IDs or populated settings files, and never print or upload the rendered settings as a workflow artefact. Keep only non-sensitive configuration defaults in repository variables. If a secret is exposed, rotate it, review access and remove it from history according to your incident process.
 
 ## References and implementation resources
 
@@ -62,6 +56,7 @@ Use workload identity federation where you can, so there's no stored secret. Whe
 - [Azure Pipelines variable groups](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/variable-groups) and [service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) — target configuration and credentials in Azure DevOps.
 - [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) and [variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) — scoped configuration in GitHub.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) — short-lived credentials without stored secrets.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — task and action inputs that consume deployment settings.
 - [About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) and [push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection) — catching committed secrets early.
 - [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps environment variable group](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) — ALM4Dataverse target configuration.
 - [Rotate credentials and review access](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) — rotation guidance.

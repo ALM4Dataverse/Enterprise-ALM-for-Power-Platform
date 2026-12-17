@@ -36,11 +36,11 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
 
 ## Neutrality and factual boundaries
 
-- Focus the book on enterprise delivery with **ALM4Dataverse**, **custom Azure DevOps
+- Focus the book on enterprise ALM with **ALM4Dataverse**, **custom Azure DevOps
   pipelines** and **custom GitHub Actions workflows** as the three implementation routes.
-  Power Platform Pipelines and manual delivery remain part of the neutral context and
-  comparison where relevant, but they are not implementation tabs and do not need the
-  same depth.
+  Power Platform Pipelines and manual delivery are context and comparison only where
+  relevant; they are never implementation tabs or a fourth implementation route and do
+  not need the same depth.
 - Explain the general techniques, tools and trade-offs as the main content. Neutral
   comparisons belong in the body of the page; concrete implementation belongs in the
   three tabs under `## Implementation by approach`. Treat the three approaches with
@@ -94,6 +94,10 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
   `fieldbook-footnote` aside on any page. Keep the ALM4Dataverse tab proportional; if it
   becomes longer than the general explanation, cut it back and link to the relevant
   ALM4Dataverse reference instead.
+- Repeated provider setup belongs in the shared standard implementation setup chapter,
+  `docs/implementation-setup.md`. Chapter tabs link to that baseline and add only the
+  notes, commands and quirks specific to the page's topic instead of repeating the
+  shared setup.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`)
@@ -104,7 +108,7 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
   published versioned site URL (`https://alm4dataverse.github.io/stable/.../`) rather than
   a source-repo path. Verify anchors exist; HTML `id` anchors are valid targets and
   `scripts/check-docs.py` recognises them.
-- Do not add unverified external URLs. Reuse official references already in the guide
+- Do not add unverified external URLs. Reuse official references already in the book
   where possible and check any new link resolves before committing.
 - Every diagram has informative alt text and a numbered caption.
 
@@ -155,7 +159,7 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
   sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
   `generate_sequences.py` for sequence flows.
 - Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
-- All diagrams share the guide's visual identity: warm paper canvas, sharp navy-line
+- All diagrams share the book's visual identity: warm paper canvas, sharp navy-line
   cards, red margin rule and binder holes, yellow highlighter accents, line icons and
   centred titles. Diagram backgrounds do not use the landing page's grid pattern.
 - Regenerate after changing diagram sources or icons:
@@ -189,10 +193,13 @@ python generate_branch_diagrams.py
   raw HTML beyond the anchor span pattern unless the ebook and site renderers both support
   it; ordinary Markdown, tables, lists, callouts, tabbed blocks, code blocks, links and
   generated SVG diagrams are supported.
+- The book publishes only the latest stable tag and `main`: `/stable/` is the default
+  entry point, `/latest/` remains reachable by URL, older tags are not built and the docs
+  version selector is hidden for this project.
 - If you change page counts or the book landing template, update the chapter count
-  shown on the landing page, the docs-site validation assertions and release a new
-  book tag (`vX.Y.Z`) before merging docs-site changes that need the published
-  stable version.
+  shown on the landing page, the ebook cover default count, the docs-site validation
+  assertions and release a new book tag (`vX.Y.Z`) before merging docs-site changes
+  that need the published stable version.
 - The author's voice and British English apply to landing copy, ebook front matter,
   metadata, validation messages that readers see and redirect/404 copy where relevant.
   Address the reader directly and keep operational messages plain.

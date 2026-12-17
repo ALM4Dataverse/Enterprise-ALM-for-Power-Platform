@@ -1,5 +1,5 @@
 ---
-description: "Latest Microsoft Copilot harness (formerly GitHub Copilot harness) quirks for Copilot Studio ALM: naming, upgrades, models, billing and limits."
+description: "Copilot Studio ALM quirks for the Microsoft Copilot harness (formerly GitHub Copilot): naming, upgrades, models, billing, exports and limits."
 ---
 
 # Microsoft Copilot harness and Copilot Studio lifecycle quirks
@@ -94,19 +94,25 @@ Service-principal deployment from CI/CD isn't yet available for the Copilot Stud
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse doesn't wrap, rename, upgrade or evaluate Copilot Studio harnesses. If an agent is packaged as Power Platform solution components, ALM4Dataverse can build and deploy that solution with target connection references, environment variables, hooks and configuration data. It can't reverse a harness migration, change model defaults, publish channels, configure manual authentication, Application Insights or Direct Line, or update the Microsoft 365 registry. Those steps belong in Copilot Studio and the environment runbook; see [Copilot Studio agents in ALM](copilot-studio-agents.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
+
+    ALM4Dataverse doesn't wrap, rename, upgrade or evaluate Copilot Studio harnesses. If an agent is packaged as Power Platform solution components, list its solution after any custom connector solution in `solutions` to build and deploy it with target connection references, environment variables, hooks and configuration data. It can't reverse a harness migration, change model defaults, publish channels, configure manual authentication, Application Insights or Direct Line, or update the Microsoft 365 registry; those steps belong in Copilot Studio and the environment runbook. See [Copilot Studio agents in ALM](copilot-studio-agents.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Treat the agent's solution as an ordinary exported and imported package, but add explicit release checks around harness changes. In a custom Azure Pipeline, export the unmanaged solution from development, unpack and inspect the agent components, pack a managed package and import it with target connection references and environment variables. Add a pre-deployment step that fails if topic names contain a period, if required connection references or variables are missing, or if a harness migration or model change hasn't got an evaluation result attached.
+    Baseline: [custom Azure DevOps pipeline setup baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Post-deployment tasks such as publishing, configuring authentication and channels, or updating sharing can't be done by solution import. Call the Copilot Studio API or CLI from a controlled PowerShell step only if your organisation supports unattended service-principal access; otherwise record them as manual runbook steps with evidence. Keep trial environments and 30-day model windows explicit in the release calendar.
+    Add agent-specific gates before import: fail the deployment if any topic name contains a period, a required connection reference or environment variable is missing, or a harness migration or model change has no attached evaluation result. Keep trial environments and the 30-day model-change window explicit in the release calendar.
+
+    Publishing, configuring authentication and channels, and changing sharing aren't done by solution import. Call the Copilot Studio API or CLI from a controlled PowerShell step only when your organisation supports unattended service-principal access; otherwise record manual runbook steps with evidence.
 
 === "Custom GitHub Actions workflow"
 
-    In a custom GitHub workflow, export, unpack, pack and import the agent solution with Power Platform Actions or `pac` CLI, passing target connection reference mappings and environment variables. Add validation steps before the import: reject topic names containing periods, check that the managed solution contains expected agent components, and require an attached evaluation result for any harness or model change.
+    Baseline: [custom GitHub Actions workflow setup baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Imported agents normally need publishing, authentication and channel configuration and sharing after import; service-principal support in the Copilot Studio CLI isn't available yet, so plan these as manual environment steps with a named owner. Use environment secrets for target values, don't log connection IDs or tokens, and keep evaluation exports with release evidence because Agent Evaluation results are retained for a limited period.
+    Add agent-specific validation before import: reject topic names containing periods, check that the managed solution contains expected agent components, and require an attached evaluation result for any harness or model change. Keep evaluation exports with release evidence because Agent Evaluation results are retained for a limited period.
+
+    Publishing, authentication, channel configuration and sharing remain environment steps after import. Service-principal support in the Copilot Studio CLI isn't available yet, so give those manual steps a named owner.
 
 ## References and implementation resources
 
@@ -121,6 +127,7 @@ Service-principal deployment from CI/CD isn't yet available for the Copilot Stud
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
 - [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)

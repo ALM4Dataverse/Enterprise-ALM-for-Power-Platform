@@ -6,7 +6,7 @@ description: "How to plan and deliver reliable Dataverse data migration and reco
 
 Configuration and reference data can usually travel with a deployment; business data rarely can. Master records, transactions, attachments, ownership, statuses and history often come from an old system, spreadsheets or another Dataverse environment, and must arrive in production in a state users and downstream processes can trust.
 
-Data migration sits beside ALM rather than inside a solution package. The schema and configuration arrive through solutions; the business records arrive through a migration process that needs its own scope, source control, rehearsal and evidence. Treating migration as a one-off release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred.
+Data migration sits beside ALM rather than inside a solution package. The schema and configuration arrive through solutions; the business records arrive through a migration process that needs its own scope, source control, rehearsal and evidence. Treating migration as a one-off release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred. The implementation tabs at the end show how each enterprise route places migration tasks around solution deployment.
 
 ## Separate migration from deployment
 
@@ -89,43 +89,53 @@ Schedule the reconciliation report and exception register for review before go/n
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+
     ALM4Dataverse provides a `dataMigrations` hook at the migration point in deployment, after solutions upgrade and before later deployment steps, alongside general deployment hooks. Use it for bounded, idempotent old-to-new schema data movement during an upgrade, not for a one-off business-data cutover. Because deployment hooks also run during BUILD validation, IMPORT and retried deployments, guard on the target environment, schema version and migration state before moving anything.
 
     Configuration and reference data also travel through the `data` setting, which uses natural keys and deletion markers to make small, repeatable configuration movement safe. Keep large or one-off business migrations in a separate process with their own reconciliation and approval evidence, and use ALM4Dataverse to deploy the schema, configuration and code around that release. See [Configuration and reference data](artifacts/configuration-reference-data.md), [Data, assets and hooks](data-assets-hooks.md), [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md), and [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
 === "Custom Azure DevOps pipeline"
 
-    Put schema changes in managed solutions and keep data migration in its own ordered pipeline step after the solution upgrade. Use `PowerPlatformBackupEnvironment@2` before a destructive production change, take a reconciliation report or row counts before and after, and run `PowerPlatformImportData@2` or a reviewed PowerShell/Web API script with stable keys and idempotent checks. Don't hide large business-data loads in solution import.
+    Start with the [custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Use an Azure Pipelines deployment job with the production service connection, variable group and Key Vault secrets, and an approval check for the migration stage. Record the schema version, script version, commit, backup label, record counts and reconciliation result as pipeline evidence. Rehearse the upgrade and migration against a copy of production, including a rerun of the migration script and the forward-fix plan.
+    Put schema changes in managed solutions and run data migration as its own ordered step after the solution upgrade: import with `PowerPlatformImportSolution@2`, staging with `HoldingSolution: true` and applying with `PowerPlatformApplySolutionUpgrade@2` when upgrading, then run the migration step. Use `PowerPlatformBackupEnvironment@2` before a destructive production change, take row counts or a reconciliation report before and after, and run `PowerPlatformImportData@2` or a reviewed PowerShell or Web API script with stable keys and idempotent checks. Don't hide large business-data loads inside solution import.
+
+    Record the schema version, script version, commit, backup label, row counts and reconciliation result with the pipeline run. Rehearse the upgrade and migration against a copy of production, including rerunning the migration script and testing the forward-fix plan.
 
 === "Custom GitHub Actions workflow"
 
-    Deploy the managed solution with `import-solution@v1` and `upgrade-solution@v1`, then run a separate, explicitly approved workflow job for data migration. Run `backup-environment@v1` or `pac admin backup` before destructive changes, put target values in environment variables and secrets, and run idempotent scripts or `import-data@v1` using Configuration Migration Tool schemas.
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Record row counts, checksums, before-and-after reconciliation, the backup label and the script commit in the workflow summary and attach evidence to the environment deployment. Limit secrets to the production environment and pin actions to commit SHAs. Rehearse on a restored copy, test repeating the migration, and remember that redeploying an earlier solution doesn't reverse a data migration.
+    Deploy the managed solution with `import-solution@v1` and `upgrade-solution@v1`, then run data migration in a separate workflow job. Run `backup-environment@v1` or `pac admin backup` before destructive changes, and run idempotent scripts or `import-data@v1` with Configuration Migration Tool schemas.
+
+    Record row counts, checksums, before-and-after reconciliation, the backup label and the script commit in the workflow summary and attach the evidence to the environment deployment. Rehearse on a restored copy, test repeating the migration, and remember that redeploying an earlier solution doesn't reverse a data migration.
 
 ## References and implementation resources
 
-- [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [Create a schema to export configuration data](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [Import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) - schema-based configuration data movement.
-- [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) - `pac data` export and import commands.
-- [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) and [Organization service overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview) - programmatic data creation and upsert patterns.
-- [Environment variables in Power Platform solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) - keeping source and target endpoints out of migration code and artefacts.
-- [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - per-environment configuration for the release around a migration.
-- [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments) - backup and restore prerequisites before cutover.
+- [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [Create a schema to export configuration data](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [Import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) — schema-based configuration data movement.
+- [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) — `pac data` export and import commands.
+- [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) and [Organization service overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview) — programmatic data creation and upsert patterns.
+- [Service protection limits and allocations](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) — throttling behaviour to design into load throughput and retry handling.
+- [Environment variables in Power Platform solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) — keeping source and target endpoints out of migration code and artefacts.
+- [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — per-environment configuration for the release around a migration.
+- [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments) — backup and restore prerequisites before cutover.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — Azure DevOps tasks and GitHub Actions for backup, solution and data steps in custom pipelines.
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](overview.md)
+- [Power Platform ALM principles and best practices](principles.md)
 - [Moving data and assets safely in ALM](data-movement-principles.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Comparing ALM approaches for data, assets, and hooks](data-assets-approaches.md)
+- [Data, assets and hooks by approach](data-assets-approaches.md)
 - [Configuration and reference data in ALM](artifacts/configuration-reference-data.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
 - [Environment roles and topology](environment-topology.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [A Power Platform testing strategy for ALM](testing-strategy.md)
-- [Power Platform deployment approvals, promotion and recovery](approvals-recovery.md)
+- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
 - [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
 - [Glossary](glossary.md)

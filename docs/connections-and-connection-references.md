@@ -1,12 +1,12 @@
 ---
-description: "How to manage Power Platform connections and connection references: create and share target connections, map them in deployment settings and verify."
+description: "How to manage Power Platform connections and connection references in ALM: author for deployment, create and share target connections, map settings and verify."
 ---
 
 # Connections and connection references in ALM
 
 Most deployment failures that look like pipeline problems are connection problems. A solution imports successfully, but flows stay off, apps show missing data sources, or an agent can't call a tool because the target environment has no connection for the connection reference in the package. The pipeline moved definitions; it didn't create credentials, consent or sharing for the target environment.
 
-This page distinguishes connectors, connections and connection references, then gives the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures.
+This page distinguishes connectors, connections and connection references, then gives the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures. The implementation tabs show how each enterprise route renders the settings file and imports the solution with it.
 
 ## Connector, connection and connection reference
 
@@ -90,7 +90,7 @@ Run a pre-deployment check that answers:
 - Does every required environment variable have a target value, and do secret variables reference a secret in the target vault?
 - Are DLP policies and target settings compatible with the connector?
 
-Power Platform Pipelines performs upfront connection and variable validation and lets administrators preconfigure connections; custom pipelines should do equivalent checks before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
+Platform-native Power Platform Pipelines performs upfront connection and variable validation and lets administrators preconfigure connections; a custom pipeline should do equivalent checks before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
 
 ### 6. Deploy with the settings file
 
@@ -100,7 +100,7 @@ Pass the rendered deployment settings with the solution import:
 pac solution import --path <solution.zip> --environment <target> --settings-file <settings.json> --publish-changes
 ```
 
-With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`. In a manual import, the wizard prompts you to map connections and supply variable values; a mapping prompt doesn't replace creating or sharing the connection. Note that interactive imports may not prompt for values that already exist in the environment or have defaults, and Power Platform Pipelines stage-owner delegation has limitations with custom deployment settings files.
+With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. In a manual import, the wizard prompts you to map connections and supply variable values; a mapping prompt doesn't replace creating or sharing the connection. Interactive imports may not prompt for values that already exist in the environment or have defaults. If you use Power Platform Pipelines instead of a provider pipeline, note that stage-owner delegation has limitations with custom deployment settings files.
 
 After import, confirm that connection references are bound to the intended connections and that dependent flows are switched on and published as required. Importing a solution doesn't prove that an external service is reachable or that consent hasn't expired.
 
@@ -124,13 +124,17 @@ Record which target, solution version, connection references, connection IDs and
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse keeps target-specific values in the CI provider's environment configuration rather than in `alm-config.psd1`. Guided setup discovers connection references and environment variables in the selected solutions and accepts values per environment; non-sensitive values live in provider variables and sensitive values in provider secrets. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    It doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Guided setup discovers connection references and environment variables in the selected solutions and accepts target values per environment. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
+
+    ALM4Dataverse doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Before an Azure Pipelines deployment, create and share the connection in the target environment; pipeline code can't consent or share it. Store target connection IDs in the environment's variable group and render a deployment settings file in the deployment job from that variable group and Key Vault-backed secrets. Keep the template and keys in source control, never populated target values.
+    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
+    Create and share the target connection in the target environment before deployment; pipeline code can't consent or share it. Render a deployment settings file in the deployment job from the environment's variable group and Key Vault-backed secrets, passing the connection ID, site URL and output path as environment variables and failing when one is empty.
 
     ```powershell
     $settings = @{
@@ -145,28 +149,36 @@ Record which target, solution version, connection references, connection IDs and
             @{ SchemaName = 'contoso_ProjectsSiteUrl'; Value = $env:CONTOSO_PROJECTS_SITE_URL }
         )
     } | ConvertTo-Json -Depth 6
-    $settings | Set-Content -Path $(Build.ArtifactStagingDirectory)/settings.json -Encoding utf8
+    $settings | Set-Content -Path $env:SETTINGS_PATH -Encoding utf8
     ```
 
-    Then deploy with `PowerPlatformImportSolution@2`, `UseDeploymentSettingsFile: true`, `DeploymentSettingsFile: $(Build.ArtifactStagingDirectory)/settings.json`, `PublishChanges: true`. Validate that every connection ID resolves in the target and is shared with the process owner before import; fail the job early if a variable is missing.
+    Then deploy with `PowerPlatformImportSolution@2`, `UseDeploymentSettingsFile: true` and `DeploymentSettingsFile: $(Build.ArtifactStagingDirectory)/settings.json`, then run `PowerPlatformPublishCustomizations@2` afterwards. Validate that every connection ID resolves in the target and is shared with the process owner before import; fail the job early if a variable is missing.
 
 === "Custom GitHub Actions workflow"
 
-    Create and share the target connection first, then store its ID as a GitHub environment variable (non-sensitive) and generate the deployment settings file in the deployment job. Pull the template from source, substitute values from `vars` and `secrets`, and keep the rendered file out of Git. Get the ID from **Data > Connections** in the target environment, not from the connection reference record.
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
+
+    Create and share the target connection first, then store its ID as a GitHub environment variable and generate the deployment settings file in the deployment job. Keep the template in source control and get connection IDs from **Data > Connections** in the target environment, not from the connection reference record. Pass environment values through `env` rather than interpolating them directly into a PowerShell script, and fail when a required value is empty.
 
     ```yaml
     - name: Render deployment settings
       shell: pwsh
+      env:
+        CONNECTION_ID: ${{ vars.PROJECTS_CONNECTION_ID }}
+        SITE_URL: ${{ vars.PROJECTS_SITE_URL }}
       run: |
+        if ([string]::IsNullOrWhiteSpace($env:CONNECTION_ID) -or [string]::IsNullOrWhiteSpace($env:SITE_URL)) {
+          throw 'PROJECTS_CONNECTION_ID and PROJECTS_SITE_URL must be set for this environment.'
+        }
         $settings = @{
           ConnectionReferences = @(@{
             LogicalName = 'contoso_sharedsharepointonline_projects'
             ConnectorId = '/providers/Microsoft.PowerApps/apis/shared_sharepointonline'
-            ConnectionId = '${{ vars.PROJECTS_CONNECTION_ID }}'
+            ConnectionId = $env:CONNECTION_ID
           })
           EnvironmentVariables = @(@{
             SchemaName = 'contoso_ProjectsSiteUrl'
-            Value = '${{ vars.PROJECTS_SITE_URL }}'
+            Value = $env:SITE_URL
           })
         } | ConvertTo-Json -Depth 6
         $settings | Set-Content release/settings.json -Encoding utf8
@@ -186,13 +198,13 @@ Record which target, solution version, connection references, connection IDs and
 
 ## References and implementation resources
 
-- [Connection references overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) - connection references, connections, sharing and binding behaviour.
-- [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment settings JSON, `pac solution create-settings`, obtaining target IDs and Build Tools import.
-- [Use environment variables in Power Platform solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) - definitions, values, secret variables and import behaviour.
-- [Import, update and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) - interactive import prompts and connection mapping.
-- [Microsoft Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - export, import, settings files and related commands.
-- [Power Platform Build Tools tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) - `UseDeploymentSettingsFile` and import task inputs.
-- [Create custom connectors in solutions](https://learn.microsoft.com/en-us/connectors/custom-connectors/customconnectorssolutions) - custom connector dependency order, sharing and role assignments.
+- [Connection references overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) — connection references, connections, sharing and binding behaviour.
+- [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — deployment settings JSON, `pac solution create-settings`, obtaining target IDs and Build Tools import.
+- [Use environment variables in Power Platform solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) — definitions, values, secret variables and import behaviour.
+- [Import, update and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) — interactive import prompts and connection mapping.
+- [Microsoft Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) — export, import, settings files and related commands.
+- [Power Platform Build Tools tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) — `UseDeploymentSettingsFile` and import task inputs.
+- [Create custom connectors in solutions](https://learn.microsoft.com/en-us/connectors/custom-connectors/customconnectorssolutions) — custom connector dependency order, sharing and role assignments.
 
 ## Related reading
 

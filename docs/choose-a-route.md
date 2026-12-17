@@ -4,19 +4,19 @@ description: "Choose your starting route through the Power Platform Enterprise A
 
 # Choose your Power Platform ALM route
 
-There isn't a single correct reading order for this book. Most people arrive with a
-specific decision in front of them: understanding ALM, choosing an approach, building a
-pipeline or preparing something for production. Pick the route below that matches your
-situation, then follow the links as far as you need. You can always come back for the
-detail when a real decision needs it.
+There isn't a single correct reading order for a book about application lifecycle
+management (ALM). Most people arrive with a specific decision in front of them:
+understanding ALM, choosing an approach, building a pipeline or preparing something for
+production. Pick the route below that matches your situation, then follow the links as far
+as you need. You can always come back for the detail when a real decision needs it.
 
 ## New to Power Platform ALM
 
 Start with the ideas and vocabulary before diving into pipeline mechanics:
 
-1. [Enterprise ALM Bible overview](overview.md) explains the lifecycle and maps every page.
+1. [Power Platform Enterprise ALM Bible](overview.md) explains the lifecycle and maps every page.
 2. [Quick answers](quick-answers.md) gives straight answers on what ALM is, which
-   approach to start with and what the guide doesn't cover.
+   approach to start with and what the book doesn't cover.
 3. [Principles and assessment](principles.md) introduces the control points behind
    trustworthy delivery and how to assess an existing process.
 4. [Core principles and anti-patterns](core-principles.md) expands those principles and
@@ -32,21 +32,21 @@ Start with the ideas and vocabulary before diving into pipeline mechanics:
 There's no universal default. Fit depends on your team, constraints and appetite for
 running delivery infrastructure:
 
-- [Approaches compared](approaches.md) is the hub, with a summary of the main options and
-  where ALM4Dataverse fits.
-- [Comparing the approaches](approach-comparison.md) goes through the landscape, strengths
-  and limitations by approach.
-- [Choosing and migrating](choosing-an-approach.md) covers platform requirements, hybrid or
+- [Approaches](approaches.md) is the hub, with a summary of the main options and where each
+  route fits.
+- [Approaches compared](approach-comparison.md) goes through the landscape, strengths and
+  limitations by approach.
+- [Choosing an approach](choosing-an-approach.md) covers platform requirements, hybrid or
   coexistence patterns, a decision checklist and exit or migration paths.
 - [Anti-patterns overview](anti-patterns.md) helps you spot the shortcuts that make any
   approach fail in practice.
 
-## Building my own pipeline
+## Building a custom pipeline
 
-If you're assembling a custom Azure DevOps pipeline or GitHub workflow from Microsoft's
-building blocks, this route takes you from design through to operations. Each chapter's
-**Implementation by approach** tabs show the concrete steps for ALM4Dataverse, a custom
-Azure DevOps pipeline and a custom GitHub Actions workflow:
+If you're assembling a custom Azure DevOps pipeline or GitHub Actions workflow from
+Microsoft's building blocks, this route takes you from design through to operations. Each
+chapter's **Implementation by approach** tabs show the concrete steps for ALM4Dataverse, a
+custom Azure DevOps pipeline and a custom GitHub Actions workflow:
 
 1. [Builds, packages and release artefacts](build-and-artifacts.md) explains build-once,
    artefact identity, validation and retention, with pipeline implementation tabs.
@@ -59,7 +59,7 @@ Azure DevOps pipeline and a custom GitHub Actions workflow:
 5. [Approvals, promotion and recovery](approvals-recovery.md) covers gates, asynchronous
    imports and recovery choices.
 6. [Data, assets and hooks](data-assets-hooks.md) and the
-   [artefact guides](data-assets-hooks.md#manage-each-artefact-deliberately) cover
+   [artefact guidance](data-assets-hooks.md#manage-each-artefact-deliberately) cover
    everything a solution doesn't carry.
 7. [Security, governance and operations](security-governance.md) covers permissions,
    supply-chain integrity and the operating model.
@@ -88,8 +88,8 @@ Before a release goes live, make sure the controls around it match the risk:
 If something already works but feels painful, don't start by replacing the tool. Trace one
 recent change from request to production and look for the weakest control. The
 [principles assessment](principles.md#assessing-an-existing-process) gives you a maturity
-scale, the [anti-patterns section](anti-patterns.md) helps diagnose common causes and
-[choosing and migrating](choosing-an-approach.md) helps decide whether to improve, replace
+scale, the [anti-patterns overview](anti-patterns.md) helps diagnose common causes and
+[choosing an approach](choosing-an-approach.md) helps decide whether to improve, replace
 or combine approaches.
 
 ## Implementation by approach
@@ -97,36 +97,30 @@ or combine approaches.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    Whichever route you pick, ALM4Dataverse is one option rather than a prerequisite. If you
-    choose it, its shared Azure DevOps or GitHub automation implements export, build,
-    deployment, import, validation, approvals and evidence around your configuration. If you
-    choose another route, the principles, comparisons and anti-patterns still apply. The
-    [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-    page explains what ALM4Dataverse automates and what your team still owns.
+    Start with the [standard ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: whichever route you pick, ALM4Dataverse is one option rather than a prerequisite. If you choose it, run `setup-azdo.ps1` or `setup-github.ps1`, select branches and environments, then review the generated `alm-config.psd1`, caller pipelines and workflows before committing them. If you choose another route, the principles, comparisons and anti-patterns still apply.
+
+    The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page explains what ALM4Dataverse automates and what your team still owns, and [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) covers the wizard prompts.
 
 === "Custom Azure DevOps pipeline"
 
-    If you choose a custom Azure DevOps route, start with [source control](source-control.md), then create a BUILD pipeline that packs source and publishes an artefact, followed by a DEPLOY pipeline targeting a single test environment through its service connection and variable group. Add approvals and production only once the first loop is repeatable.
-
-    If you choose ALM4Dataverse, run `setup-azdo.ps1`, select branches and environments, and review the generated `alm-config.psd1` and pipelines before committing them. The same reading route applies; the framework supplies the export, build, deploy and import stages, while you own environment access, branch policies and approvals.
+    Start with the [standard custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline); for this page: if you choose a custom Azure DevOps route, follow [source control](source-control.md), then create a BUILD pipeline that packs source and publishes an artefact and a DEPLOY pipeline targeting a single test environment. Add approvals and production only once the first loop is repeatable; you own environment access, branch policies, approvals and evidence.
 
 === "Custom GitHub Actions workflow"
 
-    If you choose a custom GitHub route, start with a workflow that packs source and uploads an artefact, then add a deployment job that imports that artefact into one test environment using an environment-scoped application identity and secret. Add a production environment with reviewers only after the test loop works and the artefact is immutable.
-
-    If you choose ALM4Dataverse, run `setup-github.ps1` to generate `alm-config.psd1` and the caller workflows, review the generated files and environment settings, then run BUILD and DEPLOY against a test environment. Use the same reading route for general concepts; the framework supplies shared automation, while you own identities, branch rules, environments and approvals.
+    Start with the [standard custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline); for this page: if you choose a custom GitHub Actions route, start with a workflow that packs source and uploads an artefact, then add a deployment job that imports that artefact into one test environment. Add a production environment with reviewers only after the test loop works and the artefact is immutable; you own identities, branch rules, environments, approvals and evidence.
 
 ## References and implementation resources
 
-- [Overview of application lifecycle management with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm) - the platform definition of ALM.
-- [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) - a practical overview of environments, solutions and automation.
-- [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) - validation, progressive exposure and recovery.
-- [Power Platform Well-Architected](https://learn.microsoft.com/en-us/power-platform/well-architected/) - wider design guidance that supports delivery choices.
+- [Overview of application lifecycle management with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm) — the platform definition of ALM.
+- [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) — a practical overview of environments, solutions and automation.
+- [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery.
+- [Power Platform Well-Architected](https://learn.microsoft.com/en-us/power-platform/well-architected/) — wider design guidance that supports delivery choices.
 
 ## Related reading
 
 - [Foundations](foundations.md)
 - [Delivery pipeline](delivery-pipeline.md)
+- [Standard implementation setup by approach](implementation-setup.md)
 - [Operations and reference](operations-and-reference.md)
 - [Quick answers](quick-answers.md)
 - [Approaches compared](approaches.md)

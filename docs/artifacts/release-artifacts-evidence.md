@@ -1,8 +1,8 @@
 ---
-description: "How to publish immutable release artefacts with manifests, build identity, provenance, retention, deployment evidence and independent recovery plans."
+description: "How to publish immutable release artefacts in ALM with manifests, build identity, provenance, retention, deployment evidence and recovery plans."
 ---
 
-# Release artefacts, manifests and evidence
+# Release artefacts, manifests and evidence in ALM
 
 A successful deployment record proves that a job ran; it doesn't prove what was deployed,
 whether the application works or how to recover. Reliable ALM links every release to one
@@ -52,12 +52,14 @@ forward-fix or recreation plan and know which artefacts and logs recovery needs.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
     ALM4Dataverse builds numbered immutable artefacts from reviewed source and records the
     source commit, build identity, pinned tool and dependency versions, included solutions,
     data, assets and scripts. Deployment selects a specific artefact rather than rebuilding in
     the target environment, applies target settings and records what reached each environment.
     Artefact and manifest metadata support comparison between the deployed baseline and the
-    proposed build. That's how you get from "it deployed" to "here's exactly what's running".
+    proposed build.
 
     Environment Analysis adds a read-only comparison report for solutions, configured data,
     infrastructure, SharePoint templates and other configured areas, explicitly labelling
@@ -69,19 +71,23 @@ forward-fix or recreation plan and know which artefacts and logs recovery needs.
 
 === "Custom Azure DevOps pipeline"
 
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
     Publish each release artefact with `PublishPipelineArtifact` and retain it long enough to cover approval, audit and recovery. Create a build manifest containing commit SHA, build ID, solution versions, tool versions, checksums, settings template version and test results. Use tags or build metadata for source traceability, and link the deployment run to the artefact it downloaded.
 
     Capture approvals, environment deployment history, smoke-test output, backup labels and reconciliation counts as pipeline artefacts or work item attachments. Don't retain secrets or raw connection IDs; record settings identifiers and hashes instead. Protect artefacts from being overwritten and make retention a named owner's responsibility.
 
 === "Custom GitHub Actions workflow"
 
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+
     Upload artefacts with `actions/upload-artifact` for short-lived runs and attach long-lived releases to GitHub Releases. Include a manifest with commit SHA, run ID, solution and tool versions, checksums and test results. Use workflow summaries and environment deployment records for approvals, verification and backup labels.
 
-    Protect release tags, restrict who can edit Releases and store compliance evidence with an explicit retention period. Record settings identifiers rather than secrets or raw connection IDs. Use GitHub's artifact attestations or an equivalent checksum/signature process where your supply-chain policy requires provenance beyond the workflow run.
+    Protect release tags, restrict who can edit Releases and store compliance evidence with an explicit retention period. Record settings identifiers rather than secrets or raw connection IDs. Use GitHub's artifact attestations or an equivalent checksum or signature process where your supply-chain policy requires provenance beyond the workflow run.
 
 ## References and implementation resources
 
-- [Azure Pipelines artifacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts), [Azure Pipelines retention](https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/retention) and [release approvals](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals) - provider artefact and retention controls.
+- [Azure Pipelines artefacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts), [Azure Pipelines retention](https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/retention) and [release approvals](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals) - provider artefact and retention controls.
 - [Store and share data with workflow artifacts](https://docs.github.com/en/actions/tutorials/store-and-share-data) and [GitHub Actions workflow artifacts REST API](https://docs.github.com/en/rest/actions/artifacts) - storing and retrieving build outputs.
 - [GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) and [Azure Artifacts feeds](https://learn.microsoft.com/en-us/azure/devops/artifacts/overview) - release storage options.
 - [SLSA supply-chain levels](https://slsa.dev/spec/v1.0/levels) - provenance and build integrity concepts.

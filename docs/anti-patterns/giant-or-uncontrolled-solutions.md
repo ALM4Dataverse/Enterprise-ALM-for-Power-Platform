@@ -34,28 +34,22 @@ Layering problems follow. The same unmanaged component can end up in two solutio
 
 Decide boundaries on purpose. Start with [environments and solutions](../environments-and-solutions.md): a single solution for small and medium apps with one team, or multiple solutions with dedicated development environments when ownership, release cadence or compliance scope differ.
 
-If you split, keep one publisher and prefix per application, keep tables together where practical, never put the same unmanaged component in two solutions, and maintain a dependency-ordered list where nothing depends on something below it. Deploy a managed base into each app development environment and build the app as an unmanaged layer on top. Test that the set installs cleanly into a fresh environment regularly. Microsoft's guidance on [Organise your solutions](https://learn.microsoft.com/power-platform/alm/organize-solutions) and [solution segmentation](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) is worth reading first.
+If you split, keep one publisher and prefix per application, keep tables together where practical, never put the same unmanaged component in two solutions, and maintain a dependency-ordered list in which each solution comes after the solutions it depends on. Deploy a managed base into each app development environment and build the app as an unmanaged layer on top. Test that the set installs cleanly into a fresh environment regularly. Microsoft's guidance on [Organise your solutions](https://learn.microsoft.com/power-platform/alm/organize-solutions) and [solution segmentation](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) is worth reading first.
 
 ## Implementation by approach
 
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse is designed for multi-solution releases: `alm-config.psd1` lists the solutions, BUILD packs them in dependency order, and DEPLOY installs them in that order as part of one numbered build. That removes manual ordering when a release spans several solutions, and source tags and deployment records show what went out together.
-
-    It doesn't design your solution boundaries or untangle a circular dependency. Choosing publishers, deciding what belongs together, moving components and testing a clean install are team decisions. It also expects the documented XML layout and doesn't prevent overlapping unmanaged components. Treat release ordering as a safety net, not a substitute for sensible design; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. List solutions in dependency order in the `solutions` array of `alm-config.psd1`: BUILD reads and packs them in that order and DEPLOY installs them in the same order as one numbered build. Source tags and deployment records show what went out together. Release ordering is a safety net, not a design fix: it doesn't choose publishers, move components, untangle circular dependencies or prevent overlapping unmanaged components, and it expects the documented XML layout; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Split solutions by ownership, deployment cadence and dependency, and keep a manifest that records the build and deployment order. Build each solution in dependency order in one pipeline (`PowerPlatformPackSolution@2` per solution) and publish one artefact containing all zips plus the manifest. Deploy them in the same order with `PowerPlatformImportSolution@2`.
-
-    Give every solution a custom publisher and prefix, keep shared components in a dependency solution and avoid adding unrelated apps to the same solution just because they are convenient. Validate the dependency order in a clean environment and record versions per target so you can see what is installed where.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Split solutions by ownership, deployment cadence and dependency, and keep a manifest recording build and deployment order. A single build pipeline should pack each solution in dependency order with `PowerPlatformPackSolution@2` and publish one artefact containing every zip and the manifest; deployment jobs import them in the same order with `PowerPlatformImportSolution@2`. Validate the dependency order in a clean environment, record installed versions per target, keep shared components in a dependency solution and avoid adding unrelated apps to one solution.
 
 === "Custom GitHub Actions workflow"
 
-    Split solutions according to ownership and lifecycle, and build them in dependency order with `pack-solution@v1` steps or a matrix, producing one release artefact with a manifest. Deploy in manifest order with `import-solution@v1`, using environment-scoped settings for each solution.
-
-    Keep shared components in a foundation solution and avoid letting consuming solutions pull in the same components. Validate the full dependency chain against a clean validation environment, record installed solution versions after deployment, and use CODEOWNERS or path-scoped workflows so unrelated teams can review only their solutions.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Split solutions by ownership and lifecycle, build them in dependency order with `pack-solution@v1` steps or a matrix, and publish one release artefact with a manifest. Deployment jobs follow the manifest order with `import-solution@v1`, using environment-scoped settings for each solution. Keep shared components in a foundation solution, validate the full dependency chain against a clean validation environment, record installed versions after deployment, and use CODEOWNERS or path-scoped workflows so each team reviews changes to its own solutions.
 
 ## References and implementation resources
 
@@ -65,6 +59,7 @@ If you split, keep one publisher and prefix per application, keep tables togethe
 - [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) and [solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — managed layers, unmanaged layers and lifecycle actions.
 - [Supporting team development](https://learn.microsoft.com/en-us/power-platform/alm/team-development-alm) — isolated development, managed bases and component conflicts.
 - [Move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) — why downstream layers should be managed.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — packing and importing solutions in each custom route.
 - [Check for component dependencies](https://learn.microsoft.com/power-platform/alm/check-solution-dependencies) — checking a solution's dependencies.
 
 ## Related reading

@@ -1,12 +1,12 @@
 ---
-description: "The core principles behind trustworthy Power Platform delivery, the anti-patterns that break them, and who should own each control in practice."
+description: "The core principles behind trustworthy Power Platform delivery, the anti-patterns that break them and who should own each control in practice."
 ---
 
 # Core principles for trustworthy Power Platform delivery
 
 In my experience, a Power Platform release rarely goes wrong because of a missing pipeline task. You'll find a decision nobody made explicit: packages rebuilt differently for each environment, a connection reference edited by hand after deployment, or discovering during an incident that restoring an environment loses a day of business data.
 
-These principles are the control points that make a release trustworthy. They apply whether you use manual exports, Power Platform Pipelines, custom Azure DevOps or GitHub pipelines, or ALM4Dataverse. Use them to design a process, compare approaches fairly, or assess an existing one. For the overview, see [ALM principles and assessment](principles.md).
+These principles are the control points that make a release trustworthy. They apply to every enterprise route this book covers in depth—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—and to simpler Power Platform Pipelines or manual delivery. Use them to design a process, compare the three routes fairly, or assess an existing one. For the overview, see [ALM principles and assessment](principles.md).
 
 ## Core principles for trustworthy delivery
 
@@ -97,21 +97,17 @@ Principles without owners are wishes. Ownership means someone is accountable for
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse encodes several principles in shared Azure DevOps and GitHub automation. EXPORT writes solution source and increments versions into an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build using target-specific connection references, environment values and process owners and installs managed solutions by default, and IMPORT synchronises a development environment from source. Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse implements several of these controls in shared automation: EXPORT captures source, BUILD creates a numbered immutable package, DEPLOY promotes that build with target-specific connections, environment values and process owners and installs managed solutions by default, and IMPORT synchronises development from source. Provider environment approvals, tags, release records, Solution Checker and deployment validation provide the audit trail.
 
-    The framework doesn't supply judgement or your whole operating model. Branch policies, functional testing, backups and recovery, identity scoping, secret rotation, retention and hook safety stay with your team, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). For branch mapping see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); for deployment mechanics see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+    The framework doesn't enforce ownership or judgement. Branch policies, functional testing, backups and recovery, identity scoping, retention and hook safety stay with your team; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 === "Custom Azure DevOps pipeline"
 
-    Enforce the principles with Azure DevOps controls rather than good intentions: protected branches and Build validation for review, one service connection and variable group per environment, deployment job approvals and exclusive locks for separation of duties, pinned task versions and agent images, and immutable pipeline artefacts for build-once delivery. Use Key Vault-backed variable groups and restrict service connection authorisation to the pipelines that need them.
-
-    Every deployment should leave evidence in the run logs, environment history and artefacts: build ID, commit, settings version, approver and verification result. Use `PowerPlatformWhoAmi@2` and a post-import smoke check so a green pipeline isn't just a successful file copy.
+    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). Map each principle to an inspectable control you can show an auditor: branch policies and Build validation for review, environment approvals and exclusive locks for separation of duties, and retained pipeline artefacts for build-once delivery. Restrict bypass permissions and secret access, make the pipeline fail when a required check or verification step is missing, and record the identity, build ID, commit, approver and smoke-test result. Use `PowerPlatformWhoAmi@2` and a post-import smoke check so a green pipeline isn't just a successful file copy.
 
 === "Custom GitHub Actions workflow"
 
-    Enforce the principles with rulesets and CODEOWNERS for review, environment protection rules for approvals and secrets, `permissions:` blocks and `id-token: write` only where federation is used, pinned commit SHAs for every third-party action, and immutable artefacts or Releases for build-once delivery. Put a `concurrency` group on each deployment environment so two releases can't overlap.
-
-    Retain run logs, deployment history, artefacts and verification output longer than your audit window. Use `who-am-i@v1` and a post-deployment smoke check, and make sure a workflow run that rebuilds source cannot satisfy the approval for a different artefact. Don't treat GitHub environment protection as independent approval unless your plan actually enforces reviewers.
+    Start with the [standard custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline). Map each principle to an inspectable GitHub control: rulesets and CODEOWNERS for review, environment protection rules and deployment policies for approval, and immutable artefacts or Releases for build-once delivery. Keep `permissions:` read-only by default, put a `concurrency` group on each deployment environment, and retain run logs, deployment history, artefacts and verification output longer than your audit window. Use `who-am-i@v1` with a post-deployment smoke check, make sure a workflow run that rebuilds source cannot satisfy approval for a different artefact, and don't treat environment protection as independent approval unless your plan actually enforces reviewers.
 
 ## References and implementation resources
 
@@ -121,9 +117,9 @@ Principles without owners are wishes. Ownership means someone is accountable for
 - [Move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) - recommended path to managed deployment layers outside development.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) - validation, progressive exposure and rollback planning.
 
-### Pipelines, Git integration and provider automation
+### Platform context, Git integration and provider automation
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - artefact export and sequential promotion, managed target requirements and current limitations.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - context on artefact export, sequential promotion, managed target requirements and current limitations.
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) - native solution syncing with Azure DevOps and GitHub.
 - [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - supported provider tasks and actions for export, build, deployment and checker analysis.
 - [ALM Accelerator for Power Platform (deprecated)](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) - official deprecation status.
@@ -139,7 +135,7 @@ Principles without owners are wishes. Ownership means someone is accountable for
 - [Power Platform ALM principles and assessment](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM approaches compared](approaches.md)
+- [Power Platform ALM approaches](approaches.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)

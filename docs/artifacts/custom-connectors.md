@@ -28,7 +28,7 @@ This is more than tidiness. Solution dependency metadata isn't complete for cust
 
 - **Licensing and access.** Creating a solution custom connector requires a Dataverse or Dynamics 365 Customer Engagement licence and a security role that grants connector create access. Plan who can create and manage connectors in each environment.
 - **No classic Solution Explorer.** Custom connectors aren't available in classic Solution Explorer. Manage them from the modern solutions experience or automation.
-- **Role assignments don't travel.** Solution custom connectors are created without role assignments, and role assignments aren't maintained when connectors are exported or imported because they depend on users in each environment. After deployment, configure connector sharing and role-based security in the target. Until the connector is shared, other users generally see only its description and authentication mode.
+- **Role assignments don't travel.** Solution custom connectors are created without role assignments, and role assignments aren't maintained when connectors are exported or imported because they depend on users in each environment. After deployment, configure connector sharing and role-based security in the target. Until the connector is shared, other users generally see only its description, authentication mode and sharing details.
 - **Connection references need a solution-aware connector.** Custom connectors used with connection references must be solution-aware before those connection references can be exported. The connector is the dependency; the connection reference belongs with the consuming app or flow solution.
 - **Credentials and connections are recreated per environment.** Importing a connector doesn't carry over authenticated connections. Re-enter any credentials required by the connector and create or share the connections each environment needs.
 
@@ -109,19 +109,25 @@ If several environments use the same custom connector, expect a separate connect
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse deploys the solutions listed in `alm-config.psd1` in dependency order. Put the separate custom connector solution before every solution that uses it, and keep the connector out of consuming solutions. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values: use those for the connector solution's host and security variables, and use the consuming solution's connection references for target connections. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deployment settings](https://alm4dataverse.github.io/stable/usage/deploying/).
+    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse doesn't create connections, configure connector sharing or role assignments, or resave custom connectors after deployment. It applies target settings and connections during deployment; the connector solution, Key Vault access, connections, sharing and smoke tests remain part of your environment preparation and runbook. Check [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundaries.
+    List the separate custom connector solution before every consuming solution in `solutions`, and keep the connector out of consuming solutions. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values: use them for the connector solution's host and security variables, and use the consuming solution's connection references for target connections. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deployment settings](https://alm4dataverse.github.io/stable/usage/deploying/).
+
+    ALM4Dataverse doesn't create connections, configure connector sharing or role assignments, or resave custom connectors after deployment. Key Vault access, connections, sharing and smoke tests remain part of environment preparation and the runbook. Check [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundaries.
 
 === "Custom Azure DevOps pipeline"
 
-    Keep the custom connector in its own solution and deploy it before every consuming solution. In Azure Pipelines, import the connector solution with `PowerPlatformImportSolution@2` and a deployment settings file that supplies its host, authentication and secret environment variables (`@environmentVariables(...)` values in the connector definition). Then configure connector sharing/role assignments and create the target connection.
+    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Only after the connector is deployed, shared and its connection exists should the consuming solution deploy with its connection reference mapping. Resave the connector after changing environment variable values where the platform requires it, and call one of its operations in a post-deploy smoke test. The connector definition doesn't carry credentials or sharing.
+    Import the connector solution with `PowerPlatformImportSolution@2`, `UseDeploymentSettingsFile: true` and a settings file that supplies its host, authentication and secret environment variables (`@environmentVariables(...)` values in the connector definition). Only after the connector is deployed, shared and its connection exists should consuming solutions deploy with their connection reference mappings.
+
+    Resave the connector after changing environment variable values where the platform requires it, and call one of its operations in a post-deploy smoke test against the target host. The connector definition doesn't carry credentials, connector sharing or target role assignments.
 
 === "Custom GitHub Actions workflow"
 
-    Split the custom connector into its own solution and deploy it in an earlier job or workflow than the consuming app/flow solution. Use `import-solution@v1` with a rendered deployment settings file for the connector solution's environment variables, then create/share the connector role assignments and the target connection. Deploy consuming solutions in a later job with a settings file that maps their connection references to that connection.
+    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+
+    Deploy the connector solution in an earlier job or workflow than consuming app or flow solutions. Import it with `import-solution@v1` and a rendered deployment settings file for its environment variables, then create or share the connector role assignments and the target connection. Deploy consuming solutions in a later job with a settings file mapping their connection references to that connection.
 
     Importing the connector doesn't import credentials or sharing. Resave or verify the connector when its environment variables change, and run an operation smoke test against the target host. Pin the connector solution's version separately from consuming solutions and record the deployment order.
 
@@ -136,6 +142,7 @@ If several environments use the same custom connector, expect a separate connect
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Settings, values and secrets](../settings-and-secrets.md)

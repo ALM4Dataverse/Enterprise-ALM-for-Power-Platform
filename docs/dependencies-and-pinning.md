@@ -1,5 +1,5 @@
 ---
-description: "Understand pipeline dependencies, how pinning tools and packages affects repeatability and security, and the trade-offs between pinned and unpinned versions."
+description: "How pipeline dependencies and pinning affect repeatability and security, with practical controls for ALM4Dataverse, Azure DevOps and GitHub Actions workflows."
 ---
 
 # Dependencies and pinning in Power Platform ALM
@@ -14,7 +14,8 @@ which one the build actually used.
 That sounds like a small detail until a build behaves differently on Tuesday than it did
 on Monday, or an approval no longer applies to the package that reaches production. This
 page explains what counts as a dependency, what pinning does for repeatability and
-security, and where pinning stops helping.
+security, and where pinning stops helping; the tabs below show how to apply the controls
+in each enterprise route.
 
 ## What counts as a dependency
 
@@ -47,7 +48,7 @@ specific and recording it for the build.
 | Thing to pin | How to pin it | Why an exact reference helps |
 | --- | --- | --- |
 | GitHub Action | Full-length commit SHA instead of a tag such as `v2` | Tags can move; a commit identifies the reviewed code |
-| Azure DevOps task or extension | Explicit task version and reviewed extension version; avoid auto-upgraded extensions where possible | The build runs predictable code |
+| Azure DevOps task or extension | Intended task major version in YAML and an organisation-controlled extension version; control auto-upgrades where possible | The build runs predictable code |
 | CLI and runtime | Exact PAC CLI version, PowerShell module versions, .NET, Node.js and other toolchain components | Defaults, supported syntax and patch fixes do not change silently |
 | Package dependencies | Lockfile committed to source control, exact versions in the manifest, frozen or clean installs in CI | The build uses the same dependency graph, not whatever resolved that day |
 | Container image | Image digest alongside a readable tag | The tag can move; the digest identifies the same image layers |
@@ -80,7 +81,7 @@ arrives intermittently: a hosted runner updates its Node.js minor version, a tas
 its default, a package range resolves a new transitive dependency, or a command line flag
 is deprecated. Builds pass on Friday and fail on Monday without a source change, and the
 artefact built after the change is not the one you tested last week. That is why
-build-once promotion and retained artefacts matter even when pinnings are imperfect: it
+build-once promotion and retained artefacts matter even when pinning is imperfect: it
 is safer to promote the package you validated and rebuild only when you mean to.
 
 ## Security: why moving versions are a supply-chain problem
@@ -136,47 +137,39 @@ upgrade.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse exposes declared tool and dependency versions in `alm-config.psd1`: PAC CLI,
-    PowerShell modules through `scriptDependencies`, NuGet packages, Node.js, Azure CLI, Bicep
-    CLI and Terraform CLI. The shared automation repository is itself a dependency named by
-    `repository` and `ref`, and generated workflows pin their third-party actions. BUILD
-    resolves configured tools and packages, snapshots the shared deployment scripts and
-    defaults, and writes `scriptDependencies.lock.json` alongside the rest of the package.
-    Deployment jobs use that packaged lock and script snapshot, so a version change affects the
-    next build rather than an older artefact.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    Those defaults are a starting point, not a substitute for your policy. Review generated
-    workflow permissions and pins, keep an owner for runtime and dependency updates, and read
-    the upstream changes when updating the shared automation. Hosted runner images, platform
-    services, external feeds and package registries still change outside the framework's
-    control. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/),
-    [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners),
-    [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and
-    [updating and customising ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/).
+    Declare tool and dependency versions in `alm-config.psd1`: PAC CLI, PowerShell modules through `scriptDependencies`, NuGet packages, Node.js, Azure CLI, Bicep CLI and Terraform CLI. The shared automation repository is itself a dependency named by `repository` and `ref`, and generated workflows pin their third-party actions. BUILD resolves configured tools and packages, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` alongside the rest of the package. Deployment jobs use that packaged lock and script snapshot, so a version change affects the next build rather than an older artefact.
+
+    Review generated workflow permissions and pins, keep an owner for runtime and dependency updates, and read upstream changes when updating shared automation. Hosted runner images, platform services, external feeds and package registries still change outside the framework's control. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/), [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [updating and customising ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/).
 
 === "Custom Azure DevOps pipeline"
 
-    Pin every moving part of the pipeline: task major/minor versions in YAML, the Power Platform CLI version through `PowerPlatformToolInstaller@2` inputs or an explicit `pac` install, PowerShell module and NuGet versions, Node and build tool versions in lock files, container image digests and self-hosted agent images. Record the resolved versions in the build manifest and `scriptDependencies.lock.json`-style output.
+    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Use fixed agent pool images rather than `windows-latest` where reproducibility matters, and test upgrades in a branch before rolling them out. Review Azure DevOps extensions and marketplace task updates as supply-chain changes. Pin shared templates by repository ref or commit and don't allow a task to auto-upgrade between approval and deployment.
+    Set task versions to the intended major version in YAML (for example `@2`), record the installed extension version and control extension auto-updates where possible. Pin the Power Platform CLI version through `PowerPlatformToolInstaller@2` inputs or an explicit `pac` install, pin PowerShell module and NuGet versions, Node and build tool versions in lock files, container image digests and self-hosted agent images. Record resolved versions in the build manifest and a lock file such as `scriptDependencies.lock.json`.
+
+    Use fixed agent pool images rather than `windows-latest` where reproducibility matters, test upgrades in a branch before rolling them out, and review Azure DevOps extensions and marketplace task updates as supply-chain changes. Pin shared templates by repository ref or commit.
 
 === "Custom GitHub Actions workflow"
 
-    Pin every third-party action to a full commit SHA, not a moving tag. Pin the PAC CLI and Node.js versions used by Microsoft's actions, use `npm ci` with committed lock files, and pin container images by digest. Record resolved tool versions, commit SHA and checksums in the release manifest.
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    `microsoft/powerplatform-actions/actions-install@v1` can install a PAC version via `pac-version-override`, but pin the action itself to a SHA as well. Prefer GitHub-hosted ephemeral runners; if you use self-hosted runners, patch and rebuild them deliberately and isolate their credentials. Review shared reusable workflows and composite actions like production code.
+    Pin every action, including Microsoft's and GitHub's, to a full commit SHA rather than a moving tag. `microsoft/powerplatform-actions/actions-install@v1` can install a PAC version via `pac-version-override`, but pin the action itself to a SHA as well. Pin Node.js versions used by Microsoft's actions, use `npm ci` with committed lock files, and pin container images by digest. Record resolved tool versions, commit SHA and checksums in the release manifest.
+
+    Prefer GitHub-hosted ephemeral runners; if you use self-hosted runners, patch and rebuild them deliberately and isolate their credentials. Review shared reusable workflows and composite actions like production code.
 
 ## References and implementation resources
 
-- [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) - pinning third-party actions to full commit SHAs, least-privilege tokens, script injection and runner hardening.
-- [Auto-update actions](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions) - keeping pinned action versions current through reviewed updates.
-- [Artefact attestations in GitHub](https://docs.github.com/en/actions/how-tos/security-for-github-actions/using-artifact-attestations) - provenance and verification for build outputs; see also [attestation concepts](https://docs.github.com/en/actions/concepts/security/artifact-attestations).
-- [Security overview for Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) - securing pipelines, repositories, agents, tasks and extensions.
-- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions to pin and review.
-- [Microsoft Power Platform CLI](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - installing and pinning the PAC CLI used by build and deployment jobs.
-- [SLSA supply-chain levels](https://slsa.dev/spec/v1.0/levels) - provenance, build integrity and dependency trust concepts.
-- [Runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/) and [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners) - ALM4Dataverse guidance on declared versions and hosted or self-hosted runners.
-- [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) - artefact contents, dependency locks and build identity.
+- [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) — pinning third-party actions to full commit SHAs, least-privilege tokens, script injection and runner hardening.
+- [Auto-update actions](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions) — keeping pinned action versions current through reviewed updates.
+- [Artefact attestations in GitHub](https://docs.github.com/en/actions/how-tos/security-for-github-actions/using-artifact-attestations) — provenance and verification for build outputs; see also [attestation concepts](https://docs.github.com/en/actions/concepts/security/artifact-attestations).
+- [Security overview for Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) — securing pipelines, repositories, agents, tasks and extensions.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions to pin and review.
+- [Microsoft Power Platform CLI](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) — installing and pinning the PAC CLI used by build and deployment jobs.
+- [SLSA supply-chain levels](https://slsa.dev/spec/v1.0/levels) — provenance, build integrity and dependency trust concepts.
+- [Runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/) and [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners) — ALM4Dataverse guidance on declared versions and hosted or self-hosted runners.
+- [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) — artefact contents, dependency locks and build identity.
 
 ## Related reading
 

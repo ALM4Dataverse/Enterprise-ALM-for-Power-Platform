@@ -1,5 +1,5 @@
 ---
-description: "How to choose Power Platform environment roles, topology, lifecycle and licensing so development, test and production stay safely separated."
+description: "How to choose Power Platform environment roles, topology, lifecycle and licensing so development, test and production stay safely separated across routes."
 ---
 
 # Power Platform environment roles and topology
@@ -69,21 +69,21 @@ Plan when branch environments are retired and when backups expire.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md#environments-solutions-and-branching)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md#environments-solutions-and-branching)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`; setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
-    Deployment uses existing environments listed with their credentials and target settings, installs managed packages by default, and allows `deployUnmanaged` per solution. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments aren't required, which leaves managed licensing and environment-group decisions to you. Setup expects the setup account, organisation and Dataverse environments in the same Entra tenant and uses the commercial public cloud for setup, with other clouds reachable through cloud selection. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Managed environments aren't required, which leaves managed licensing and environment-group decisions to you. Setup expects the setup account, organisation and Dataverse environments in the same Entra tenant and uses the commercial public cloud for setup, with other clouds reachable through cloud selection. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Model each target as an Azure Pipelines environment with its own Power Platform service connection, variable group and approval checks. Development is used by EXPORT and BUILD validation; test and production are deployment targets with separate environments and identities. Keep a dedicated build-validation environment so concurrent builds don't collide, and don't create a Power Platform Pipelines host just to use Azure Pipelines.
+    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). Model each target as an Azure Pipelines environment; keep development, test and production separate, and run BUILD validation in its own environment so concurrent builds don't collide. Use one pipeline per branch or a template whose stages are conditional on the source branch. For cross-tenant or cross-cloud designs, use separate identities and a data-residency review; don't share production secrets across tenants.
 
-    Use one pipeline per branch or a template whose stages are conditional on the source branch. For cross-tenant or cross-cloud designs, create separate service connections and variable groups with explicit identities and data-residency review; don't share production secrets across tenants. Record environment type, region, managed status and security group outside the YAML and check them before promoting.
+    Record environment type, region, managed status and security group in an inventory outside the YAML and check them before promoting. Don't create a Power Platform Pipelines host just to use Azure Pipelines.
 
 === "Custom GitHub Actions workflow"
 
-    Model each target as a GitHub environment with its own URL variable, connection references, secrets, required reviewers and deployment branch policy. Development, a dedicated validation target, test and production need separate environments and separate Entra application users; workflows select the environment by branch or explicit dispatch input rather than by editing YAML for each release.
+    Start with the [standard custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline). Model each target as a GitHub environment; development, a dedicated validation target, test and production need separate environments and separate Entra application users. Workflows should select the environment by branch or explicit dispatch input rather than by editing YAML for each release.
 
-    Use `environment:` on deployment jobs so protection rules and secrets apply automatically, and use `concurrency` groups to prevent overlapping deployments to the same environment. Cross-tenant or cross-region delivery needs a deliberate identity and networking design; GitHub environments alone don't solve data residency. Record managed status, region, security group and owners in an environment inventory.
+    Cross-tenant or cross-region delivery needs a deliberate identity and networking design; GitHub environments alone don't solve data residency. Record managed status, region, security group and owners in an environment inventory.
 
 ## References and implementation resources
 
@@ -102,24 +102,18 @@ Plan when branch environments are retired and when backups expire.
 - [Power Apps Developer Plan Guide](https://learn.microsoft.com/en-us/power-platform/developer/plan) - developer plan features and managed environment entitlement caveats.
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments), [Reset environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment), [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) and [Delete environment](https://learn.microsoft.com/en-us/power-platform/admin/delete-environment) - lifecycle operations, retention and restrictions.
 - [Licensing overview for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus) - licensing model behind environment and managed environment decisions.
-
-### Pipelines and hosted deployment topology
-
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - host and stage model, managed targets, solution limits, region and tenant constraints, approvals and redeployment.
-- [Set up pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/set-up-pipelines) and [Create pipelines using the platform host](https://learn.microsoft.com/en-us/power-platform/alm/platform-host-pipelines) - configuration steps and host details.
-- [Admin deployment page](https://learn.microsoft.com/en-us/power-platform/alm/admin-deployment-hub) - deployment visibility, retries and managed environment enforcement for pipeline targets.
-- [Enable cross-geo solution deployments](https://learn.microsoft.com/en-us/power-platform/alm/enable-cross-geo-solution-deployments) and [Redeploy past solution versions](https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions) - region settings and artefact redeployment.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - context on hosted deployment topology, managed targets, region and tenant constraints.
 
 ## Related reading
 
 - [Power Platform Enterprise ALM Bible](overview.md)
-- [Power Platform ALM principles and best practices](principles.md)
+- [Power Platform ALM principles and assessment](principles.md)
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
 - [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM approaches compared](approaches.md)
+- [Power Platform ALM approaches](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform ALM testing and validation](testing-validation.md)

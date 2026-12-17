@@ -57,13 +57,14 @@ pipeline doesn't mean Azure quietly undid everything for you.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse declares infrastructure in top-level `modules` entries with explicit type,
-    path, scope and parameters. Parameters name CI environment variables rather than storing
-    values in `alm-config.psd1`; optional parameters with declared defaults can be omitted when
-    the variable is absent. Subscription, resource group and location values are supplied by
-    the target environment, and local module dependencies must be listed in `assets` so they
-    are staged into the artefact. That way the same module source reaches every environment
-    while the values stay target-specific.
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    Declare infrastructure in top-level `modules` entries with explicit type, path, scope and
+    parameters. Parameters name CI environment variables rather than storing values in
+    `alm-config.psd1`; optional parameters with declared defaults can be omitted when the
+    variable is absent. Supply subscription, resource group and location values from the target
+    environment, and list local module dependencies in `assets` so they are staged into the
+    artefact.
 
     BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
     versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
@@ -79,7 +80,9 @@ pipeline doesn't mean Azure quietly undid everything for you.
 
 === "Custom Azure DevOps pipeline"
 
-    Deploy infrastructure as an explicit stage after the solution import or in a dependent pipeline. Use an Azure Resource Manager service connection with workload identity federation, run `az deployment group create` or Bicep/Terraform tasks with the reviewed module from the build artefact, and store Terraform state in an Azure Storage backend with locked access. Keep parameters in environment-scoped variable groups and Key Vault.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
+    Deploy prerequisite infrastructure before the solution import and dependent changes after it, using ordered stages in the deployment pipeline or a separate dependent pipeline. Run `az deployment group create` or Bicep/Terraform tasks with the reviewed module from the release artefact, store Terraform state in an Azure Storage backend with locked access, and record the deployment outputs. Don't run infrastructure changes from a developer workstation against production.
 
     ```yaml
     - task: AzureCLI@2
@@ -90,11 +93,11 @@ pipeline doesn't mean Azure quietly undid everything for you.
         inlineScript: az deployment group create --resource-group $(RESOURCE_GROUP) --template-file release/infra/main.bicep --parameters environment=$(ENVIRONMENT)
     ```
 
-    Use a separate service connection and approval for production, record the deployment outputs and don't run infrastructure changes from a developer workstation against production.
-
 === "Custom GitHub Actions workflow"
 
-    Deploy infrastructure in a dedicated job after solutions or in a separate workflow, using GitHub OIDC to obtain short-lived Azure credentials. `azure/login@v2` with `id-token: write` and a federated credential scoped to the repository, branch and environment avoids a stored Azure client secret. Run `az deployment group create`, Bicep or Terraform from the reviewed build artefact.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+
+    Deploy prerequisite infrastructure in a dedicated job before solution import and dependent changes after it, or in a separate workflow. Sign in to Azure with short-lived OIDC credentials and run `az deployment group create`, Bicep or Terraform from the reviewed release artefact:
 
     ```yaml
     permissions:
@@ -109,10 +112,10 @@ pipeline doesn't mean Azure quietly undid everything for you.
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - run: az deployment group create --resource-group "$RESOURCE_GROUP" --template-file release/infra/main.bicep --parameters environment=production
+      - run: az deployment group create --resource-group "${{ vars.RESOURCE_GROUP }}" --template-file release/infra/main.bicep --parameters environment="${{ vars.ENVIRONMENT }}"
     ```
 
-    Use a remote Terraform backend with state locking, environment-scoped variables and separate jobs for plan and apply with approval.
+    Use a remote Terraform backend with state locking, and put `plan` and `apply` in separate jobs so the reviewed plan is the one applied.
 
 ## References and implementation resources
 

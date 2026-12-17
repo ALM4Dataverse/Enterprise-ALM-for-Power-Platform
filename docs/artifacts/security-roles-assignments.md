@@ -60,19 +60,19 @@ same thing as a permission that works.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse supports optional `securityAssignments` in `alm-config.psd1`. Assignments
-    apply environment-specific Dataverse security after configured data and the `postDeploy`
-    hook, so teams created by data or a hook can exist before assignment rules run. That
-    ordering matters — assigning a team before it exists is never going to work.
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
+    security after configured data and the `postDeploy` hook, so teams created by data or a
+    hook exist before assignment rules run.
 
     The configuration supports adding roles, replacing direct roles in one business unit,
     removing listed roles, assigning column security profiles and adding users to owner teams.
     It doesn't create users, teams, roles, column security profiles or connections, and it
-    doesn't remove a team, role or profile. Those remain environment administration, and
-    pretending otherwise just moves the problem.
+    doesn't remove a team, role or profile. Those remain environment administration.
 
     Prefer Entra group teams for stable membership; their membership is managed outside this
-    configuration. Default/system-managed teams are rejected rather than modified, and
+    configuration. Default and system-managed teams are rejected rather than modified, and
     deployment roles should avoid broad grants such as System Administrator. Guided setup
     includes a **Configure security assignments** editor, and Environment Analysis reports
     direct role, column security profile and owner-team differences while marking inherited
@@ -84,15 +84,19 @@ same thing as a permission that works.
 
 === "Custom Azure DevOps pipeline"
 
-    Solution import carries role and team definitions where they are solution components, but principal membership and environment-specific assignments usually need a separate step. Use a reviewed PowerShell or Dataverse Web API script in the deployment job with environment-scoped principal arguments, or a declarative assignment mechanism if your framework supports it. Never commit real user, group or tenant identifiers.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+
+    Solution import carries role and team definitions where they are solution components, while principal membership and environment-specific assignments usually need a separate step. Run a reviewed PowerShell or Dataverse Web API script as an explicit `pwsh` step after `PowerPlatformImportSolution@2`, passing environment-scoped principal arguments from the variable group, or use a declarative assignment mechanism if your framework supports one. Never commit real user, group or tenant identifiers.
 
     Assign least-privilege roles to the target's application users and groups, verify with WhoAmI and a role query, and record what was assigned without secrets. Treat assignment removals carefully: desired-state rules can remove access if they diverge from other admin processes, so define ownership between the pipeline and the environment administrator.
 
 === "Custom GitHub Actions workflow"
 
-    Run a reviewed PowerShell or Dataverse Web API step after `import-solution@v1` to create environment-specific team membership and role assignments, using environment variables or secrets for principal IDs and a dedicated deployment identity. Keep definitions in source, target principals in environment configuration and never commit real tenant identifiers.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Verify least privilege with a query or read-only check and retain evidence of what was assigned. Use desired-state assignment only where the pipeline is the owner; otherwise use additive checks so an automated run doesn't remove access managed elsewhere. Separate tenant admin operations from routine deployment identities.
+    Run a reviewed PowerShell or Dataverse Web API step after `import-solution@v1` to create environment-specific team membership and role assignments, reading principal IDs from environment variables or secrets. Keep definitions in source, target principals in environment configuration and never commit real tenant identifiers.
+
+    Verify least privilege with a query or read-only check and retain evidence of what was assigned. Use desired-state assignment only where the pipeline is the owner; otherwise use additive checks so an automated run doesn't remove access managed elsewhere.
 
 ## References and implementation resources
 

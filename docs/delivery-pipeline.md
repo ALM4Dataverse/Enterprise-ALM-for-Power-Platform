@@ -4,11 +4,14 @@ description: "The Power Platform ALM delivery pipeline: reproducible builds, rel
 
 # Power Platform ALM delivery pipeline
 
-This is where source turns into a controlled release. The delivery pipeline covers the
-practical mechanics: building a package once, keeping target values and identities out of
-it, handling the data and assets a solution doesn't carry, checking the result and knowing
-how to recover if a release goes wrong. Each topic has a hub page plus focused detail
-pages, so you can read the overview or jump straight to the part you need.
+This is where source turns into a controlled release. In application lifecycle management
+(ALM), the delivery pipeline covers the practical mechanics: building a package once,
+keeping target values and identities out of it, handling the data and assets a solution
+doesn't carry, checking the result and knowing how to recover if a release goes wrong. Each
+topic has a hub page plus focused detail pages, so you can read the overview or jump
+straight to the part you need. The shared setup, identity and approval patterns for all
+three routes are in [standard implementation setup by approach](implementation-setup.md);
+each chapter's implementation tabs build on that baseline.
 
 ## Builds and release artefacts
 
@@ -50,8 +53,9 @@ the pipeline into a pile of ad-hoc scripts.
   and ETL choices, ordering, idempotency, retry safety, privacy and ownership.
 - [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
   covers migration scope, mapping, rehearsal, cutover, reconciliation and evidence.
-- [Data and asset approaches](data-assets-approaches.md) compares how manual processes,
-  built-in pipelines, custom pipelines and ALM4Dataverse handle data, assets and hooks.
+- [Data, assets and hooks by approach](data-assets-approaches.md) compares how manual
+  processes, Power Platform Pipelines, custom Azure DevOps pipelines, custom GitHub Actions
+  workflows and ALM4Dataverse handle data, assets and hooks.
 
 ## Artefact guides
 
@@ -124,34 +128,23 @@ tested before you need them.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse implements this pipeline as shared Azure DevOps and GitHub automation driven
-    by `alm-config.psd1`. BUILD creates one numbered immutable artefact and records its
-    identity and dependency locks. DEPLOY resolves target settings and identities, deploys
-    configured infrastructure and solutions in dependency order, applies data, assets and
-    hooks in sequence, and records what reached the environment. IMPORT rebuilds and installs
-    unmanaged packages into development. Environment Analysis (preview) adds a read-only
-    comparison before deployment and explicitly marks areas it can't assess. The work still
-    depends on your configuration, identities, tests and recovery plan; the
-    [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-    page explains the split.
+    Start with the [standard ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: ALM4Dataverse implements this pipeline as shared Azure DevOps and GitHub automation driven by `alm-config.psd1`. BUILD creates one numbered immutable artefact and records its identity and dependency locks. DEPLOY resolves target settings and identities, deploys configured infrastructure and solutions in dependency order, applies data, assets and hooks in sequence, and records what reached the environment. IMPORT rebuilds and installs unmanaged packages into development. Environment Analysis (**PREVIEW**) adds a read-only comparison before deployment and explicitly marks areas it can't assess. The work still depends on your configuration, identities, tests and recovery plan; the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page explains the split.
 
 === "Custom Azure DevOps pipeline"
 
-    An Azure DevOps delivery pipeline has a repository with protected branches, an export pipeline or stage for development, a build pipeline that packs a numbered artefact, and deployment stages mapped to Azure Pipelines environments. Each target has its own Power Platform service connection, variable group (with Key Vault-linked secrets), environment approvals and exclusive locks. The deployment stage downloads the exact build artefact and applies rendered deployment settings.
-
-    Use Power Platform Build Tools or `pac` scripts for export, unpack, pack, checker, import, upgrade, publish, data, portal and backup operations. Split export, build and deploy identities and pipelines so a production deployment needs only read access to the artefact and the target service connection. Custom hooks and asset deployment are explicit numbered steps in the same artefact, not scripts on an operator's laptop.
+    Start with the [standard custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline); for this page: keep an export or development stage, a build stage that packs a numbered artefact, and deployment stages for each target. The deployment stage downloads the exact build artefact and applies rendered deployment settings. Use Power Platform Build Tools or `pac` scripts for export, unpack, pack, checker, import, upgrade, publish, data, portal and backup operations. Split export, build and deploy identities and pipelines so a production deployment needs only read access to the artefact and the target service connection. Custom hooks and asset deployment are explicit numbered steps in the same artefact, not scripts on an operator's laptop.
 
 === "Custom GitHub Actions workflow"
 
-    A GitHub delivery pipeline uses protected branches and rulesets, a workflow for export or pull-request validation, a build workflow that produces an immutable artefact or GitHub Release, and deployment workflows that reference GitHub environments. Each environment holds its own Power Platform URL, connection values, secrets and required reviewers; give each target a dedicated Entra application user.
-
-    Use `microsoft/powerplatform-actions` for solution, data, portal and backup steps or `pac` CLI scripts for finer control, and pin every action to a commit SHA. Upload the artefact with `actions/upload-artifact` or attach it to a Release; deployment jobs download that exact artefact, render deployment settings from environment variables and secrets, import, upgrade and verify. Keep hooks, infrastructure and data steps in the same release flow with their own evidence.
+    Start with the [standard custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline); for this page: use a workflow for export or pull-request validation, a build workflow that produces an immutable artefact or GitHub Release, and deployment workflows that promote that artefact to each target. Use `microsoft/powerplatform-actions` for solution, data, portal and backup steps or `pac` CLI scripts for finer control. Upload the artefact with `actions/upload-artifact` or attach it to a Release; deployment jobs download that exact artefact, render deployment settings from environment variables and secrets, import, upgrade and verify. Keep hooks, infrastructure and data steps in the same release flow with their own evidence.
 
 ## References and implementation resources
 
 - [Builds and release artefacts](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) - ALM4Dataverse build and deployment behaviour.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - settings, modules, assets, hooks and data.
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - built-in and provider automation options.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for build, deployment and validation.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - scripted export, build and deployment commands for either provider.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - platform-native pipeline context and limits.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) - validation, progressive exposure and recovery.
 
 ## Related reading

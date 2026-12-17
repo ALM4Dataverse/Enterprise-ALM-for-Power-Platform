@@ -52,8 +52,10 @@ template applied, not that the site works.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse supports SharePoint PnP template sets through the top-level `sharepointpnp`
-    setting. Each set names a repository folder and optionally overrides the site URL variable,
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    SharePoint PnP template sets are configured through the top-level `sharepointpnp` setting.
+    Each set names a repository folder and optionally overrides the site URL variable,
     defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template file in each configured
     set folder unless the set disables export; BUILD packages the configured paths
     automatically and requires every set folder to contain at least one top-level XML file.
@@ -61,25 +63,28 @@ template applied, not that the site works.
     and authentication context supplied by CI.
 
     Guided setup includes a **Configure SharePoint PnP templates** editor for template set
-    paths and URL variable names. It stores variable names, not site URLs or credentials, so
-    target addresses stay with your CI configuration where they belong. PnP.PowerShell 3.4.0 or
-    later is required for the supported authentication flow, and the Entra application needs
-    the appropriate SharePoint permissions.
+    paths and URL variable names. It stores variable names, not site URLs or credentials.
+    PnP.PowerShell 3.4.0 or later is required for the supported authentication flow, and the
+    Entra application needs the appropriate SharePoint permissions.
 
     See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
     [SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
 
 === "Custom Azure DevOps pipeline"
 
-    Keep PnP provisioning templates and site assets in the repository and copy them into the release artefact. In the deployment job, authenticate with a dedicated Entra app or certificate stored in Key Vault, connect to the target site URL from the environment variable group, and apply the template with `Invoke-PnPSiteTemplate` (or equivalent PnP PowerShell command). Run it as an explicit ordered step and capture results.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Make the template application idempotent, avoid destructive overwrites unless reviewed, and use target-specific site URLs from configuration. Test against a non-production site first, verify permissions and content afterwards, and keep the PnP version pinned in the build or deployment environment.
+    Package PnP provisioning templates and site assets with the solution so they reach the deployment job in the release artefact. Authenticate with a dedicated Entra app using a certificate from Key Vault or a managed identity where supported, connect to the target site URL from environment configuration, and apply each template with `Invoke-PnPSiteTemplate` as an explicit ordered step before or after solution import as the site requires. Capture the command output.
+
+    Make template application idempotent, avoid destructive overwrites unless reviewed, and test against a non-production site before verifying permissions and content after deployment.
 
 === "Custom GitHub Actions workflow"
 
-    Store PnP templates and site assets in the repository and release artefact. In the deployment job, install a pinned PnP PowerShell version, authenticate with a certificate or Entra application secret scoped to the target environment, connect to the environment's site URL and apply the template with `Invoke-PnPSiteTemplate`. Use `shell: pwsh` and fail the job on errors.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Make repeated application safe, review destructive template changes and record the template checksum and target site in evidence. The GitHub-hosted runner is ephemeral, so don't rely on cached credentials or interactive sign-in; keep secrets masked and limit the job's permissions to the target site.
+    Install PnP PowerShell in the deployment job and apply templates packaged in the release artefact with `Invoke-PnPSiteTemplate`, connecting to the environment-scoped site URL. Authenticate with a certificate or Entra application credential stored in the target GitHub environment, preferring a certificate or managed identity over a client secret. Use `shell: pwsh` and fail the job on errors.
+
+    Make repeated application safe, review destructive template changes and record the template checksum and target site in evidence. Hosted runners are ephemeral, so don't rely on cached credentials or interactive sign-in; limit SharePoint access to the target site.
 
 ## References and implementation resources
 

@@ -1,5 +1,5 @@
 ---
-description: "Why a green import and a success tag don't prove users can work with a release, and how post-deployment checks and acceptance close the gap."
+description: "Why a green import and a success tag don't prove users can work with a release, and how post-deployment checks and acceptance testing close the gap."
 ---
 
 # Treating a successful import as a working release
@@ -46,27 +46,22 @@ Define acceptance criteria and what you'll check after deployment: installed ver
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse can make validation part of BUILD. Optional Solution Checker analysis fails the build on findings at or above the threshold, and optional deployment validation imports or upgrades the package and runs hooks in a validation environment, failing the build if that goes wrong. Reports stay with the build artefacts, and preview Environment Analysis compares an environment with its deployed and proposed builds, reporting drift and impact. Technical completion is recorded after the whole sequence.
-
-    None of that proves the process works. Solution Checker is static analysis, validation is not a reset, and Environment Analysis doesn't simulate deployment, gate DEPLOY or assess everything. ALM4Dataverse supplies no unit, UI or load tests and no UAT sign-off. You still decide acceptance criteria, write functional tests, manage test data, watch monitoring and decide what to do when verification fails; see [troubleshooting](https://alm4dataverse.github.io/stable/usage/troubleshooting/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. BUILD can run optional Solution Checker analysis and fail on findings at or above the threshold, and optional deployment validation imports or upgrades the package and runs hooks in a validation environment. Reports remain with the build artefacts, while preview Environment Analysis compares an environment with its deployed and proposed builds and reports drift and impact. Deployment success is recorded only after the whole sequence completes, not merely after solution import. None of this proves user journeys work: Solution Checker is static analysis, validation isn't a reset, Environment Analysis doesn't simulate deployment, gate DEPLOY or assess everything, and ALM4Dataverse supplies no unit, UI or load tests and no UAT sign-off; see [troubleshooting](https://alm4dataverse.github.io/stable/usage/troubleshooting/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Follow `PowerPlatformImportSolution@2` with verification steps inside the deployment job: check installed solution versions, confirm connection references and environment variable values, activate processes or flows as required, publish customisations and run smoke tests with `PowerPlatformWhoAmi@2`, Playwright, Pester or API checks. Upload smoke-test evidence and fail the deployment if a critical check fails.
-
-    A successful import only proves the package installed. Run a real user journey with representative roles against the target and check flow run history, connector responses and data. Treat verification evidence as part of the release, not a follow-up ticket.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Add verification steps inside the same deployment job after `PowerPlatformImportSolution@2`: check installed solution versions, confirm connection references and environment variable values, activate processes or flows and publish customisations with `PowerPlatformPublishCustomizations@2` as required, then run `PowerPlatformWhoAmi@2`, Playwright, Pester or API smoke checks with representative roles. Upload smoke-test evidence and fail the deployment when a critical check fails. A successful import only proves the package installed; run a real user journey against the target and check flow run history, connector responses and data, treating verification as part of the release rather than a follow-up ticket.
 
 === "Custom GitHub Actions workflow"
 
-    Follow `import-solution@v1` with verification steps in the same deployment job: check solution versions, connection references and environment variables, publish with `publish-solution@v1`, verify process/flow activation and run Playwright, Pester or API smoke checks. Upload result logs and fail on critical failures.
-
-    Test with representative user accounts in the target, not only the deployment identity. Record the tested commit, environment, time and result in the environment deployment or workflow summary. Don't mark the release complete until the smoke checks pass.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Add verification steps in the same deployment job after `import-solution@v1`: check installed solution versions, connection references and environment variables, publish with `publish-solution@v1`, verify process or flow activation and run Playwright, Pester or API smoke checks. Upload result logs and fail on critical failures. Test with representative user accounts in the target, not only the deployment identity, and record the tested commit, environment, time and result in the deployment record or workflow summary. Don't mark the release complete until the smoke checks pass.
 
 ## References and implementation resources
 
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and observable recovery.
 - [Solution staging with asynchronous import and export](https://learn.microsoft.com/power-platform/alm/solution-async) — asynchronous import behaviour and timeouts.
 - [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) and [checker enforcement in managed environments](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-solution-checker) — static analysis and its limits.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — deployment, publishing and verification tasks and actions.
 - [Playwright samples for Power Platform](https://learn.microsoft.com/en-us/power-platform/developer/playwright-samples/overview) and [CI/CD integration](https://learn.microsoft.com/power-platform/developer/playwright-samples/cicd) — UI test tooling.
 - [Monitoring overview](https://learn.microsoft.com/en-us/power-platform/admin/monitoring/monitoring-overview) and [alerts](https://learn.microsoft.com/power-platform/admin/monitoring/alerts) — operational signals after release.
 - [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis) — preview drift and impact reporting.

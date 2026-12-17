@@ -51,12 +51,15 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse supports both simple web resources and bundled front-end output through
-    component `mappings` on a solution entry. A mapping can declare a build command and map the
-    generated file or folder into the unpacked solution destination during BUILD, so the
-    managed package contains the reviewed output without requiring a maker to upload it first.
-    The mapping can use `FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager
-    mapping types. In practice, nobody has to remember to upload the bundle before a release.
+    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    ALM4Dataverse supports simple web resources and bundled front-end output through
+    component `mappings` on a solution entry. Set `type` to `FileToFile`, `Folder` or
+    `FileToPath` (matching SolutionPackager mapping types), point `source` at the build output
+    and declare a `buildCommand` with the executable, arguments and optional working directory.
+    BUILD runs the command and maps the generated file or folder into the unpacked solution
+    destination, so the managed package contains the reviewed output without requiring a maker
+    to upload it first.
 
     Guided setup can discover a front-end project and help create the mapping. Keep
     `node_modules` and unrelated build output out of the artefact; dependencies are installed
@@ -68,15 +71,19 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
 === "Custom Azure DevOps pipeline"
 
-    Build front-end resources from source in a pinned Node job before you pack the solution: run `npm ci` and the production build, then map only the intended build output and static assets into the solution folder with `PowerPlatformPackSolution@2` or a PAC/solution mapping. Publish the package with the build artefact.
+    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Keep source maps, test files, `node_modules` and development API URLs out of the deployed web resources. Use environment variables or a build-time configuration step only for values that aren't secrets; runtime configuration should come from target data. Pin Node, package manager and dependency lock files, and verify the web resource loads and authenticates in the target.
+    Run `npm ci` and the production build before packing the solution, then map only the intended build output and static assets into the solution folder with `PowerPlatformPackSolution@2` or a PAC/solution mapping. Keep source maps, test files, `node_modules` and development API URLs out of the deployed web resources.
+
+    Use build-time configuration only for values that aren't secrets; runtime configuration should come from target data. Verify the web resource loads and authenticates in the target.
 
 === "Custom GitHub Actions workflow"
 
-    Build front-end resources in a pinned Node job with `actions/setup-node`, `npm ci` and the production build, then map only the intended output into the solution before `pack-solution@v1`. Upload the package as a workflow artefact and deploy it with `import-solution@v1` using environment settings.
+    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Keep `node_modules`, source maps, tests and development endpoints out of production web resources. Pin actions to commit SHAs and Node to a specific version, and verify cache-busting and runtime configuration. After deployment, load the page with a real user in the target and check the browser console and authenticated API calls.
+    Run `npm ci` and the production build in a Node job with `actions/setup-node`, then map only the intended output into the solution before `pack-solution@v1`. Keep `node_modules`, source maps, tests and development endpoints out of production web resources, and verify cache-busting and runtime configuration.
+
+    After deployment, load the page with a real user in the target and check the browser console and authenticated API calls.
 
 ## References and implementation resources
 

@@ -8,7 +8,7 @@ I've lost count of the Power Platform projects I've walked into and found the sa
 
 That's what makes an anti-pattern sticky. It isn't a silly mistake; it's a reasonable-looking shortcut whose cost lands later, in a failed upgrade, an awkward audit question or a Friday night incident. By then it's a habit.
 
-These pages describe the ten anti-patterns I see most often in Power Platform and Dynamics 365 ALM. Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and opens implementation tabs for ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows. Use them as a diagnostic, not a lecture.
+These pages describe the ten anti-patterns I see most often in Power Platform and Dynamics 365 application lifecycle management (ALM). Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and opens implementation tabs for the three enterprise routes: ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows. Use them as a diagnostic, not a lecture.
 
 ## The ten anti-patterns at a glance
 
@@ -41,7 +41,7 @@ They cluster too. Direct production edits lead to drift and unmanaged layers. De
 
 Pick an application that matters and trace one recent change from request to production. At each step, ask which anti-pattern shows up. Who could have edited production? Can you name the exact build that reached production? Where do connection IDs and secrets live? Who approved the change, and did they see the evidence first? How would you know it worked? Are downstream environments managed? What would a restore tonight actually involve?
 
-The scan table is a starting point, not a scorecard. Be honest, then focus your first improvement on the weakest high-risk control rather than redesigning everything at once. [Principles and assessment](principles.md) helps you place the process on a maturity scale, [core principles](core-principles.md) explains the controls behind each question, and [approaches compared](approaches.md) shows how the main approaches handle them.
+The scan table is a starting point, not a scorecard. Be honest, then focus your first improvement on the weakest high-risk control rather than redesigning everything at once. [Principles and assessment](principles.md) helps you place the process on a maturity scale, [core principles](core-principles.md) explains the controls behind each question, and [approaches compared](approach-comparison.md) shows how the main approaches handle them.
 
 For the detail behind each fix, start with [environments and solutions](environments-and-solutions.md), [source control](source-control.md), [builds and artefacts](build-and-artifacts.md), [deployment settings](deployment-settings.md), [testing and validation](testing-validation.md), [approvals and recovery](approvals-recovery.md) and [security and governance](security-governance.md).
 
@@ -50,23 +50,17 @@ For the detail behind each fix, start with [environments and solutions](environm
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse encodes several fixes above in shared Azure DevOps and GitHub automation. EXPORT writes reviewed source to an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build with target-specific settings and installs managed solutions by default, and IMPORT synchronises development from source. Approvals use provider environment controls, tags and release records preserve deployment history, and optional Solution Checker, deployment validation and preview Environment Analysis add checks around promotion.
+    Start with the [standard ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: ALM4Dataverse encodes several of the fixes above in its export, build, deployment and import flow. EXPORT writes reviewed source to an application branch, BUILD creates one numbered immutable package, DEPLOY promotes that build with target-specific settings and installs managed solutions by default, and IMPORT synchronises development from source. Optional Solution Checker, deployment validation and **PREVIEW** Environment Analysis add checks around promotion, and tags and release records preserve deployment history.
 
     It's a framework, not a cure. It doesn't remove anyone's production access, design solution boundaries, clean up unmanaged layers, choose approvers, write your tests or guarantee recovery. Branch policies, backups, identity scoping, secret rotation, retention and hook safety remain the team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Anti-patterns are mostly operating decisions, and no tool can make those for you.
 
 === "Custom Azure DevOps pipeline"
 
-    - Protect the main branch with Azure Repos branch policies: minimum reviewers, linked work items and a required **Build validation** pipeline. Restrict **Bypass policies** to a small, audited group.
-    - Put production behind a deployment job targeting an Azure Pipelines **environment** with an approval check and an exclusive lock. Give each target its own Power Platform service connection and variable group so the deployment job cannot select the wrong environment by accident.
-    - Authorise service connections and variable groups per pipeline, keep secrets in Key Vault-linked variable groups, and review changes to YAML and templates as carefully as application code.
-    - Make an Azure Pipelines check or a script step fail when the approved build identity, artefact version or required manual evidence is missing. Record who approved what in the run and environment histories.
+    Start with the [standard custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline); for this page: make the pipeline produce the evidence that the shortcuts above leave behind. Restrict **Bypass policies** to a small, audited group, require linked work items and a **Build validation** pipeline on the main branch, and make an Azure Pipelines check or a script step fail when the approved build identity, artefact version or required manual evidence is missing. Record who approved what in the run and environment histories.
 
 === "Custom GitHub Actions workflow"
 
-    - Protect the default branch with a GitHub **ruleset** or branch protection: pull requests, required reviews, CODEOWNERS for pipeline files and required status checks. Block direct pushes and do not give automation a bypass.
-    - Define `test` and `production` GitHub **environments** with required reviewers and deployment branch policies. Scope environment secrets to them and grant workflows least privilege in a top-level `permissions:` block.
-    - Pin third-party actions to full commit SHAs, lock deployment jobs with a `concurrency` group, and require a specific commit or workflow run to be approved rather than approving the latest push.
-    - Use a dedicated Entra application per environment. Microsoft's Power Platform Actions authenticate with an application ID and client secret; store that secret only as an environment secret and rotate it on a schedule. Where you need federation, run `pac` CLI steps with OpenID Connect instead of a stored secret.
+    Start with the [standard custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline); for this page: make reviewers approve a specific commit or workflow run rather than the latest push, and do not give automation a bypass on the protected default branch. Where a GitHub plan cannot enforce required reviewers, use an explicit approval gate or recorded deployment tag and be honest that it records order rather than independent approval.
 
 ## References and implementation resources
 
@@ -77,7 +71,7 @@ For the detail behind each fix, start with [environments and solutions](environm
 - [Organise your solutions](https://learn.microsoft.com/en-us/power-platform/alm/organize-solutions) and [use segmented solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) — solution boundaries and layering.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery planning.
 
-### Pipelines, Git integration and provider automation
+### Power Platform Pipelines, Git integration and provider automation
 
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product deployment and source control options.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider automation building blocks.
@@ -97,7 +91,7 @@ For the detail behind each fix, start with [environments and solutions](environm
 
 - [Power Platform ALM principles and assessment](principles.md)
 - [Core principles for trustworthy Power Platform delivery](core-principles.md)
-- [Power Platform ALM approaches compared](approaches.md)
+- [Power Platform ALM approaches compared](approach-comparison.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)

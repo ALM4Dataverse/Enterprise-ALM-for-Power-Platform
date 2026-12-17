@@ -1,12 +1,12 @@
 ---
-description: "How to choose a sustainable release cadence, run release trains and use feature flags safely in Power Platform ALM without hiding deployment risk."
+description: "How to choose a sustainable release cadence, run release trains and use feature flags safely in enterprise Power Platform ALM without hiding deployment risk."
 ---
 
 # Release cadence, release trains and feature flags
 
 Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together. Both are valid delivery models, but they solve different problems. A team that confuses them ends up either shipping unfinished features because deployment was easy, or holding up urgent fixes because the train wasn't due for a fortnight.
 
-This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The aim is deliberate release control, not ceremony.
+This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The implementation tabs later show how ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow each apply these controls. The aim is deliberate release control, not ceremony.
 
 ## Choose a cadence you can sustain
 
@@ -76,32 +76,32 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records an immutable build identity and source tag, DEPLOY promotes that identity and keeps deployment and approval evidence, and target environment variables and configuration data can carry flag settings per environment.
+    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the release, identity and evidence setup. ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Environment variables and configuration data can carry flag settings per environment; treat a production flag change as its own controlled deployment so the approval and deployment report show who changed what.
 
     It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 
 === "Custom Azure DevOps pipeline"
 
-    Implement cadence with branch triggers, schedules and Azure Pipelines environment approvals rather than manual release dates. A release train can be a branch or tag that triggers a multi-stage deployment pipeline with gates matching your windows; hotfixes use a separate short-lived branch and the same gates. Feature flags belong in configuration data, environment variables or a feature-management service, not hard-coded build branches.
+    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for deployment stages and gates. Implement cadence with branch triggers and schedules: a release tag, or a short-lived release branch, triggers the multi-stage pipeline, while hotfixes use a separate short-lived branch through the same stages and gates. Keep feature flags in configuration data, environment variables or a feature-management service, not in hard-coded build branches.
 
-    Keep one build per train and promote the same artefact through stages; don't rebuild for a later date. Record which flags and configuration values were enabled for each environment in the run or release notes. Use `PowerPlatformExportData@2`/`PowerPlatformImportData@2` or an approved flag service for flag updates, and keep an emergency disable path tested before you need it.
+    Promote the same built artefact through every stage; don't rebuild for a later train date. Record which flags and configuration values were enabled for each environment in the run or release notes. Use `PowerPlatformExportData@2`/`PowerPlatformImportData@2` or an approved flag service for flag updates, and keep a tested emergency disable path.
 
 === "Custom GitHub Actions workflow"
 
-    Implement cadence with `on: schedule`, branch or tag triggers and GitHub environment protection rules. A release train is a tag or branch that triggers the deployment workflow; hotfix workflows use a narrow environment branch policy and the same review gates. Store feature flags in environment configuration, configuration data or a feature service rather than branching build logic.
+    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for environment protection and deployment controls. Implement cadence with `on: schedule`, branch or tag triggers and deployment branch policies: a release tag, or a short-lived release branch workflow, triggers deployment, and hotfix workflows admit only the hotfix branch or tag through the production environment. Store feature flags in environment configuration, configuration data or a feature service rather than branching build logic.
 
-    Use one build workflow result and promote that same artefact or Release through test and production, with environment reviewers and concurrency locks. Record flag state, commit and deployment IDs in the release. Scheduled workflows can be delayed or disabled after repository inactivity, so don't make them the only safety control for production changes.
+    Promote one build workflow result, or the same artefact or Release, through test and production. Record flag state, commit and deployment IDs in the release. Scheduled workflows can be delayed or disabled after repository inactivity, so don't make them the only safety control for production changes.
 
 ## References and implementation resources
 
 - [Power Platform release plans](https://learn.microsoft.com/en-us/power-platform/release-plan/) and [Important changes coming in Power Platform](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) - planned platform waves, early access and deprecations to test before production.
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - staged solution promotion, validation and approvals.
 - [Approvals and checks (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) - gates, checks, reviewers and deployment windows.
 - [Environment variables overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment-time configuration and settings files.
 - [Feature management in Azure App Configuration](https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-feature-management) - a feature-flag service pattern for external, auditable runtime switches.
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Approvals, promotion and recovery](approvals-recovery.md)
 - [Approvals and promotion](approvals-and-promotion.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)

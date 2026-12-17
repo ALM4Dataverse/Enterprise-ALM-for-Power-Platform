@@ -40,28 +40,30 @@ Then accountability. A shared identity leaves audit logs unable to say which per
 
 Use a separate identity per environment: an Entra app registration and service principal, a Dataverse application user with only the roles it needs, and a licensed process-owner service account. Test narrower roles against every enabled operation. Prefer workload identity federation, with one credential per environment bound to an exact subject.
 
-Where a client secret or certificate is unavoidable, give each environment its own, record an owner and expiry, and rotate with an overlap: create the new credential, update the secret, verify, remove the old one. Scope secrets to protected environments and the jobs that need them, and protect the workflows, hooks and configuration that run with them. If a credential leaks, revoke it immediately and review audit logs. Keep break-glass admin access separate. See [security and governance](../security-governance.md) and [deployment settings](../deployment-settings.md).
+Where a client secret or certificate is unavoidable, give each environment its own, record an owner and expiry, and rotate with an overlap: create the new credential, update the secret, verify, remove the old one. Scope secrets to protected environments and the jobs that need them, and protect the workflows, hooks and configuration that run with them. If a credential leaks, revoke it immediately and review audit logs. Keep break-glass admin access separate. All three implementation routes in this book depend on the same separation of identities and owners. See [security and governance](../security-governance.md) and [deployment settings](../deployment-settings.md).
 
 ## Implementation by approach
 
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse recommends workload identity federation over client secrets, creates per-environment application identities during setup, and warns when identities or service accounts are reused. It validates federated credential subjects, supports rotating credentials, and declares job-level token permissions in generated GitHub workflows. GitHub secrets are mapped per environment and only selected secrets reach composite actions; Azure DevOps uses per-environment service connections and variable groups authorised for specific pipelines.
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    The limits matter. Standard setup grants the application user System Administrator and System Customizer because imports need broad rights; narrower roles must be tested. It doesn't configure Conditional Access, DLP, tenant admin roles or access reviews, and can't stop a team reusing one identity everywhere. Those choices stay with you; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    ALM4Dataverse recommends workload identity federation over client secrets, creates per-environment application identities during setup, and warns when identities or service accounts are reused. It validates federated credential subjects, supports rotating credentials, and declares job-level token permissions in generated GitHub workflows. GitHub secrets are mapped per environment and only selected secrets reach composite actions.
+
+    Standard setup grants the application user System Administrator and System Customizer because imports need broad rights; narrower roles must be tested. It doesn't configure Conditional Access, DLP, tenant admin roles or access reviews, and can't stop a team reusing one identity everywhere. Those choices stay with you; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Create a dedicated Entra application and Dataverse application user per environment, with only the security roles and environment role needed for deployment. Bind it to a Power Platform service connection, prefer workload identity federation where the connection type supports it, and otherwise store the client secret in Key Vault with a short expiry and named rotation owner. Authorise the service connection only for the pipelines and environments that need it.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Don't use a personal account, a tenant-wide administrator or one shared application across environments. Keep tenant admin operations on a separate identity, audit service connection usage, and remove credentials when a pipeline or environment is retired.
+    Never sign in with a personal account, a tenant-wide administrator or one shared application across environments. Keep tenant admin operations on a separate identity, audit service connection usage, and remove credentials when a pipeline or environment is retired.
 
 === "Custom GitHub Actions workflow"
 
-    Use a dedicated Entra application and application user per target, with least-privilege roles. Store credentials only in the protected GitHub environment (not repository-wide secrets), prefer GitHub OIDC with a federated Entra credential scoped to the repository, branch and environment, and use `pac` CLI steps where Power Platform Actions' client-secret authentication doesn't provide federation.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Grant `id-token: write` only to the deployment job, keep top-level `permissions:` read-only, and don't use personal access tokens or a personal maker account. Set secret expiry, record an owner for rotation, audit environment secret access and remove unused applications and environments.
+    Never use personal access tokens or a personal maker account. Set an expiry and named owner for every application secret, audit environment secret access, and remove unused applications and environments.
 
 ## References and implementation resources
 
@@ -70,7 +72,6 @@ Where a client secret or certificate is unavoidable, give each environment its o
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) — scoping Dataverse permissions.
 - [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) and [service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) — pipeline identity and authorisation in Azure DevOps.
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) and [OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect) — token scope and federation in GitHub.
-- [Deploy pipelines as a service principal or pipeline owner](https://learn.microsoft.com/en-us/power-platform/alm/delegated-deployments-setup) — delegated deployment identities in Power Platform Pipelines.
 - [Rotate credentials and review access](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) — planned rotation and review.
 
 ## Related reading

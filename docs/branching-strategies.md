@@ -1,5 +1,5 @@
 ---
-description: "How Power Platform branches map to development environments: shared single branch, PR review, hotfix streams and isolated feature environments."
+description: "How Power Platform branches map to development environments: shared single branch, pull-request review, hotfix streams and isolated feature environments."
 ---
 
 # Power Platform branching strategies and environments
@@ -107,19 +107,19 @@ You can limit the damage: name an owner, use freeze windows, import changes one 
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse maps branches to development targets by convention (for example `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`), with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. It connects existing environments and doesn't create, copy or reset them, leaving provisioning, access and cleanup to your team.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse maps branches to development targets by convention (for example `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`), with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. It connects existing environments and doesn't create, copy or reset them, leaving provisioning, access and cleanup to your team.
 
-    EXPORT writes source to the mapped branch; IMPORT rebuilds or synchronises an environment from source so shared or feature environments pick up merged changes. BUILD produces a numbered immutable package and deploy promotes it by identity; optional build validation mutates a shared environment, so serialise use. ALM4Dataverse doesn't merge source, resolve conflicts or enforce branch policies; configure those in Azure DevOps or GitHub. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+    EXPORT writes source to the mapped branch and IMPORT rebuilds or synchronises an environment from source so shared or feature environments pick up merged changes. Optional build validation mutates a shared environment, so serialise runs. ALM4Dataverse doesn't merge source, resolve conflicts or enforce branch policies; configure those in Azure DevOps or GitHub and see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
 === "Custom Azure DevOps pipeline"
 
-    Express branch-to-environment mapping in YAML instead of UI stage configuration: a branch trigger or validation condition selects the matching deployment stage and service connection. For each branch you want to build or deploy, create a pipeline or stage template with variables for the target environment and use an `${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}` condition or separate pipeline per branch. Each stage references its own environment variable group and Azure Pipelines environment.
+    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). Express branch-to-environment mapping in YAML: a branch trigger or condition selects the matching deployment stage and Azure Pipelines environment. For each branch you want to build or deploy, create a pipeline or stage template with variables for the target environment and use an `${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}` condition, or a separate pipeline per branch.
 
-    Don't let two branches deploy into the same target environment. Trigger deployment from the pipeline for the branch that owns the target, and use approval checks on promotion stages. Pull-request builds should run validation without target deployment; use `pr:` triggers and conditions to exclude deploy jobs.
+    Don't let two branches deploy into the same target environment. Trigger deployment from the pipeline for the branch that owns the target, and use a Branch control check alongside the baseline environment approvals and exclusive locks so only the owning branch can deploy. Pull-request builds should run validation without target deployment; use `pr:` triggers and conditions to exclude deploy jobs.
 
 === "Custom GitHub Actions workflow"
 
-    Use workflow triggers and environment branch policies to map branches to environments. A workflow can trigger on `push` to a specific branch and read the target URL, secrets and environment name from a branch-specific environment; a shared workflow takes `environment` as an input. For pull requests, use `on: pull_request` and skip deployment jobs.
+    Start with the [standard custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline). Use workflow triggers and environment branch policies to map branches to environments. A workflow can trigger on `push` to a specific branch and read the target URL, secrets and environment name from a branch-specific environment; a shared workflow takes `environment` as an input. For pull requests, use `on: pull_request` and skip deployment jobs.
 
     ```yaml
     on:
@@ -128,7 +128,7 @@ You can limit the damage: name an owner, use freeze windows, import changes one 
       workflow_dispatch:
     ```
 
-    Protect each environment with a deployment branch policy so only `main` can deploy to `production` and only `develop` to `test`. Give each active branch its own development environment; never point two branches at one unmanaged environment or merge their exports by hand. Feature branches can run build validation and preview environments without being allowed to deploy production.
+    Protect each environment with a deployment branch policy so only `main` can deploy to `production` and only `develop` to `test`, adding required reviewers where your plan supports them. Give each active branch its own development environment; never point two branches at one unmanaged environment or merge their exports by hand. Feature branches can run build validation and preview environments without being allowed to deploy production.
 
 ## References and implementation resources
 
@@ -142,6 +142,7 @@ You can limit the damage: name an owner, use freeze windows, import changes one 
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)

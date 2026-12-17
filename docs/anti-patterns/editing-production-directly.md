@@ -49,21 +49,15 @@ Finally, reconcile what's there. Export production edits into source, review the
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse gives you a controlled production path to point people at. EXPORT writes source to an application branch, BUILD creates a numbered immutable package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners. IMPORT synchronises development from source. Build identities and deployment tags show what went where.
-
-    It doesn't fix the operating model on its own. It doesn't configure Dataverse roles, remove anyone's production access, create a hotfix process or guarantee recovery. Optional Environment Analysis (preview, and may be incomplete or incorrect) can confirm drift, but the team decides what to do. Access, branch policies, backups and routing changes through the release path remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. EXPORT writes source to an application branch, BUILD creates a numbered package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners; IMPORT synchronises development, not production. Route hotfixes through the same generated path so deployment tags and build identities show what reached production. Optional Environment Analysis (preview, and may be incomplete or incorrect) can surface drift, but ALM4Dataverse doesn't configure Dataverse roles, remove standing production access or implement your hotfix process; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Remove standing maker access to production and make the deployment pipeline the only routine path that changes managed solutions. Use environment security groups, restrict System Customizer/System Administrator roles, block unmanaged customisations in managed environments where appropriate, and let only the deployment service connection import `PowerPlatformImportSolution@2` from an approved artefact.
-
-    If an emergency edit is unavoidable, record it in an incident or exception log, export or recreate the change in development, and deploy through the pipeline so source and target converge. Use managed-solution layers and Environment Analysis or `pac solution list` checks to detect drift between source and production.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Remove standing maker access to production and make the deployment job's `PowerPlatformImportSolution@2` path the only routine way managed solutions change there; block unmanaged customisations in managed environments where appropriate and treat manual imports as logged exceptions. Route hotfixes through a hotfix branch and the normal build and deployment jobs. If an emergency edit is unavoidable, record it in an incident log, recreate or export the change into development, then deploy through the pipeline so source and target converge. Check managed-solution layers and use Environment Analysis or `pac solution list` to detect drift.
 
 === "Custom GitHub Actions workflow"
 
-    Restrict direct production maker access and environment roles, and make the approved workflow the only routine deployment path. Deploy managed solutions with `import-solution@v1` using target environment secrets that only the protected production environment exposes.
-
-    For an emergency fix, make the change in a hotfix branch, run the same build and deployment workflow, and record the exception. Verify that source, pipeline artefact and target agree after the incident. Protect production environments so only the owning main or hotfix branch can deploy, and review environment access and solution layers regularly.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Restrict production environment access and deployment branch policies so the protected deployment job's `import-solution@v1` path is the only routine way managed solutions change there, and limit deployment to the owning main or hotfix branch. For an emergency fix, make the change in a hotfix branch, run the same build and deployment workflow, and record the exception. Verify that source, the built artefact and target solution layers agree after the incident, including a check for unmanaged layers.
 
 ## References and implementation resources
 
@@ -73,6 +67,7 @@ Finally, reconcile what's there. Export production edits into source, review the
 - [Block unmanaged customizations](https://learn.microsoft.com/power-platform/alm/block-unmanaged-customizations) — a managed environment control against direct edits.
 - [ALM environment strategy considerations](https://learn.microsoft.com/en-us/power-platform/alm/environment-strategy-alm) — separating development, test and production.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery planning.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — managed deployment tasks and actions for the custom routes.
 - [Azure Repos branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops) and [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) — protecting the path changes take.
 - [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis) — preview drift and impact reporting.
 

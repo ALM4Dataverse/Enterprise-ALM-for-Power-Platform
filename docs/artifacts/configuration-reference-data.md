@@ -8,11 +8,11 @@ Business records aren't solution metadata. Your app may need categories, setting
 templates or other reference rows to work, but their identities often differ between
 environments, a rerun can duplicate records and removing a row from source can erase
 values users maintain in production. Configuration data needs a narrow, deliberate data
-contract. It's still data, with all the care that implies.
+contract, because it combines the usual risks of moving data with the risks of a schema release.
 
 ## Why configuration data is risky to move
 
-Configuration data is still data. Its release risks differ from schema deployment:
+Its release risks differ from schema deployment:
 
 - **Identity differs by environment.** Primary keys and lookup targets can be different
   GUIDs, especially for records tied to business units or created by makers.
@@ -58,13 +58,14 @@ transform and load (ETL) fits volume, history, scheduling and integrations. See 
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse treats configured `data` entries as part of the release artefact. EXPORT
-    writes selected records to JSON folders after solutions are exported and versioned. BUILD
-    validates entries and packages existing folders. DEPLOY, IMPORT and build deployment
-    validation apply records in configured order after customisations are published, process
-    removal markers in reverse order, then run `postDeploy`. In other words, the data lands
-    after the schema is in place, and removals happen in reverse so cascading deletes don't pull
-    the rug from under later steps.
+    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+
+    Configured `data` entries are part of the release artefact. EXPORT writes selected records
+    to JSON folders after solutions are exported and versioned. BUILD validates entries and
+    packages existing folders. DEPLOY, IMPORT and build deployment validation apply records in
+    configured order after customisations are published, process removal markers in reverse
+    order, then run `postDeploy`. Data therefore lands after the schema is in place, and
+    removals run in reverse so cascading deletes don't remove rows later steps need.
 
     Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks,
     ignore and no-update columns, deletion options and dependency-aware parallel jobs. The
@@ -81,15 +82,19 @@ transform and load (ETL) fits volume, history, scheduling and integrations. See 
 
 === "Custom Azure DevOps pipeline"
 
-    Package the Configuration Migration Tool schema and data separately from the solution, upload them with the build artefact, and import with `PowerPlatformImportData@2` or `pac data import` after the schema solution is deployed. Use natural keys and upsert settings so a rerun updates rather than duplicates rows, and pass target values through environment-scoped variables.
+    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Use PowerShell or REST steps for small deletes or transformations, with explicit checks for completion and row counts. Don't commit real customer data or secrets; use synthetic or reserved example data in schemas. Record the imported record counts, schema version and environment in the deployment evidence.
+    Package the Configuration Migration Tool schema and data separately from the solution, upload them with the release artefact, and import with `PowerPlatformImportData@2` or `pac data import` after the schema solution is deployed. Use natural keys and upsert settings so a rerun updates rather than duplicates rows.
+
+    Use PowerShell or REST steps for small deletes or transformations, with explicit checks for completion and row counts. Don't commit real customer data; use synthetic or reserved example data in schemas. Record the imported record counts, schema version and environment in the deployment evidence.
 
 === "Custom GitHub Actions workflow"
 
-    Keep the Configuration Migration Tool schema and data in the repository or release artefact and import it with `import-data@v1` or `pac data import` in a deployment job after solution import. Use `export-data@v1` or `pac data export` in development/export workflows to capture changes, and review schema diffs in pull requests.
+    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Make imports idempotent with stable keys and upsert configuration, keep secrets and production data out of Git, and store evidence such as row counts and schema version in the run summary. Scope data jobs to the target environment and use a concurrency lock so two imports don't race.
+    Keep the Configuration Migration Tool schema and data in the repository or release artefact and import it with `import-data@v1` or `pac data import` in a deployment job after solution import. Use `export-data@v1` or `pac data export` in development or export workflows to capture changes, and review schema diffs in pull requests.
+
+    Make imports idempotent with stable keys and upsert configuration, keep production data out of Git, and store evidence such as row counts and schema version in the run summary. Scope data jobs to the target environment and use a concurrency lock so two imports don't race.
 
 ## References and implementation resources
 

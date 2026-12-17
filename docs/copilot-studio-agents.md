@@ -1,5 +1,5 @@
 ---
-description: "How to manage Microsoft Copilot Studio agents in ALM: environments, solutions, source control, deployment, channels, testing and post-deployment steps."
+description: "How to manage Microsoft Copilot Studio agents in enterprise ALM: environments, solutions, source control, deployment, channels, testing and lifecycle gates."
 ---
 
 # Microsoft Copilot Studio agents in ALM
@@ -8,9 +8,11 @@ Copilot Studio agents change often: instructions, knowledge sources, tools, skil
 
 This page covers the general lifecycle for Copilot Studio agents: environments, solutions, source control, deployment, channels and testing. For the current harness rename, read-only managed agents, upgrade copies, model windows, billing and export quirks, see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md). Keep both pages open: those quirks change how a normal solution behaves.
 
+Copilot Studio agents are not Copilot Managed Runtime (CMR) apps. Agents are authored in Copilot Studio and promoted as solution components, while CMR apps use Microsoft-managed hosting, Git-backed builds and the `ms` CLI. If you are releasing a CMR app, start with [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
+
 ## What an agent release contains
 
-The contents of an agent depend on its harness. Standard harness agents centre on instructions, topics, triggers, variables, entities, knowledge and tools. Microsoft Copilot harness agents centre on instructions, knowledge, tools, skills, workflows, MCP servers, connected agents and memory. Both can use connectors, cloud flows, environment variables and connection references.
+The contents of an agent depend on its harness. Standard harness agents centre on instructions, topics, triggers, variables, entities, knowledge and tools. Microsoft Copilot harness agents centre on instructions, knowledge, tools, skills, workflows, MCP servers, connected agents and memory. Customer Conversation harness agents target external voice and chat scenarios and also use Copilot Credits. Standard and Microsoft Copilot harness agents can both use connectors, cloud flows, environment variables and connection references.
 
 Define the release unit before you build anything:
 
@@ -24,7 +26,7 @@ Define the release unit before you build anything:
 
 Microsoft's Copilot Studio ALM guidance recommends at least three environments: development, test and production. Configure production as production-type and development and test as sandboxes. Use Microsoft Entra security groups to restrict access, and enable Managed Environments on test and production where licensing allows so downstream environments can block unmanaged customisations.
 
-Control knowledge sources consistently across stages. Administrators decide in the Power Platform admin center whether makers can add local file uploads, SharePoint and OneDrive, public websites and other sources. If production blocks a source that test allows, an agent can pass test and fail after deployment. Check the same knowledge permissions, data policies and environment settings in every stage.
+Control knowledge sources consistently across stages. Administrators decide in the Power Platform admin centre whether makers can add local file uploads, SharePoint and OneDrive, public websites and other sources. If production blocks a source that test allows, an agent can pass test and fail after deployment. Check the same knowledge permissions, data policies and environment settings in every stage.
 
 A few environment traps catch Copilot Studio teams regularly:
 
@@ -41,7 +43,7 @@ Follow the same solution rules as other Power Platform artefacts: work in unmana
 Copilot Studio supports source control at two levels:
 
 - **Solution-level source control.** Dataverse Git integration connects a development environment's solutions to Azure DevOps or GitHub. This suits low-code teams that already work in solutions and use pull requests at solution level.
-- **Agent-definition source control.** The Copilot Studio extension for Visual Studio Code clones an agent to local files, including its YAML definition, with IntelliSense and validation. The Copilot Studio CLI (`Microsoft.Agents.Hosting.Cli`, invoked as `msagent`, in preview) lets pro-code teams create or pull an agent into a local workspace, keep definitions and workflows in Git, review changes as file differences and deploy to named development, test and production targets. Deploying updates the cloud draft; publishing makes changes available to users. The CLI is distinct from the `ms` CLI used for Copilot Managed Runtime apps; see [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
+- **Agent-definition source control.** The Copilot Studio extension for Visual Studio Code clones an agent to local files, including its YAML definition, with IntelliSense and validation. The Copilot Studio CLI (`Microsoft.Agents.Hosting.Cli`, invoked as `msagent`, in preview) lets pro-code teams create or pull an agent into a local workspace, keep definitions and workflows in Git, review changes as file differences and deploy to named development, test and production targets. `msagent deployment create` saves a target, `msagent agent deploy` uploads the definition to the cloud draft (add `--publish` to make it available to users), `msagent agent eval run` evaluates the draft, and `msagent agent pull` brings cloud edits back into the workspace. The CLI is distinct from the `ms` CLI used for Copilot Managed Runtime apps; see [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
 
 These options have different failure modes. The Visual Studio Code extension pushes changes directly to the cloud agent, so push only from a branch your team has agreed represents current work. The CLI deploy step updates the cloud draft; it doesn't make the change available to users until the agent is published. Decide which source is authoritative: if makers can still edit in Copilot Studio, pull cloud changes into the local workspace before starting new work, or stale local files will overwrite them.
 
@@ -78,35 +80,37 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    Agents packaged as Power Platform solutions follow the same solution path in ALM4Dataverse: list the agent solution in `alm-config.psd1` after any custom connector solution, let EXPORT and BUILD produce the numbered package, and let DEPLOY and IMPORT apply it with per-target connection references and environment variables discovered by guided setup. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps visible in the runbook.
+    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution build and deployment. List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps visible in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
 
     ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, manage models, publish channels, set sharing or manual authentication, configure Application Insights or Direct Line settings, or create connections. Agents on the Microsoft Copilot harness may also open read-only in managed targets, so changes belong in the source environment and a new build. It doesn't replace Copilot Studio's own lifecycle limits; see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Package the agent, its topics, flows and connection references in a custom solution with a custom publisher. In Azure Pipelines, export the unmanaged solution from development, unpack and review the agent components, pack a managed solution and import it into the target with a rendered deployment settings file. Set target connection references and environment variable values in the environment's variable group and Key Vault.
+    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for solution packaging and deployment stages. Add the agent's components to its solution with **Add required objects** before export, keep development source unmanaged, and deploy any custom connector solution first. Add a pre-deployment check that rejects topic names containing a period, confirms the expected agent components and connection references, and requires evaluation evidence for harness or model changes.
 
-    Keep development source unmanaged. Add the agent's components to the solution with **Add required objects** before export, deploy any custom connector solution first and use `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true`. After import, perform the platform steps the solution doesn't automate: publish the agent, configure user authentication and channels, share it with the right users and groups, and run smoke-test conversations with representative users. Store evaluation results and model/harness versions as release evidence.
+    After import, perform the platform steps the solution doesn't automate: publish the agent, configure user authentication and channels, share it with the right users and groups, and run smoke-test conversations with representative users. Store evaluation results, harness and model versions as release evidence.
 
 === "Custom GitHub Actions workflow"
 
-    Use `export-solution@v1`, `unpack-solution@v1`, `pack-solution@v1` and `import-solution@v1` with a managed package, target connection references in a rendered settings file and environment variables from the GitHub environment. Add a validation step that checks topic names, solution contents and required settings before import. Deploy custom connectors in a separate workflow or job first.
+    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for solution packaging and deployment workflows. Keep a validation step that rejects topic names containing a period and checks solution contents and required settings before import, deploy custom connector solutions in a separate workflow or job first, and keep development source unmanaged.
 
-    After deployment, publishing, user authentication, channel deployment, sharing and icon display remain environment steps; the Copilot Studio CLI doesn't yet support unattended service-principal deployment. Automate what your approved API or CLI path supports and put the rest in a runbook with an owner and evidence. Keep the source solution unmanaged, run evaluation gates before promotion, and record harness, model and knowledge-source changes with the deployment.
+    After deployment, publishing, user authentication, channel deployment, sharing and icon display remain environment steps; the Copilot Studio CLI doesn't yet support unattended service-principal deployment. Automate what your approved API or CLI path supports and put the rest in a runbook with an owner and evidence. Run evaluation gates before promotion, and record harness, model and knowledge-source changes with the deployment.
 
 ## References and implementation resources
 
 - [Establish an application lifecycle management (ALM) strategy](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/alm) - environments, solutions, harness lifecycle considerations, source control, testing and deployment tools for Copilot Studio.
 - [Create and manage solutions in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-solutions-overview) and [Export and import agents using solutions](https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-solutions-import-export) - custom solutions, preferred solutions, export/import limitations and dependency handling.
 - [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview) and [Compare Copilot Studio agent harnesses](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/choose-harness) - standard, Microsoft Copilot and Customer Conversation harness capabilities.
+- [About agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview) and [FAQ for agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/faqs-copilot-harness) - current harness behaviour, connected-agent limits and lifecycle details.
+- [Develop Copilot Studio agents with the CLI](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/agents/cli/) - preview `msagent` CLI for local agent definitions, named deployment targets, publishing and evaluations; service-principal deployment is not yet available.
 - [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience) - environment access, trial expiry and unsupported environment types.
 - [Use the Agent Review Pipeline as a CI/CD gate](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-agent-review-pipeline) and [Automate testing and deployment of agents using pipelines in Power Platform](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-automate-test-deploy) - evaluation gates, prerequisites and credit consumption.
 - [Run evaluations and view results](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-results) - Agent Evaluation test sets, methods, user profiles and result retention.
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) - staged deployment and extension limits.
 - [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment settings for target connections and variables.
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
 - [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)

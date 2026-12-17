@@ -65,13 +65,16 @@ before you need it is time well spent.
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
+    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+
     ALM4Dataverse keeps each configured solution in `solutions` in dependency order and
     treats the build as one immutable artefact. EXPORT copies configured solutions from the
     development environment, detects changes and updates solution versions through a reserved
     version scheme. BUILD packs both managed and unmanaged packages and records the build
-    identity. DEPLOY selects the package kind from the solution setting and reports what was
-    deployed, while IMPORT always selects unmanaged packages. A same-version package is
-    skipped unless the version changes, so a retry leaves the target alone.
+    identity. DEPLOY selects the managed or unmanaged package through the solution's
+    `deployUnmanaged` setting (default `$false`) and reports what was deployed, while IMPORT
+    always selects unmanaged packages. A same-version package is skipped unless the version
+    changes, so a retry leaves the target alone.
 
     Unpacked source stays reviewable by default, with mapped build output supplied during
     BUILD. Solution Checker can run from the build workflow and its report can accompany the
@@ -86,13 +89,17 @@ before you need it is time well spent.
 
 === "Custom Azure DevOps pipeline"
 
-    Build managed and unmanaged packages with `PowerPlatformPackSolution@2` (or `pac solution pack`) from the reviewed source and publish them with the release manifest. Deploy downstream with `PowerPlatformImportSolution@2` using the managed zip, a deployment settings file and `PublishChanges: true`; use `PowerPlatformApplySolutionUpgrade@2` when an upgrade is required and `PowerPlatformDeleteSolution@2` only through a reviewed retirement change.
+    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Keep one publisher and prefix, maintain dependency order in the manifest and record installed versions after import. Don't deploy unmanaged packages to production, and don't rebuild the zip in the deployment stage.
+    Pack managed and unmanaged packages with `PowerPlatformPackSolution@2` (or `pac solution pack`) from the reviewed source, and run `PowerPlatformChecker@2` where you gate on Solution Checker. After import, run `PowerPlatformPublishCustomizations@2`; use `PowerPlatformApplySolutionUpgrade@2` for staged upgrades and `PowerPlatformDeleteSolution@2` only through a reviewed retirement change.
+
+    Keep one publisher and prefix, maintain dependency order in the manifest and record installed solution versions after import. Don't promote unmanaged packages to production, and never pack a new zip in a deployment job.
 
 === "Custom GitHub Actions workflow"
 
-    Build managed and unmanaged packages with `pack-solution@v1` (or `pac solution pack`) from the reviewed commit and upload them with a manifest. Deploy downstream with `import-solution@v1` using the managed package, a rendered deployment settings file and `publish-changes: true`; use `upgrade-solution@v1` where an upgrade is required and `delete-solution@v1` only in a reviewed retirement workflow.
+    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+
+    Pack managed and unmanaged packages with `pack-solution@v1` (or `pac solution pack`) from the reviewed commit, and run `check-solution@v1` where you gate on Solution Checker. Deploy with `import-solution@v1` and `publish-changes: true`; use `upgrade-solution@v1` for staged upgrades and `delete-solution@v1` only in a reviewed retirement workflow.
 
     Keep one publisher and prefix, maintain dependency order and verify installed solution versions after import. Never promote an unmanaged package to production and never pack a new zip in deployment jobs. Retain packages and manifests for the recovery window.
 

@@ -41,21 +41,15 @@ You don't have to fix everything at once. First stop emailing files: keep source
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse replaces the desktop handoff with generated provider pipelines. EXPORT writes unpacked source to an application branch, BUILD packs a numbered package with a manifest and dependency lock, and DEPLOY promotes that exact build identity into each target with environment-specific settings applied at deployment. Packages and reports are stored as provider artefacts, and on GitHub the archive attaches to a prerelease Release so a retained copy survives Actions expiry. Source and deployment tags record what was built and where it went.
-
-    The framework doesn't remove your responsibilities. You still configure branch protection and reviewers, decide retention, check hooks and assets, and stop people importing zips around the pipeline. ALM4Dataverse is maintained by the team using it, not a managed service; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. EXPORT writes unpacked source to an application branch, BUILD packs a numbered package, and DEPLOY promotes that exact build identity rather than a hand-supplied zip. Packages and reports stay as provider artefacts, and on GitHub the archive attaches to a prerelease Release so a retained copy survives Actions expiry. Source and deployment tags record what was built and where it went; treat any import that bypasses the generated callers as an exception to reconcile, not a release path.
 
 === "Custom Azure DevOps pipeline"
 
-    Make the build pipeline, not a person with a zip, produce every downstream package. Export or check out reviewed source, pack managed and unmanaged zips with `PowerPlatformPackSolution@2` or `pac solution pack`, compute checksums and publish them with `PublishPipelineArtifact`. Deployments download that build's artefact and use a rendered deployment settings file.
-
-    Don't accept a zip attached to a chat message or copied from a desktop as deployment input. If an emergency manual import is unavoidable, record the exception, commit the source, rebuild through the pipeline and reconcile the target afterwards. Tag the source commit and retain the artefact.
+    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Make deployment jobs accept only the build artefact, with checksums verified before import; don't add a stage or parameter that imports a zip from a chat message or desktop. If an emergency manual import is unavoidable, record the exception against the source commit, tag the commit, rebuild through the pipeline and reconcile the target so the next deployment doesn't conflict with the hand-imported change.
 
 === "Custom GitHub Actions workflow"
 
-    Make a workflow build every package from a reviewed commit with `pack-solution@v1` or `pac solution pack`, compute checksums and upload it as a workflow artefact or GitHub Release. Deploy jobs download that exact artefact and never accept a locally zipped file as release input.
-
-    If an exception is approved, create a follow-up commit and build through the workflow, reconcile the target and record the exception in the release notes. Protect branches and release tags so no one can attach an unverified zip as a release; store provenance such as commit SHA, run ID and checksums with the artefact.
+    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Deployment jobs should download only the workflow run's artefact, or the attached prerelease Release asset, and verify its checksums; don't accept a locally zipped file or attachment as release input. If an exception is approved, commit the source, build through the workflow, reconcile the target and record the exception in the release notes. Protect release tags and branches so nobody can attach an unverified zip as a release, and keep the commit SHA, run ID and checksums with the artefact.
 
 ## References and implementation resources
 
@@ -63,6 +57,7 @@ You don't have to fix everything at once. First stop emailing files: keep source
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product source control for makers.
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — stored artefacts and sequential managed promotion.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider build and deployment building blocks.
+- [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) — ALM4Dataverse build identity, artefact retention and promotion.
 - [Azure Pipelines artefacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts) and [GitHub Actions artefacts REST API](https://docs.github.com/en/rest/actions/artifacts) — storing packages for promotion and retention.
 - [Managing releases in a repository](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) — durable release assets on GitHub.
 

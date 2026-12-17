@@ -31,32 +31,32 @@ It's written for several readers who share responsibility for that path.
 | Release managers and technical leads | Approval gates, release windows, hotfixes, evidence and recovery plans | [Approvals and recovery](approvals-recovery.md), [Testing and validation](testing-validation.md) |
 | Architects and ALM leads | Choosing an approach, setting standards and assessing an existing process | [Approaches compared](approaches.md), [Principles](principles.md) |
 
-The guide assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Enterprise ALM Bible glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
+This book assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Power Platform Enterprise ALM Bible glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
 
-This guide doesn't cover application design, licensing negotiation, detailed tenant administration unrelated to ALM, or the Finance and Operations application lifecycle toolchain, which uses different tooling. It also doesn't reproduce the step-by-step setup instructions for ALM4Dataverse. Those live in the [automated setup guide](https://alm4dataverse.github.io/stable/setup/automated-setup/) and the provider quickstarts.
+This book doesn't cover application design, licensing negotiation, detailed tenant administration unrelated to ALM, or the Finance and Operations application lifecycle toolchain, which uses different tooling. It also doesn't reproduce the step-by-step setup instructions for ALM4Dataverse. Those live in the [automated setup guide](https://alm4dataverse.github.io/stable/setup/automated-setup/) and the provider quickstarts.
 
 ## A crowded landscape of approaches
 
-Power Platform teams can choose from several ways to move solutions between environments. Some teams export and import solution files by hand. Some use the source control integration built into Power Apps. Some use Power Platform Pipelines, the in-product deployment feature, or build their own Azure DevOps pipelines or GitHub workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or GitHub Actions. ALM4Dataverse is an open-source implementation of the last pattern.
+Power Platform teams can choose from several ways to move solutions between environments. Some teams export and import solution files by hand. Some use the source control integration built into Power Apps. Some use Power Platform Pipelines, the in-product deployment feature, or build custom Azure DevOps pipelines or GitHub Actions workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or Microsoft's Power Platform Actions. ALM4Dataverse is an open-source implementation of the last pattern.
 
-This book concentrates its implementation depth on three enterprise routes: **ALM4Dataverse**, a **custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**. Every chapter's **Implementation by approach** tabs give the tasks, actions, commands and controls for each. Power Platform Pipelines and manual delivery remain in the comparisons where they affect a decision, so you can tell when a platform-native option fits, without pretending this book gives a full Pipelines implementation manual.
+This book focuses its implementation guidance on three enterprise routes: **ALM4Dataverse**, a **custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**. Every chapter's **Implementation by approach** tabs give the tasks, actions, commands and controls for each route. Power Platform Pipelines and manual delivery remain in the comparisons where they affect a decision, so you can tell when a platform-native option fits, without pretending this book gives a full Pipelines implementation manual.
 
-The approaches compared across the guide are:
+The approaches compared across the book are:
 
 | Approach | What it is | A reasonable fit when | Main trade-offs to examine |
 | --- | --- | --- | --- |
 | Manual export and import | A maker exports a solution and someone imports it into the next environment | Releases are rare, the team is small, and documented manual checks are enough | Error-prone repetition, weak evidence and few controls on what reaches production |
 | Dataverse Git integration | Built-in syncing of solutions and solution objects between a developer environment and Azure DevOps or GitHub | Makers want familiar source control without leaving Power Apps, and have simple branch flows | Deployment, validation and approvals still need pipelines or another process |
 | Power Platform Pipelines | In-product deployment pipelines configured by admins and run by makers | Makers should deploy with a few clicks, targets are managed environments, and solution-only deployment fits | Single development environment per solution, one solution per deployment, managed target and licensing requirements |
-| Custom provider pipelines | Azure DevOps pipelines or GitHub workflows assembled from PAC CLI, Build Tools or GitHub Actions | The team needs control over build steps, review, approvals, multiple solutions, data, identities or cross-tenant flows | The team owns and maintains the pipeline logic, security and edge cases |
+| Custom Azure DevOps or GitHub pipelines | Azure DevOps pipelines or GitHub Actions workflows assembled from PAC CLI, Build Tools or Microsoft's Power Platform Actions | The team needs control over build steps, review, approvals, multiple solutions, data, identities or cross-tenant flows | The team owns and maintains the pipeline logic, security and edge cases |
 | ALM4Dataverse | A shared automation framework layered on Azure DevOps or GitHub Actions | The team wants configuration-driven export, dependency-ordered deployment, settings, data and hooks without writing every step | Operating repositories, identities, provider permissions, retention and custom hooks remains the team's responsibility |
 | Other accelerators and scripts | Community or vendor frameworks and bespoke scripts | A maintained framework closely matches an existing provider, process and support model | Support lifecycles vary. The ALM Accelerator for Power Platform is [deprecated](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) |
 
 The [approaches hub](approaches.md) examines these options in detail, with a full [comparison of the approaches](approach-comparison.md) and a [decision guide](choosing-an-approach.md). The short version is that the right choice depends on team size, release frequency, regulatory expectations, existing provider investment, licensing, the number of solutions that must move together, and the appetite for operating CI/CD infrastructure. If you'd rather skip the feature matrix and start from constraints, the [Quick answers](quick-answers.md) table is a sensible first screen.
 
-## How the guide thinks about the lifecycle
+## How the book thinks about the lifecycle
 
-The guide treats delivery as a feedback loop rather than a single successful deployment. A change is planned against business risk, built once from reviewed source, validated and approved, then observed in operation. What happens after release becomes evidence for the next round of controls and improvements.
+The book treats delivery as a feedback loop rather than a single successful deployment. A change is planned against business risk, built once from reviewed source, validated and approved, then observed in operation. What happens after release becomes evidence for the next round of controls and improvements.
 
 ![Lifecycle loop from planning change and risk through reviewed source, building once, release and deployment, operations, and learning from evidence](assets/diagrams/lifecycle-habits.svg)
 
@@ -69,16 +69,17 @@ This is why the book links deployment design to testing, approvals, recovery and
 > build was validated, who approved it, what settings were applied, and what evidence
 > proves the result.
 
-## Map of the guide
+## Map of the book
 
-The guide is organised into the groups below. Every page can be read on its own, but the pages reference one another, so you can start with the decision in front of you and follow the detail when you need it. This map names every destination page.
+The book is organised into the groups below. Every page can be read on its own, but the pages reference one another, so you can start with the decision in front of you and follow the detail when you need it. This map names every destination page.
 
 | Group | Pages |
 | --- | --- |
-| Start here | [Enterprise ALM Bible overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
+| Start here | [Power Platform Enterprise ALM Bible overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
 | Foundations | [Power Platform ALM principles and best practices](principles.md) · [Core principles](core-principles.md) |
 | Anti-patterns | [Anti-patterns overview](anti-patterns.md) · [Editing production directly](anti-patterns/editing-production-directly.md) · [Desktop zip releases](anti-patterns/desktop-zip-releases.md) · [Rebuilding for every environment](anti-patterns/rebuilding-for-every-environment.md) · [Target values and secrets in Git](anti-patterns/target-values-and-secrets-in-git.md) · [Giant or uncontrolled solutions](anti-patterns/giant-or-uncontrolled-solutions.md) · [Unmanaged customisations downstream](anti-patterns/unmanaged-customizations-downstream.md) · [Broad, long-lived credentials](anti-patterns/broad-long-lived-credentials.md) · [Approval after deployment](anti-patterns/approval-after-deployment.md) · [Successful import as a working release](anti-patterns/successful-import-as-working-release.md) · [Solutions-only thinking](anti-patterns/solutions-only-thinking.md) |
 | Section landings | [Foundations](foundations.md) · [Delivery pipeline](delivery-pipeline.md) · [Operations and reference](operations-and-reference.md) · [Choose a route](choose-a-route.md) |
+| Implementation setup | [Standard implementation setup by approach](implementation-setup.md) |
 | Environments and solutions | [Power Platform environments, solutions and branching models](environments-and-solutions.md) · [Environment topology](environment-topology.md) · [Branching strategies and environments](branching-strategies.md) · [Solutions and branching](solutions-and-branching.md) |
 | Source control | [Power Platform source control and repository structure](source-control.md) · [Repository structure](repository-structure.md) · [Branches and reviews](branches-and-reviews.md) |
 | Approaches | [Power Platform ALM approaches](approaches.md) · [Approaches compared](approach-comparison.md) · [Choosing an approach](choosing-an-approach.md) |
@@ -107,21 +108,17 @@ If you're new to the topic, start with [principles](principles.md) and then [env
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. It organises delivery around four operations that map to the lifecycle in Figure 1: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
+    Start with the [standard ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. The baseline maps its EXPORT, BUILD, DEPLOY and IMPORT operations to the lifecycle in Figure 1, with hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extending the package without changing the core flow.
 
-    It's one option, not a prerequisite for the practices in this book. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
+    It's one option, not a prerequisite for the practices in this book. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and the [FAQ](https://alm4dataverse.github.io/stable/faqs/); configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
 === "Custom Azure DevOps pipeline"
 
-    Choose Azure DevOps when your organisation already uses Azure Repos, Azure Pipelines, service connections and Key Vault. Start with the [source-control route](source-control.md), then build the smallest loop: export or validate source, pack a numbered artefact and import it into one test environment with its own service connection and variable group. Add approval-protected production only once that loop is repeatable.
-
-    Use the tabs on each chapter for implementation detail: **ALM4Dataverse** for the configuration-driven framework, **Custom Azure DevOps pipeline** for a hand-built pipeline using Power Platform Build Tools or PAC CLI, and **Custom GitHub Actions workflow** for the GitHub equivalent. Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments, but this book's implementation depth concentrates on the three enterprise paths above.
+    Start with the [standard custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline); for this page: choose Azure DevOps when your organisation already uses Azure Repos, Azure Pipelines, service connections and Key Vault. The [source-control route](source-control.md) covers repository layout; build the smallest loop first, then add approval-protected production only once that loop is repeatable. Use the **Custom Azure DevOps pipeline** tabs on each chapter for route-specific tasks; Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments, but this book concentrates its implementation guidance on the three enterprise routes.
 
 === "Custom GitHub Actions workflow"
 
-    Choose GitHub when your organisation already uses GitHub for source control, reviews and Actions. Start with the [source-control route](source-control.md), then build the smallest loop: pack a numbered artefact from a reviewed commit, upload it as an artefact or Release, and import it into one test environment using an environment-scoped application identity. Add a production environment with reviewers only once that loop is repeatable.
-
-    Use the tabs on each chapter for implementation detail: **ALM4Dataverse** for the configuration-driven framework, **Custom GitHub Actions workflow** for a hand-built workflow using Microsoft's Power Platform Actions or PAC CLI, and **Custom Azure DevOps pipeline** for the Azure DevOps equivalent. Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments; this book concentrates on the three enterprise paths above.
+    Start with the [standard custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline); for this page: choose GitHub when your organisation already uses GitHub for source control, reviews and Actions. The [source-control route](source-control.md) covers repository layout; build the smallest loop first, then add a production environment with reviewers only once that loop is repeatable. Use the **Custom GitHub Actions workflow** tabs on each chapter for route-specific actions and workflow steps; Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments, while this book concentrates on the three enterprise routes.
 
 ## References and implementation resources
 
@@ -137,7 +134,7 @@ If you're new to the topic, start with [principles](principles.md) and then [env
 - [Power Platform Well-Architected: Operational excellence](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/) — design guidance that connects ALM with operational reliability.
 - [Center of Excellence Starter Kit](https://learn.microsoft.com/en-us/power-platform/guidance/coe/starter-kit) — Microsoft's toolkit for tenant-wide governance and ALM visibility.
 
-### Pipelines, source control and automation
+### Power Platform Pipelines, source control and automation
 
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — in-product pipelines, supported scope, ordering and managed environment requirements.
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — syncing solutions and objects with Azure DevOps or GitHub from Power Apps.

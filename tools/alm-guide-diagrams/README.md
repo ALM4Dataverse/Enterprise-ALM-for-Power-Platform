@@ -3,7 +3,7 @@
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
 directory. The diagrams share one visual identity: field-notebook style: warm paper
 canvas, sharp navy-line cards, red margin rule and binder holes, yellow highlighter
-accents, line icons and centered titles.
+accents, line icons and centred titles.
 
 ## Requirements
 
@@ -23,8 +23,8 @@ python generate_sequences.py  # builds the sequence-flow SVGs
 python generate_branch_diagrams.py  # builds the Git branch strategy SVGs
 ```
 
-`generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
-map and centers title text with overflow enabled so fallback SVG fonts do not clip the
+`generate.py` uses D2 theme 104 as a structural base, then applies the book's palette
+map and centres title text with overflow enabled so fallback SVG fonts do not clip the
 last character. Each node that carries an icon uses `label.near: top-center` and
 `icon.near: bottom-center` so labels and icons never overlap.
 

@@ -4,7 +4,7 @@ description: "How to design Dataverse solutions, manage the solution artefact th
 
 # Designing Power Platform solutions and branching models
 
-Solutions and branches are where most Power Platform ALM arguments start. Split into several solutions or keep one? Managed or unmanaged downstream? What moves between environments: a branch, a merge or a build? In my experience these arguments disappear once you write the answers down, and your release path becomes boring.
+Solutions and branches are where most Power Platform ALM arguments start. Split into several solutions or keep one? Managed or unmanaged downstream? What moves between environments: a branch, a merge or a build? In my experience these arguments disappear once you write the answers down, and your release path becomes boring. The implementation tabs below map those choices to ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow.
 
 ## Designing solutions for deployment
 
@@ -119,21 +119,21 @@ A branch only isolates work when its development environment isolates it too, an
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    In ALM4Dataverse, solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments at deployment. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments are not required.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). Solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments. IMPORT uses unmanaged packages, and optional build validation updates a shared environment in place; managed environments aren't required. See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-    Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/). See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 === "Custom Azure DevOps pipeline"
 
-    Segment solutions by ownership and lifecycle, give them a custom publisher and prefix, and keep solutions that release together in one build. In Azure Pipelines, resolve the solution list and order from a reviewed manifest and run `PowerPlatformPackSolution@2` for each solution in dependency order, then `PowerPlatformImportSolution@2` in the same order. Use a branch trigger per development stream and a separate service connection and variable group per target environment.
+    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). Segment solutions by ownership and lifecycle, give them a custom publisher and prefix, and keep solutions that release together in one build. Resolve the solution list and order from a reviewed manifest, run `PowerPlatformPackSolution@2` for each solution in dependency order, and deploy with `PowerPlatformImportSolution@2` in the same order. Use a branch trigger per development stream.
 
     Keep one deployment path per solution and environment: don't let two branches deploy to production or let a manual import bypass the pipeline. Deploy managed packages downstream, keep managed solutions locked or block unmanaged customisations where appropriate, and record installed versions after import. Hotfixes should branch from the released commit and follow the same approval path.
 
 === "Custom GitHub Actions workflow"
 
-    Define solution boundaries by lifecycle and dependency, and build them in dependency order into one release artefact with a manifest listing versions and hashes. A matrix job or ordered steps can call `pack-solution@v1` per solution, followed by deployment jobs that call `import-solution@v1` in manifest order. Map each branch to a GitHub environment with its own secrets and reviewers.
+    Start with the [standard custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline). Define solution boundaries by lifecycle and dependency, and build them in dependency order into one release artefact with a manifest listing versions and hashes. A matrix job or ordered steps can call `pack-solution@v1` per solution, followed by deployment jobs that call `import-solution@v1` in manifest order.
 
-    Use environment deployment branch policies so only the owning branch can deploy a target, and use a concurrency group to serialise imports into one environment. Keep one deployment history per solution and environment, deploy managed packages downstream and verify installed solution versions after import. Hotfix branches start from the released commit and pass the same build and approval gates.
+    Map each branch to a GitHub environment and use deployment branch policies so only the owning branch can deploy a target. Keep one deployment history per solution and environment, deploy managed packages downstream and verify installed solution versions after import. Hotfix branches start from the released commit and pass the same build and approval gates.
 
 ## References and implementation resources
 
@@ -157,12 +157,13 @@ A branch only isolates work when its development environment isolates it too, an
 
 ## Related reading
 
-- [Power Platform ALM principles and best practices](principles.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
+- [Power Platform ALM principles and assessment](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Environment roles and topology](environment-topology.md)
 - [Branching strategies and environments](branching-strategies.md)
 - [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM approaches compared](approaches.md)
+- [Power Platform ALM approaches](approaches.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/)

@@ -58,21 +58,27 @@ The usual pipeline checks need extensions for RPA:
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse promotes solutions in configured dependency order, records target environment values and connection references, and can apply hooks and post-deployment checks like any other solution. Put the desktop flow, its calling cloud flow and their connection references in a solution that builds and deploys through the normal release path; guided setup discovers the solution's connection references and environment variables per target.
+    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    It doesn't install the machine runtime, register machines or machine groups, create or share desktop flow connections, or guarantee unattended capacity. Those remain environment preparation and runbook steps. A deployment hook can check machine readiness or verify a connection, but keep hooks read-only and repeatable because they also run during validation and import. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+    Put the desktop flow, its calling cloud flow and their connection references in a solution that builds and deploys through the normal release path; guided setup discovers the solution's connection references and environment variables per target. ALM4Dataverse can run `preDeploy` and `postDeploy` hooks for readiness checks, but keep hooks read-only and repeatable because they also run during validation and import.
+
+    It doesn't install the machine runtime, register machines or machine groups, create or share desktop flow connections, or guarantee unattended capacity. Those remain environment preparation and runbook steps. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 === "Custom Azure DevOps pipeline"
 
-    Include desktop flows in the solution and deploy them with `PowerPlatformImportSolution@2` after target machine groups, gateway connections and desktop flow connections exist. Those environment resources aren't created or carried by solution import; configure them in Power Automate for desktop/Power Platform admin centre and record them as prerequisites.
+    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Verify desktop flow connections and run credentials after deployment, then run a small test through the target machine group. The pipeline service identity must be allowed to import and activate the flow, while the process owner needs a licence and access to the machines and connections. Don't rely on import success alone to prove a workstation can run the flow.
+    After target machines or machine groups, the Power Automate machine runtime and desktop flow connections exist, import the managed solution containing the desktop flows, their calling cloud flow and connection references. Solution import moves the flow definition only; it doesn't provision machines, install Power Automate for desktop or register credentials. Configure those in Power Automate for desktop or the Power Platform admin centre and record them as prerequisites.
+
+    Verify desktop flow connections and run credentials, then run a small test through the target machine group. The pipeline service identity must be allowed to import and activate the flow, while the process owner needs a licence and access to the machines and connections. Don't rely on import success alone to prove a workstation can run the flow.
 
 === "Custom GitHub Actions workflow"
 
-    Deploy solutions containing desktop flows with `import-solution@v1` after machine groups, gateways and desktop flow connections are prepared in the target. Solution import moves the flow definition; it doesn't provision machines, install Power Automate for desktop or register credentials.
+    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Use environment-scoped settings for any connection references and environment variables, then verify flow state, ownership and run history. Run a controlled test on a representative machine group and retain the evidence. Keep machine provisioning and credential rotation in a separate runbook with clear owners.
+    Prepare machines or machine groups, the Power Automate machine runtime and desktop flow connections in the target before deploying the solution. Solution import moves the flow definition; it doesn't provision machines, install Power Automate for desktop or register credentials.
+
+    Verify flow state, ownership and run history after deployment, then run a controlled test on a representative machine group and retain the evidence. Keep machine provisioning and credential rotation in a separate runbook with clear owners.
 
 ## References and implementation resources
 
@@ -87,6 +93,7 @@ The usual pipeline checks need extensions for RPA:
 
 ## Related reading
 
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

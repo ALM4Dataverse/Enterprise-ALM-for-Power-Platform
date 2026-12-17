@@ -1,12 +1,12 @@
 ---
-description: "Compare how Power Platform build, packaging and release artefact approaches work, then find focused detail on building, validating and promoting releases."
+description: "How Power Platform builds turn reviewed source into release artefacts, with implementation tabs for the three enterprise routes and detailed references."
 ---
 
 # Power Platform builds, packages, and release artefacts
 
 A build takes a reviewed source commit and turns it into a release artefact that later stages select by exact identity. In a healthy Power Platform process, the package you validated in test is the package you deploy to production. It isn't exported, compiled or repacked on the way. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk. A real release also carries data, hooks, scripts, assets and pinned tooling.
 
-So where does the detail live? This page is the hub. Below you'll find implementation tabs for ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows, the pitfalls to watch for, and the references to go deeper. The companion pages take the technical detail:
+So where does the detail live? This page is the hub. Below you'll find implementation tabs for the three enterprise routes — ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows — followed by pitfalls and controls and references for deeper detail. The companion pages take the technical detail:
 
 - [Building and validating a Power Platform release](build-process.md) covers build inputs, triggers and identities, the build sequence step by step, static and deployment validation, and reproducible builds with dependency pinning.
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) covers what a release artefact contains, how build, solution and release versions differ, managed and unmanaged packages, and how to store, retain and promote artefacts.
@@ -17,23 +17,25 @@ So where does the detail live? This page is the hub. Below you'll find implement
 === "ALM4Dataverse"
     <span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse's BUILD workflow or pipeline turns a branch commit into a numbered package selected by exact identity in later deployment stages. It reads solutions in dependency order from `alm-config.psd1`, runs mapped build commands, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact. [Building and validating a Power Platform release](build-process.md) walks through that sequence, the validation options and dependency pinning.
+    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    The build version combines branch-based `MAJOR.MINOR` lines with the CI run number and a branch suffix. Solution version reservations and content claims are documented in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/); the collision guard is enabled by default and requires the build identity to fetch `origin` and create tags. Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them yourself when a failed build must block merges.
+    ALM4Dataverse's generated BUILD caller reads solutions in dependency order from `alm-config.psd1`, runs mapped build commands, packs managed and unmanaged solution archives, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
 
-    Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. GitHub cleanup protects pointer-referenced Releases, writes metadata tags before deletion, and leaves source and gate tags alone; Azure DevOps retention follows project policy. [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) explains the versioning, contents, storage and promotion detail. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+    The build version combines branch-based `MAJOR.MINOR` lines with the CI run number and a branch suffix. The solution version collision guard is enabled by default and requires the build identity to fetch `origin` and create tags; reservations and content claims are documented in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/). Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them yourself when a failed build must block merges.
+
+    Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) and [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 === "Custom Azure DevOps pipeline"
 
-    Use the Power Platform Build Tools (or `pac` CLI scripts) in a dedicated build pipeline. A typical pipeline installs tools with `PowerPlatformToolInstaller@2`, verifies connectivity with `PowerPlatformWhoAmi@2`, packs source with `PowerPlatformPackSolution@2`, runs `PowerPlatformChecker@2`, publishes artefacts with `PublishPipelineArtifact` and tags the build. The deployment pipeline references that build and never packs again.
+    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
 
-    Keep build identity separate from deployment identity: the build service connection can read the source and publish artefacts, while deployment service connections are authorised only for their target environments. Pin task versions, record tool versions in the manifest and keep artefacts longer than approval and recovery windows.
+    A dedicated build pipeline installs tools with `PowerPlatformToolInstaller@2`, verifies connectivity with `PowerPlatformWhoAmi@2`, packs committed source with `PowerPlatformPackSolution@2`, runs `PowerPlatformChecker@2`, publishes artefacts with `PublishPipelineArtifact@1` and tags the build. Keep any development export in a separate sync job so release builds pack reviewed source; deployment jobs consume the published artefact and never pack again. Configure `ErrorLevel`/`ErrorThreshold` or `FailOnPowerAppsCheckerAnalysisError` when the checker must block a build.
 
 === "Custom GitHub Actions workflow"
 
-    Use `microsoft/powerplatform-actions/actions-install@v1` to install pinned PAC tooling, then `pack-solution@v1` and optionally `check-solution@v1` in a build workflow. Upload the package with `actions/upload-artifact` or attach it to a GitHub Release. Record the commit SHA, workflow run ID, tool versions and checksums in a manifest.
+    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Keep the build job on a clean hosted runner with `contents: read` and no environment secrets. Pin every third-party action to a commit SHA. Deployment workflows download the same artefact by name or Release tag and never rebuild from source. If you use a custom container or self-hosted runner, treat its image and credentials as part of the release supply chain.
+    Install PAC tooling with `microsoft/powerplatform-actions/actions-install@v1` (pin a PAC version where repeatability matters), then `microsoft/powerplatform-actions/pack-solution@v1` and optionally `microsoft/powerplatform-actions/check-solution@v1`. Upload the package with `actions/upload-artifact` or attach it to a GitHub Release, recording the commit SHA, workflow run ID, tool versions and checksums in a manifest. `check-solution@v1` uploads checker logs but doesn't expose a severity threshold; inspect the report or add your own failing step.
 
 ## Pitfalls and controls
 
