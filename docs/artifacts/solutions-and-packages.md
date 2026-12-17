@@ -128,6 +128,7 @@ the trigger.
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Builds, packages, and release artefacts](../build-and-artifacts.md)
 - [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
+- [Custom connectors and API integrations](custom-connectors.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
 - [Configuration and reference data](configuration-reference-data.md)
 - [Deployment hooks and scripts](deployment-hooks-scripts.md)

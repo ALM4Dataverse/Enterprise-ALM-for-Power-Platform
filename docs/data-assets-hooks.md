@@ -53,6 +53,7 @@ Classifying content for a release package is only the first step. Each artefact 
 | Artefact type | Guide | What it covers |
 | --- | --- | --- |
 | Solutions and packages | [Solutions and packages](artifacts/solutions-and-packages.md) | Managed and unmanaged packages, dependencies, install, update and upgrade decisions |
+| Custom connectors and API integrations | [Custom connectors and API integrations](artifacts/custom-connectors.md) | Separate connector solution, deployment order, environment-specific host/auth and connection references |
 | Plug-ins, custom controls and managed identities | [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) | Compiled component builds, signing, mapping and environment-specific identities |
 | Web resources and bundled front-end assets | [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) | Pinned front-end builds, deterministic mapping and runtime configuration |
 | Code Apps | [Power Apps Code Apps](artifacts/code-apps.md) | Project builds, publish methods, solution packaging and smoke tests |

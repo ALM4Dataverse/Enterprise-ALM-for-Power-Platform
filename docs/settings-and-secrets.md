@@ -135,6 +135,7 @@ The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSES
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
+- [Custom connectors and API integrations](artifacts/custom-connectors.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)

@@ -55,6 +55,7 @@ the challenge, techniques that work across tools, approach comparison and ALM4Da
 details:
 
 - [Solutions and packages](artifacts/solutions-and-packages.md)
+- [Custom connectors and API integrations](artifacts/custom-connectors.md)
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md)
 - [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md)
 - [Power Apps Code Apps](artifacts/code-apps.md)

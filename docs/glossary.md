@@ -92,6 +92,7 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Code App (Power Apps Code App)**: a front-end code project plus Power Platform metadata. Build in CI from pinned tooling, then either patch into the solution before import or publish with `pac code push` after; pick one.
 - **Code site (Power Pages SPA)**: a single-page-application site built from code, packaged in a solution and uploaded with `pac pages upload-code-site`. No deployment profiles, so keep environment values out of the bundle.
 - **Configuration data (reference data)**: small structured records the app needs, such as categories and templates. Select deliberately, match by natural key and review diffs; never treat an export as a backup or commit customer data. See [configuration and reference data](artifacts/configuration-reference-data.md).
+- **Custom connector**: a Power Platform connector wrapping an API definition, security settings and policies for apps, flows and agents. It belongs in its own solution deployed before consuming solutions, with environment-specific host and auth supplied through environment variables and Key Vault-backed secrets. See [custom connectors and API integrations](artifacts/custom-connectors.md).
 - **Declarative, imperative and ETL**: declarative data uses matching keys and idempotent upserts for small reference sets; an imperative hook handles transformations or schema transitions; external extract, transform and load (ETL) handles volume, history and scheduling.
 - **Deletion marker**: whether removing a record from source ignores, deactivates or deletes it in the target. Removing rows is a production data change; test repeats and process deletions in reverse order.
 - **Deployment hook (hook)**: a PowerShell script at a fixed point in export, build or deployment, such as `preBuild`, `preDeploy`, `dataMigrations` or `postDeploy`. Runs with pipeline credentials, must be packaged, repeatable and target-aware, and also runs during validation and IMPORT. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md).
@@ -198,6 +199,7 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Branching strategies and environments](branching-strategies.md)
+- [Custom connectors and API integrations](artifacts/custom-connectors.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
