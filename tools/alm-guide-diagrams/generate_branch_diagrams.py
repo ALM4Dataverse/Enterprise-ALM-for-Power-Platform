@@ -148,10 +148,12 @@ def render(spec: dict) -> str:
     for index, lane in enumerate(lanes):
         positions.append((lane, ROW_TOP + index * ROW_HEIGHT))
     last_bottom = positions[-1][1] + ROW_BOTTOM
+    release_top = last_bottom + 24
+    release_height = 40
     footer_text = spec["footer"]
     footer_lines = wrap(footer_text, 112)
     footer_height = 40 if len(footer_lines) == 1 else 58
-    footer_top = last_bottom + 28
+    footer_top = release_top + release_height + 16
     height = int(footer_top + footer_height + 26)
 
     node_at: dict[tuple[str, str], tuple[float, float]] = {}
@@ -341,6 +343,54 @@ def render(spec: dict) -> str:
                 f'<text x="{lx:g}" y="{ly + 3.8:g}" font-family="{BODY}" font-size="10.5" '
                 f'font-weight="600" fill="{text_color}" text-anchor="middle">{escape(text)}</text>'
             )
+
+    # Small release path: merged main builds move through optional build
+    # validation to the Test and Production environments.
+    out.append(
+        f'<text x="{CARD_LEFT}" y="{release_top + 16:g}" font-family="{MONO}" '
+        f'font-size="9.5" font-weight="700" fill="{MUTED}" letter-spacing="0.4">'
+        'RELEASE PATH</text>'
+    )
+    out.append(
+        f'<text x="{CARD_LEFT}" y="{release_top + 31:g}" font-family="{BODY}" '
+        f'font-size="10.5" fill="{TEXT_SOFT}">From main builds</text>'
+    )
+    release_cards = [
+        ("Build validation (optional)", "validation"),
+        ("Test / QA", "test"),
+        ("Production", "prod"),
+    ]
+    release_y = release_top + 5
+    release_h = 30
+    cursor_x = LINE_START
+    for index, (label, kind) in enumerate(release_cards):
+        card_w = text_width_estimate(label, 10.5) + 26
+        if kind == "validation":
+            fill, stroke, text_color, dash = NOTE, LANE_BORDER, TEXT_SOFT, ' stroke-dasharray="5 4"'
+        elif kind == "test":
+            fill, stroke, text_color, dash = HILITE_SOFT, HILITE_BORDER, HILITE_TEXT, ""
+        else:
+            fill, stroke, text_color, dash = INK, INK, "#fffdf4", ""
+        out.append(
+            f'<rect x="{cursor_x:g}" y="{release_y:g}" width="{card_w:g}" '
+            f'height="{release_h}" fill="{fill}" stroke="{stroke}" stroke-width="1.3"{dash}/>'
+        )
+        out.append(
+            f'<text x="{cursor_x + card_w / 2:g}" y="{release_y + 19:g}" font-family="{BODY}" '
+            f'font-size="10.5" font-weight="600" fill="{text_color}" text-anchor="middle">'
+            f'{escape(label)}</text>'
+        )
+        if index < len(release_cards) - 1:
+            arrow_start = cursor_x + card_w + 5
+            arrow_end = cursor_x + card_w + 23
+            out.append(
+                f'<line x1="{arrow_start:g}" y1="{release_y + release_h / 2:g}" '
+                f'x2="{arrow_end:g}" y2="{release_y + release_h / 2:g}" stroke="{INK}" '
+                'stroke-width="1.7" marker-end="url(#arrow-ink)"/>'
+            )
+            cursor_x += card_w + 28
+        else:
+            cursor_x += card_w
 
     out.append(
         f'<rect x="{CARD_LEFT}" y="{footer_top:g}" width="{LINE_END - CARD_LEFT}" '
