@@ -39,9 +39,7 @@ works on the machine of the person who wrote it isn't a deployment asset.
 
 **Make hooks target-aware, ordered and retry-safe.** Check the target environment before
 mutating it, check for already-completed work, fail loudly on unexpected state and log
-identifiers without secrets. Understand whether the hook also runs during build deployment
-validation or import, because those runs use real environments. Keep migration hooks
-aligned with staged upgrade ordering.
+identifiers without secrets. Understand whether the hook also runs during build deployment validation or import, because those runs use real environments. Keep migration hooks aligned with staged upgrade ordering: expand the schema additively first, migrate data idempotently while old and new schema coexist, verify, then remove old schema in a later release. See [changing schema during an upgrade](../data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
 
 **Test and recover deliberately.** Exercise hooks in disposable validation environments
 with representative state, review their logs and confirm what they changed. Remember that
@@ -87,7 +85,9 @@ rollback.
 
 ALM4Dataverse runs configured `hooks` at fixed lifecycle points, including export stages
 such as `postExportSolution`, build stages such as `preBuild` and deployment stages such
-as `preDeploy`, `dataMigrations` and `postDeploy`. Export hooks run from the source
+as `preDeploy`, `dataMigrations` and `postDeploy`. `dataMigrations` is the natural place
+for bounded, idempotent old-to-new schema data movement during an upgrade, between the
+solution upgrade and later deployment steps. Export hooks run from the source
 checkout. Build hooks run during build and import. Deployment hooks run from the immutable
 artefact with target connection, environment variables, PAC context and, where supported,
 Azure context available. An artefact embeds its scripts, so a hook change needs a new
@@ -123,6 +123,7 @@ See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Configuration and reference data](configuration-reference-data.md)
+- [Dataverse data migration and reconciliation](../data-migration-and-reconciliation.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Azure infrastructure in ALM](azure-infrastructure.md)
 - [Release artefacts, manifests and evidence](release-artifacts-evidence.md)

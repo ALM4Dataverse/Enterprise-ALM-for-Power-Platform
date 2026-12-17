@@ -16,10 +16,13 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Deployment success and technical success**: deployment success is the pipeline record that automation finished; technical success is what automation observed. Neither proves the app works or is approval.
 - **Drift**: a difference between what source or the last deployed build expects and what's in an environment, from manual edits, connections or data. See [security and governance](security-governance.md).
 - **Evidence**: records of what was built, approved, deployed where and verified: build identities, approvals, logs, test results and reports. Keep secrets and personal data out.
+- **Feature flag**: a runtime switch that enables or disables behaviour for an environment, audience or rollout ring without rebuilding the artefact; requires ownership, testing of both paths, audit and retirement. Not a substitute for deployment approval or schema rollback.
 - **Gate**: a condition that must pass before a stage runs, such as a passing build, approval or exclusive lock. A useful gate blocks a specific failure and leaves evidence.
 - **Hotfix**: a faster controlled path for an urgent fix: branch from released source, build once, run minimum checks, get expedited approval, promote and merge back. Not a bypass.
 - **Idempotency**: repeating an operation without duplicating records or corrupting data; essential once retries and replays happen.
 - **Promotion**: moving one identified build through an ordered sequence of environments without rebuilding it.
+- **Release cadence**: the planned rhythm for putting changes into production; choose it from change volume, risk, testing capacity, support cover and platform timing, and make it predictable.
+- **Release train**: a scheduled batch release with admission criteria, a cutoff, candidate build validation, go/no-go approval and deployment evidence; changes missing the cutoff wait for the next train.
 - **Separation of duties**: keeping approval separate from the ability to change workflows, hooks, credentials or deployment records; small teams may hold both, but explicitly.
 
 ## Environments, solutions and branching
@@ -93,13 +96,16 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Code site (Power Pages SPA)**: a single-page-application site built from code, packaged in a solution and uploaded with `pac pages upload-code-site`. No deployment profiles, so keep environment values out of the bundle.
 - **Configuration data (reference data)**: small structured records the app needs, such as categories and templates. Select deliberately, match by natural key and review diffs; never treat an export as a backup or commit customer data. See [configuration and reference data](artifacts/configuration-reference-data.md).
 - **Custom connector**: a Power Platform connector wrapping an API definition, security settings and policies for apps, flows and agents. It belongs in its own solution deployed before consuming solutions, with environment-specific host and auth supplied through environment variables and Key Vault-backed secrets. See [custom connectors and API integrations](artifacts/custom-connectors.md).
+- **Data migration**: moving business records, attachments and history from source systems into Dataverse at cutover; separate from configuration data deployment, with mapping, rehearsal, reconciliation and sign-off. See [data migration and reconciliation](data-migration-and-reconciliation.md).
 - **Declarative, imperative and ETL**: declarative data uses matching keys and idempotent upserts for small reference sets; an imperative hook handles transformations or schema transitions; external extract, transform and load (ETL) handles volume, history and scheduling.
 - **Deletion marker**: whether removing a record from source ignores, deactivates or deletes it in the target. Removing rows is a production data change; test repeats and process deletions in reverse order.
 - **Deployment hook (hook)**: a PowerShell script at a fixed point in export, build or deployment, such as `preBuild`, `preDeploy`, `dataMigrations` or `postDeploy`. Runs with pipeline credentials, must be packaged, repeatable and target-aware, and also runs during validation and IMPORT. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md).
+- **Desktop flow (RPA)**: a Power Automate flow that automates Windows applications on a machine or machine group; travels in a solution, while machine runtime, connections, credentials and unattended capacity remain environment dependencies. See [desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md).
 - **FetchXML**: the Dataverse XML query language selecting which records an export reads and which a deployment changes.
 - **Natural key**: a stable business key matching a logical record between environments rather than a primary key GUID; with upserts it updates records. Where lookups form a cycle, omit one on the first pass.
 - **Plug-in and custom control**: compiled Dataverse components such as a plug-in assembly, plug-in package or Power Apps Component Framework control, built from source, signed where required and mapped into the solution; managed identity values come per environment.
 - **PnP template (SharePoint)**: a provisioning template for SharePoint lists, pages, web parts and terms, applied with PnP PowerShell against a target site URL supplied per environment; versioned in source, validated in BUILD and verified on the site.
+- **Reconciliation**: comparing source and target counts, control totals, relationships and business assertions to prove migrated data is complete and usable, with an exception register for rejected or corrected records. See [data migration and reconciliation](data-migration-and-reconciliation.md).
 - **Web resource**: a solution component containing JavaScript, CSS, HTML or images, often built from a front-end project. Build from a lockfile, map only required output into the solution and keep runtime endpoints outside the bundle.
 
 ## Testing, validation and recovery
@@ -200,6 +206,9 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Branching strategies and environments](branching-strategies.md)
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
+- [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md)
+- [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
+- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)

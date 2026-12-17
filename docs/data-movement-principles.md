@@ -44,7 +44,7 @@ Ordering mistakes commonly cause deployments that succeed halfway and then fail.
 1. Confirm target identity, permissions, and environment settings.
 2. Apply infrastructure and prerequisites that solutions or data depend on.
 3. Import or upgrade solutions in dependency order.
-4. Run migrations that need both old and new schema while both are available.
+4. Run schema-transition migrations after the solution upgrade applies and while old and new schema coexist: expand additively, backfill idempotently, verify, then remove old schema in a later release. Keep migration hooks target-aware and safe to rerun; see [changing schema during an upgrade](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
 5. Publish customisations and activate processes.
 6. Apply configuration data in dependency order, process removals in reverse order, then run post-deployment logic and verification.
 

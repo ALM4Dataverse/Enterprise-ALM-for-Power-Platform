@@ -15,7 +15,7 @@ Solutions are the main unit of Dataverse customisations: versioned, layered, and
 - **They're data, not metadata.** Records have identities that may differ between environments, plus creation, update, deletion, and privacy lifecycles.
 - **They can be large or mutable.** Business transactions and attachments grow continuously and are poor candidates for a release artefact.
 - **They need external tools and credentials.** Azure deployment uses Azure Resource Manager, SharePoint provisioning uses PnP templates, and classic Power Pages uses Power Platform CLI (PAC CLI).
-- **They can be imperative.** Moves often need transformations, identifier mapping, or a migration while old and new schema coexist.
+- **They can be imperative.** Moves often need transformations, identifier mapping, or a migration while old and new schema coexist, such as a bounded upgrade step that backfills new columns before old ones are removed. See [changing schema during an upgrade](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
 
 A release is therefore a **composite package**: solutions plus configuration data, assets, scripts, and adapters tied to one build identity. Figure 1 shows that anatomy. [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) documents the concrete layout used by ALM4Dataverse, and the [builds, packages, and release artefacts guide](build-and-artifacts.md) covers artefact design more generally.
 
@@ -54,6 +54,7 @@ Classifying content for a release package is only the first step. Each artefact 
 | --- | --- | --- |
 | Solutions and packages | [Solutions and packages](artifacts/solutions-and-packages.md) | Managed and unmanaged packages, dependencies, install, update and upgrade decisions |
 | Custom connectors and API integrations | [Custom connectors and API integrations](artifacts/custom-connectors.md) | Separate connector solution, deployment order, environment-specific host/auth and connection references |
+| Power Automate desktop flows and RPA | [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md) | Solution packaging, desktop flow connections, machine groups and deployment verification |
 | Plug-ins, custom controls and managed identities | [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) | Compiled component builds, signing, mapping and environment-specific identities |
 | Web resources and bundled front-end assets | [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) | Pinned front-end builds, deterministic mapping and runtime configuration |
 | Code Apps | [Power Apps Code Apps](artifacts/code-apps.md) | Project builds, publish methods, solution packaging and smoke tests |
@@ -69,7 +70,7 @@ Classifying content for a release package is only the first step. Each artefact 
 > [!TIP]
 > **Choose the mechanism per artefact, not per pipeline.** Solutions, data, infrastructure, hooks and evidence have different lifecycles. Give each artefact one clear owner, one source of truth, one deployment order and one verification step, then compose those steps into the release path.
 
-How you deliver each artefact matters as much as what you put in it. The [principles for moving data and assets safely](data-movement-principles.md) cover declarative, imperative and ETL choices, ordering, retries, privacy, secrets and ownership. For the neutral comparison of approaches and the detailed ALM4Dataverse mapping, see [how common ALM approaches handle data, assets, and hooks](data-assets-approaches.md).
+How you deliver each artefact matters as much as what you put in it. The [principles for moving data and assets safely](data-movement-principles.md) cover declarative, imperative and ETL choices, ordering, retries, privacy, secrets and ownership. For moving business records at cutover, with rehearsal and reconciliation evidence, see [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md). For the neutral comparison of approaches and the detailed ALM4Dataverse mapping, see [how common ALM approaches handle data, assets, and hooks](data-assets-approaches.md).
 
 <aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
 <p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>

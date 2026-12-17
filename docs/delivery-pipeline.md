@@ -45,6 +45,8 @@ the pipeline into a pile of ad-hoc scripts.
   release package and linking to every artefact guide.
 - [Data movement principles](data-movement-principles.md) covers declarative, imperative
   and ETL choices, ordering, idempotency, retry safety, privacy and ownership.
+- [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
+  covers migration scope, mapping, rehearsal, cutover, reconciliation and evidence.
 - [Data and asset approaches](data-assets-approaches.md) compares how manual processes,
   built-in pipelines, custom pipelines and ALM4Dataverse handle data, assets and hooks.
 
@@ -56,6 +58,7 @@ details:
 
 - [Solutions and packages](artifacts/solutions-and-packages.md)
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
+- [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md)
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md)
 - [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md)
 - [Power Apps Code Apps](artifacts/code-apps.md)
@@ -80,6 +83,8 @@ details:
   approval gates, change windows, hotfixes and deployment evidence.
 - [Recovery](recovery.md) covers backups, restore, disaster recovery, rollback limits and
   what evidence you need to retain and communicate.
+- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
+  covers choosing cadence, running release trains and using feature flags safely.
 
 ## How the stages connect
 

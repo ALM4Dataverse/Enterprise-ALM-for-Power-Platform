@@ -138,6 +138,7 @@ Before treating a promotion path as production-ready, confirm with its operators
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
 - [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
