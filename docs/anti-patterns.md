@@ -1,5 +1,5 @@
 ---
-description: "The nine Power Platform ALM anti-patterns that feel faster under pressure, what each one costs, how to spot it and where to start fixing it."
+description: "The ten common Power Platform ALM anti-patterns that feel faster under pressure, what each one costs, how to spot it and where to start fixing it."
 ---
 
 # Power Platform ALM anti-patterns
@@ -8,9 +8,9 @@ I've lost count of the Power Platform projects I've walked into and found the sa
 
 That's what makes an anti-pattern sticky. It isn't a silly mistake; it's a reasonable-looking shortcut whose cost lands later, in a failed upgrade, an awkward audit question or a Friday night incident. By then it's a habit.
 
-These pages describe the nine anti-patterns I see most often in Power Platform and Dynamics 365 ALM. Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and how the common approaches handle it, including where ALM4Dataverse helps and what it leaves to you. Use them as a diagnostic, not a lecture.
+These pages describe the ten anti-patterns I see most often in Power Platform and Dynamics 365 ALM. Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and how the common approaches handle it, including where ALM4Dataverse helps and what it leaves to you. Use them as a diagnostic, not a lecture.
 
-## The nine anti-patterns at a glance
+## The ten anti-patterns at a glance
 
 | Anti-pattern | Why it appears | Main consequence |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ These pages describe the nine anti-patterns I see most often in Power Platform a
 | [Broad, long-lived pipeline credentials](anti-patterns/broad-long-lived-credentials.md) | The shortest path through setup | One token can change many environments; rotation breaks everything |
 | [Approval after deployment or automatic approval](anti-patterns/approval-after-deployment.md) | The gate was added late or misunderstood | Production changes without anyone accepting the risk |
 | [Treating a successful import as a working release](anti-patterns/successful-import-as-working-release.md) | Automation reports success and everyone moves on | Users find the defect and test evidence is missing |
+| [Solutions-only thinking](anti-patterns/solutions-only-thinking.md) | The solution is the visible unit, so everything else gets forgotten | Imports succeed but the app is broken by missing data, settings, identities or infrastructure |
 
 The diagram contrasts the mechanics of these anti-patterns with a controlled flow. It doesn't claim every manual step is wrong; it shows where risk moves when review, target settings and evidence are built into the path.
 
@@ -34,7 +35,7 @@ The diagram contrasts the mechanics of these anti-patterns with a controlled flo
 
 They're usually missing controls, not missing tools. Each trades a future risk for a present convenience: access instead of approval, a rebuild instead of a retained artefact, a shared secret instead of a scoped identity, a green tick instead of verification. Most stay invisible until something goes wrong or someone asks for evidence.
 
-They cluster too. Direct production edits lead to drift and unmanaged layers. Desktop zips make it impossible to prove what was tested. Broad credentials make manual shortcuts more dangerous. Fixing one in isolation often disappoints, whilst fixing the weakest high-risk control first tends to unlock the next.
+They cluster too. Direct production edits lead to drift and unmanaged layers. Desktop zips make it impossible to prove what was tested. Broad credentials make manual shortcuts more dangerous. Solutions-only thinking hides all the pieces the solution never carried. Fixing one in isolation often disappoints, whilst fixing the weakest high-risk control first tends to unlock the next.
 
 ## Using these pages to assess an existing process
 

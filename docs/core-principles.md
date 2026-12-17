@@ -54,7 +54,7 @@ Here are eleven practical principles. Each one needs an owner, a visible practic
 
 ## Common anti-patterns and what they cost
 
-Anti-patterns stick around because they feel faster under pressure. You pay for them later, in a failed import, an audit question or an incident. Each of the nine common ones has its own page in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it:
+Anti-patterns stick around because they feel faster under pressure. You pay for them later, in a failed import, an audit question or an incident. Each of the ten common ones has its own page in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it:
 
 - [Editing production directly](anti-patterns/editing-production-directly.md)
 - [Desktop zip releases](anti-patterns/desktop-zip-releases.md)
@@ -65,8 +65,9 @@ Anti-patterns stick around because they feel faster under pressure. You pay for 
 - [Broad, long-lived pipeline credentials](anti-patterns/broad-long-lived-credentials.md)
 - [Approval after deployment or automatic approval](anti-patterns/approval-after-deployment.md)
 - [Treating a successful import as a working release](anti-patterns/successful-import-as-working-release.md)
+- [Solutions-only thinking](anti-patterns/solutions-only-thinking.md)
 
-The pattern behind all nine is the same: a missing control gets traded for a short-term convenience.
+The pattern behind all ten is the same: a missing control gets traded for a short-term convenience.
 
 > [!WARNING]
 > **Look for the missing control, not just the tool.** A manual hotfix, an old zip or a
