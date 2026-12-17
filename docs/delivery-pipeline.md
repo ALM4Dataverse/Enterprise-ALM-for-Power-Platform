@@ -35,6 +35,9 @@ credentials must stay outside it.
 - [Deployment identities and authentication](deployment-identities.md) covers application
   users, service accounts, authentication methods, least privilege, rotation and manual
   prerequisites.
+- [Connections and connection references](connections-and-connection-references.md) covers
+  connector, connection and reference differences, and the required create, share, map and
+  verify procedure before deployment.
 
 ## Data, assets and hooks
 
@@ -71,17 +74,23 @@ details:
 - [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
 - [Release artefacts, manifests and evidence](artifacts/release-artifacts-evidence.md)
 
-## Copilot Studio agents
+## Platform guides
 
-Agents need the same controlled path from development to production as other Power Platform
-assets, with extra attention to evaluation, harness changes and settings that don't travel
-in solutions.
+Platform-specific guides cover the quirks that affect release design once a component type
+has its own authoring, source or runtime model.
 
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md) covers environments,
   solutions, source control, deployment, channels, evaluation and quality gates.
 - [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
   captures the latest harness rename, upgrade copies, read-only managed agents, model
   windows, billing, export limitations and code-first preview caveats.
+- [Power Apps canvas apps in ALM](power-apps-canvas.md) covers solution packaging, YAML
+  source control, publication, connections, testing and format limits.
+- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md) covers solution-aware
+  flows, connection references, environment variables, drafts, designer limits and
+  deployment checks.
+- [Dataverse for Teams environments in ALM](dataverse-for-teams.md) covers the deprecation
+  timeline, limitations, upgrade to Dataverse and modernising legacy team environments.
 
 ## Testing, approvals and recovery
 

@@ -35,6 +35,7 @@ Several words mean different things depending on who's saying them. **Environmen
 - **Branch-to-environment mapping**: linking a branch to the development target and credentials automation uses for export and import, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`.
 - **Build validation environment**: an optional non-production Dataverse environment where BUILD runs deployment validation. Imports, hooks and data mutate it in place, so serialise shared use.
 - **Circular dependency**: solutions depending on each other directly or indirectly, so none can be installed or removed first cleanly. Group by real dependencies and deploy in fixed order.
+- **Dataverse for Teams environment**: a deprecated Dataverse environment tied one-to-one to a Microsoft Teams team. Creation ended on 15 November 2026; environments not upgraded are suspended on 15 September 2027 and decommissioned on 30 October 2027. See [Dataverse for Teams environments in ALM](dataverse-for-teams.md).
 - **Dataverse environment**: a Power Platform environment with a Dataverse database, identified by its URL such as `https://contoso-test.crm.dynamics.com`; automation exports from, imports into or deploys to it.
 - **Development environment**: where makers work on a branch or feature. Unmanaged solutions live here, and it's never a release target.
 - **Environment**: in Power Platform, the container for apps, data, flows and connections, bound to one tenant and region with one Dataverse database at most. GitHub and Azure DevOps also use it for deployment protection.
@@ -80,7 +81,7 @@ Several words mean different things depending on who's saying them. **Environmen
 
 - **Application user**: the Dataverse user record for the pipeline's application identity in each environment, with roles to import solutions. Not the service account that owns and runs flows.
 - **Client secret**: a password credential on an Entra app registration, or the certificate credential alternative. Store in CI, scope per environment and rotate before expiry.
-- **Connection and connection reference**: a connection is a target's authenticated connector binding; a connection reference is the solution component pointing to one. Deployment supplies the target connection ID, not the record ID; connections are created outside deployment.
+- **Connection and connection reference**: a connection is a target's authenticated connector binding; a connection reference is the solution component pointing to one. Deployment supplies the target connection ID, not the record ID; connections are created and shared outside deployment. See [connections and connection references](connections-and-connection-references.md).
 - **Deployment settings**: values bridging one artefact and many targets: connection IDs, variable values, process ownership and identity. The **deployment settings file** is Microsoft's plaintext JSON for connection references and environment variables, generated with `pac solution create-settings` and passed to `pac solution import --settings-file`.
 - **Entra app registration**: the application definition in Microsoft Entra ID; pipelines authenticate as it via workload identity federation, client secret or certificate.
 - **Environment variable (Dataverse)**: a solution component with a schema name, definition and default, whose value is target-specific and supplied at deployment; never put production values or secrets in defaults.
@@ -93,8 +94,10 @@ Several words mean different things depending on who's saying them. **Environmen
 ## Data, assets and hooks
 
 - **Asset**: a repository folder copied into the artefact, typically data, hooks, templates or modules. Listing a hook doesn't copy its script: add it under `assets` or `data`; review assets like code.
+- **Canvas app**: a Power Apps app authored in Power Apps Studio and stored as a solution component; source control uses `.pa.yaml` through Power Platform Git integration, and publishing controls when changes can be committed. See [Power Apps canvas apps in ALM](power-apps-canvas.md).
 - **Azure infrastructure (Bicep and Terraform)**: Azure resources delivered as code, not solution components. Validate in BUILD, deploy before solution imports with least privilege, keep Terraform state remote and protected; deployment isn't transactional with import.
 - **Classic Power Pages site**: files and configuration living mostly outside solution metadata. Download and upload with `pac pages download` and `pac pages upload` using per-environment deployment profiles; review deletion manifests and verify afterwards.
+- **Cloud flow**: a Power Automate workflow. Solution-aware cloud flows use connection references and environment variables, support drafts and publishing, and travel in solutions; non-solution flows use direct connections and have ownership limits. See [Power Automate cloud flows in ALM](power-automate-cloud-flows.md).
 - **Code App (Power Apps Code App)**: a front-end code project plus Power Platform metadata. Build in CI from pinned tooling, then either patch into the solution before import or publish with `pac code push` after; pick one.
 - **Code site (Power Pages SPA)**: a single-page-application site built from code, packaged in a solution and uploaded with `pac pages upload-code-site`. No deployment profiles, so keep environment values out of the bundle.
 - **Configuration data (reference data)**: small structured records the app needs, such as categories and templates. Select deliberately, match by natural key and review diffs; never treat an export as a backup or commit customer data. See [configuration and reference data](artifacts/configuration-reference-data.md).
@@ -211,6 +214,10 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
 - [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
+- [Power Apps canvas apps in ALM](power-apps-canvas.md)
+- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
+- [Dataverse for Teams environments in ALM](dataverse-for-teams.md)
+- [Connections and connection references in ALM](connections-and-connection-references.md)
 - [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md)
 - [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
 - [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)

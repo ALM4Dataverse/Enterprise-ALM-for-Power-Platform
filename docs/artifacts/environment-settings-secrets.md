@@ -26,6 +26,8 @@ Connection references and environment variable definitions can travel in a solut
 their target bindings and values generally can't. That's the trap: the solution moves, but
 the values don't. Some steps, such as creating connections or consenting to them, remain
 environment administration. No pipeline is going to click through a consent prompt for you.
+For the complete create, share, map and verify procedure, see
+[connections and connection references](../connections-and-connection-references.md).
 
 ## Techniques that work across tools
 
@@ -101,6 +103,7 @@ See [Deployment settings, connections and identities](../deployment-settings.md)
 - [Deployment settings, connections and identities](../deployment-settings.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Custom connectors and API integrations](custom-connectors.md)
+- [Connections and connection references](../connections-and-connection-references.md)
 - [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
 - [Configuration and reference data](configuration-reference-data.md)
 - [Security roles, teams and assignments](security-roles-assignments.md)

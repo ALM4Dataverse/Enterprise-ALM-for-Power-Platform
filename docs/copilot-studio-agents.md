@@ -4,9 +4,9 @@ description: "How to manage Microsoft Copilot Studio agents in ALM: environments
 
 # Microsoft Copilot Studio agents in ALM
 
-Copilot Studio agents change more often than classic apps. Instructions, knowledge sources, tools, skills, workflows and the underlying AI model can all change behaviour without a table or app change. Treat each of those changes as a release: make it in development, prove it with evaluations, and promote the same tested solution.
+Copilot Studio agents change often: instructions, knowledge sources, tools, skills, workflows and the AI model can change behaviour without a table or app change. Treat each change as a release: make it in development, prove it with evaluations, and promote the same tested solution.
 
-This page covers the general lifecycle for Copilot Studio agents: environments, solutions, source control, deployment, channels and testing. For the current harness rename, read-only managed agents, upgrade copies, model windows, billing and export quirks, see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md). Keep both pages open when designing agent delivery, because those quirks change how a normal Power Platform solution behaves.
+This page covers the general lifecycle for Copilot Studio agents: environments, solutions, source control, deployment, channels and testing. For the current harness rename, read-only managed agents, upgrade copies, model windows, billing and export quirks, see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md). Keep both pages open: those quirks change how a normal solution behaves.
 
 ## What an agent release contains
 
@@ -59,7 +59,7 @@ The deployment order mirrors other Power Platform releases:
 4. **Publish the imported agent** before sharing it. Reconfigure user authentication where needed and expect the agent icon to take up to 24 hours to appear everywhere. Published agents can also appear in the Microsoft 365 admin centre plugin registry; admins control visibility and permissions at registry level.
 5. **Run a smoke test in the target channel.** Open the agent in each deployed channel, confirm authentication and connections, check that knowledge sources resolve, exercise tool calls and verify that users see the right agent. Use a channel display name suffix (preview) with an environment variable, such as `Support Agent (TEST)`, to tell agents apart in Teams and Microsoft Copilot.
 
-That post-deployment list is not optional ceremony. A green solution import proves the package installed; it doesn't prove the agent authenticates, has the right knowledge, calls tools under the right identity or is published to the right channel.
+That list isn't ceremony: a green import proves the package installed, not that the agent authenticates, has the right knowledge, calls tools under the right identity or reaches the right channel.
 
 ## Testing and quality gates
 
@@ -71,7 +71,7 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 - **Automate the gate where it pays.** Agent Evaluation is available through an API, so a pipeline can trigger evaluations and attach results. Microsoft's Copilot Agent Kit provides an Agent Review Pipeline for Power Platform Pipelines that dispatches a GitHub Actions workflow, runs deterministic and AI-driven checks, scores the agent and approves or rejects the stage against a threshold. It requires a custom pipelines host, a GitHub repository, an Entra app registration and Copilot credits; the AI stages consume Copilot Studio messages per run.
 - **Budget for evaluation cost.** Evaluations and AI-based review consume Copilot Credits. The Microsoft Copilot harness also uses usage-based billing for building, testing and evaluating agents, so estimate cost before running large suites or gating every deployment.
 
-A good gate blocks a specific failure: a missing tool permission, a regression in answer quality, a knowledge source that no longer resolves or an instruction violation. Evaluations are evidence for a release decision, not proof that every real conversation will succeed.
+A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
 ## How common approaches handle Copilot Studio agents
 
@@ -109,6 +109,7 @@ ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, ma
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Environment roles and topology](environment-topology.md)
 - [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
+- [Connections and connection references in ALM](connections-and-connection-references.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
 - [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md)
 - [Settings, values and secrets](settings-and-secrets.md)

@@ -1,0 +1,118 @@
+---
+description: "How to manage Power Apps canvas apps in ALM: solutions, YAML source control, publication, connections, environment settings, testing and deployment limits."
+---
+
+# Power Apps canvas apps in ALM
+
+Canvas apps are built visually in Power Apps Studio, which makes them feel different from code-first assets. Underneath, a canvas app is still a solution component with data sources, connections, environment-specific values, formulas, components and a published version. Treat it with the same release discipline as the rest of the application and you avoid the usual failures: an imported app that points at a development list, source code nobody can merge, or a published version that differs from the one tested.
+
+This page covers canvas apps specifically. Power Apps Code Apps have their own [Code Apps in ALM](artifacts/code-apps.md) guide, and shared connection procedures live in [Connections and connection references in ALM](connections-and-connection-references.md).
+
+## What a canvas app release has to cover
+
+A canvas app isn't just the screens. A usable release coordinates:
+
+- **The app and its components.** App properties, screens, formulas, components and any component library dependencies. Changes to formulas or visibility are functional changes, even if the visual layout barely moves.
+- **Data sources and connections.** Dataverse tables, SharePoint lists, Office 365 services, custom connectors and flows. In a solution-aware app, connectors should bind to connection references rather than a maker's personal connection.
+- **Environment-specific values.** Site URLs, list names, API endpoints, tenant or document locations, and app links. Environment variables carry these values, including data-source environment variables where a canvas app needs a target data source.
+- **Solution dependencies.** Canvas apps commonly depend on Dataverse tables, cloud flows, custom connectors, environment variables, connection references and the security roles used by their data sources. Add required objects before export; custom connectors belong in their own solution deployed first.
+- **Sharing and permissions.** App sharing with users, groups, security roles, Teams or the organisation's app catalogue isn't reliably carried by a solution. Plan who can use and edit the app in each environment, and verify it after deployment.
+- **The published version.** Users see the published app, not an unpublished Studio draft. The version you test must be the version you publish and promote.
+
+## Use solutions, not app packages
+
+Canvas app packages (exported from the Apps list) are for basic import and export when Dataverse isn't available. They aren't an ALM mechanism: packages aren't compatible with solution packages, unsupported for apps with Dataverse dependencies such as flows or connection references, and don't give you managed promotion, settings files or dependency ordering.
+
+Use a Dataverse solution with a custom publisher and prefix. Work in an unmanaged solution in development, export a managed solution for downstream environments, and promote the same package through test and production. Put the canvas app in the same solution as tightly coupled tables, flows and connection references when they release together; use a separate solution only when a component genuinely needs an independent cadence.
+
+## Source control and current format quirks
+
+Microsoft's canvas app source format has changed enough that older tutorials can send you down the wrong path. Current guidance:
+
+- **Power Platform Git integration is the supported path.** Dataverse Git integration writes the solution in YAML source-control format; canvas app source is represented as `.pa.yaml` files (for example `App.pa.yaml`, one file per screen and files for components) under the app's source folder. The files inside the `\Src` folder are the intended source-control input; don't treat other JSON files inside `.msapp` as source because they aren't stable between saves.
+- **Publication controls what you can commit.** Canvas app changes aren't available to commit through Git integration until the app is published. Publish in the development environment, then commit the source.
+- **The YAML is mainly for review.** The `.pa.yaml` schema is still evolving and the generated source is intended primarily for reviewing changes made in Studio. Make significant edits in Power Apps Studio. Minor edits directly in the repository can be pulled back into the app when using Power Platform Git integration, but only if you accept the risk; external editing, merging and conflict resolution are supported only in Power Platform Git Integration.
+- **Code components block direct YAML edits.** You can't edit `.pa.yaml` files directly in the repository if the app contains code components; editing them prevents the app from running. If you do corrupt the source, reopen a previous app version in the maker portal. `pac canvas pack` and `pac canvas unpack` are deprecated; use Power Platform Git integration for source control. `pac canvas create` is generally available, and other canvas CLI commands remain for specific operations.
+- **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet support YAML. Verify that your pipeline's pack/unpack path supports the format before moving canvas apps; a pipeline that only unpacks XML isn't ready for them.
+- **Large apps hit source-control limits.** Git integration batches and squash-merges solution commits, but an individual file that exceeds provider limits can still fail a commit; Azure DevOps base64-encodes files, reducing the practical limit to roughly 17 MB. Large canvas apps, PCF bundles and binaries are common culprits. Split oversized apps into component libraries or smaller apps where practical.
+
+## Environment configuration, connections and deployment
+
+A canvas app's data sources are the usual source of environment leakage. Follow the connection procedure before deploying:
+
+1. Create the connection in each target environment for every connector the app uses, complete consent and share it with the intended users and process owner. A development connection ID isn't valid in test or production.
+2. Use connection references in the solution. Existing canvas apps moved into a solution may still bind directly to a connection; Microsoft notes that some canvas app migrations require removing the data source and adding it again with the associated connection reference.
+3. Use environment variables for site URLs, list names, API endpoints and other target values; use Secret variables backed by Key Vault for secrets. Keep values out of Git and supply them in the deployment settings file for the target.
+4. Import custom connectors first if the app uses them, followed by the canvas app solution with target connection references and environment variable values mapped in deployment settings.
+5. Publish the imported app before sharing it, configure app sharing and permissions, and verify that users in the target can open it and read the right data.
+
+After deployment, check that app links or URLs used by other solutions aren't hard-coded to the development environment. App IDs and environment URLs change between environments; use environment variables and dynamic links where integrations or Teams tabs need the app. Share the app with the right Entra groups or security roles and test as a real user, not only as a maker or system administrator.
+
+## Testing and validation
+
+Canvas apps mix UI, formulas, connectors and permissions, so one check isn't enough:
+
+- **App checker and Solution Checker** catch formula, accessibility, performance and packaging issues; they don't prove behaviour.
+- **Test Studio** provides low-code canvas app tests where its component and control support fits the app.
+- **Power Platform Playwright samples** are Microsoft's current open-source framework for end-to-end canvas app journeys, with authentication helpers and CI/CD integration. Focus on high-value user journeys rather than every screen.
+- **Test with real roles.** Permission gaps, data-source sharing and Office 365 connector consent failures are invisible to System Administrator accounts. Sign in as representative users in the target environment.
+- **Smoke test after deploy.** Open the published app in its target channel, trigger a read and a write, confirm flows and connectors behave, and check analytics or monitoring if available.
+
+Keep the evaluation gap in mind: a passing formula check and a successful import don't prove a user can complete a task. Add one or two smoke checks per critical journey to the deployment gate.
+
+## Common canvas app deployment quirks
+
+- Git integration can't capture changes until the app is published.
+- `.pa.yaml` source may be incomplete or changing; review changes in pull requests, don't treat it as a fully editable codebase, and never hand-edit apps with code components via YAML.
+- Canvas app packages don't support ALM or Dataverse dependencies; solution packages do.
+- Existing app data sources may need re-adding to pick up connection references.
+- App sharing, security roles and Teams/channel deployment are separate environment configuration steps.
+- Source control tools built around legacy XML unpacking may not support YAML canvas source; check pipeline compatibility before adopting them.
+- Large apps and component libraries can exceed repository or tool file-size limits; modularise or split them.
+
+## How common approaches handle canvas apps
+
+| Approach | Source and packaging | Main boundary |
+| --- | --- | --- |
+| App package export and import | Exports app plus resources from the Apps list | Not ALM; incompatible with solution packages and Dataverse dependencies; no managed promotion or connection references |
+| Solution export and import | App is a solution component moved as a managed package | Requires connection and environment variable mapping; sharing and publication still manual unless automated |
+| Power Platform Git integration | Commits solution and canvas `.pa.yaml` source in YAML format; provider pull requests | Changes require publishing before commit; external editing/merge limited; code components block direct YAML edits |
+| Custom pipelines with PAC CLI, Build Tools or GitHub Actions | Builds and deploys solution packages with settings files; supports YAML `pack` | Team owns format compatibility, tooling pinning, source-format changes, validation and tests |
+| Code-first canvas authoring or managed frameworks | Frameworks can orchestrate solution build/deploy and settings | Canvas authoring and source format remain Power Apps Studio and Git integration responsibilities; check format support |
+
+<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
+<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+
+A canvas app is a solution component, so it travels in the solution package wherever your ALM4Dataverse configuration includes that solution, and it benefits from solution ordering, target connection references and environment variables. Custom connectors used by the app still need their own solution deployed first.
+
+Source format needs checking. Current Microsoft guidance supports canvas app `.msapp` components in the YAML solution source-control format, while ALM4Dataverse's documented default layout uses XML under `solutions/<unique-name>/`. Confirm that your ALM4Dataverse release, mappings and hooks support YAML canvas source before placing a canvas app on that path; otherwise keep canvas apps on a YAML-capable Git integration/pipeline route and promote them alongside the solution release. See [repository structure](repository-structure.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+</aside>
+
+## References and custom-pipeline building blocks
+
+- [Source code files for canvas apps (`.pa.yaml`)](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/power-apps-yaml) - active source format, `.msapp` extraction, retired formats and limitations.
+- [Source control for canvas apps](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/canvas-apps-git-integration) - publishing before commit, `.pa.yaml` structure, editing guidance and code-component limitation.
+- [Git integration FAQs](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/faqs) - YAML folder layout, pack/unpack support and file-size behaviour.
+- [Overview of exporting and importing canvas apps](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/export-import-app) and [Export and import canvas app packages](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/export-import-app-package) - why app packages differ from solutions.
+- [Power Platform CLI canvas command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/canvas) - `pac canvas` commands, deprecated pack/unpack and `create`.
+- [Use source control with solution files](https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files) and [SolutionPackager tool](https://learn.microsoft.com/en-us/power-platform/alm/solution-packager-tool) - XML versus YAML solution formats and canvas app support.
+- [Use data source environment variables in canvas apps](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables-data-source-canvas-apps) - target data-source configuration.
+- [Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and [Power Platform Build Tools tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) - solution build and deployment options.
+
+## Related reading
+
+- [Connections and connection references in ALM](connections-and-connection-references.md)
+- [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md)
+- [Settings, values and secrets](settings-and-secrets.md)
+- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
+- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
+- [Power Apps Code Apps in ALM](artifacts/code-apps.md)
+- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
+- [Power Platform source control and repository structure](source-control.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Power Platform ALM testing and validation](testing-validation.md)
+- [A Power Platform testing strategy for ALM](testing-strategy.md)
+- [Environment roles and topology](environment-topology.md)
+- [Glossary](glossary.md)
+- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
