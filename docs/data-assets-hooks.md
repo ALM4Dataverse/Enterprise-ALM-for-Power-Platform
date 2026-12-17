@@ -58,27 +58,7 @@ Classifying content correctly prevents brittle pipelines and hidden manual steps
 
 ### Declarative, imperative, or external ETL
 
-```mermaid
-flowchart TB
-    A["Content must reach the target environment"] --> B{"Is it schema, UI, flow,<br/>or app customization?"}
-    B -- "Yes" --> S["Package it in a Dataverse solution"]
-    B -- "No" --> C{"Is it small, structured<br/>configuration or reference data?"}
-    C -- "Yes, with simple matching" --> D["Declarative export and upsert<br/>for example CMT schema or data settings"]
-    C -- "Needs transformation or<br/>old and new schema" --> E["Imperative script or release hook<br/>ordered, idempotent, logged"]
-    C -- "Large, continuous, or transactional" --> F["External ETL or integration process<br/>outside the release artifact"]
-    S --> G["Deploy as one coordinated release"]
-    D --> G
-    E --> G
-    F --> H["Coordinate schema releases with<br/>separate data operations"]
-    G --> I["Verify target state and retain evidence"]
-
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class A,B,C neutral
-    class S,D,E,G,I core
-    class F,H accent
-```
+![Routing content into Dataverse solutions, declarative configuration export, imperative scripts or release hooks, or external ETL, with coordinated deployment and target verification](assets/diagrams/data-asset-routing.svg)
 
 *Figure 2. Classify content by shape and lifecycle before choosing declarative configuration, imperative scripting, or an external data process.*
 
@@ -108,11 +88,21 @@ Retry safety asks what happens if a step runs twice or stops between steps. Upse
 
 Removing a row from a source query is a data change that can erase user-maintained production values. Ignore removals, deactivate records, delete them, or run custom logic only after testing repeated runs and state transitions in a non-production environment.
 
+> [!WARNING]
+> **Removing rows is a production data change.** Ignore removals, deactivate records or delete
+> only after testing repeated runs and state transitions in a non-production environment. A
+> timeout does not prove the server stopped.
+
 ### Privacy, secrets, and ownership
 
 Configuration data is still data. Before exporting a table, decide who owns it, why each column is needed, whether it contains personal information, and how long it stays in repository history. Prefer synthetic or reserved values in tests and examples.
 
 Assets are executable deployment content. Hook scripts, templates, and portal files can change environments using pipeline credentials. Restrict write access, review changes like code, pin dependencies, and keep credentials out of assets. Exported JSON, Terraform state, variable files, and build output can contain sensitive values; filename filters are not a substitute for keeping secrets out of the repository. Assign each data set, module, template, and hook an owner, test approach, and recovery responsibility.
+
+> [!IMPORTANT]
+> **Assets and exported data carry risk.** Review hooks, templates and portal files like code,
+> keep credentials out of them, and assign an owner, test approach and recovery
+> responsibility to each data set and asset.
 
 ## Where hooks fit in the lifecycle
 
@@ -120,26 +110,7 @@ A **hook** is a custom extension point that runs at a set moment in export, buil
 
 Figure 3 shows typical hook points. Names and timing differ by tool, but the shape is consistent: extensions around export, around build, and before, during, and after deployment.
 
-```mermaid
-flowchart LR
-    subgraph Export [Export from development]
-        E1["Capture solutions, code, and data"] --> E2["Export extensions<br/>shape files and validate"]
-    end
-    subgraph Build [Build release artifact]
-        B1["Validate and pack"] --> B2["Build extensions<br/>generate and inspect assets"]
-    end
-    subgraph Deploy [Deploy to target]
-        D1["Pre-deploy extensions<br/>settings and infrastructure"] --> D2["Import or upgrade solutions"]
-        D2 --> D3["Migration extensions<br/>between old and new schema"]
-        D3 --> D4["Deploy configuration data and assets"]
-        D4 --> D5["Post-deploy extensions<br/>assignments and verification"]
-    end
-    Export --> Build --> Deploy
-
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    class E1,E2,B1,B2,D1,D2,D3,D4,D5 core
-```
+![Release path showing export, build, pre-deploy, migration, data, asset and post-deploy extension hooks alongside solution import and upgrade](assets/diagrams/hook-release-path.svg)
 
 *Figure 3. Hook points span export, build, and deployment, with the most consequential extensions running against a target environment.*
 
@@ -184,6 +155,11 @@ ALM4Dataverse treats the release as a composite artifact and makes several non-s
 **Read-only comparison before deployment.** PREVIEW: Environment Analysis compares a target with the last deployed build and the proposed build. For configuration data it reports identifiers and changed columns, not other values; for hook files it compares content but never runs hooks and marks effects unassessed. SharePoint contents and some portal values are also not assessed. Treat the report as evidence, not a simulation; see [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
 **What remains outside.** ALM4Dataverse does not replace ETL, master data management, or end-to-end tests. Hooks are trusted PowerShell that you own. Large or regulated data movements should stay with dedicated tooling unless `data` or a narrow hook genuinely fits.
+
+> [!TIP]
+> **Use the simplest mechanism that fits.** Use declarative configuration data for small,
+> structured rows, a hook only for release-specific logic, and external integration for
+> large or continuous movement.
 
 ## Strengths, limitations, and fit boundaries
 

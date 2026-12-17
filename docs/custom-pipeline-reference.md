@@ -27,37 +27,18 @@ The map below is a decision aid, not a required product sequence: a small team m
 
 The flow below expands the map: capture and review around source control, build once into an immutable package, promote with environment-specific identity, settings, approvals, and imports, then verify and recover. Most boxes are orchestration you own, not a single platform action.
 
-```mermaid
-flowchart LR
-    subgraph Capture["Capture and review"]
-        A["Developer environment<br/>maker changes"] --> B["Export and unpack<br/>solution source"]
-        B --> C["Branch and pull request<br/>review, policies, checks"]
-    end
-    subgraph Package["Build once"]
-        C --> D["Validate<br/>Solution Checker and dependency checks"]
-        D --> E["Pack and version<br/>managed and unmanaged packages"]
-        E --> F["Store immutable artifact<br/>manifest, checksums, retention"]
-    end
-    subgraph Release["Promote and operate"]
-        F --> G["Approval gate<br/>protected environment and change window"]
-        G --> H["Resolve identity and settings<br/>OIDC or WIF, variables, connections"]
-        H --> I["Import and upgrade<br/>async job, poll, publish"]
-        I --> J["Data, assets and hooks<br/>idempotent post-steps"]
-        J --> K["Verify and record evidence<br/>monitor, alert, recover"]
-    end
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class A,B,C,D,E,H,I,J,K neutral
-    class F core
-    class G accent
-```
+![Custom pipeline stages grouped into capture and review, build once, and promote and operate, from source export through immutable artifact storage and post-deployment verification](assets/diagrams/custom-pipeline-stages.svg)
 
 *Figure 2. End-to-end flow of a custom pipeline: capture, build once, then promote with gated, environment-specific deployment and idempotent post-steps.*
 
 ## The lifecycle stages and their official building blocks
 
 The tables below split the workflow into ten stages. Each row names the official building blocks you assemble, what your pipeline code and process must implement, and common failure modes. The stage links lead to the chapter covering that area; the [references section](#references-and-custom-pipeline-building-blocks) at the end annotates every source.
+
+> [!NOTE]
+> **The table is a reference map, not a starting scope.** Each stage links to a guide that
+> explains the trade-offs; use the map to choose official building blocks and identify what
+> your own pipeline code must implement.
 
 ### Source, review, build and validation
 
@@ -78,26 +59,12 @@ The tables below split the workflow into ten stages. Each row names the official
 
 Designing all ten stages at once is risky. Start with the smallest loop that captures maker changes in source control, produces one immutable package per build, and deploys that package through a gated, environment-specific release with enough evidence to recover. The flow below helps choose between building that loop, using built-in pipelines, or adopting a framework.
 
-```mermaid
-flowchart TB
-    Start["Need ALM automation beyond manual export and import"] --> Q1{"Do built-in Power Platform Pipelines<br/>and Git integration cover scope,<br/>approvals and configuration data?"}
-    Q1 -- "Yes" --> PP["Start with built-in Pipelines<br/>and add custom steps only where needed"]
-    Q1 -- "No" --> Q2{"Do you need multi-solution, data,<br/>assets, hooks or custom gates?"}
-    Q2 -- "No" --> MVP["Build the minimum viable pipeline<br/>one PR gate, one artifact, one approval"]
-    Q2 -- "Yes" --> Q3{"Can your team own scripts,<br/>security and upgrades long term?"}
-    Q3 -- "No" --> FW["Adopt a maintained framework<br/>or extend a host pipeline"]
-    Q3 -- "Yes" --> EXT["Extend the MVP stage by stage<br/>starting with validation and settings"]
-    MVP --> Q4{"Recovery, testing and secret<br/>rotation proven in rehearsal?"}
-    EXT --> Q4
-    Q4 -- "No" --> Harden["Harden before production<br/>add gates, evidence and a restore drill"]
-    Q4 -- "Yes" --> Prod["Operate and review"]
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class Start,Q1,Q2,Q3,Q4 accent
-    class MVP,EXT core
-    class PP,FW,Harden,Prod neutral
-```
+> [!TIP]
+> **Start with one loop.** One protected branch, one reviewed export, one immutable artifact,
+> one validation gate and one environment deployment expose the real ownership and
+> failure-handling work before you scale stages.
+
+![Decision path for starting with built-in Power Platform Pipelines or a minimum viable custom pipeline, then extending or hardening the pipeline before production](assets/diagrams/custom-pipeline-mvp.svg)
 
 *Figure 3. Decision flow for a minimum-viable custom pipeline: confirm the built-in option does not fit, start with one loop, then extend only as far as your team can secure and operate.*
 
@@ -185,6 +152,11 @@ Most custom pipeline failures are organizational rather than syntactic:
 - **A shared validation environment treated as clean.** Leftover solutions, data, and customizations make results ambiguous.
 - **Approval treated as a formality.** If the approved run rebuilds source or accepts a different artifact, the gate is documentation.
 - **Recovery left as an assumption.** Teams discover during an incident that artifacts expired, backups were never restored, or the old package cannot be re-imported cleanly.
+
+> [!WARNING]
+> **Ownership outlives the first implementation.** Name owners for scripts, shared
+> templates, secrets, runner images and artifact retention; without them the pipeline
+> decays when its author moves on.
 
 ## Fit boundaries for custom pipelines
 

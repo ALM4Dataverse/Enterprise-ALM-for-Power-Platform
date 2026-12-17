@@ -1,0 +1,40 @@
+direction: down
+
+title: |md
+  # Route data and assets
+  Choose the delivery mechanism by shape, size, and schema risk.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+a: "Content must reach the target environment" { class: accent; icon: ./icons/package-light.svg; label.near: top-center; icon.near: bottom-center }
+b: "Is it schema, UI, flow, or app customization?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+s: "Package it in a Dataverse solution" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+c: "Is it small, structured configuration or reference data?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+d: "Declarative export and upsert\nFor example CMT schema or data settings" { class: card; icon: ./icons/database.svg; label.near: top-center; icon.near: bottom-center }
+e: "Imperative script or release hook\nOrdered, idempotent, logged" { class: card; icon: ./icons/sliders.svg; label.near: top-center; icon.near: bottom-center }
+f: "External ETL or integration process\nOutside the release artifact" { class: gold; icon: ./icons/monitor.svg; label.near: top-center; icon.near: bottom-center }
+g: "Deploy as one coordinated release" { class: accent; icon: ./icons/deploy-light.svg; label.near: top-center; icon.near: bottom-center }
+h: "Coordinate schema releases with separate data operations" { class: soft; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+i: "Verify target state and retain evidence" { class: card; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+
+a -> b
+b -> s: "yes" { class: flow }
+b -> c: "no" { class: flow }
+c -> d: "yes, simple matching" { class: flow }
+c -> e: "needs transformation or old and new schema" { class: flow }
+c -> f: "large, continuous, or transactional" { class: flow }
+s -> g
+d -> g
+e -> g
+f -> h
+g -> i

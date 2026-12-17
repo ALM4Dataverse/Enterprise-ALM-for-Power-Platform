@@ -3,9 +3,6 @@
   <title id="title">The Power Platform ALM lifecycle field note</title>
   <desc id="desc">A field-notebook diagram of four phases: shape intent and review in Git; prove with an immutable build and validation; release through approval and deployment with target settings; learn from observation and feed the next reviewed change back to the start. Evidence at each gate includes the reviewed commit, immutable build, approval record and deployment result.</desc>
   <defs>
-    <pattern id="alm-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#4e6f9b" stroke-opacity="0.16" stroke-width="1"/>
-    </pattern>
     <marker id="arrow-ink" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto" markerUnits="strokeWidth">
       <path d="M 0 0 L 7 4.5 L 0 9 z" fill="#46658f"/>
     </marker>
@@ -15,11 +12,10 @@
   </defs>
 
   <rect width="1100" height="880" fill="#fbf8ea"/>
-  <rect width="1100" height="880" fill="url(#alm-grid)"/>
   <circle cx="26" cy="90" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/><circle cx="26" cy="230" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/><circle cx="26" cy="370" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/><circle cx="26" cy="510" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/><circle cx="26" cy="650" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/><circle cx="26" cy="790" r="8" fill="#e6dfc9" stroke="#9aa4a0" stroke-width="1.2"/>
   <line x1="58" y1="0" x2="58" y2="880" stroke="#c8493c" stroke-width="1.5" opacity="0.9"/>
 
-  <text x="86" y="34" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6">POWER PLATFORM ALM GUIDE / FIELD NOTEBOOK</text>
+  <text x="86" y="34" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6">POWER PLATFORM ALM FIELDBOOK (PREVIEW) / FIELD NOTEBOOK</text>
   <text x="1034" y="34" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6" text-anchor="end">EDITION 1.0 / 2026</text>
   <rect x="80" y="60" width="402" height="25" fill="#f0d95a" opacity="0.92"/>
   <text x="86" y="87" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="38" font-weight="700" fill="#1c2f54">The ALM lifecycle</text>

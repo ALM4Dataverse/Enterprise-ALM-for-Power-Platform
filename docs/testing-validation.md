@@ -26,6 +26,11 @@ Validation asks whether an artifact is fit to enter an environment: static analy
 
 Treating a green deployment as a finished release, or a large UI suite as sufficient validation, concentrates risk in the gaps between gates.
 
+> [!IMPORTANT]
+> **Passing a gate is not the same as working software.** Build checks, import tests,
+> integration suites and smoke tests answer different questions; record what each gate
+> proves and keep acceptance testing explicit.
+
 ## A test portfolio for Power Platform
 
 The familiar test pyramid still helps, but a Power Platform application mixes configuration, Power Fx, JavaScript, plug-ins, flows, integrations, data, and permissions. The practical portfolio orders checks by speed and cost: fast static checks on every change, slower environment tests before promotion, and human acceptance for judgment, risk, and usability.
@@ -58,35 +63,16 @@ Shared validation and test environments create hazards. A validation environment
 
 Validation can also be destructive. Solution upgrades can remove components and data; app package installation cannot be rolled back; migrations and hooks change records; flows can send real emails or call paid services. Prefer a disposable sandbox that is safe to rebuild. Verify backups and restore procedures, and use test endpoints or disabled integrations for outbound actions. If a validation target must closely resemble production, treat resetting and refreshing it as a defined operation with an owner.
 
+> [!WARNING]
+> **Test data and validation can be destructive or sensitive.** Use synthetic or approved
+> data, keep test data out of production artifacts, and prefer disposable targets where
+> hooks, flows or migrations can send real messages or change records.
+
 ## Where checks run: PR gates, scheduled checks, and release gates
 
 Gates are most useful when they match the risk being controlled. Pull request checks should be fast and deterministic enough to run on every change. Deployment validation should run against a realistic target before promotion. Scheduled checks catch drift and regressions that change-based gates miss. Release gates combine technical evidence with human approval and operational readiness.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Dev as Developer
-    participant PR as Pull request checks
-    participant SC as Solution checker
-    participant Val as Validation environment
-    participant Test as Test environment
-    participant UAT as Business acceptance
-    participant Prod as Production
-
-    Dev->>PR: Commit changes
-    PR->>PR: Build, lint, and run unit tests
-    PR->>SC: Analyze packed solutions
-    SC-->>PR: Rule findings and threshold result
-    PR->>Val: Import or upgrade candidate into validation target
-    Val-->>PR: Import, upgrade, and hook result
-    PR-->>Dev: Reports and status
-    PR->>Test: Deploy the same validated artifact
-    Test-->>PR: Integration, UI, security, and data results
-    PR->>UAT: Release candidate with evidence
-    UAT-->>PR: Acceptance decision
-    PR->>Prod: Deploy approved artifact
-    Prod-->>PR: Smoke and health checks
-```
+![Validation and acceptance sequence from developer commit through pull request checks, Solution Checker, validation environment, test environment, business acceptance and production smoke checks](assets/diagrams/testing-sequence.svg)
 
 *Figure 2. One release candidate moves from pull request checks through validation, testing, acceptance, and production, carrying evidence rather than being rebuilt at each stage.*
 
@@ -101,35 +87,18 @@ sequenceDiagram
 
 Figure 3 shows the feedback loop: every failed gate returns to a source fix and a new artifact. Retrying the same bad package, or editing a target so a check passes, hides the defect and creates drift.
 
-```mermaid
-flowchart LR
-    A["Change on branch"] --> B["Fast checks<br/>lint, unit tests, Solution Checker"]
-    B -->|"fail"| X["Fix source and rebuild"]
-    B -->|"pass"| C["Immutable release artifact"]
-    C --> D["Deployment validation<br/>import, upgrade, hooks"]
-    D -->|"fail"| X
-    D -->|"pass"| E["Integration, UI, security,<br/>and performance tests"]
-    E -->|"fail"| X
-    E -->|"pass"| F["UAT, approval, and release gate"]
-    F -->|"fail"| X
-    F -->|"pass"| G["Production deployment<br/>and smoke tests"]
-    G -->|"issue"| X
-    X -.-> A
-
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class A,C,D,E,F,G core
-    class B neutral
-    class X warn
-```
+![Validation gates from a branch change through fast checks, immutable artifact, deployment validation, integration testing, UAT approval and production smoke tests, with failures returning to source](assets/diagrams/testing-gates-flow.svg)
 
 *Figure 3. Gates fail back to source changes and a new build; environment edits and repeated retries are not substitutes for fixing the artifact.*
 
 Pre-deployment checks focus on anticipation: static findings, package composition, settings, identities, dependencies, backup readiness, and target compatibility. Post-deployment checks focus on observation: solution versions and layers, process activation, connection and variable values, configuration data, hook results, smoke tests, and monitoring. Both should produce evidence an approver can read without opening every log.
 
 Scheduled checks include drift comparison, role and DLP review, dependency and runner maintenance, inactive or failing flows, and periodic performance tests. Evidence should identify the exact build and environment, match the retention policy, and avoid secrets or personal data; a report not tied to a release candidate is hard to use in an audit or incident.
+
+> [!TIP]
+> **Map every gate to one risk.** If a check passes and no plausible failure becomes harder to
+> reach, replace it. If a failure mode has no cheap automated check, add monitoring or a
+> manual control instead of pretending the gate covers it.
 
 ## What ALM can and cannot prove
 

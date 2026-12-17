@@ -1,8 +1,9 @@
 # ALM Fieldbook diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
-directory. The diagrams share one visual identity: field-notebook style: graph-paper canvas, sharp navy-line cards, red margin rule and
-binder holes, yellow highlighter accents, line icons and centered titles.
+directory. The diagrams share one visual identity: field-notebook style: warm paper
+canvas, sharp navy-line cards, red margin rule and binder holes, yellow highlighter
+accents, line icons and centered titles.
 
 ## Requirements
 
@@ -18,6 +19,7 @@ Run from this directory:
 python generate_icons.py   # writes icons/*.svg
 python generate.py         # renders *.d2 to ../../docs/assets/diagrams/*.svg
 python generate_svg.py     # builds the custom lifecycle SVG
+python generate_sequences.py  # builds the sequence-flow SVGs
 ```
 
 `generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
@@ -29,8 +31,9 @@ last character. Each node that carries an icon uses `label.near: top-center` and
 
 - `icons/` — line icons in primary blue and light variants for dark cards.
 - `*.d2` — structural and comparison diagrams.
-- `generate_svg.py` — hand-composed lifecycle overview diagram.
-- `generate_icons.py` — icon source definitions.
-- `generate.py` — D2 batch renderer and SVG post-processing.
+- `generate_svg.py` - hand-composed lifecycle overview diagram.
+- `generate_sequences.py` - hand-composed sequence-flow diagrams.
+- `generate_icons.py` - icon source definitions.
+- `generate.py` - D2 batch renderer and SVG post-processing.
 
 Do not edit files under `docs/assets/diagrams/` by hand; edit the source and regenerate.

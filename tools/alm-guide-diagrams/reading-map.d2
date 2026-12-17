@@ -1,0 +1,43 @@
+direction: down
+
+title: |md
+  # Where to start reading
+  Follow your first decision into the guide.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+q: "What are you deciding first?" { class: accent; icon: ./icons/compass-light.svg; label.near: top-center; icon.near: bottom-center }
+p: "Principles\nRisk, ownership, and habits" { class: card; icon: ./icons/book.svg; label.near: top-center; icon.near: bottom-center }
+e: "Environments and solutions" { class: card; icon: ./icons/layers.svg; label.near: top-center; icon.near: bottom-center }
+a: "Approaches compared" { class: card; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+s: "Source control" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+b: "Build and artifacts" { class: soft; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+d: "Deployment settings" { class: soft; icon: ./icons/sliders.svg; label.near: top-center; icon.near: bottom-center }
+t: "Testing and validation" { class: soft; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+g: "Approvals and recovery" { class: soft; icon: ./icons/approval.svg; label.near: top-center; icon.near: bottom-center }
+x: "Security and governance" { class: gold; icon: ./icons/lock.svg; label.near: top-center; icon.near: bottom-center }
+r: "Custom pipeline reference" { class: accent; icon: ./icons/compass-light.svg; label.near: top-center; icon.near: bottom-center }
+
+q -> p: "How to think about risk and ownership" { class: flow }
+q -> e: "How many environments and how to split solutions" { class: flow }
+q -> a: "Which tool or process to use" { class: flow }
+q -> s: "What goes in Git and how repositories work" { class: flow }
+p -> b
+e -> d
+a -> b
+s -> b
+b -> t
+d -> g
+t -> g
+g -> x
+x -> r

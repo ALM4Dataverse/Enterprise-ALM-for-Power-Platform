@@ -38,31 +38,7 @@ A **trust boundary** is a place where code or authority moves between control co
 
 Consider the path a change takes. A developer opens a pull request, a reviewer approves it, and the merge triggers a build and deployment job. The job authenticates to Microsoft Entra ID, receives a short-lived token, and uses a scoped application identity to deploy to Dataverse. The outcome is recorded in the pipeline and in Dataverse audit or activity logs.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Dev as Developer
-    participant Rev as Reviewer
-    participant Repo as Protected repository
-    participant CI as Pipeline runner
-    participant Appr as Environment approver
-    participant Entra as Microsoft Entra ID
-    participant DV as Dataverse target
-    participant Log as Audit and evidence
-
-    Dev->>Repo: Open pull request
-    Repo->>Rev: Request code owner review
-    Rev->>Repo: Approve and merge to protected branch
-    Repo->>CI: Start deployment job
-    CI->>Appr: Request approval for named build and target
-    Appr-->>CI: Approve or reject
-    CI->>Entra: Request OIDC token for environment subject
-    Entra-->>CI: Short-lived token for scoped identity
-    CI->>CI: Resolve exact build and target settings
-    CI->>DV: Import with least-privilege identity
-    DV-->>CI: Result or pending status
-    CI->>Log: Record build, approver, target, and outcome
-```
+![Governed deployment sequence from pull request review and environment approval through scoped OIDC identity, Dataverse import and recorded audit evidence](assets/diagrams/governance-sequence.svg)
 
 *Figure 2. A secure release path combines review, environment approval, federated identity, least privilege, and separate evidence.*
 
@@ -70,6 +46,11 @@ Design habits follow from this flow:
 
 - **Never give untrusted code production credentials.** Fork or external pull requests should not receive deployment credentials; build validation uses a disposable non-production environment and a low-privilege identity.
 - **Keep identity per boundary.** The test deployment identity is not the production identity. The production approver is not the only person able to edit production hooks and workflow definitions.
+
+> [!IMPORTANT]
+> **Treat the pipeline as part of the security boundary.** A change can reach production
+> through reviewed code, a modified workflow, a hook, a shared template or a compromised
+> token; protect all of those paths with least privilege and review.
 - **Prefer short-lived credentials.** Workload identity federation (WIF), also called OpenID Connect (OIDC) federation, exchanges a platform token for an Entra token instead of storing a secret. Trust depends on exact issuer, subject, and audience values.
 - **Make authorization explicit.** Grant a pipeline only the repository, environment, variable group, service connection, and pool access it needs.
 
@@ -103,6 +84,11 @@ Review of application changes is not enough if someone can alter a workflow, hoo
 ### Trust the runner and preserve artifact integrity
 
 Hosted runners are short-lived and maintained by the provider, which reduces persistence risk but not the need to protect job credentials. Self-hosted runners are common for private network access or long jobs and add risk: a job can leave credentials, files, caches, or Terraform state on disk for a later untrusted job. Isolate self-hosted agents by trust level, avoid running untrusted pull-request code on them, clean workspaces, and restrict network reachability.
+
+> [!WARNING]
+> **Untrusted pull requests must not receive deployment credentials.** Isolate self-hosted
+> runners by trust level, avoid running fork code on privileged agents, and keep secret
+> scope tied to protected environments.
 
 Artifacts are executable release content because they include deployment scripts and hooks. Limit who can upload, replace, or delete them, and retain packages needed for recovery. Prefer building once and promoting that artifact so what you assess is what runs. Attestations and provenance records add evidence about how an artifact was built; they support, but do not replace, access control and review.
 
@@ -150,28 +136,16 @@ Version and pin shared templates, review updates, test them on representative ap
 
 Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Provider audit logs, deployment run history, environment analysis reports, and Purview activity logs are evidence sources; route them where people review them.
 
-```mermaid
-flowchart LR
-    A["Policy and architecture<br/>branch, identity, DLP, environment rules"] --> B["Pipeline and setup<br/>reviewed config, hooks, permissions"]
-    B --> C["Deployment evidence<br/>approvals, logs, tags, audit"]
-    C --> D{"Review against policy<br/>gaps, incidents, metrics"}
-    D -- "Policy change" --> A
-    D -- "Control change" --> B
-    D -- "Drift or defect" --> E["Remediate<br/>fix pipeline, rotate, restore"]
-    E --> B
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class A,B core
-    class C neutral
-    class D accent
-    class E warn
-```
+![Policy, pipeline and deployment evidence review loop feeding policy changes, control changes and remediation back into the pipeline](assets/diagrams/security-feedback-loop.svg)
 
 *Figure 3. Governance is a feedback loop. Policies shape pipeline configuration and runtime controls; evidence from releases and audits shows whether the controls work and where policy must change.*
 
 Useful measures include deployment frequency, lead time from merge to production, failed or reversed changes, time to restore service, approval waiting time, confirmed drift findings, secret age and expiry, unmanaged solutions, and whether recovery packages are still retained. Choose a small set, review trends, and avoid using them as individual performance targets.
+
+> [!TIP]
+> **Review a few meaningful signals.** Failed production deployments, approval bypasses,
+> unexpected permission changes, confirmed drift and expiring credentials are more useful
+> than a large dashboard nobody reads.
 
 ## How common approaches handle security and governance
 

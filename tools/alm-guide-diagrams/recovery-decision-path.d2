@@ -1,0 +1,44 @@
+direction: down
+
+title: |md
+  # Choose a recovery action
+  Stop, fix forward, redeploy, or restore with evidence.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+failed: "Deployment failed or harmed production" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+complete: "Did the change complete?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+stop: "Stop retries\nInspect solution history" { class: soft; icon: ./icons/clock.svg; label.near: top-center; icon.near: bottom-center }
+forward: "Is there a safe forward fix?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+prev: "Do we need the previous build?" { class: gold; icon: ./icons/clock.svg; label.near: top-center; icon.near: bottom-center }
+downgrade: "Can Dataverse accept that downgrade?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+fix: "Prepare forward fix\nReview, test, approve" { class: card; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+redeploy: "Redeploy known build\nVerify data and settings" { class: card; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }
+restore: "Restore backup or recreate environment" { class: card; icon: ./icons/recover.svg; label.near: top-center; icon.near: bottom-center }
+reconcile: "Reconcile connections, flows, identities, data" { class: soft; icon: ./icons/sliders.svg; label.near: top-center; icon.near: bottom-center }
+verify: "Verify and record incident evidence" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+
+failed -> complete
+complete -> stop: "no, partially" { class: flow }
+complete -> forward: "yes" { class: flow }
+stop -> forward: "can a forward fix reach a good state?" { class: flow }
+forward -> fix: "yes" { class: flow }
+forward -> prev: "no" { class: flow }
+prev -> downgrade: "yes" { class: flow }
+prev -> restore: "no" { class: flow }
+downgrade -> redeploy: "yes, tested" { class: flow }
+downgrade -> restore: "no or unknown" { class: flow }
+fix -> verify
+redeploy -> verify
+restore -> reconcile
+reconcile -> verify

@@ -185,9 +185,6 @@ def build() -> str:
   <title id="title">The Power Platform ALM lifecycle field note</title>
   <desc id="desc">A field-notebook diagram of four phases: shape intent and review in Git; prove with an immutable build and validation; release through approval and deployment with target settings; learn from observation and feed the next reviewed change back to the start. Evidence at each gate includes the reviewed commit, immutable build, approval record and deployment result.</desc>
   <defs>
-    <pattern id="alm-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#4e6f9b" stroke-opacity="0.16" stroke-width="1"/>
-    </pattern>
     <marker id="arrow-ink" markerWidth="9" markerHeight="9" refX="5" refY="4.5" orient="auto" markerUnits="strokeWidth">
       <path d="M 0 0 L 7 4.5 L 0 9 z" fill="#46658f"/>
     </marker>
@@ -197,7 +194,6 @@ def build() -> str:
   </defs>
 
   <rect width="1100" height="880" fill="{PAPER}"/>
-  <rect width="1100" height="880" fill="url(#alm-grid)"/>
   {holes}
   <line x1="58" y1="0" x2="58" y2="880" stroke="{RED}" stroke-width="1.5" opacity="0.9"/>
 

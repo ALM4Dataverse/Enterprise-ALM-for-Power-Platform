@@ -1,0 +1,40 @@
+direction: down
+
+title: |md
+  # Two ways to handle a change
+  What changes when one build is promoted instead of rebuilt.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+risky: "Rebuild and hand off" { class: lane
+  grid-rows: 3
+  grid-columns: 2
+  grid-gap: 14
+  a1: "1  Maker edits a shared environment" { class: soft; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+  a2: "2  Export a zip to a desktop" { class: soft; icon: ./icons/download.svg; label.near: top-center; icon.near: bottom-center }
+  a3: "3  Rebuild for each target by hand" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+  a4: "4  Import succeeds; release declared done" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+  a5: "5  Failure leaves no clear recovery path" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+}
+controlled: "Review, build once and promote" { class: lane
+  grid-rows: 3
+  grid-columns: 2
+  grid-gap: 14
+  b1: "1  Small change on a branch" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+  b2: "2  Reviewed commit in source control" { class: card; icon: ./icons/book.svg; label.near: top-center; icon.near: bottom-center }
+  b3: "3  Numbered immutable build with pinned inputs" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+  b4: "4  Validation and risk approval before promotion" { class: gold; icon: ./icons/approval.svg; label.near: top-center; icon.near: bottom-center }
+  b5: "5  Same build deployed with target settings" { class: card; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }
+  b6: "6  Post-deployment checks and recorded evidence" { class: accent; icon: ./icons/flag.svg; label.near: top-center; icon.near: bottom-center }
+}
+risky -> controlled: "move control upstream into review and build" { class: flow }

@@ -12,23 +12,7 @@ Source control is necessary but not sufficient for application lifecycle managem
 
 A common misconception is that connecting an environment to Git turns delivery into a controlled release process. Git records intent and history, but delivery still needs a build that turns source into an immutable package, identities and settings for each target, validation and approval gates, and evidence of what reached which environment.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Maker as Maker or developer
-    participant Dev as Development environment
-    participant Repo as Git repository
-    participant CI as CI pipeline
-    participant Target as Target environment
-
-    Maker->>Dev: Edit unmanaged solution
-    Dev->>Repo: Export and unpack changes
-    Repo->>Repo: Review pull request and run checks
-    Repo->>CI: Merge to protected branch
-    CI->>CI: Build numbered artifact
-    CI->>Target: Deploy same artifact with target settings
-    Target-->>Maker: Status and deployment evidence
-```
+![Source control sequence from maker edit and export through pull request review, numbered artifact build, deployment with target settings and returned evidence](assets/diagrams/source-control-sequence.svg)
 
 *Figure 1. Source control captures and reviews change, while separate pipeline and environment stages turn that change into a deployable, auditable release.*
 
@@ -61,6 +45,11 @@ A Power Platform repository contains unpacked solution definitions, configuratio
 | Terraform state, backups, deployment history, customer data | No | Use approved remote backends and platform backups. Git tags record identity, not recoverable data. |
 
 Test each file: would a reviewer need the diff to approve the release, and is it safe for every target? If not, keep it in protected CI configuration or an environment. The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/#what-never-goes-in-the-repository) applies this rule in ALM4Dataverse.
+
+> [!WARNING]
+> **Exported data is repository content.** Treat configuration data and asset exports as
+> code: filter deliberately, review diffs, and never commit customer data, credentials or
+> environment-specific values.
 
 ## Unpacked solution source versus packed artifacts
 
@@ -98,38 +87,7 @@ The topology below shows the separation these structures should preserve.
 
 Only versioned source belongs in Git. The CI provider holds protected values and environment rules; the artifact store holds immutable builds and retention; Dataverse holds app users, settings, and connections bound at run time. Exports return to Git only through a deliberate commit (Figure 3).
 
-```mermaid
-flowchart LR
-    subgraph Repo["Git repository"]
-        R1["Solution source"]
-        R2["Config and data"]
-        R3["Pipelines and hooks"]
-        R4["Pinned shared reference"]
-    end
-    subgraph CI["CI/CD pipeline"]
-        P1["Build and package"]
-        P2["Checks and approvals"]
-        P3["Secrets and target settings"]
-    end
-    subgraph Store["Artifact store"]
-        A1["Immutable artifact"]
-        A2["Logs and release tags"]
-    end
-    Repo -->|"commit"| CI
-    CI -->|"publish"| Store
-    Store -->|"deploy"| Env["Dataverse environment"]
-    P3 -.->|"applied at deploy"| Env
-    Env -.->|"export"| Repo
-
-    classDef repo fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef pipe fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef art fill:#f4f7f6,stroke:#78918a,color:#102a23
-    classDef env fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class R1,R2,R3,R4 repo
-    class P1,P2,P3 pipe
-    class A1,A2 art
-    class Env env
-```
+![Git repository, CI/CD pipeline, artifact store and Dataverse environment flow showing commit, publish, deploy, settings applied at deployment and export back to source](assets/diagrams/repository-release-flow.svg)
 
 *Figure 3. Ownership of source, pipeline behavior, artifacts, and runtime settings should be explicit; each layer has a different change cadence and access boundary.*
 
@@ -196,6 +154,11 @@ Release branches need configured controls. Decide which branches may trigger dep
 
 Workflow files and templates are privileged code because they execute hooks and use deployment identities. Require review for `.github/workflows`, shared actions, `pipelines/`, hooks, and `alm-config.psd1` as strictly as for app code. Confirm who can approve deployments: approvals and required reviewers are plan-dependent. On private GitHub repositories, plans below Enterprise Cloud may provide environments without required-reviewer approvals; ALM4Dataverse's manual gate-tag mode records order, not independent approval. See [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations).
 
+> [!IMPORTANT]
+> **Workflow files and hooks are privileged code.** Anyone able to change them can influence
+> what runs with deployment credentials. Protect workflow, pipeline, hook and configuration
+> paths as strictly as application code.
+
 ## Secrets and repository hygiene
 
 Treat secrets hygiene as a design property: credentials should never enter Git history, artifacts, or review comments. GitHub and Azure DevOps provide secret stores, variable groups, and workload identity options. The [GitHub secrets reference](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps variable-group reference](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), and [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) document ALM4Dataverse configuration and the difference between application identities and process-owner accounts.
@@ -229,6 +192,11 @@ Before creating or restructuring a repository, answer these questions with its o
 7. **How will the repository survive a tooling change?** Keep standard Git history, documented identities, and exportable packages so the team can change providers or approaches without losing source.
 
 The [environment and solutions page](environments-and-solutions.md) covers topology and solution segmentation, the [build and artifacts page](build-and-artifacts.md) explains packaging and lineage, and the [custom pipeline reference](custom-pipeline-reference.md) maps each source-control stage to official commands and APIs.
+
+> [!TIP]
+> **Keep the exit path open.** Document the unpacked format, identities and artifact retention
+> so the team can change providers or frameworks without losing source history or
+> deployable packages.
 
 ## References and custom-pipeline building blocks
 

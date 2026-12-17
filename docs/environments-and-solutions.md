@@ -97,6 +97,11 @@ and [Environment groups](https://learn.microsoft.com/en-us/power-platform/admin/
 only managed environments can join groups, each belongs to one group, and published rules
 lock settings without per-environment exceptions.
 
+> [!WARNING]
+> **Managed status and licensing affect deployment choices.** Confirm managed environment
+> licensing, enforcement dates and environment-group rules before choosing Power Platform
+> Pipelines or managed-only promotion.
+
 ### Shared and isolated development environments
 
 A shared development environment per branch or team has the lowest overhead, but concurrent
@@ -184,33 +189,18 @@ and avoid inter-solution dependencies. For modular architectures, deploy a manag
 solution into each app development environment, then build each app as an unmanaged layer
 on top.
 
+> [!IMPORTANT]
+> **Keep one publisher and one source of truth per component.** Never include the same
+> unmanaged component in two solutions. When modularizing, deploy the managed base first
+> and layer each app's unmanaged changes on top in its own environment.
+
 Table segmentation is the finer tool. When adding an existing system table, include only
 the objects the solution changes; adding an unchanged view can layer over another
 solution's customization and make it inactive. Do not use `Include all objects` unless the
 table is new to the target; see
 [Use table segmentation in solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm).
 
-```mermaid
-flowchart TB
-    Start["Plan solution boundaries"] --> Coupled{"Do areas share tables or components<br/>and change together often?"}
-    Coupled -->|"Yes"| Combine["One solution<br/>or base plus scoped extension"]
-    Coupled -->|"No"| Cadence{"Different release cadence,<br/>ownership or compliance scope?"}
-    Cadence -->|"No"| Few["Small number of solutions<br/>with one publisher"]
-    Cadence -->|"Yes"| Split["Split by lifecycle and dependency<br/>deploy base solution first"]
-    Split --> Teams{"Multiple teams or developers<br/>need isolated development?"}
-    Teams -->|"Yes"| Isolated["Dedicated development environments<br/>managed base plus unmanaged app layer"]
-    Teams -->|"No"| Shared["Shared development environment<br/>coordinate exports and segmentation"]
-    Combine --> Check["Check dependencies and layering"]
-    Few --> Check
-    Isolated --> Check
-    Shared --> Check
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class Start,Combine,Few,Split,Check core
-    class Coupled,Cadence,Teams accent
-    class Isolated,Shared neutral
-```
+![Decision path for combining or splitting solutions by shared components, release cadence, ownership, compliance scope, dependencies and team isolation](assets/diagrams/solution-boundaries.svg)
 
 ### Dependencies, versioning and quality checks
 
@@ -262,24 +252,7 @@ Promote the same build identity through environments. If test runs a build from 
 branch and production from a `prod` branch, the artifact tested is not the artifact
 released. Every failure returns to development for a new build.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Develop: Work starts on a branch
-    Develop --> Validate: Commit triggers BUILD
-    Validate --> Test: Build passes and is selected
-    Validate --> Develop: Static or import checks fail
-    Test --> UAT: Test evidence accepted
-    Test --> Develop: Functional testing finds defects
-    UAT --> PreProd: Approval granted for final validation
-    UAT --> Develop: Business feedback rejects change
-    PreProd --> Production: Rollback plan, backup and approval confirmed
-    PreProd --> Develop: Final checks fail
-    Production --> [*]: Verified, monitored and recorded
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    class Develop,Test,UAT,Production core
-    class Validate,PreProd accent
-```
+![Promotion states from develop through validate, test, UAT and pre-production to production, with rejection and failed-check paths back to develop](assets/diagrams/promotion-state-flow.svg)
 
 Hotfixes should not need a separate unmanaged path. Branch from the released source or tag,
 make the smallest fix, run the same validation, promote through expedited but explicit
@@ -291,6 +264,11 @@ Map each branch to its build and environments deliberately; in a main and develo
 feed production with provider policies or rulesets, require reviews and validation, scope
 credentials per environment, and treat pipeline definitions, hooks and shared templates as
 privileged changes. Put approvals on downstream environments, not only on the source branch.
+
+> [!TIP]
+> **Protect the path, not just the branch.** Put approvals on downstream environments as
+> well as branch protection, and require review for pipeline definitions, hooks and shared
+> templates because they run with deployment credentials.
 
 ## How common approaches handle environments, solutions and branches
 

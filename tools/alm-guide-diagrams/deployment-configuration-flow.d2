@@ -1,0 +1,39 @@
+direction: down
+
+title: |md
+  # Resolve target configuration
+  Validate before changing the target environment.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+inputs: "Configuration inputs" { class: lane
+  grid-rows: 2
+  grid-columns: 2
+  grid-gap: 14
+  a: "Artifact: solution definitions, defaults, and templates" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+  b: "Target overlay: connection IDs, variable values, process owner, settings keys" { class: card; icon: ./icons/sliders.svg; label.near: top-center; icon.near: bottom-center }
+  c: "Runtime identity: application user and scoped secret or federated token" { class: soft; icon: ./icons/key.svg; label.near: top-center; icon.near: bottom-center }
+}
+d: "Resolve effective target configuration" { class: gold; icon: ./icons/sliders.svg; label.near: top-center; icon.near: bottom-center }
+e: "Required values present and references valid?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+f: "Fail before changing the target" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+g: "Apply pre-deployment settings and prerequisites" { class: card; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+h: "Import solutions in dependency order" { class: card; icon: ./icons/upload.svg; label.near: top-center; icon.near: bottom-center }
+i: "Processes, data, hooks, security assignments, post-deployment settings" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+
+inputs -> d: "resolve from all three sources" { class: flow }
+d -> e
+e -> f: "missing or invalid" { class: flow }
+e -> g: "valid" { class: flow }
+g -> h
+h -> i

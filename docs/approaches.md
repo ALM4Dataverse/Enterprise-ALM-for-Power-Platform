@@ -107,38 +107,14 @@ Official sources for these boundaries include the [Power Platform Pipelines over
 
 Most organizations do not replace every process at once. Different application classes can use different approaches if each solution and environment has one release owner and deployment history. Figure 2 shows common routing patterns.
 
-```mermaid
-flowchart TB
-    Start["Multiple apps or delivery needs"] --> Simple["Maker-led single-solution apps"]
-    Start --> Complex["Multi-solution, code-first, or data and asset releases"]
-    Start --> Prototype["Prototypes and one-off moves"]
-
-    Simple --> P1{"Targets can be managed<br/>and licensing fits?"}
-    P1 -->|"Yes"| P["Power Platform Pipelines<br/>optional Git integration for source"]
-    P1 -->|"No"| Complex
-
-    Complex --> C1{"Have provider CI/CD<br/>skills and capacity?"}
-    C1 -->|"Yes"| C["Azure DevOps or GitHub pipeline<br/>or ALM4Dataverse from Git"]
-    C1 -->|"No"| A["Supported accelerator or<br/>managed product; build capacity"]
-
-    Prototype --> M["Manual export and import<br/>with documented exit criteria"]
-    M -->|"Before production dependence"| Complex
-
-    P --> Rule["One release path per solution and environment<br/>Retire duplicate paths and credentials"]
-    C --> Rule
-    A --> Rule
-
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class P,C,Rule core
-    class Simple,Complex,Prototype,P1,C1 accent
-    class M warn
-    class Start,A neutral
-```
+![Delivery path choices from multiple apps or delivery needs to manual export, Power Platform Pipelines, custom provider pipelines, accelerators, or ALM4Dataverse, all converging on one release path per solution and environment](assets/diagrams/approach-delivery-map.svg)
 
 *Figure 2. Coexistence routing separates maker-led, repository-based, and manual delivery, converging on one release path per solution and environment.*
+
+> [!TIP]
+> **Document the hand-off between paths.** Different application classes can use
+> different approaches, but each solution and environment still needs one release owner,
+> one deployment history and one source of truth.
 
 Several patterns work well:
 
@@ -154,31 +130,7 @@ Avoid one solution with two active deployment paths, which splits approvals and 
 
 Figure 3 provides a first-pass decision tree. Use it to narrow options, then validate against the platform boundaries and the decision checklist below.
 
-```mermaid
-flowchart TB
-    Q0{"Need versioned review and<br/>repeatable release?"} -->|"No"| Manual["Manual export and import<br/>accept weak audit and drift risk"]
-    Q0 -->|"Yes"| Q1{"Single solution, maker-led,<br/>and targets can be managed?"}
-    Q1 -->|"Yes"| Q2{"Need table data, assets, hooks,<br/>or multi-solution releases?"}
-    Q2 -->|"No"| Pipelines["Power Platform Pipelines<br/>optional Git integration for source"]
-    Q2 -->|"Yes"| Q3
-
-    Q1 -->|"No"| Q3{"Have Azure DevOps or GitHub<br/>CI/CD capacity?"}
-    Q3 -->|"No"| Accel["Supported accelerator,<br/>managed product, or build capacity"]
-    Q3 -->|"Yes"| Q4{"Need custom build, test, or data<br/>logic beyond provider actions?"}
-    Q4 -->|"No"| Provider["Provider-native pipeline<br/>with Build Tools or Actions"]
-    Q4 -->|"Yes"| Q5{"Will you own configuration,<br/>hooks, and shared upgrades?"}
-    Q5 -->|"Yes"| ALM["ALM4Dataverse or a fork<br/>with hooks and extensions"]
-    Q5 -->|"No"| Custom["Modular custom pipeline<br/>or supported third-party product"]
-
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class Pipelines,Provider,ALM core
-    class Q0,Q1,Q2,Q3,Q4,Q5,Provider accent
-    class Manual warn
-    class Accel,Custom neutral
-```
+![Decision path comparing manual delivery, Power Platform Pipelines, provider-native pipelines, custom pipelines, and ALM4Dataverse based on review needs, scope, provider capacity and ownership](assets/diagrams/approach-decision-path.svg)
 
 *Figure 3. A first-pass decision tree routes work by review need, target management, release scope, provider capacity, and appetite to operate custom or framework code.*
 
@@ -211,6 +163,11 @@ A good approach is one you can leave without losing your application or its hist
 | Scripts or third-party accelerators | Git and solution artifacts the tool wrote | Tool-specific metadata, orchestration, and support agreements; export before ending a contract |
 
 Migrate source of truth first, then a non-production target, then production. Freeze the old path and remove its credentials after the new path demonstrates a repeatable deployment, a repeated deployment, and a recovery exercise. Update documentation and training in the same change so makers do not keep using a retired button or connection.
+
+> [!WARNING]
+> **Do not retire the old path until the replacement is proven.** Keep audit access and
+> artifacts through the agreed retention period, and remove old credentials only after a
+> repeated deployment and recovery check succeed.
 
 ## References and custom-pipeline building blocks
 

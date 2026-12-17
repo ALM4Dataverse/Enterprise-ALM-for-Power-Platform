@@ -107,7 +107,7 @@ def center_d2_title(svg: str) -> str:
 
 
 def apply_notebook_style(svg: str) -> str:
-    """Add the field-notebook graph paper, margin line, holes and title marker."""
+    """Add the field-notebook margin line, binder holes and title marker."""
 
     view = re.search(
         r'<svg class="d2-[^"]+" width="(?P<w>\d+)" height="(?P<h>\d+)" '
@@ -121,22 +121,12 @@ def apply_notebook_style(svg: str) -> str:
     w = float(view.group("vw"))
     h = float(view.group("vh"))
 
-    root_start = svg.index("<svg")
-    root_end = svg.index(">", root_start) + 1
-    defs = (
-        '<defs><pattern id="alm-grid" width="24" height="24" patternUnits="userSpaceOnUse">'
-        '<path d="M 24 0 L 0 0 0 24" fill="none" stroke="#4e6f9b" '
-        'stroke-opacity="0.16" stroke-width="1"/></pattern></defs>'
-    )
-    svg = svg[:root_end] + defs + svg[root_end:]
-
     bg = re.search(
         r'<rect x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" fill="#fbf8ea"[^>]*/>',
         svg,
     )
     if bg:
         notebook = (
-            f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="url(#alm-grid)"/>'
             '<g opacity="0.9">'
             f'<line x1="{x + 17:g}" y1="{y + 14:g}" x2="{x + 17:g}" y2="{y + h - 14:g}" '
             'stroke="#c8493c" stroke-width="1.2"/>'
@@ -149,7 +139,6 @@ def apply_notebook_style(svg: str) -> str:
         notebook += "</g>"
         svg = svg[: bg.end()] + notebook + svg[bg.end() :]
 
-    svg = svg.replace('fill="#f8f4df"', 'fill="url(#alm-grid)"')
     svg = re.sub(
         r'<rect x="0" y="50" width="(\d+)" height="1" rx="0" class="fill-B2" fill="#f0d95a"/>',
         r'<rect x="0" y="44" width="\1" height="8" rx="0" class="fill-B2" fill="#f0d95a" opacity="0.9"/>',

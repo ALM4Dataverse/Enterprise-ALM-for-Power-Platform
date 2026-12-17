@@ -99,25 +99,16 @@ A change is planned against business risk, built once from reviewed source, vali
 approved, then observed in operation. What happens after release becomes evidence for the
 next round of controls and improvements.
 
-```mermaid
-flowchart LR
-    Plan["Plan change and risk"] --> Source["Review source commit"]
-    Source --> Build["Build once"]
-    Build --> Release["Validate, approve and deploy"]
-    Release --> Operate["Operate and monitor"]
-    Operate --> Learn["Review evidence and incidents"]
-    Learn -->|"Improve controls and backlog"| Plan
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef dark fill:#0a3d2e,stroke:#0a3d2e,color:#ffffff
-    class Plan,Source,Build core
-    class Release,Operate accent
-    class Learn dark
-```
+![Lifecycle loop from planning change and risk through reviewed source, building once, release and deployment, operations, and learning from evidence](assets/diagrams/lifecycle-habits.svg)
 
 This is why the guide links deployment design to testing, approvals, recovery and
 governance instead of treating them as separate projects. Each later page describes one
 part of the loop and shows how the common approaches behave there.
+
+> [!TIP]
+> **Use the lifecycle as a checklist.** For any change, ask where it was reviewed, which
+> build was validated, who approved it, what settings were applied, and what evidence
+> proves the result.
 
 ## Map of the guide
 
@@ -149,29 +140,7 @@ Most readers arrive with a specific decision. The diagram below routes the most 
 questions to the section that addresses them first. The linked table above names every
 destination page.
 
-```mermaid
-flowchart TB
-    Q{"What are you deciding first?"}
-    Q -->|"How to think about release risk and ownership"| P["Principles<br/>principles.md"]
-    Q -->|"How many environments and how to split solutions"| E["Environments and solutions<br/>environments-and-solutions.md"]
-    Q -->|"Which tool or process to use"| A["Approaches compared<br/>approaches.md"]
-    Q -->|"What goes in Git and how repositories work"| S["Source control<br/>source-control.md"]
-    P --> B["Build and artifacts<br/>build-and-artifacts.md"]
-    E --> D["Deployment settings<br/>deployment-settings.md"]
-    A --> B
-    S --> B
-    B --> T["Testing and validation<br/>testing-validation.md"]
-    D --> G["Approvals and recovery<br/>approvals-recovery.md"]
-    T --> G
-    G --> X["Security and governance<br/>security-governance.md"]
-    X --> R["Custom pipeline reference map<br/>custom-pipeline-reference.md"]
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef dark fill:#0a3d2e,stroke:#0a3d2e,color:#ffffff
-    class Q accent
-    class P,E,A,S,B,D,T,G core
-    class X,R dark
-```
+![Reading map from the first decision to principles, environments and solutions, approaches, source control, builds, testing, approvals, security and the custom pipeline reference](assets/diagrams/reading-map.svg)
 
 If you are new to the topic, start with [principles](principles.md) and then
 [environments and solutions](environments-and-solutions.md). Those two pages establish
@@ -203,6 +172,10 @@ the change causes an incident.
 There is no universal default. Use these rules as a starting screen, then confirm the
 details in the [approaches comparison](approaches.md) and the official requirements for
 each product.
+
+> [!TIP]
+> **Start with constraints.** Environment count, licensing, provider investment and the
+> team that will operate the pipeline narrow the choices faster than a feature list.
 
 | If this describes your team | A sensible first option | Why it may fit |
 | --- | --- | --- |

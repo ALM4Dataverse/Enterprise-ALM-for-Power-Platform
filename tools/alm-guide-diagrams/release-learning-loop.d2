@@ -1,0 +1,38 @@
+direction: down
+
+title: |md
+  # The release learning loop
+  Every release improves the next change.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+buildlane: "Build and release" { class: lane
+  grid-rows: 2
+  grid-columns: 2
+  grid-gap: 14
+  change: "01  Change request or defect" { class: soft; icon: ./icons/intent.svg; label.near: top-center; icon.near: bottom-center }
+  review: "02  Reviewed source commit" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+  package: "03  Numbered build with pinned inputs" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+  gate: "04  Checks and risk approval" { class: gold; icon: ./icons/approval.svg; label.near: top-center; icon.near: bottom-center }
+}
+learnlane: "Verify and improve" { class: lane
+  grid-rows: 2
+  grid-columns: 2
+  grid-gap: 14
+  release: "05  Deployment with target settings" { class: card; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }
+  verify: "06  Post-deployment verification and monitoring" { class: card; icon: ./icons/eye.svg; label.near: top-center; icon.near: bottom-center }
+  evidence: "07  Release record and drift evidence" { class: soft; icon: ./icons/book.svg; label.near: top-center; icon.near: bottom-center }
+  improve: "08  Retrospective and control improvements" { class: accent; icon: ./icons/recover-light.svg; label.near: top-center; icon.near: bottom-center }
+}
+buildlane -> learnlane: "approved release" { class: flow }
+learnlane -> buildlane: "next reviewed change" { class: flow }

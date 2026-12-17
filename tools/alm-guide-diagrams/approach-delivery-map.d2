@@ -1,0 +1,44 @@
+direction: down
+
+title: |md
+  # Choose a delivery path
+  Match the route to the app, risk, and available capacity.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+start: "Multiple apps or delivery needs" { class: accent; icon: ./icons/compass-light.svg; label.near: top-center; icon.near: bottom-center }
+simple: "Maker-led single-solution apps" { class: soft; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+complex: "Multi-solution, code-first, or data and asset releases" { class: gold; icon: ./icons/layers.svg; label.near: top-center; icon.near: bottom-center }
+prototype: "Prototypes and one-off moves" { class: soft; icon: ./icons/clock.svg; label.near: top-center; icon.near: bottom-center }
+p1: "Targets can be managed and licensing fits?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+pipelines: "Power Platform Pipelines\nOptional Git integration for source" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+c1: "Have provider CI/CD skills and capacity?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+custom: "Azure DevOps or GitHub pipeline\nOr ALM4Dataverse from Git" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+accel: "Supported accelerator or managed product\nBuild capacity" { class: soft; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+manual: "Manual export and import\nWith documented exit criteria" { class: warn; icon: ./icons/upload.svg; label.near: top-center; icon.near: bottom-center }
+rule: "One release path per solution and environment\nRetire duplicate paths and credentials" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+
+start -> simple
+start -> complex
+start -> prototype
+simple -> p1
+p1 -> pipelines: "yes" { class: flow }
+p1 -> complex: "no" { class: flow }
+complex -> c1
+c1 -> custom: "yes" { class: flow }
+c1 -> accel: "no" { class: flow }
+prototype -> manual
+manual -> complex: "before production dependence" { class: flow }
+pipelines -> rule
+custom -> rule
+accel -> rule

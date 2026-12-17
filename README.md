@@ -22,14 +22,15 @@ ALM4Dataverse is included as one approach among several rather than the assumed 
 | --- | --- |
 | `docs/` | Guide pages and generated diagram assets |
 | `brand/` | Guide logo, favicon and social card |
-| `tools/alm-guide-diagrams/` | D2 diagram sources, icon generator, SVG generator and regeneration instructions |
+| `tools/alm-guide-diagrams/` | D2 sources, sequence and lifecycle SVG generators, icons and regeneration instructions |
 | `scripts/check-docs.py` | Local documentation link, anchor and asset checks |
 
 ## Diagrams and icons
 
-Mermaid diagrams live inline in the Markdown pages. Hand-built and D2 diagrams are
-generated as SVG into `docs/assets/diagrams/` and follow the same field-notebook language: graph paper, navy ink,
-red margin rule, highlighter accents and line icons.
+All diagrams are generated as SVG into `docs/assets/diagrams/` and follow the same
+field-notebook language: warm paper, navy ink, red margin rule, binder holes, highlighter
+accents and line icons. Process flows live as D2 sources, sequence diagrams are built by
+`generate_sequences.py`, and the lifecycle overview is built by `generate_svg.py`.
 
 See [tools/alm-guide-diagrams/README.md](tools/alm-guide-diagrams/README.md) for the
 regeneration workflow.

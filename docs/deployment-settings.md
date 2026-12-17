@@ -65,33 +65,26 @@ Microsoft's deployment settings format is a JSON file that pre-populates connect
 
 The example uses reserved placeholders; a real file uses the connection reference schema name, a target connection ID from **Data > Connections**, and the matching connector ID. Generated files usually start with empty values.
 
+> [!WARNING]
+> **Deployment settings files are plaintext.** Keep the keys-and-defaults template in Git,
+> render target values and secrets at deployment time, and validate every key before import.
+
 The format is explicit, per-solution, usable with PAC CLI and Build Tools, validated during import, and easy to diff. Because it is plaintext, render secret values at deploy time from CI secrets. One file describes one solution, while applications often contain several. It covers only connection references and environment variables: process ownership, connection sharing, organization and Power Platform settings, security assignments, app prerequisites, and infrastructure are outside scope, and a committed file drifts as the solution changes. A common pattern keeps a keys-and-defaults template in Git, renders the target file at deployment, and validates every key before import.
 
 ## Precedence and validation at deployment
 
 Resolution should be predictable: the artifact supplies structure and defaults, the target overlay supplies values, and secrets supply sensitive values at runtime. An explicit target value overrides a solution default; existing values change only when deployment supplies one, and omitting a key need not clear it. Missing placeholder variables fail unless a filter supplies a default. Ownership and security assignments are explicit steps, not inferred from packages.
 
-```mermaid
-flowchart TB
-    A["Artifact: solution definitions, defaults, and templates"] --> D["Resolve effective target configuration"]
-    B["Target overlay: connection IDs, variable values, process owner, settings keys"] --> D
-    C["Runtime identity: application user and scoped secret or federated token"] --> D
-    D --> E{"Required values present and references valid?"}
-    E -->|Missing or invalid| F["Fail before changing the target"]
-    E -->|Valid| G["Apply pre-deployment settings and prerequisites"]
-    G --> H["Import solutions in dependency order"]
-    H --> I["Processes, data, hooks, security assignments, post-deployment settings"]
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    class A,B,C,D,G,H,I core
-    class E accent
-    class F warn
-```
+![Configuration inputs from the artifact, target overlay and runtime identity resolved into an effective target configuration, validated, then applied before dependency-ordered solution import](assets/diagrams/deployment-configuration-flow.svg)
 
 *Figure 2. Configuration resolution checks the baseline, target overlay, and identity before the deployment applies settings or imports solutions.*
 
 Validate early; a half-failed deployment has already changed something. Discovery confirms every connection reference and variable has a target value; identity checks confirm the application user, roles, process owner, connections, sharing, and Power Platform API permissions are usable. Import validates references against target connections; later steps verify principals and settings keys and types.
+
+> [!TIP]
+> **Validate before importing.** Resolve the effective configuration first and confirm every
+> connection reference, environment variable, process owner, role and prerequisite is usable
+> before a partial deployment can change the target.
 
 Validation is not atomic: import, app installation, settings, hooks, and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success is not functional acceptance. The preview Environment Analysis report compares supplied values privately.
 
@@ -114,20 +107,7 @@ A **plug-in managed identity** is a runtime identity for code inside Dataverse, 
 
 ## Authentication methods for pipeline identities
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant CI as CI pipeline
-    participant Entra as Entra ID
-    participant DV as Dataverse
-
-    CI->>Entra: Request token with secret or federated assertion
-    Note over CI,Entra: Subject must match repository, environment, or service connection
-    Entra-->>CI: Short-lived access token for Dataverse
-    CI->>DV: Call WhoAmI and solution APIs
-    CI->>DV: Apply settings, import, assign processes, activate
-    DV-->>CI: Result and evidence
-```
+![CI pipeline requesting a short-lived token from Entra ID, calling Dataverse APIs, applying settings and imports, and receiving results and evidence](assets/diagrams/deployment-identity-sequence.svg)
 
 *Figure 3. A pipeline identity obtains a token from Microsoft Entra ID and acts as a Dataverse application user in the target environment.*
 
@@ -159,6 +139,11 @@ Workload identity federation needs no secret rotation, but repository or environ
 For client secrets, record expiry and ownership. Rotate by creating a new password credential, updating the matching environment secret or service connection, running a verification job, then removing the old credential after an overlap. If a secret leaks, create a replacement, revoke the exposed credential immediately, and review audit logs.
 
 Also review certificate renewal for plug-in managed identities, Azure RBAC and Power Platform API assignments, and connection ownership when roles change. Transferring flow ownership may require sharing connections with a new service account and updating the target variable. Keep break-glass access separate.
+
+> [!IMPORTANT]
+> **Use one identity per environment.** Separate application users, owners and credentials by
+> environment. Prefer federation to stored secrets, and record expiry and rotation ownership
+> for every credential that remains.
 
 ## What still needs manual or per-environment preparation
 

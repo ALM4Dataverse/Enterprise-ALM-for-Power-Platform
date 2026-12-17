@@ -41,20 +41,21 @@ The docs-site shell, navigation and landing-page styling live in
 
 ## Diagrams
 
-- Mermaid blocks are rendered by the docs site and are preferred for process, state and
-  sequence diagrams.
-- D2 sources live in `tools/alm-guide-diagrams/`; generated SVGs in
-  `docs/assets/diagrams/` are committed. Do not edit generated SVGs directly.
-- All diagrams share the guide's visual identity: graph-paper canvas, sharp navy-line
+- Do not add inline Mermaid blocks. Every diagram is a committed SVG generated from
+  sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
+  `generate_sequences.py` for sequence flows.
+- Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
+- All diagrams share the guide's visual identity: warm paper canvas, sharp navy-line
   cards, red margin rule and binder holes, yellow highlighter accents, line icons and
-  centered titles.
-- Regenerate after changing D2 sources or icons:
+  centered titles. Diagram backgrounds do not use the landing page's grid pattern.
+- Regenerate after changing diagram sources or icons:
 
 ```powershell
 cd tools/alm-guide-diagrams
 python generate_icons.py
 python generate.py
 python generate_svg.py
+python generate_sequences.py
 ```
 
 - D2 v0.11.0 or newer is required. Set `D2_BIN` to its executable or put `d2` on PATH.

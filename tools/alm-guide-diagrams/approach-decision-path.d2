@@ -1,0 +1,43 @@
+direction: down
+
+title: |md
+  # Choose an approach
+  Start with need, scope, and provider capacity.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+q0: "Need versioned review and repeatable release?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+manual: "Manual export and import\nAccept weak audit and drift risk" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+q1: "Single solution, maker-led, targets managed?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+q2: "Need table data, assets, hooks, or multi-solution releases?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+pipelines: "Power Platform Pipelines\nOptional Git integration for source" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+q3: "Have Azure DevOps or GitHub CI/CD capacity?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+accel: "Supported accelerator, managed product, or build capacity" { class: soft; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+q4: "Need custom build, test, or data logic beyond provider actions?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+provider: "Provider-native pipeline\nWith Build Tools or Actions" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+q5: "Will you own configuration, hooks, and shared upgrades?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+alm: "ALM4Dataverse or a fork\nWith hooks and extensions" { class: accent; icon: ./icons/compass-light.svg; label.near: top-center; icon.near: bottom-center }
+custom: "Modular custom pipeline\nOr supported third-party product" { class: card; icon: ./icons/terminal.svg; label.near: top-center; icon.near: bottom-center }
+
+q0 -> manual: "no" { class: flow }
+q0 -> q1: "yes" { class: flow }
+q1 -> q2: "yes" { class: flow }
+q2 -> pipelines: "no" { class: flow }
+q2 -> q3: "yes" { class: flow }
+q1 -> q3: "no" { class: flow }
+q3 -> accel: "no" { class: flow }
+q3 -> q4: "yes" { class: flow }
+q4 -> provider: "no" { class: flow }
+q4 -> q5: "yes" { class: flow }
+q5 -> alm: "yes" { class: flow }
+q5 -> custom: "no" { class: flow }

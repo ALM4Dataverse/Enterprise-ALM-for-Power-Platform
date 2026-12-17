@@ -1,0 +1,31 @@
+direction: down
+
+title: |md
+  # Review and improve controls
+  Evidence feeds policy, pipeline, and remediation changes.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+a: "Policy and architecture\nBranch, identity, DLP, environment rules" { class: card; icon: ./icons/book.svg; label.near: top-center; icon.near: bottom-center }
+b: "Pipeline and setup\nReviewed config, hooks, permissions" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+c: "Deployment evidence\nApprovals, logs, tags, audit" { class: soft; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+d: "Review against policy\nGaps, incidents, metrics" { class: gold; icon: ./icons/eye.svg; label.near: top-center; icon.near: bottom-center }
+e: "Remediate\nFix pipeline, rotate, restore" { class: warn; icon: ./icons/recover.svg; label.near: top-center; icon.near: bottom-center }
+
+a -> b
+b -> c
+c -> d
+d -> a: "policy change" { class: dash }
+d -> b: "control change" { class: dash }
+d -> e: "drift or defect" { class: flow }
+e -> b: "remediate" { class: flow }

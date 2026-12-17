@@ -143,28 +143,12 @@ The diagram contrasts the mechanics of these anti-patterns with a controlled flo
 does not claim every manual step is wrong; it shows where risk moves when review, target
 settings and evidence are built into the path.
 
-```mermaid
-flowchart LR
-    subgraph risky["Rebuild and hand off"]
-        A1["Maker edits a shared environment"] --> A2["Export a zip to a desktop"]
-        A2 --> A3["Rebuild for each target by hand"]
-        A3 --> A4["Import succeeds and release is declared done"]
-        A4 --> A5["Failure leaves no clear recovery path"]
-    end
-    subgraph controlled["Review, build once and promote"]
-        B1["Small change on a branch"] --> B2["Reviewed commit in source control"]
-        B2 --> B3["Numbered immutable build with pinned inputs"]
-        B3 --> B4["Validation and risk approval before promotion"]
-        B4 --> B5["Same build deployed with target settings"]
-        B5 --> B6["Post-deployment checks and recorded evidence"]
-    end
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    class A1,A2,A3,A4,A5 warn
-    class B1,B2,B3,B5,B6 core
-    class B4 accent
-```
+> [!WARNING]
+> **Look for the missing control, not just the tool.** A manual hotfix, an old zip or a
+> successful import becomes dangerous when nothing records the source, the exact build,
+> or who accepted the risk.
+
+![Comparison of rebuilding and handing off changes by hand versus reviewing source, building once, approving and promoting the same build with recorded evidence](assets/diagrams/principles-comparison.svg)
 
 ## Who owns what
 
@@ -182,6 +166,11 @@ combine roles; every row should still have a named accountable owner.
 | Identities, secrets and target settings | Platform administrator with security | Release manager, application owner | Per-environment identities, scoped roles, federated credentials where possible, values validated per target |
 | Validation and approvals | Quality lead and release manager | Makers, developers, business testers, business owner | Checks mapped to risk, results visible at the gate, named approvers, failures block promotion |
 | Backup, restore drills, incident response and audit | Platform administrator with governance | Application owner, security, communications | Retention understood, restore steps tested, escalation documented, evidence searchable |
+
+> [!IMPORTANT]
+> **Name one accountable owner per control.** Ownership covers branch protection, build
+> definitions, environment settings, approvals, secrets and recovery testing. Shared
+> responsibility without a named owner is where controls lapse.
 
 ## How common approaches meet these principles
 
@@ -293,6 +282,11 @@ process because nobody verified its behavior. The
 [testing and validation page](testing-validation.md) turns these control points into
 concrete checks.
 
+> [!TIP]
+> **Adopt in small steps.** Fix the weakest high-risk control first, add automation and
+> gates only as the team can operate them, and review the release loop after each
+> significant incident.
+
 ## Putting the principles into practice
 
 A staged adoption plan is usually more durable than a redesign.
@@ -306,23 +300,7 @@ A staged adoption plan is usually more durable than a redesign.
 The order can change with risk and licensing; a maker-led app may begin with Power
 Platform Pipelines and add controls as it grows.
 
-```mermaid
-flowchart TB
-    Change["Change request or defect"] --> Review["Reviewed source commit"]
-    Review --> Package["Numbered build with pinned inputs"]
-    Package --> Gate["Checks and risk approval"]
-    Gate --> Release["Deployment with target settings"]
-    Release --> Verify["Post-deployment verification and monitoring"]
-    Verify --> Evidence["Release record and drift evidence"]
-    Evidence --> Improve["Retrospective and control improvements"]
-    Improve --> Change
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef dark fill:#0a3d2e,stroke:#0a3d2e,color:#ffffff
-    class Review,Package,Release core
-    class Gate,Verify accent
-    class Evidence,Improve dark
-```
+![Release learning loop from change request and reviewed source commit through a numbered build, checks and approval, deployment, verification, evidence and improvement](assets/diagrams/release-learning-loop.svg)
 
 Figure 2 shows the feedback loop behind these horizons: evidence from each release should
 improve the controls for the next.

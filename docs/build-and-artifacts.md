@@ -18,6 +18,11 @@ A **release artifact** is the complete versioned output of one build: managed an
 
 The diagram shows one reviewed commit producing one artifact, each target receiving it with its own configuration, and evidence attaching to its build identity. "Immutable" is practical: deployment never repackages a published build, and changing a hook, mapping, script default, or pinned module creates a new build. Target credentials and values stay outside the artifact. See the [artifact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout) and [what never goes in the repository](https://alm4dataverse.github.io/stable/concepts/application-repository/#what-never-goes-in-the-repository).
 
+> [!IMPORTANT]
+> **Any input change creates a new build.** Deployment never repackages a published artifact;
+> a change to a hook, mapping, script default or pinned dependency needs a new build identity
+> and fresh validation.
+
 ## Build inputs, triggers, and identities
 
 | Input | Source | Purpose |
@@ -49,28 +54,7 @@ The **release or deployment identity** is what an operator selects when promotin
 
 These stages are typical of any Power Platform build. ALM4Dataverse implements them directly; custom pipelines using PAC CLI and provider tasks follow the same sequence.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Dev as Developer or EXPORT
-    participant Build as BUILD job
-    participant Checks as Checker or validation
-    participant Store as Artifact store
-    participant Deploy as DEPLOY stage
-    participant Target as Dataverse
-
-    Dev->>Build: Push, dispatch EXPORT, or start run
-    Build->>Build: Pack solutions and assemble artifact
-    opt Solution Checker or deployment validation enabled
-        Build->>Checks: Check packages or validate baseline and candidate
-        Checks-->>Build: Pass or fail the build
-    end
-    Build->>Store: Publish artifact and source tag
-    Deploy->>Store: Select the exact build identity
-    Store-->>Deploy: Download the package unchanged
-    Deploy->>Target: Apply settings, import, run hooks
-    Target-->>Deploy: Deployment result and solution history
-```
+![Build job sequence from trigger through solution packing, optional checks or validation, artifact publishing, selection of the exact build and deployment to Dataverse](assets/diagrams/build-sequence.svg)
 
 *Figure 2. Build sequence from a reviewed commit to the artifact store and an unchanged deployment to a target environment.*
 
@@ -88,33 +72,18 @@ sequenceDiagram
 
 **Static validation** inspects packages without importing them; **deployment validation** installs them into a disposable or dedicated environment. Neither proves the application works; functional testing is separate, as covered in [Testing and validation](testing-validation.md).
 
-```mermaid
-flowchart TB
-    A["Reviewed commit and merged configuration"] --> B["Build commands and solution packing"]
-    B --> C{"Solution version already claimed?"}
-    C -->|Different package content| D["Fail build and increment solution version"]
-    C -->|Same content or new version| E{"Solution Checker enabled?"}
-    E -->|Findings at or above threshold| D
-    E -->|Pass or not enabled| F{"BUILD validation enabled?"}
-    F -->|No| H["Publish immutable artifact and source tag"]
-    F -->|Yes| G["Deploy optional baseline then candidate"]
-    G -->|Failure| D
-    G -->|Success| H
-    H --> I["Deploy the same artifact by exact build identity"]
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    class A,B,E,F,G,I core
-    class C accent
-    class D warn
-    class H core
-```
+![Build validation flow checking solution version collisions, Solution Checker findings and BUILD validation before publishing an immutable artifact and deploying the same build identity](assets/diagrams/build-validation-flow.svg)
 
 *Figure 3. Version claims, static checks, and deployment validation decide whether a build becomes a publishable artifact.*
 
 **PAC Solution Checker** statically analyzes packed solutions, reporting findings by severity without importing them or assessing runtime behavior. Configure it globally with `solutionCheck` and override per solution; fail threshold defaults to `Critical`, with rule set, geography, exclusions, overrides, and parallel limit configurable. Authentication uses the runner's non-interactive Azure identity: client secret, GitHub OIDC, Azure DevOps federation, or managed identity through DefaultAzureCredential. Reports include `summary.md`, `solution-check-summary.json`, per-solution logs, and a `solution-check-report` artifact. See [Solution Check configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solution-check-pac-solution-check).
 
 **Deployment validation** asks whether the package installs or upgrades in a real environment. The validation environment is updated in place and mutated by solutions, hooks, and data migrations; concurrent builds sharing it interfere. An optional **baseline** deploys a prior successful build first, selected by a pointer such as `@TEST` or a fixed build identifier. If baseline resolution, download, or deployment fails, BUILD stops before the candidate; a baseline does not restore a snapshot or guarantee a downgrade. Use a target safe to rebuild, serialize builds sharing it, and see the [BUILD validation guide](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
+
+> [!WARNING]
+> **A validation environment is mutated by design.** Imports, hooks and baseline deployments
+> change it. Serialize builds, use a disposable target, and do not treat a successful
+> validation import as proof that users can complete their work.
 
 ## Reproducible builds and dependency pinning
 
@@ -198,6 +167,11 @@ Azure DevOps publishes the `artifacts` pipeline artifact and a source tag. GitHu
 | Letting retention lapse | The build needed for audit, baseline, or recovery disappears | Align retention and cleanup with recovery windows; retain fixed baselines |
 | Sharing one validation environment without coordination | Concurrent builds interfere and results mislead | Serialize builds or use separate validation targets; reset deliberately |
 | Treating checker success or a clean import as proof of behavior | Static rules and deployment mechanics do not exercise user scenarios | Add smoke tests and functional testing proportional to release risk |
+
+> [!TIP]
+> **Retention is a recovery control.** Keep artifacts and tags long enough for approval,
+> audit and recovery windows, and retain named baseline builds needed for validation or
+> forward-fix work.
 
 ## References and custom-pipeline building blocks
 

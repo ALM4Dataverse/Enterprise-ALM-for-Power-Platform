@@ -1,0 +1,39 @@
+direction: down
+
+title: |md
+  # Validation gates and feedback
+  Each gate either advances the build or sends it back to source.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+a: "Change on branch" { class: soft; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+b: "Fast checks\nLint, unit tests, Solution Checker" { class: soft; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+c: "Immutable release artifact" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+d: "Deployment validation\nImport, upgrade, hooks" { class: card; icon: ./icons/test.svg; label.near: top-center; icon.near: bottom-center }
+e: "Integration, UI, security, and performance tests" { class: card; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+f: "UAT, approval, and release gate" { class: gold; icon: ./icons/approval.svg; label.near: top-center; icon.near: bottom-center }
+g: "Production deployment and smoke tests" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+x: "Fix source and rebuild" { class: warn; icon: ./icons/recover.svg; label.near: top-center; icon.near: bottom-center }
+
+a -> b
+b -> c: "pass" { class: flow }
+b -> x: "fail" { class: dash }
+c -> d
+d -> e: "pass" { class: flow }
+d -> x: "fail" { class: dash }
+e -> f: "pass" { class: flow }
+e -> x: "fail" { class: dash }
+f -> g: "pass" { class: flow }
+f -> x: "fail" { class: dash }
+g -> x: "issue" { class: dash }
+x -> a: "rebuild" { class: dash }

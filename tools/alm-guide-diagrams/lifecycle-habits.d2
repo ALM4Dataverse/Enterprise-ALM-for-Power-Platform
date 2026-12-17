@@ -1,0 +1,36 @@
+direction: down
+
+title: |md
+  # Delivery habits that repeat
+  Each turn leaves evidence for the next change.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+prepare: "Plan, review and build" { class: lane
+  grid-rows: 1
+  grid-columns: 3
+  grid-gap: 14
+  plan: "1  Plan change and risk" { class: soft; icon: ./icons/intent.svg; label.near: top-center; icon.near: bottom-center }
+  source: "2  Review source commit" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+  build: "3  Build once" { class: gold; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+}
+deliver: "Release, operate and learn" { class: lane
+  grid-rows: 1
+  grid-columns: 3
+  grid-gap: 14
+  release: "4  Validate, approve and deploy" { class: card; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }
+  operate: "5  Operate and monitor" { class: soft; icon: ./icons/eye.svg; label.near: top-center; icon.near: bottom-center }
+  learn: "6  Review evidence and incidents" { class: accent; icon: ./icons/recover-light.svg; label.near: top-center; icon.near: bottom-center }
+}
+prepare -> deliver: "approved build" { class: flow }
+deliver -> prepare: "improved controls and backlog" { class: dash }

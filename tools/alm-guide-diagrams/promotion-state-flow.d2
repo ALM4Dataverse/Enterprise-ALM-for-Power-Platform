@@ -1,0 +1,34 @@
+direction: down
+
+title: |md
+  # Promotion states and feedback
+  A simplified path from development to production, with rejection loops.
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f6f1df"; stroke: "#aeb9c9"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2f54" } }
+  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fff0ed"; stroke: "#c8493c"; stroke-width: 2; border-radius: 0; font-color: "#5a1f18"; bold: true; shadow: true } }
+  lane: { style: { fill: "#f8f4df"; stroke: "#aeb9c9"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2f54"; bold: true } }
+  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 13 } }
+  dash: { style: { stroke: "#5f6776"; stroke-width: 2; stroke-dash: 5; font-color: "#5f6776"; font-size: 13 } }
+}
+
+develop: "Develop\nWork starts on a branch" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+validate: "Validate\nCommit triggers BUILD" { class: gold; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+test: "Test\nBuild passes and is selected" { class: card; icon: ./icons/test.svg; label.near: top-center; icon.near: bottom-center }
+uat: "UAT\nTest evidence accepted" { class: soft; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+preprod: "Pre-production\nFinal validation and approval" { class: gold; icon: ./icons/approval.svg; label.near: top-center; icon.near: bottom-center }
+production: "Production\nVerified, monitored and recorded" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+
+develop -> validate: "commit triggers BUILD" { class: flow }
+validate -> test: "passes and selected" { class: flow }
+test -> uat: "evidence accepted" { class: flow }
+uat -> preprod: "approval granted" { class: flow }
+preprod -> production: "plan, backup and approval confirmed" { class: flow }
+validate -> develop: "static or import checks fail" { class: dash }
+test -> develop: "functional defects" { class: dash }
+uat -> develop: "feedback rejects change" { class: dash }
+preprod -> develop: "final checks fail" { class: dash }

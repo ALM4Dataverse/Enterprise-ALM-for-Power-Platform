@@ -48,6 +48,11 @@ A gate is useful when it blocks a specific failure and leaves evidence. Differen
 
 Keep **approval** and **technical success** distinct: approval records human judgement about risk; a technical result records what automation observed.
 
+> [!IMPORTANT]
+> **Approval is human judgement; technical success is what automation observed.** Record
+> both, with a reason or linked change item, and keep approval separate from the ability to
+> rewrite workflows or promotion records.
+
 ### Separate approval from deployment mechanics
 
 **Separation of duties** means the approver is not also the only person able to alter the workflow, hooks, credentials, or promotion records. Small teams may hold both roles, but the control should be explicit:
@@ -65,33 +70,12 @@ A **release freeze** or **change window** limits when changes may reach an envir
 
 A **hotfix path** should be a faster version of the same controlled path. Fix on a short-lived branch, build one immutable package, run the minimum agreed checks, obtain expedited approval, promote that package through the compressed chain, and merge the fix back. Manual building or importing loses the identity, evidence, and repeatability of the normal path.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Dev as Developer and reviewer
-    participant Repo as Source repository
-    participant CI as Build and deployment pipeline
-    participant Gate as Promotion gate
-    participant Test as Test environment
-    participant Prod as Production environment
-    participant Record as Deployment record
+> [!WARNING]
+> **A hotfix is a compressed path, not a bypass.** Branch from released source, build one
+> immutable package, run the minimum agreed checks, obtain expedited approval, and merge the
+> fix back to the main line.
 
-    Dev->>Repo: Merge reviewed change
-    Repo->>CI: Build and package once
-    CI->>CI: Run checks and assign build identity
-    CI->>Test: Deploy exact build with test settings
-    Test-->>CI: Return technical result
-    CI->>Gate: Request promotion to production
-    Gate->>Gate: Review build, evidence, and risk
-    alt Approved
-        Gate-->>CI: Release the named build
-        CI->>Prod: Deploy exact build with production settings
-        Prod-->>CI: Return technical result
-        CI->>Record: Record outcome, identity, and pointers
-    else Rejected or expired
-        Gate-->>Record: Record rejection or expiry
-    end
-```
+![Sequence showing a reviewed change built once, tested, evaluated by a promotion gate, then deployed to production with outcome and evidence recorded](assets/diagrams/approval-sequence.svg)
 
 *Figure 2. Approval releases a named build to a named environment. The deployment record captures what happened afterward, including failure.*
 
@@ -123,33 +107,7 @@ After deployment, verify installed solution versions, connection references, env
 | Restore Dataverse backup | Database and supported configuration at a recovery point | Restored to a sandbox, not directly over production; needs capacity, time, and repair |
 | Recreate or reset environment | Known environment state from configuration | Destroys local state and data unless rebuilt or reimported |
 
-```mermaid
-flowchart TB
-    A["Deployment failed or harmed production"] --> B{"Did the change<br/>complete?"}
-    B -- "No, partially" --> C["Stop retries<br/>Inspect solution history"]
-    B -- "Yes" --> D{"Is there a safe<br/>forward fix?"}
-    C --> E{"Can a forward fix<br/>reach a good state?"}
-    D -- "Yes" --> F["Prepare forward fix<br/>Review, test, approve"]
-    D -- "No" --> G{"Do we need the previous<br/>build?"}
-    G -- "Yes" --> H{"Can Dataverse accept<br/>that downgrade?"}
-    H -- "Yes, tested" --> I["Redeploy known build<br/>Verify data and settings"]
-    H -- "No or unknown" --> J["Restore backup or<br/>recreate environment"]
-    G -- "No" --> J
-    E -- "Yes" --> F
-    E -- "No" --> J
-    J --> K["Reconcile connections,<br/>flows, identities, data"]
-    F --> L["Verify and record<br/>incident evidence"]
-    I --> L
-    K --> L
-    classDef core fill:#e8f5ef,stroke:#0f7252,color:#102a23
-    classDef accent fill:#fff4df,stroke:#b7791f,color:#3d2a0b
-    classDef warn fill:#fdecea,stroke:#b42318,color:#4a1511
-    classDef neutral fill:#f4f7f6,stroke:#78918a,color:#102a23
-    class A,C warn
-    class B,D,E,G,H accent
-    class F,I,L core
-    class J,K neutral
-```
+![Recovery decision path from a failed deployment through forward fix, previous build redeploy, environment restore, reconciliation and verified incident evidence](assets/diagrams/recovery-decision-path.svg)
 
 *Figure 3. A recovery decision tree. Redeploy is considered only when the target can accept the older package and the data impact is understood; otherwise restore or rebuild is safer.*
 
@@ -163,6 +121,11 @@ Power Platform automatically backs up environments with a Dataverse database and
 - Audit logs are excluded from manual restores unless included, and region and policy constraints apply.
 
 **Disaster recovery** covers wider loss: region failure, accidental deletion, or late-discovered corruption. Agree recovery point and time objectives, rehearse a restore into a disposable environment, and record the credentials, connections, and manual steps needed afterward. A deployment artifact is not an environment backup.
+
+> [!TIP]
+> **Rehearse recovery before an incident.** Restore a backup into a disposable environment,
+> confirm who can retrieve a retained package, and check that connections, flows and
+> identities can be repaired after restore.
 
 ### Retain and communicate what recovery needs
 
