@@ -12,6 +12,8 @@ It stays provider-neutral, so it applies whether you use Azure Pipelines, GitHub
 
 ### Pin everything that changes behaviour
 
+For why pinned and floating dependencies behave differently on repeatability and supply-chain security, see [Dependencies and pinning](dependencies-and-pinning.md). Use the table below as the checklist for a custom pipeline.
+
 | Item | What to pin | Why it matters |
 | --- | --- | --- |
 | **Actions and tasks** | Full-length commit SHA for GitHub actions; explicit task and extension versions in Azure DevOps; review every update | A moving tag or auto-upgraded extension can change what runs between approval and deployment |
@@ -121,6 +123,7 @@ The full annotated list is in [Power Platform ALM references and custom-pipeline
 - [Power Platform custom pipeline lifecycle stages reference](lifecycle-stages-reference.md)
 - [Power Platform ALM references and custom-pipeline building blocks](custom-pipeline-references.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)

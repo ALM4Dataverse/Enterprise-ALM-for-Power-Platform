@@ -72,7 +72,7 @@ Keep non-sensitive identifiers, URLs, connection IDs and tenant IDs as variables
 
 ### Protect the code and configuration that run with deployment rights
 
-Reviewing application changes isn't enough if someone can alter a workflow, hook, shared-template reference or dependency version. Give automation the same care as production code:
+Reviewing application changes isn't enough if someone can alter a workflow, hook, shared-template reference or dependency version. Give automation the same care as production code. For the repeatability and security consequences of pinned versus unpinned tools, actions and packages, see [Dependencies and pinning](dependencies-and-pinning.md).
 
 - Protect deployment branches, environment branches and tags with rulesets or branch policies, required reviews and status checks. Use code owners for workflows, hooks, configuration and shared-template references.
 - Restrict who can create releases, move deployment pointers, edit environments and approve deployments. Keeping approval separate from edit rights is stronger than letting one group hold both.
@@ -163,6 +163,7 @@ These official references cover the provider-side controls behind this chapter. 
 
 - [Power Platform ALM security, governance, and operations](security-governance.md)
 - [Power Platform ALM governance and operations](governance-and-operations.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)

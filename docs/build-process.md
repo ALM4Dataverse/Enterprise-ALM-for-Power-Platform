@@ -60,7 +60,7 @@ These stages are typical of any Power Platform build. ALM4Dataverse implements t
 
 ## Reproducible builds and dependency pinning
 
-Reproducibility has two layers. **Release identity** means deployment uses a published artefact and never rebuilds it; that part is mandatory. **Build repeatability** means a future rebuild resolves predictable inputs, and that's a spectrum because hosted images, cloud services and package feeds aren't fully under your control.
+Reproducibility has two layers. **Release identity** means deployment uses a published artefact and never rebuilds it; that part is mandatory. **Build repeatability** means a future rebuild resolves predictable inputs, and that's a spectrum because hosted images, cloud services and package feeds aren't fully under your control. For what counts as a dependency and what pinned versus floating versions mean for repeatability and security, see [Dependencies and pinning](dependencies-and-pinning.md). The table below maps those controls to ALM4Dataverse configuration.
 
 | Dependency | Typical configuration | What the build records | Main limit |
 | --- | --- | --- | --- |
@@ -129,6 +129,7 @@ Solution Checker can run globally or per solution with thresholds and overrides,
 
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM testing and validation](testing-validation.md)

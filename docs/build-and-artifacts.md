@@ -6,10 +6,11 @@ description: "Compare how Power Platform build, packaging and release artefact a
 
 A build takes a reviewed source commit and turns it into a release artefact that later stages select by exact identity. In a healthy Power Platform process, the package you validated in test is the package you deploy to production. It isn't exported, compiled or repacked on the way. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk. A real release also carries data, hooks, scripts, assets and pinned tooling.
 
-So where does the detail live? This page is the hub. Below you'll find a comparison of how common approaches handle builds and artefacts, an ALM4Dataverse footnote, the pitfalls to watch for, and the references to go deeper. Two companion pages take the technical detail:
+So where does the detail live? This page is the hub. Below you'll find a comparison of how common approaches handle builds and artefacts, an ALM4Dataverse footnote, the pitfalls to watch for, and the references to go deeper. The companion pages take the technical detail:
 
 - [Building and validating a Power Platform release](build-process.md) covers build inputs, triggers and identities, the build sequence step by step, static and deployment validation, and reproducible builds with dependency pinning.
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md) covers what a release artefact contains, how build, solution and release versions differ, managed and unmanaged packages, and how to store, retain and promote artefacts.
+- [Dependencies and pinning](dependencies-and-pinning.md) explains how tool versions, actions, lockfiles and shared automation affect build repeatability and supply-chain security.
 
 ## How common approaches handle builds and artefacts
 
@@ -109,6 +110,7 @@ Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHu
 
 - [Building and validating a Power Platform release](build-process.md)
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)

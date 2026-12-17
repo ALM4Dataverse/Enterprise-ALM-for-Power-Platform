@@ -127,6 +127,7 @@ Retention follows the provider. Azure DevOps follows project or pipeline retenti
 
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Building and validating a Power Platform release](build-process.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)

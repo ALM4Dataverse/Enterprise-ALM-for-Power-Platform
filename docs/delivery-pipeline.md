@@ -19,6 +19,8 @@ pages, so you can read the overview or jump straight to the part you need.
 - [Managing release artefacts](artifact-management.md) covers what a release artefact
   contains, build versus solution versions, package kinds, storage, retention and
   promotion.
+- [Dependencies and pinning](dependencies-and-pinning.md) covers tool and package
+  dependencies, pinned versus unpinned versions, repeatability and supply-chain risk.
 
 ## Deployment settings and identities
 

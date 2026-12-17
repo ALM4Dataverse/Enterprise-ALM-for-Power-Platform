@@ -52,12 +52,14 @@ building blocks, this route takes you from design through to operations:
    secrets, permissions, idempotency, failure handling and recovery.
 4. [Builds, packages and release artefacts](build-and-artifacts.md) explains build-once,
    artefact identity, validation and retention.
-5. [Deployment settings, connections and identities](deployment-settings.md) covers target
+5. [Dependencies and pinning](dependencies-and-pinning.md) covers tool and package
+   dependencies, pinned versus unpinned versions and supply-chain risk.
+6. [Deployment settings, connections and identities](deployment-settings.md) covers target
    settings and authentication design.
-6. [Data, assets and hooks](data-assets-hooks.md) and the
+7. [Data, assets and hooks](data-assets-hooks.md) and the
    [artefact guides](data-assets-hooks.md#manage-each-artefact-deliberately) cover
    everything a solution doesn't carry.
-7. [References and building blocks](custom-pipeline-references.md) is the full list of
+8. [References and building blocks](custom-pipeline-references.md) is the full list of
    official sources.
 
 ## Preparing for production
