@@ -17,8 +17,8 @@ OUTPUT_DIR = ROOT / "docs/assets/diagrams"
 
 WIDTH = 1100
 ROW_TOP = 112
-ROW_HEIGHT = 162
-ROW_BOTTOM = 148
+ROW_HEIGHT = 202
+ROW_BOTTOM = 188
 CARD_LEFT = 100
 CARD_WIDTH = 246
 CARD_HEIGHT = 62
@@ -28,6 +28,9 @@ LINE_OFFSET = 109
 LINE_START = 372
 LINE_END = 1002
 LEFT_ROUTE_X = 358
+TEST_CHIP_TOP_OFFSET = 152
+TEST_CHIP_HEIGHT = 26
+RELEASE_HEIGHT = 30
 
 INK = "#1c2f54"
 PEN = "#46658f"
@@ -142,18 +145,41 @@ def actor_chips(top: float, actors: list[str]) -> str:
     return "\n".join(parts)
 
 
+def test_target_chip(top: float, line_y: float, env_name: str) -> str:
+    """Draw the branch's own optional test target below the branch line."""
+    title = f"{env_name} (optional)"
+    detail = " · deploy during development"
+    width = 38 + text_width_estimate(title, 10.2) + text_width_estimate(detail, 9.6) + 10
+    x = LINE_START
+    y = top + TEST_CHIP_TOP_OFFSET
+    connector_x = LINE_START + 42
+    return "\n".join(
+        [
+            f'<line x1="{connector_x:g}" y1="{line_y:g}" x2="{connector_x:g}" '
+            f'y2="{y - 2:g}" stroke="{PEN}" stroke-width="1.4" stroke-dasharray="4 4" '
+            'marker-end="url(#arrow-pen)"/>',
+            f'<rect x="{x + 2:g}" y="{y + 2:g}" width="{width:g}" height="{TEST_CHIP_HEIGHT}" '
+            f'fill="{INK}" opacity="0.07"/>',
+            f'<rect x="{x:g}" y="{y:g}" width="{width:g}" height="{TEST_CHIP_HEIGHT}" '
+            f'fill="{NOTE}" stroke="{LANE_BORDER}" stroke-width="1.2" stroke-dasharray="4 3"/>',
+            icon_use("test", x + 9, y + 6, 14, PEN),
+            f'<text x="{x + 30:g}" y="{y + 17.5:g}" font-family="{BODY}" font-size="10.5" '
+            f'fill="{INK}"><tspan font-weight="600">{escape(title)}</tspan>'
+            f'<tspan font-weight="400" font-size="9.6" fill="{TEXT_SOFT}">{escape(detail)}</tspan></text>',
+        ]
+    )
+
+
 def render(spec: dict) -> str:
     lanes = spec["lanes"]
     positions: list[tuple[dict, float]] = []
     for index, lane in enumerate(lanes):
         positions.append((lane, ROW_TOP + index * ROW_HEIGHT))
     last_bottom = positions[-1][1] + ROW_BOTTOM
-    release_top = last_bottom + 24
-    release_height = 40
     footer_text = spec["footer"]
     footer_lines = wrap(footer_text, 112)
     footer_height = 40 if len(footer_lines) == 1 else 58
-    footer_top = release_top + release_height + 16
+    footer_top = last_bottom + 28
     height = int(footer_top + footer_height + 26)
 
     node_at: dict[tuple[str, str], tuple[float, float]] = {}
@@ -286,6 +312,9 @@ def render(spec: dict) -> str:
                 f'text-anchor="middle">{escape(node["label"])}</text>'
             )
 
+        if lane.get("test_env"):
+            out.append(test_target_chip(top, line_y, lane["test_env"]))
+
     for edge in spec.get("edges", []):
         x1, y1 = node_at[tuple(edge["from"])]
         x2, y2 = node_at[tuple(edge["to"])]
@@ -344,36 +373,38 @@ def render(spec: dict) -> str:
                 f'font-weight="600" fill="{text_color}" text-anchor="middle">{escape(text)}</text>'
             )
 
-    # Small release path: merged main builds move through optional build
-    # validation to the Test and Production environments.
+    # Small release path close to the main branch line: main builds move
+    # through optional build validation to UAT and Production.
+    release_label_y = ROW_TOP + 16
+    release_y = ROW_TOP + 26
     out.append(
-        f'<text x="{CARD_LEFT}" y="{release_top + 16:g}" font-family="{MONO}" '
+        f'<text x="{LINE_START}" y="{release_label_y:g}" font-family="{MONO}" '
         f'font-size="9.5" font-weight="700" fill="{MUTED}" letter-spacing="0.4">'
-        'RELEASE PATH</text>'
-    )
-    out.append(
-        f'<text x="{CARD_LEFT}" y="{release_top + 31:g}" font-family="{BODY}" '
-        f'font-size="10.5" fill="{TEXT_SOFT}">From main builds</text>'
+        'RELEASE PATH FROM MAIN</text>'
     )
     release_cards = [
+        ("From main", "source"),
         ("Build validation (optional)", "validation"),
-        ("Test / QA", "test"),
+        ("UAT", "test"),
         ("Production", "prod"),
     ]
-    release_y = release_top + 5
-    release_h = 30
     cursor_x = LINE_START
+    first_card_center = 0.0
     for index, (label, kind) in enumerate(release_cards):
         card_w = text_width_estimate(label, 10.5) + 26
-        if kind == "validation":
+        if kind == "source":
+            fill, stroke, text_color, dash = NOTE, INK, INK, ""
+        elif kind == "validation":
             fill, stroke, text_color, dash = NOTE, LANE_BORDER, TEXT_SOFT, ' stroke-dasharray="5 4"'
         elif kind == "test":
             fill, stroke, text_color, dash = HILITE_SOFT, HILITE_BORDER, HILITE_TEXT, ""
         else:
             fill, stroke, text_color, dash = INK, INK, "#fffdf4", ""
+        if index == 0:
+            first_card_center = cursor_x + card_w / 2
         out.append(
             f'<rect x="{cursor_x:g}" y="{release_y:g}" width="{card_w:g}" '
-            f'height="{release_h}" fill="{fill}" stroke="{stroke}" stroke-width="1.3"{dash}/>'
+            f'height="{RELEASE_HEIGHT}" fill="{fill}" stroke="{stroke}" stroke-width="1.3"{dash}/>'
         )
         out.append(
             f'<text x="{cursor_x + card_w / 2:g}" y="{release_y + 19:g}" font-family="{BODY}" '
@@ -384,13 +415,22 @@ def render(spec: dict) -> str:
             arrow_start = cursor_x + card_w + 5
             arrow_end = cursor_x + card_w + 23
             out.append(
-                f'<line x1="{arrow_start:g}" y1="{release_y + release_h / 2:g}" '
-                f'x2="{arrow_end:g}" y2="{release_y + release_h / 2:g}" stroke="{INK}" '
+                f'<line x1="{arrow_start:g}" y1="{release_y + RELEASE_HEIGHT / 2:g}" '
+                f'x2="{arrow_end:g}" y2="{release_y + RELEASE_HEIGHT / 2:g}" stroke="{INK}" '
                 'stroke-width="1.7" marker-end="url(#arrow-ink)"/>'
             )
             cursor_x += card_w + 28
         else:
             cursor_x += card_w
+    # Tether the release path to the main branch line directly below it.
+    out.append(
+        f'<line x1="{first_card_center:g}" y1="{release_y + RELEASE_HEIGHT:g}" '
+        f'x2="{first_card_center:g}" y2="{ROW_TOP + LINE_OFFSET:g}" stroke="{MUTED}" '
+        'stroke-width="1.2" stroke-dasharray="3 4"/>'
+    )
+    out.append(
+        f'<circle cx="{first_card_center:g}" cy="{ROW_TOP + LINE_OFFSET:g}" r="2.6" fill="{MUTED}"/>'
+    )
 
     out.append(
         f'<rect x="{CARD_LEFT}" y="{footer_top:g}" width="{LINE_END - CARD_LEFT}" '
@@ -413,7 +453,7 @@ DIAGRAMS = [
         "slug": "branching-single-main",
         "title": "Start with a shared environment (single branch with no isolation)",
         "subtitle": "One environment mixes parallel work before it reaches main",
-        "desc": "A single main branch line beside one red Dev-main environment badge. Maker A and Maker B both point into Dev-main, and commits show change A, then A mixed with in-progress B. One branch and one environment cannot separate parallel changes.",
+        "desc": "A single main branch line beside one red Dev-main environment badge. Maker A and Maker B both point into Dev-main, and commits show change A, then A mixed with in-progress B. An optional Test-main target below the branch line shows the development branch can deploy during development. Above main, a release path runs from main through optional build validation and UAT to Production.",
         "footer": "With one branch and one environment, there's nowhere to keep parallel changes apart.",
         "lanes": [
             {
@@ -421,6 +461,7 @@ DIAGRAMS = [
                 "name": "main",
                 "role": "the only branch, unprotected",
                 "actors": ["Maker A", "Maker B"],
+                "test_env": "Test-main",
                 "env": {
                     "title": "Dev-main",
                     "lines": ["Shared by every maker", "No isolation possible"],
@@ -440,7 +481,7 @@ DIAGRAMS = [
         "slug": "branching-develop-main",
         "title": "Add pull-request review (develop and main)",
         "subtitle": "Review protects main; one shared Dev environment still mixes work",
-        "desc": "Git branch diagram with protected main above develop. Main has no development environment and shows release tags only. Maker A and Maker B both point into the shared Dev-shared environment. Develop forks from a release tag, carries changes A, B and C, and merges to main through pull-request review and checks.",
+        "desc": "Git branch diagram with protected main above develop. Main has no development environment and shows release tags only. Maker A and Maker B both point into the shared Dev-shared environment. Develop forks from a release tag, carries changes A, B and C, and merges to main through pull-request review and checks. Develop has its own optional Test-develop target for deployments during development. Above main, a release path runs from main through optional build validation and UAT to Production.",
         "footer": "PR review gates source; the shared Dev environment still mixes parallel edits.",
         "lanes": [
             {
@@ -463,6 +504,7 @@ DIAGRAMS = [
                 "name": "develop",
                 "role": "integration branch",
                 "actors": ["Maker A", "Maker B"],
+                "test_env": "Test-develop",
                 "env": {
                     "title": "Dev-shared",
                     "lines": ["One environment for develop", "Concurrent edits mix on export"],
@@ -499,7 +541,7 @@ DIAGRAMS = [
         "slug": "branching-hotfix-streams",
         "title": "Run a parallel hotfix stream (develop, hotfix and main)",
         "subtitle": "Two streams, each with its own development environment",
-        "desc": "Git branch diagram with protected main above develop and hotfix. The development team points into Dev-develop, while an on-call developer points into a separate Dev-hotfix. Hotfix branches from a released tag, merges urgently to main, then merges back into develop before the next normal release.",
+        "desc": "Git branch diagram with protected main above develop and hotfix. The development team points into Dev-develop, while an on-call developer points into a separate Dev-hotfix. Hotfix branches from a released tag, merges urgently to main, then merges back into develop before the next normal release. Develop has its own optional Test-develop target and hotfix has its own optional Test-hotfix target for deployments during development. Above main, a release path runs from main through optional build validation and UAT to Production.",
         "footer": "Two streams, two environments: merge the fix back so the next release keeps it.",
         "lanes": [
             {
@@ -523,6 +565,7 @@ DIAGRAMS = [
                 "name": "develop",
                 "role": "ongoing work",
                 "actors": ["Development team"],
+                "test_env": "Test-develop",
                 "env": {
                     "title": "Dev-develop",
                     "lines": ["Normal work and integration", "One stream at a time"],
@@ -542,6 +585,7 @@ DIAGRAMS = [
                 "role": "from the released tag",
                 "variant": "hotfix",
                 "actors": ["On-call developer"],
+                "test_env": "Test-hotfix",
                 "env": {
                     "title": "Dev-hotfix",
                     "lines": ["From released source", "Urgent fix only"],
@@ -586,7 +630,7 @@ DIAGRAMS = [
                 "style": "back",
                 "to_kind": "commit",
                 "label": "merge fix back",
-                "label_xy": (920, 432),
+                "label_xy": (920, 470),
             },
             {
                 "from": ("develop", "d4"),
@@ -602,7 +646,7 @@ DIAGRAMS = [
         "slug": "branching-feature-isolation",
         "title": "Isolate every change (feature branches with full isolation)",
         "subtitle": "One branch and one environment per change; merge through review",
-        "desc": "Git branch diagram with protected main above two independent feature branches, feature/a and feature/b. Maker A points into Dev-feature/a and Maker B points into Dev-feature/b. Each feature merges back to main through pull-request review and checks; main shows release tags only.",
+        "desc": "Git branch diagram with protected main above two independent feature branches, feature/a and feature/b. Maker A points into Dev-feature/a and Maker B points into Dev-feature/b. Each feature merges back to main through pull-request review and checks; main shows release tags only. Feature/a has its own optional Test-feature/a target and feature/b has its own optional Test-feature/b target for deployments during development. Above main, a release path runs from main through optional build validation and UAT to Production.",
         "footer": "Each active branch gets its own environment; merge by PR, then retire both.",
         "lanes": [
             {
@@ -626,6 +670,7 @@ DIAGRAMS = [
                 "name": "feature/a",
                 "role": "short-lived branch for change A",
                 "actors": ["Maker A"],
+                "test_env": "Test-feature/a",
                 "env": {
                     "title": "Dev-feature/a",
                     "lines": ["Isolated to change A", "Retire after merge"],
@@ -642,6 +687,7 @@ DIAGRAMS = [
                 "name": "feature/b",
                 "role": "short-lived branch for change B",
                 "actors": ["Maker B"],
+                "test_env": "Test-feature/b",
                 "env": {
                     "title": "Dev-feature/b",
                     "lines": ["Isolated to change B", "Retire after merge"],
@@ -670,7 +716,7 @@ DIAGRAMS = [
                 "route": "left",
                 "to_kind": "commit",
                 "label": "branch for feature/b",
-                "label_xy": (430, 414),
+                "label_xy": (430, 404),
             },
             {
                 "from": ("feature-a", "a2"),
