@@ -45,8 +45,9 @@ The docs-site shell, navigation and landing-page styling live in
   sequence diagrams.
 - D2 sources live in `tools/alm-guide-diagrams/`; generated SVGs in
   `docs/assets/diagrams/` are committed. Do not edit generated SVGs directly.
-- All diagrams share the guide's visual identity: paper canvas, sharp ink-line cards,
-  vermilion accents, line icons and centered sans-serif titles.
+- All diagrams share the guide's visual identity: graph-paper canvas, sharp navy-line
+  cards, red margin rule and binder holes, yellow highlighter accents, line icons and
+  centered titles.
 - Regenerate after changing D2 sources or icons:
 
 ```powershell

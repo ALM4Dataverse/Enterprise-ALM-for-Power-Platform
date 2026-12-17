@@ -28,8 +28,8 @@ ALM4Dataverse is included as one approach among several rather than the assumed 
 ## Diagrams and icons
 
 Mermaid diagrams live inline in the Markdown pages. Hand-built and D2 diagrams are
-generated as SVG into `docs/assets/diagrams/` and follow the same paper, ink and vermilion
-visual language.
+generated as SVG into `docs/assets/diagrams/` and follow the same field-notebook language: graph paper, navy ink,
+red margin rule, highlighter accents and line icons.
 
 See [tools/alm-guide-diagrams/README.md](tools/alm-guide-diagrams/README.md) for the
 regeneration workflow.

@@ -1,8 +1,8 @@
 # ALM guide diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
-directory. The diagrams share one visual identity: paper canvas, sharp ink-line cards,
-vermilion accents, line icons and centered sans-serif titles with a red rule.
+directory. The diagrams share one visual identity: field-notebook style: graph-paper canvas, sharp navy-line cards, red margin rule and
+binder holes, yellow highlighter accents, line icons and centered titles.
 
 ## Requirements
 
