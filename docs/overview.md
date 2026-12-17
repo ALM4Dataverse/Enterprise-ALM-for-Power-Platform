@@ -60,12 +60,7 @@ toolchain, which uses different tooling. It also does not reproduce the step-by-
 setup instructions for ALM4Dataverse. Those live in the
 [automated setup guide](https://alm4dataverse.github.io/stable/setup/automated-setup/) and the provider quickstarts.
 
-## A neutral guide to a crowded landscape
-
-> [!NOTE]
-> **About neutrality.** This fieldbook is written by the author of ALM4Dataverse, but it
-> tries to stay neutral. Every approach is described with its fit and limits, and
-> ALM4Dataverse is one option among several rather than the assumed answer.
+## A crowded landscape of approaches
 
 Power Platform teams can choose from several ways to move solutions between
 environments. Some teams export and import solution files by hand. Some use the source
@@ -74,12 +69,10 @@ in-product deployment feature. Others build their own Azure DevOps pipelines or 
 workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or GitHub
 Actions. ALM4Dataverse is an open-source implementation of the last pattern.
 
-This guide treats ALM4Dataverse as one approach among several. It is not presented as
-the default answer, and no page ranks it above the alternatives. Each page explains the
-common approaches at comparable depth and gives each one a fair account of its fit,
-cost and limits. A comparison section headed **How ALM4Dataverse approaches this**
-appears once on each page to describe that implementation's particular choices, with
-links to the ALM4Dataverse documentation for detail.
+Each page explains these common approaches at comparable depth and covers their fit,
+cost and limits. A section headed **How ALM4Dataverse approaches this** appears once on
+each page to describe that implementation's particular choices separately from the
+comparison.
 
 The approaches compared across the guide are:
 
