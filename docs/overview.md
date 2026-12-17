@@ -1,8 +1,11 @@
 ---
-description: "A practical, vendor-neutral guide to application lifecycle management for Power Platform and Dynamics 365, from principles to pipelines and recovery."
+description: "A preview fieldbook for Power Platform and Dynamics 365 application lifecycle management: principles, approaches, delivery, testing and recovery."
 ---
 
-# Power Platform and Dynamics 365 ALM guide
+# Power Platform ALM Fieldbook (Preview)
+
+> [!NOTE]
+> **PREVIEW:** This fieldbook is an early public preview. Content, comparisons and examples are still being reviewed and may change.
 
 Application lifecycle management (ALM) is the set of practices, decisions and controls
 that carry a business application from an idea to production and through every change
@@ -11,7 +14,7 @@ involves environments that hold data and configuration, Dataverse solutions that
 components, source control that records intent, build processes that create deployable
 artifacts, and deployment processes that change live business systems.
 
-The central idea of this guide is that reliable delivery comes from a small number of
+The central idea of this fieldbook is that reliable delivery comes from a small number of
 habits applied consistently. A change should be traceable to a reviewed source commit. A
 package should be built once and promoted unchanged. Environment-specific values should
 live with the environment, not inside the package. Every production change should be
@@ -124,7 +127,7 @@ detail when you need it.
 
 | Section | Page | What it answers |
 | --- | --- | --- |
-| Foundations | [Power Platform and Dynamics 365 ALM guide](overview.md) | Where to start, what the guide covers, and how its pages fit together |
+| Foundations | [Power Platform ALM Fieldbook (Preview)](overview.md) | Where to start, what the guide covers, and how its pages fit together |
 | Foundations | [Power Platform ALM principles and best practices](principles.md) | Which control points, ownership and habits make a release trustworthy |
 | Foundations | [Power Platform environments, solutions, and branching models](environments-and-solutions.md) | How to lay out environments, split or combine solutions, and map branches to promotion |
 | Source control and approaches | [Power Platform source control and repository structure](source-control.md) | What belongs in Git, how repositories are organized, and how maker collaboration works |

@@ -1,4 +1,4 @@
-# ALM guide diagram sources
+# ALM Fieldbook diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
 directory. The diagrams share one visual identity: field-notebook style: graph-paper canvas, sharp navy-line cards, red margin rule and

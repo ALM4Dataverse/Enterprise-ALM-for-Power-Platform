@@ -370,7 +370,7 @@ Its fit boundaries matter as much as its features. ALM4Dataverse does not create
 
 ## Related reading
 
-- [Power Platform and Dynamics 365 ALM guide](overview.md) — hub page and route through the full guide.
+- [Power Platform ALM Fieldbook (Preview)](overview.md) — hub page and route through the full guide.
 - [Power Platform ALM principles and best practices](principles.md) — control points, ownership, and anti-patterns behind this reference map.
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md) — environment topology, solution segmentation, and branch promotion.
 - [Power Platform source control and repository structure](source-control.md) — what belongs in Git and how repository layout supports pipelines.

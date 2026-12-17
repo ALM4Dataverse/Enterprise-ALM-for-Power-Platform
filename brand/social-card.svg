@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
-  <title id="title">Power Platform ALM Guide</title>
-  <desc id="desc">A neutral field notebook guide to application lifecycle management for Power Apps and Dynamics 365</desc>
+  <title id="title">Power Platform ALM Fieldbook (Preview)</title>
+  <desc id="desc">A preview field notebook for application lifecycle management for Power Apps and Dynamics 365</desc>
   <defs>
     <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
       <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#4e6f9b" stroke-opacity="0.16" stroke-width="1"/>
@@ -15,10 +15,10 @@
   </g>
   <rect x="724" y="102" width="130" height="34" fill="#f0d95a" stroke="#cbb55a" stroke-width="1.5"/>
   <text x="789" y="124" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" fill="#4d421a" text-anchor="middle" letter-spacing="1">FIELD NOTE 01</text>
-  <text x="138" y="86" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">POWER PLATFORM ALM GUIDE / FIELD NOTEBOOK</text>
+  <text x="138" y="86" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">POWER PLATFORM ALM FIELDBOOK (PREVIEW) / FIELD NOTEBOOK</text>
   <rect x="132" y="128" width="760" height="48" fill="#f0d95a"/>
   <text x="138" y="174" font-family="'Cascadia Mono', Consolas, monospace" font-size="62" font-weight="700" fill="#1c2f54" letter-spacing="-2">Power Platform ALM</text>
-  <text x="138" y="250" font-family="'Cascadia Mono', Consolas, monospace" font-size="62" font-weight="700" fill="#1c2f54" letter-spacing="-2">Guide</text>
+  <text x="138" y="250" font-family="'Cascadia Mono', Consolas, monospace" font-size="56" font-weight="700" fill="#1c2f54" letter-spacing="-2">Fieldbook (Preview)</text>
   <text x="140" y="312" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#364563">A working manual for application lifecycle management</text>
   <text x="140" y="346" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#364563">on Power Apps and Dynamics 365</text>
   <rect x="138" y="392" width="560" height="58" fill="#fff3b8" stroke="#cbb55a" stroke-width="1.5"/>

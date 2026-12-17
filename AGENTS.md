@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository is the source for the **Power Platform ALM Guide**, a separate
+This repository is the source for the **Power Platform ALM Fieldbook (Preview)**, a separate
 documentation section published at
 [alm4dataverse.github.io/power-platform-alm](https://alm4dataverse.github.io/power-platform-alm/).
 The docs-site shell, navigation and landing-page styling live in

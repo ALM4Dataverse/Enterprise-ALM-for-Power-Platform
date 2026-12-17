@@ -397,7 +397,7 @@ updates a shared environment in place. Managed environments are not required. Se
 
 ## Related reading
 
-- [Power Platform and Dynamics 365 ALM guide](overview.md)
+- [Power Platform ALM Fieldbook (Preview)](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)

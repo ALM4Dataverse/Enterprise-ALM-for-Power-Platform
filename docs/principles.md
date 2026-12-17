@@ -368,7 +368,7 @@ improve the controls for the next.
 
 ## Related reading
 
-- [Power Platform and Dynamics 365 ALM guide](overview.md)
+- [Power Platform ALM Fieldbook (Preview)](overview.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)

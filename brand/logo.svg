@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="title desc">
-  <title id="title">Power Platform ALM Guide logo</title>
-  <desc id="desc">A field notebook page with graph paper, margin rule, highlighter and a checked note</desc>
+  <title id="title">Power Platform ALM Fieldbook (Preview) logo</title>
+  <desc id="desc">A preview field notebook page with graph paper, margin rule, highlighter and a checked note</desc>
   <defs>
     <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
       <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#4e6f9b" stroke-opacity="0.22" stroke-width="1"/>
