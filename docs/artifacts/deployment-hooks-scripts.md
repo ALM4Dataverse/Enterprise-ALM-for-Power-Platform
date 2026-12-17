@@ -1,13 +1,14 @@
 ---
-description: "How to design, package, order, test, and operate deployment hooks and PowerShell scripts safely across all Dataverse ALM stages and retries."
+description: "How to design, package, order, test and operate deployment hooks and PowerShell scripts safely across Dataverse ALM lifecycle points and retries."
 ---
 
 # Deployment hooks and scripts in ALM
 
 A hook is a custom extension point that runs at a fixed moment in export, build or
-deployment. Hooks handle work a solution import cannot express, such as transformations,
+deployment. Hooks handle work a solution import can't express, such as transformations,
 migrations or verification. Their arbitrary logic is both their value and why they need
-review, packaging and deliberate failure handling.
+review, packaging and deliberate failure handling. Don't reach for a hook just because it's
+convenient — reach for it when the declarative options genuinely can't do the job.
 
 ## Why hooks are both useful and risky
 
@@ -15,8 +16,8 @@ Hooks run with pipeline and deployment credentials. A script that works once can
 fail on retry, depend on a local file, mutate a validation environment or log a sensitive
 value. Common problems include:
 
-- **Missing packaging.** Listing a hook script does not copy it into the artifact; the
-  deployment job then cannot find the file or silently skips work.
+- **Missing packaging.** Listing a hook script doesn't copy it into the artefact; the
+  deployment job then can't find the file or silently skips work.
 - **Non-idempotent logic.** A timed-out operation may still be running on the server, so
   rerunning everything can create duplicates or apply a transformation twice.
 - **Implicit target assumptions.** A script that works in development may run against a
@@ -28,12 +29,13 @@ value. Common problems include:
 
 **Reserve hooks for genuine gaps.** Use declarative settings, mapping or data entries
 when they fit. Use a hook for release-specific logic such as a one-time migration,
-computed value, external call or verification that those mechanisms cannot express.
+computed value, external call or verification that those mechanisms can't express.
 
 **Package every script and dependency.** Store hook scripts and helper files in the
-immutable artifact, resolve them from the artifact root rather than developer machine
+immutable artefact, resolve them from the artefact root rather than developer machine
 paths, and review scripts like production code. Keep credentials out of scripts and
-artifacts; read target values from environment settings at runtime.
+artefacts; read target values from environment settings at runtime. A script that only
+works on the machine of the person who wrote it isn't a deployment asset.
 
 **Make hooks target-aware, ordered and retry-safe.** Check the target environment before
 mutating it, check for already-completed work, fail loudly on unexpected state and log
@@ -43,8 +45,33 @@ aligned with staged upgrade ordering.
 
 **Test and recover deliberately.** Exercise hooks in disposable validation environments
 with representative state, review their logs and confirm what they changed. Remember that
-a timeout does not prove a server-side operation stopped, and hooks generally have no
+a timeout doesn't prove a server-side operation stopped, and hooks generally have no
 automatic rollback.
+
+## Where hooks fit in the lifecycle
+
+A **hook** is a custom extension point that runs at a set moment in export, build or
+deployment. Hooks handle work a solution import can't express, such as generating files,
+transforming values, migrating data between schema versions or running verification. Their
+arbitrary logic is both their value and why they're hard to validate statically.
+
+Figure 1 shows the typical hook points. Names and timing differ by tool, but the shape is
+consistent: extensions around export, around build, and before, during and after
+deployment.
+
+![Release path showing export, build, pre-deploy, migration, data, asset and post-deploy extension hooks alongside solution import and upgrade](../assets/diagrams/hook-release-path.svg)
+
+*Figure 1. Hook points span export, build and deployment, with the most consequential extensions running against a target environment.*
+
+Deployment hooks often run during real deployment, build deployment validation against a
+shared environment, and import back into development. A script may need to detect its
+target or read target-specific variables, and it must assume imports can be skipped while
+hooks still run. Hooks should be repeatable, fail loudly on unexpected state, resolve
+files from the packaged artefact, and never log credentials.
+
+Because hooks run with pipeline credentials, a hook change alters deployment behaviour and
+needs review. A failed hook can leave partial changes, and there's no general automatic
+rollback.
 
 ## How common approaches handle deployment hooks
 
@@ -61,15 +88,17 @@ ALM4Dataverse runs configured `hooks` at fixed lifecycle points, including expor
 such as `postExportSolution`, build stages such as `preBuild` and deployment stages such
 as `preDeploy`, `dataMigrations` and `postDeploy`. Export hooks run from the source
 checkout. Build hooks run during build and import. Deployment hooks run from the immutable
-artifact with target connection, environment variables, PAC context and, where supported,
-Azure context available.
+artefact with target connection, environment variables, PAC context and, where supported,
+Azure context available. An artefact embeds its scripts, so a hook change needs a new
+BUILD.
 
 Because deployment hooks also run during build deployment validation and import, a hook
 must expect repeated execution and verify target state before acting. Listing a hook
-script in configuration does not package it: add the script or its folder to `assets` or a
-`data` folder. Guided setup can edit hook stages and assets and warns about hooks that are
-not packaged. Environment Analysis compares hook file content but never runs hooks and
-marks their deployment effects unassessed.
+script in configuration doesn't package it: add the script or its folder to `assets` or a
+`data` folder. Guided setup can edit hook stages and assets and warns about hooks that
+aren't packaged. Environment Analysis compares hook file content but never runs hooks and
+marks their deployment effects unassessed — it can't tell you what a script will do to a
+target by reading it.
 
 See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
 [Configure deployment assets and hooks in guided setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/),
@@ -93,5 +122,5 @@ See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 - [Configuration and reference data](configuration-reference-data.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Azure infrastructure in ALM](azure-infrastructure.md)
-- [Release artifacts, manifests and evidence](release-artifacts-evidence.md)
+- [Release artefacts, manifests and evidence](release-artifacts-evidence.md)
 - [Testing and validation](../testing-validation.md)

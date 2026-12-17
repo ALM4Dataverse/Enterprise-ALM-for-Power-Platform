@@ -1,18 +1,18 @@
 ---
-description: "How to ship Dataverse security role definitions and apply environment-specific role, team, column security profile, and membership assignments."
+description: "How to ship Dataverse security role definitions and apply environment-specific role, team, column security profile and membership assignments in ALM."
 ---
 
 # Security roles, teams and assignments in ALM
 
 Solution packages can carry security role definitions and column security profiles, but
-they cannot carry the users, teams and business-unit-specific principals that exist only
-in each target environment. Those assignments are environment configuration. Applying
-them explicitly after deployment closes the gap between shipped definitions and usable
-access.
+they can't carry the users, teams and business-unit-specific principals that exist only in
+each target environment. Those assignments are environment configuration. Applying them
+explicitly after deployment closes the gap between shipped definitions and usable access.
+Without that step, you've shipped the roles but nobody can use them.
 
 ## Why security assignments need an explicit step
 
-Security configuration combines components that move with separate things that do not:
+Security configuration combines components that move with separate things that don't:
 
 - Role and column security profile definitions can ship as solution components, while
   role assignments depend on principals that differ by environment.
@@ -24,12 +24,17 @@ Security configuration combines components that move with separate things that d
 - Assignments are additive in many paths, so rerunning or layering them can grant more
   access than intended.
 
+That mix is why security so often ends up as a manual step after a release. It works,
+until somebody forgets a role in production or a new team never gets its membership. Then
+you're debugging access at the worst possible moment.
+
 ## Techniques that work across tools
 
 **Ship definitions in the solution; apply assignments in a controlled step.** Keep role
 and profile definitions managed inside the solution. Apply target-specific field security
 or role assignments and owner-team memberships through an explicit, repeatable deployment
-step after the solution exists.
+step after the solution exists. You want definitions to travel and assignments to be
+deliberate.
 
 **Prefer group-based membership.** Use Microsoft Entra security groups or group teams for
 stable membership where supported, so user changes happen in Entra ID rather than in each
@@ -37,7 +42,8 @@ Dataverse environment. Use business units deliberately for business-unit-specifi
 
 **Follow least privilege.** Avoid granting System Administrator to deployment or
 application identities. Grant only the roles and scope needed for the application and
-process owners, then review effective permissions and inherited access.
+process owners, then review effective permissions and inherited access. A deployment
+identity with too much access is a security incident waiting to happen.
 
 **Make assignments idempotent and ordered.** Support add versus replace semantics where
 needed, leave unmanaged roles alone unless a rule explicitly manages them, and remember
@@ -46,7 +52,8 @@ Never create or delete system-managed default teams through data tooling.
 
 **Verify after deployment.** Check effective permissions, column security profiles, team
 memberships and process-owner access in the target environment. Record what was assigned
-without exposing personal data in broad logs.
+without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
+same thing as a permission that works.
 
 ## How common approaches handle security assignments
 
@@ -61,17 +68,21 @@ without exposing personal data in broad logs.
 
 ALM4Dataverse supports optional `securityAssignments` in `alm-config.psd1`. Assignments
 apply environment-specific Dataverse security after configured data and the `postDeploy`
-hook, so teams created by data or a hook can exist before assignment rules run. The
-configuration supports adding roles, replacing direct roles in one business unit, removing
-listed roles, assigning column security profiles and adding users to owner teams.
+hook, so teams created by data or a hook can exist before assignment rules run. That
+ordering matters — assigning a team before it exists is never going to work.
 
-It does not create users, teams, roles, column security profiles or connections, and it
-does not remove a team, role or profile. Prefer Entra group teams for stable membership;
-their membership is managed outside this configuration. Default/system-managed teams are
-rejected rather than modified, and deployment roles should avoid broad grants such as
-System Administrator. Guided setup includes a **Configure security assignments** editor,
-and Environment Analysis reports direct role, column security profile and owner-team
-differences while marking inherited membership as unassessed.
+The configuration supports adding roles, replacing direct roles in one business unit,
+removing listed roles, assigning column security profiles and adding users to owner teams.
+It doesn't create users, teams, roles, column security profiles or connections, and it
+doesn't remove a team, role or profile. Those remain environment administration, and
+pretending otherwise just moves the problem.
+
+Prefer Entra group teams for stable membership; their membership is managed outside this
+configuration. Default/system-managed teams are rejected rather than modified, and
+deployment roles should avoid broad grants such as System Administrator. Guided setup
+includes a **Configure security assignments** editor, and Environment Analysis reports
+direct role, column security profile and owner-team differences while marking inherited
+membership as unassessed.
 
 See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
 [Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and

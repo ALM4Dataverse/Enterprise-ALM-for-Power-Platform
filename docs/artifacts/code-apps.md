@@ -1,18 +1,19 @@
 ---
-description: "How to version, build, choose a publish method for, package, and reliably promote Power Apps Code Apps alongside Dataverse solutions in ALM."
+description: "How to version, build, choose a publish method for, package and reliably promote Power Apps Code Apps alongside your Dataverse solutions in ALM."
 ---
 
 # Power Apps Code Apps in ALM
 
-A Power Apps Code App combines a front-end code project with Power Platform metadata. It
-may be packaged into a Dataverse solution before import or published separately after the
+A Power Apps Code App combines a front-end code project with Power Platform metadata. You
+can package it into a Dataverse solution before import, or publish it separately after the
 solution is in place. Either workflow needs pinned dependencies, deterministic build
-output and an explicit rule for which publishing method a release uses.
+output and an explicit rule for which publishing method a release uses. Pick that rule
+once and stick to it.
 
 ## Why Code Apps need an explicit release contract
 
-Code Apps connect a code-first development workflow to Power Platform deployment. Common
-problems follow from treating the app project or its deployed state as the source of
+Code Apps connect a code-first development workflow to Power Platform deployment. Most of
+the trouble comes from treating the app project or its deployed state as the source of
 truth:
 
 - `node_modules`, local environment files or build output are committed or copied into a
@@ -27,21 +28,23 @@ truth:
 ## Techniques that work across tools
 
 **Keep the project and lockfile in source control.** Treat the Code App as an application
-project with a pinned toolchain and lockfile. Do not hand-edit deployed build output or
+project with a pinned toolchain and lockfile. Don't hand-edit deployed build output or
 treat a developer's local publish as a reproducible release.
 
 **Choose one publish method per solution.** Decide whether the pipeline patches the built
 app into the solution package before import or pushes the built app after solution import
-and publishing. Document the choice, test retries and keep one method per release.
+and publishing. Document the choice, test retries and keep one method per release. Mixing
+the two is how you end up with a release nobody can reproduce.
 
 **Build in the pipeline and map only required files.** Build with pinned Node.js and
 dependencies in CI, validate that the project includes its Power Platform configuration,
-and include only the required build output in the artifact. Keep runtime files such as
+and include only the required build output in the artefact. Keep runtime files such as
 `.env` files, credentials and private keys out of the package.
 
 **Supply environment endpoints at runtime.** Keep environment-specific API URLs and
-settings in deployment configuration. Include a post-deployment smoke test that opens
-the app and exercises its connection to the target environment.
+settings in deployment configuration. Include a post-deployment smoke test that opens the
+app and exercises its connection to the target environment. If the app can't reach its
+environment, you want to know before users do.
 
 ## How common approaches handle Code Apps
 
@@ -55,16 +58,18 @@ the app and exercises its connection to the target environment.
 ## How ALM4Dataverse approaches this
 
 ALM4Dataverse lets a solution entry list Code App project directories in `codeApps`. During
-BUILD and IMPORT it installs dependencies from the lockfile with `npm ci`, runs the
-project build and includes the required output in the artifact. The solution entry also
-chooses whether the app is patched into the solution package before import or published
-with `pac code push` after import and publishing. Guided component mappings can discover
-the Code App project and configure both values.
+BUILD and IMPORT it installs dependencies from the lockfile with `npm ci`, runs the project
+build and includes the required output in the artefact. The solution entry also chooses
+whether the app is patched into the solution package before import or published with
+`pac code push` after import and publishing. Guided component mappings can discover the
+Code App project and configure both values, so the publish method is recorded next to the
+project rather than living in someone's head.
 
-Runtime files matching environment, credential or private-key patterns are rejected
-during packaging, but filename rules are not arbitrary secret-content detection. Keep
-secrets out of the repository and supply environment values through deployment
-configuration. See [Adding Dataverse components: Power Apps Code Apps](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps),
+Runtime files matching environment, credential or private-key patterns are rejected during
+packaging, but filename rules aren't arbitrary secret-content detection. Treat that check
+as a safety net, not a guarantee. Keep secrets out of the repository and supply environment
+values through deployment configuration. See
+[Adding Dataverse components: Power Apps Code Apps](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps),
 [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
 [Node.js for Code Apps](https://alm4dataverse.github.io/stable/config/alm-config/#nodejs-for-code-apps) and
 [`solutions`](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
@@ -87,4 +92,4 @@ configuration. See [Adding Dataverse components: Power Apps Code Apps](https://a
 - [Power Pages sites in ALM](power-pages-sites.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Testing and validation](../testing-validation.md)
-- [Builds, packages, and release artifacts](../build-and-artifacts.md)
+- [Builds, packages, and release artefacts](../build-and-artifacts.md)

@@ -1,20 +1,21 @@
 ---
-description: "How to version, validate, deploy, and recover Azure infrastructure with Bicep or Terraform safely alongside Dataverse solution releases in ALM."
+description: "How to version, validate, deploy and recover Azure infrastructure with Bicep or Terraform safely alongside Dataverse solution releases in ALM."
 ---
 
 # Azure infrastructure in ALM
 
-Azure resources that an application depends on are not Dataverse solution components.
+Azure resources that an application depends on aren't Dataverse solution components.
 Bicep and Terraform carry their own source, state, parameter values and deployment
-permissions. They must be ordered relative to solution imports, and a failed deployment
-does not automatically roll them back.
+permissions. They need to be ordered relative to solution imports, and a failed deployment
+doesn't automatically roll them back. If your solution expects an Azure resource to exist,
+somebody has to make sure it's there first.
 
 ## Why infrastructure needs its own deployment contract
 
-Infrastructure changes can outlive a failed release because Azure deployment is not
+Infrastructure changes can outlive a failed release because Azure deployment isn't
 transactional with solution import. Typical problems include:
 
-- Terraform state or plan files enter source control or a build artifact, exposing
+- Terraform state or plan files end up in source control or a build artefact, exposing
   sensitive values or causing concurrent runs to corrupt state.
 - Environment-specific subscription IDs, location, parameters or secrets are written into
   shared files.
@@ -27,16 +28,19 @@ transactional with solution import. Typical problems include:
 **Keep modules in version control and state remote.** Store Bicep files or Terraform root
 modules in Git, pin provider and CLI versions, and use a protected remote state backend
 with locking and separate state for each target. Never package Terraform state, plans,
-variable files or credentials as deployment assets.
+variable files or credentials as deployment assets. State files aren't release artefacts,
+and they've got no business in a package.
 
 **Pass target values from CI configuration.** Reference environment variable names in
 configuration and supply their values from the provider's variable groups or environment
 settings. Keep subscription IDs, resource group names, locations and secrets out of the
-shared repository config.
+shared repository config. The same module should work everywhere; only the values should
+change.
 
-**Validate before deploying.** Run Bicep lint or validation and Terraform format, init
-and validate against pinned tool versions during the build. Review plans for production
-before applying. Use a disposable non-production target for integration checks.
+**Validate before deploying.** Run Bicep lint or validation and Terraform format, init and
+validate against pinned tool versions during the build. Review plans for production before
+applying. Use a disposable non-production target for integration checks. A plan you haven't
+read isn't validation.
 
 **Use least-privilege federated or managed identities.** Grant the pipeline identity only
 the roles and scope needed for the configured modules. Keep state storage and recovery
@@ -45,7 +49,8 @@ environment.
 
 **Order infrastructure relative to solutions.** Deploy prerequisites before solution
 import; run dependent Azure or DNS changes after as appropriate. Test reruns and partial
-failures because Azure changes may already have applied when a later step fails.
+failures, because Azure changes may already have applied when a later step fails. A failed
+pipeline doesn't mean Azure quietly undid everything for you.
 
 ## How common approaches handle Azure infrastructure
 
@@ -63,14 +68,15 @@ path, scope and parameters. Parameters name CI environment variables rather than
 values in `alm-config.psd1`; optional parameters with declared defaults can be omitted when
 the variable is absent. Subscription, resource group and location values are supplied by
 the target environment, and local module dependencies must be listed in `assets` so they
-are staged into the artifact.
+are staged into the artefact. That way the same module source reaches every environment
+while the values stay target-specific.
 
 BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
-versions in the artifact's dependency lock. DEPLOY runs configured modules before solution
-imports using Azure CLI or Terraform. Deployment is not transactional, so failed runs can
+versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
+imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
 leave partial resource changes that need review before retrying. Environment Analysis
-performs plan-only infrastructure assessment, and files such as Terraform state,
-variable files and credential patterns are filtered from assets.
+performs plan-only infrastructure assessment, and files such as Terraform state, variable
+files and credential patterns are filtered from assets.
 
 See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
 [Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
@@ -91,7 +97,7 @@ See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding
 - [Power Platform ALM Fieldbook (Preview)](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
-- [SharePoint templates and site artifacts in ALM](sharepoint-templates.md)
+- [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Deployment hooks and scripts](deployment-hooks-scripts.md)
 - [Approvals, promotion and recovery](../approvals-recovery.md)

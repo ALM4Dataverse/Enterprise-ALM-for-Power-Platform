@@ -1,5 +1,5 @@
 ---
-description: "How to keep Power Platform environment URLs, settings, connection references, identities, and secrets out of release artifacts and source control."
+description: "How to keep Power Platform environment URLs, settings, connection references, identities and secrets out of release artefacts and source control."
 ---
 
 # Environment settings, connections and secrets in ALM
@@ -7,7 +7,9 @@ description: "How to keep Power Platform environment URLs, settings, connection 
 A package should move unchanged between environments, while URLs, connection IDs,
 environment variable values, client secrets and process-owner accounts differ by target.
 Keeping definitions in source and supplying values at deployment time is what makes a
-build reproducible without leaking credentials or development values into production.
+build reproducible without leaking credentials or development values into production. It's
+also what lets you promote the same artefact through every stage and actually trust the
+result.
 
 ## Why environment settings need a separate contract
 
@@ -18,33 +20,37 @@ Environment-specific configuration fails in predictable ways:
 - A connection reference is present but bound to the wrong connection or missing a consent.
 - A newly added environment variable is absent from the target settings file, so deployment
   fails midway through import.
-- Plaintext deployment settings, logs or artifacts retain credentials or customer data.
+- Plaintext deployment settings, logs or artefacts retain credentials or customer data.
 
 Connection references and environment variable definitions can travel in a solution, but
-their target bindings and values generally cannot. Some steps, such as creating
-connections or consenting to them, remain environment administration.
+their target bindings and values generally can't. That's the trap: the solution moves, but
+the values don't. Some steps, such as creating connections or consenting to them, remain
+environment administration. No pipeline is going to click through a consent prompt for you.
 
 ## Techniques that work across tools
 
 **Separate definitions from values.** Keep schemas, defaults and names in source. Supply
 target URLs, connection IDs, application IDs and secrets from provider variable groups,
-environments or secret stores at deployment time.
+environments or secret stores at deployment time. The definition is the same everywhere;
+only the value changes.
 
 **Validate before importing.** Check that every required value and identity resolves for
 the target before deployment starts. Prefer federated workload identities or managed
 identities over stored client secrets, and grant least-privilege access for each target.
+Failing before the import is a lot cheaper than failing halfway through it.
 
 **Document manual prerequisites.** Record connections, consents, application users,
-process owners and other steps that automation does not create. Give each item an owner,
-rotation or expiry cadence and a recovery procedure.
+process owners and other steps that automation doesn't create. Give each item an owner,
+rotation or expiry cadence and a recovery procedure. If a human has to do something before
+a release works, write it down.
 
-**Keep secrets out of artifacts and logs.** Never package credentials, tokens or private
+**Keep secrets out of artefacts and logs.** Never package credentials, tokens or private
 keys. Treat deployment settings as potentially sensitive and review what reaches build
-logs, artifacts and reports. Use reserved or synthetic values in examples.
+logs, artefacts and reports. Use reserved or synthetic values in examples.
 
 **Record evidence without values.** Capture which settings and identities were applied to
 which environment, but avoid writing secret values or unnecessary personal data into
-deployment records.
+deployment records. You want a trail you can audit, not a second copy of your secrets.
 
 ## How common approaches handle settings and secrets
 
@@ -60,10 +66,13 @@ deployment records.
 ALM4Dataverse keeps target-specific values in the CI provider's environment configuration
 rather than in `alm-config.psd1`. Deployment reads the selected environment's variables
 and secrets, checks required values and the target identity before importing, and records
-what was applied. Guided setup discovers the selected solutions' connection references and
-environment variables, lets you enter target values, and warns about missing required
-values without displaying saved secret values. Managed identities, workload identity
-federation and security assignments have dedicated configuration paths so identities stay
+what was applied. In other words, it fails early if something's missing rather than
+finding out partway through an import.
+
+Guided setup discovers the selected solutions' connection references and environment
+variables, lets you enter target values, and warns about missing required values without
+displaying saved secret values. Managed identities, workload identity federation and
+security assignments have dedicated configuration paths so identities stay
 environment-specific. Environment Analysis previews settings and connection-reference
 resolution without writing secret values to its report.
 

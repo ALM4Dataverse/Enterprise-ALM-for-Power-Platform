@@ -1,5 +1,5 @@
 ---
-description: "How to release classic and code-based Power Pages sites through source control, deployment profiles, uploads, security checks, and verification."
+description: "How to release classic and code-based Power Pages sites through source control, deployment profiles, uploads, security checks and verification."
 ---
 
 # Power Pages sites in ALM
@@ -7,7 +7,8 @@ description: "How to release classic and code-based Power Pages sites through so
 Power Pages sites need their own delivery path because their content and configuration
 largely live outside Dataverse solution metadata. Classic sites exchange files with PAC
 CLI and environment-specific profiles, while single-page-application code sites combine a
-Node.js build with a solution component and a separate upload step.
+Node.js build with a solution component and a separate upload step. Neither fits neatly
+into "import the solution and you're done".
 
 ## Two site models, two release paths
 
@@ -17,13 +18,15 @@ Node.js build with a solution component and a separate upload step.
 | Power Pages code site (SPA) | Front-end project plus solution packaging | Build the project, package or upload with `pac pages upload-code-site` | Dependency drift, upload order and runtime environment values |
 
 Both models can include site URLs, customer-visible content, authentication settings and
-secrets. Neither is safely handled by assuming solution import carries everything.
+secrets. Assuming solution import carries everything isn't safe for either one. You need a
+deliberate path for the site itself, not just for the solution around it.
 
 ## Techniques that work across tools
 
 **Keep downloaded site source or code project in Git.** Review site changes like
 application code. For classic sites, treat the exported site folder as versioned source,
-not as a one-off local copy.
+not as a one-off local copy. If the only up-to-date version lives on someone's desktop,
+you don't have a release process.
 
 **Use per-environment deployment profiles.** Keep values that differ by target, such as
 site bindings or settings, in profiles or provider configuration instead of editing files
@@ -31,8 +34,9 @@ for each environment. Never put secrets or credentials in site source or committ
 profiles; supply them at deployment time.
 
 **Review deletion manifests before destructive changes.** A classic site upload can remove
-components absent from the downloaded source. Review deletion manifests and enable
-removal only after confirming the change is intentional and tested.
+components absent from the downloaded source. Review deletion manifests and enable removal
+only after confirming the change is intentional and tested. Deleting something in a live
+site is not the moment to find out what was in the manifest.
 
 **Build code sites with pinned tooling.** For a code site, keep the project and lockfile
 in Git, build with a pinned Node.js version, and choose whether the built site is packaged
@@ -40,8 +44,8 @@ in a Dataverse solution or uploaded with `pac pages upload-code-site`. Avoid han
 deployed output and supply environment endpoints through runtime values.
 
 **Verify after upload.** Check pages, permissions, web roles, site settings and sign-in
-behavior in the target environment. Record which profile applied to which environment as
-release evidence.
+behaviour in the target environment. Record which profile applied to which environment as
+release evidence. A successful upload doesn't tell you whether the site actually works.
 
 ## How common approaches handle Power Pages
 
@@ -59,15 +63,17 @@ entries. Each entry names the site, repository path, website ID, data model and 
 per-environment deployment profiles. EXPORT downloads each configured site, while DEPLOY
 checks the target profile before uploading. Guided setup can list sites from the
 development environment or accept a typed website ID, and preserves unknown configuration
-keys.
+keys. So you don't have to hand-maintain the site download or guess which profile belongs
+where.
 
 Single-page-application code sites are listed in a solution's `codeSites`. BUILD installs
 dependencies and builds the project with the configured Node.js version, then includes
-only the required configuration and compiled output in the artifact. DEPLOY uploads the
+only the required configuration and compiled output in the artefact. DEPLOY uploads the
 compiled site with `pac pages upload-code-site` after solutions are published. Code sites
 have no deployment profiles, so keep environment-specific values out of the compiled
 bundle and read them at runtime. Activate a newly uploaded site before the next upload;
-repeated uploads to an inactive site can create additional inactive sites.
+repeated uploads to an inactive site can create additional inactive sites. That one
+catches people out.
 
 See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/),
 [Adding Dataverse components: Power Pages sites](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-pages-sites),
@@ -90,6 +96,6 @@ See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
 - [Power Apps Code Apps in ALM](code-apps.md)
-- [SharePoint templates and site artifacts in ALM](sharepoint-templates.md)
+- [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
 - [Security roles, teams and assignments](security-roles-assignments.md)
