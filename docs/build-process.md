@@ -139,13 +139,18 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
         steps:
           - uses: actions/checkout@<commit-sha>
           - uses: microsoft/powerplatform-actions/actions-install@v1
+          - uses: microsoft/powerplatform-actions/pack-solution@v1
+            with:
+              solution-folder: solutions/ContosoCore
+              solution-file: out/ContosoCore_managed.zip
+              solution-type: Managed
           - uses: microsoft/powerplatform-actions/check-solution@v1
             with:
               environment-url: ${{ vars.DEV_URL }}
               app-id: ${{ secrets.PP_APP_ID }}
               client-secret: ${{ secrets.PP_CLIENT_SECRET }}
               tenant-id: ${{ secrets.PP_TENANT_ID }}
-              path: solutions/ContosoCore
+              path: out/ContosoCore_managed.zip
               geo: Europe
           - uses: actions/upload-artifact@<commit-sha>
             with:
@@ -153,7 +158,7 @@ Build commands need similar discipline: use lockfiles, avoid unpinned downloads,
               path: out/
     ```
 
-    Wrap the source export and pack steps similarly with `export-solution@v1`, `unpack-solution@v1` and `pack-solution@v1`. For workload identity federation instead of a client secret, use `pac` CLI steps with GitHub OIDC (`id-token: write`) and a federated Entra credential; `powerplatform-actions` currently expects application credentials.
+    Add `export-solution@v1` and `unpack-solution@v1` steps before packing when the workflow exports from development as well. For workload identity federation instead of a client secret, use `pac` CLI steps with GitHub OIDC (`id-token: write`) and a federated Entra credential; `powerplatform-actions` currently expects application credentials.
 
 ## References and implementation resources
 

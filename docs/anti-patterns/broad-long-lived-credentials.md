@@ -78,6 +78,6 @@ Where a client secret or certificate is unavoidable, give each environment its o
 - [Target values and secrets in Git](target-values-and-secrets-in-git.md)
 - [Editing production directly](editing-production-directly.md)
 - [Approval after deployment or automatic approval](approval-after-deployment.md)
-- [Unmanaged customizations downstream](unmanaged-customizations-downstream.md)
+- [Unmanaged customisations downstream](unmanaged-customizations-downstream.md)
 - [Power Platform ALM principles](../principles.md)
 - [Power Platform ALM security, governance, and operations](../security-governance.md)

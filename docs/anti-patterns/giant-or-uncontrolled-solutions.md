@@ -69,7 +69,7 @@ If you split, keep one publisher and prefix per application, keep tables togethe
 
 ## Related reading
 
-- [Unmanaged customizations downstream](unmanaged-customizations-downstream.md)
+- [Unmanaged customisations downstream](unmanaged-customizations-downstream.md)
 - [Editing production directly](editing-production-directly.md)
 - [Rebuilding for every environment](rebuilding-for-every-environment.md)
 - [Desktop zip releases](desktop-zip-releases.md)

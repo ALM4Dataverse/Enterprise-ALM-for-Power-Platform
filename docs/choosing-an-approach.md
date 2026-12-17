@@ -143,7 +143,7 @@ Move the source of truth first, then a non-production target, then production. F
 - [Environment groups](https://learn.microsoft.com/en-us/power-platform/admin/environment-groups) and [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — group rules and managed-environment capabilities.
 - [Managed environment licensing](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing) — premium use rights and licensing requirements.
 
-The companion pages carry the full reference lists for source formats, Pipelines, environment governance, provider controls, and custom pipeline building blocks.
+The companion pages carry the full reference lists for source formats, environment governance, provider controls and the three enterprise implementation routes.
 
 ## Related reading
 

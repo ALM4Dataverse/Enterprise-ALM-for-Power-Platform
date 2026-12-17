@@ -64,7 +64,7 @@ This table is deliberately shallow. It's a map, not a ranking, and it doesn't te
 - [Azure DevOps approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [Branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops) — environment and merge controls.
 - [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/), [GitHub pricing](https://github.com/pricing), and [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) — current plan and usage costs.
 
-The companion pages carry the full reference lists for source formats, Pipelines, environment governance, and custom pipeline building blocks.
+The companion pages carry the full reference lists for source formats, environment governance and the three enterprise implementation routes.
 
 ## Related reading
 

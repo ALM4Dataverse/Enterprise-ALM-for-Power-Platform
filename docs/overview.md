@@ -15,7 +15,7 @@ Here's the central idea of this book: reliable delivery comes from a small numbe
 
 *Figure 1. The ALM lifecycle is a loop: each release produces evidence that shapes the next change.*
 
-Figure 1 shows the lifecycle this guide uses throughout. Work moves from a planned change into a development environment, is captured in source control, packaged by a build, and promoted through validation and approval into production. Operation doesn't end the cycle. Monitoring, environment comparison, incident reviews and user feedback feed the next change and expose weaknesses in the controls around it.
+Figure 1 shows the lifecycle this book uses throughout. Work moves from a planned change into a development environment, is captured in source control, packaged by a build, and promoted through validation and approval into production. Operation doesn't end the cycle. Monitoring, environment comparison, incident reviews and user feedback feed the next change and expose weaknesses in the controls around it.
 
 ## Scope and audience
 
@@ -109,7 +109,7 @@ If you're new to the topic, start with [principles](principles.md) and then [env
 
     ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. It organises delivery around four operations that map to the lifecycle in Figure 1: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
 
-    It's one option, not a prerequisite for the practices in this guide. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
+    It's one option, not a prerequisite for the practices in this book. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
 
 === "Custom Azure DevOps pipeline"
 

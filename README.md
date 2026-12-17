@@ -8,8 +8,7 @@ Read the book at
 
 The book covers principles, environments and solutions, source control, delivery
 approaches, builds, deployment settings and identities, configuration data and assets,
-testing, approvals and recovery, security and operations. Every chapter replaces the old
-approach comparisons with **Implementation by approach** tabs for **ALM4Dataverse**, a
+testing, approvals and recovery, security and operations. Each chapter uses **Implementation by approach** tabs for **ALM4Dataverse**, a
 **custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**, giving the
 tasks, actions, commands and controls needed to configure each route. Platform-specific
 chapters cover Copilot Studio agents, Copilot Managed Runtime, canvas apps, cloud flows

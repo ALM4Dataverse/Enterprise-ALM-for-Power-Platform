@@ -78,7 +78,7 @@ Finally, reconcile what's there. Export production edits into source, review the
 
 ## Related reading
 
-- [Unmanaged customizations downstream](unmanaged-customizations-downstream.md)
+- [Unmanaged customisations downstream](unmanaged-customizations-downstream.md)
 - [Approval after deployment or automatic approval](approval-after-deployment.md)
 - [Broad, long-lived pipeline credentials](broad-long-lived-credentials.md)
 - [Treating a successful import as a working release](successful-import-as-working-release.md)

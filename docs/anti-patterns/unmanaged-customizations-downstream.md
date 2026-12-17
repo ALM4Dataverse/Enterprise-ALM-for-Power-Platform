@@ -2,7 +2,7 @@
 description: "Why unmanaged solutions and hand edits in test or production cause drift, block managed upgrades and blur the source of truth for the whole team."
 ---
 
-# Unmanaged customizations downstream
+# Unmanaged customisations downstream
 
 A change is needed in production, so someone imports an unmanaged solution or edits the component directly in the production environment. It's quick, it's flexible, and it works. Test probably got the same treatment. Development uses unmanaged solutions too, so what's the difference?
 

@@ -37,7 +37,7 @@ Whatever tool you pick, begin with separate development, test and production env
 
 Give each active branch or stream its own development environment. A branch only isolates work when its environment does too: two branches sharing one Dev environment share one unmanaged layer, so unfinished edits mix before any export. If you can't afford an environment per branch, reserve a shared environment for one stream at a time and serialise exports and imports. The [branching strategies and environments](branching-strategies.md) page compares the single-branch, develop and main, hotfix and feature-branch models and explains how changes merge with source control or degrade into manual reconciliation without it.
 
-## What does this guide not cover?
+## What does this book not cover?
 
 - **A full Power Platform Pipelines implementation guide.** Pipelines is covered where its managed-environment, scope and approval boundaries affect a decision. The implementation tabs concentrate on ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows; use Microsoft Learn for Pipelines host setup, stages and extensions.
 - **Step-by-step ALM4Dataverse setup.** Use the
@@ -71,7 +71,7 @@ Give each active branch or stream its own development environment. A branch only
 
     ALM4Dataverse is an MIT-licensed, open-source option in that landscape, for teams using Azure DevOps or GitHub. It organises delivery around four operations: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
 
-    It's one option, not a prerequisite for the practices in this guide. The [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [FAQ](https://alm4dataverse.github.io/stable/faqs/) explain what it automates, what your team still owns and where other approaches may fit better.
+    It's one option, not a prerequisite for the practices in this book. The [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [FAQ](https://alm4dataverse.github.io/stable/faqs/) explain what it automates, what your team still owns and where other approaches may fit better.
 
 === "Custom Azure DevOps pipeline"
 

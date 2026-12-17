@@ -19,7 +19,7 @@ These pages describe the ten anti-patterns I see most often in Power Platform an
 | [Rebuilding for every environment](anti-patterns/rebuilding-for-every-environment.md) | Each stage is treated as its own release | The package tested isn't the one deployed; the evidence chain breaks |
 | [Target values in source or secrets in Git](anti-patterns/target-values-and-secrets-in-git.md) | Expedient early on | Credential exposure, wrong-environment deployments and painful rotation |
 | [One giant solution or uncontrolled splitting](anti-patterns/giant-or-uncontrolled-solutions.md) | Nobody owns deployment boundaries | Slow, coupled releases, or dependency cycles and layering conflicts |
-| [Unmanaged customizations downstream](anti-patterns/unmanaged-customizations-downstream.md) | A quick production change seems easier than a release | Upgrades conflict, drift grows and the source of truth blurs |
+| [Unmanaged customisations downstream](anti-patterns/unmanaged-customizations-downstream.md) | A quick production change seems easier than a release | Upgrades conflict, drift grows and the source of truth blurs |
 | [Broad, long-lived pipeline credentials](anti-patterns/broad-long-lived-credentials.md) | The shortest path through setup | One token can change many environments; rotation breaks everything |
 | [Approval after deployment or automatic approval](anti-patterns/approval-after-deployment.md) | The gate was added late or misunderstood | Production changes without anyone accepting the risk |
 | [Treating a successful import as a working release](anti-patterns/successful-import-as-working-release.md) | Automation reports success and everyone moves on | Users find the defect and test evidence is missing |

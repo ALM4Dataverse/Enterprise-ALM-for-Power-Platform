@@ -68,7 +68,7 @@ Give approvers the exact build identity, target, changes since the last deployme
 ## Related reading
 
 - [Editing production directly](editing-production-directly.md)
-- [Unmanaged customizations downstream](unmanaged-customizations-downstream.md)
+- [Unmanaged customisations downstream](unmanaged-customizations-downstream.md)
 - [Treating a successful import as a working release](successful-import-as-working-release.md)
 - [Broad, long-lived pipeline credentials](broad-long-lived-credentials.md)
 - [Power Platform ALM principles](../principles.md)

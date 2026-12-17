@@ -65,8 +65,8 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
 - A hub page explains the topic and links its child pages rather than duplicating their
   detail. Every child page must be readable on its own and follow this page contract.
 - Start with the general explanation of the techniques and tools, then the relevant neutral
-  comparison. Then replace any approach-comparison section with **one** tab group under
-  `## Implementation by approach` using these exact labels:
+  comparison. Then include **one** tab group under `## Implementation by approach` using
+  these exact labels:
 
 ```markdown
 ## Implementation by approach
