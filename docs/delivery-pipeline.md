@@ -71,6 +71,18 @@ details:
 - [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
 - [Release artefacts, manifests and evidence](artifacts/release-artifacts-evidence.md)
 
+## Copilot Studio agents
+
+Agents need the same controlled path from development to production as other Power Platform
+assets, with extra attention to evaluation, harness changes and settings that don't travel
+in solutions.
+
+- [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md) covers environments,
+  solutions, source control, deployment, channels, evaluation and quality gates.
+- [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
+  captures the latest harness rename, upgrade copies, read-only managed agents, model
+  windows, billing, export limitations and code-first preview caveats.
+
 ## Testing, approvals and recovery
 
 - [Testing and validation](testing-validation.md) is the hub for what validation and

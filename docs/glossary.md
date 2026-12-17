@@ -13,13 +13,16 @@ Several words mean different things depending on who's saying them. **Environmen
 - **ALM (application lifecycle management)**: the practices and controls carrying an app from idea to production and through every change after. Here it spans environments, solutions, source control, builds, deployment, testing, approval, recovery and governance.
 - **Approval**: an accountable person or group accepting the risk of a specific change reaching a specific target; human judgement, not technical success, given before deployment.
 - **Build once, deploy many**: building one immutable package from a reviewed commit and promoting it unchanged to every target, applying target-specific settings at deployment.
+- **Copilot Studio agent**: an agent authored in Microsoft Copilot Studio, packaged as a solution component and promoted through environments with connection references and environment variables; channels, sharing, authentication and telemetry remain partly environment-specific. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
 - **Deployment success and technical success**: deployment success is the pipeline record that automation finished; technical success is what automation observed. Neither proves the app works or is approval.
 - **Drift**: a difference between what source or the last deployed build expects and what's in an environment, from manual edits, connections or data. See [security and governance](security-governance.md).
 - **Evidence**: records of what was built, approved, deployed where and verified: build identities, approvals, logs, test results and reports. Keep secrets and personal data out.
 - **Feature flag**: a runtime switch that enables or disables behaviour for an environment, audience or rollout ring without rebuilding the artefact; requires ownership, testing of both paths, audit and retirement. Not a substitute for deployment approval or schema rollback.
 - **Gate**: a condition that must pass before a stage runs, such as a passing build, approval or exclusive lock. A useful gate blocks a specific failure and leaves evidence.
+- **Harness (Copilot Studio)**: the runtime layer between the AI model and an agent's configuration that decides what context, tools and steps to use. Current harnesses include Microsoft Copilot, Customer Conversation and standard; the harness affects capabilities, billing and upgrade behaviour. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Hotfix**: a faster controlled path for an urgent fix: branch from released source, build once, run minimum checks, get expedited approval, promote and merge back. Not a bypass.
 - **Idempotency**: repeating an operation without duplicating records or corrupting data; essential once retries and replays happen.
+- **Microsoft Copilot harness**: Copilot Studio's reasoning-heavy harness, formerly named the GitHub Copilot harness until the October 2026 rename; supports skills, memory, workflows, MCP servers and connected agents, uses usage-based Copilot Credits and is distinct from the GitHub Copilot coding assistant. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Promotion**: moving one identified build through an ordered sequence of environments without rebuilding it.
 - **Release cadence**: the planned rhythm for putting changes into production; choose it from change volume, risk, testing capacity, support cover and platform timing, and make it predictable.
 - **Release train**: a scheduled batch release with admission criteria, a cutoff, candidate build validation, go/no-go approval and deployment evidence; changes missing the cutoff wait for the next train.
@@ -206,6 +209,8 @@ ALM4Dataverse is an MIT-licensed open-source implementation of repository-based 
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Branching strategies and environments](branching-strategies.md)
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
+- [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
+- [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
 - [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md)
 - [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
 - [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
