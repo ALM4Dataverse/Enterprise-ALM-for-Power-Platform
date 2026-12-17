@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-labelledby="title desc">
+  <title id="title">Power Platform ALM Guide logo</title>
+  <desc id="desc">A compact editorial mark: paper layers and a vermilion release bar on ink</desc>
+  <rect x="2" y="2" width="92" height="92" fill="#1c2324"/>
+  <rect x="2" y="2" width="92" height="92" fill="none" stroke="#1c2324" stroke-width="4"/>
+  <rect x="20" y="24" width="56" height="9" fill="#f4efe3"/>
+  <rect x="20" y="39" width="56" height="9" fill="#f4efe3" opacity="0.72"/>
+  <rect x="20" y="54" width="34" height="9" fill="#f4efe3" opacity="0.5"/>
+  <rect x="60" y="54" width="16" height="9" fill="#c9472b"/>
+  <rect x="20" y="72" width="56" height="4" fill="#c9472b"/>
+</svg>

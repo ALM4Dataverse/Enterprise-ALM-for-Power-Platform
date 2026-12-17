@@ -1,0 +1,26 @@
+direction: down
+
+title: |md
+  # A path to production
+  One artifact moves forward
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#233136"; stroke-width: 2; border-radius: 0; font-color: "#1c2324"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2324"; stroke: "#1c2324"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  gold: { style: { fill: "#fbede7"; stroke: "#c9472b"; stroke-width: 2; border-radius: 0; font-color: "#5a2317"; bold: true; shadow: true } }
+  note: { style: { fill: "#f0ebe0"; stroke: "#8d877a"; stroke-width: 1.5; stroke-dash: 4; border-radius: 0; font-color: "#615f56" } }
+  flow: { style: { stroke: "#233136"; stroke-width: 2.5; font-color: "#615f56"; font-size: 14 } }
+}
+
+dev: "Development\nMake and review source changes" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+validate: "Validation / QA\nDisposable install and upgrade target" { class: gold; icon: ./icons/test.svg; label.near: top-center; icon.near: bottom-center }
+uat: "UAT / Pre-production\nBusiness verification and acceptance" { class: card; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+prod: "Production\nManaged, controlled and observed" { class: accent; icon: ./icons/flag-light.svg; label.near: top-center; icon.near: bottom-center }
+
+dev -> validate: "build once" { class: flow }
+validate -> uat: "promote the same build identity" { class: flow }
+uat -> prod: "approval + target settings" { class: flow }
+
+note: "Shared platform controls\nHost/admin environment · Managed Environments\nEnvironment groups · backup and restore policy\nRegion and tenant boundaries" { class: note }
+prod -> note: "operate and protect" { style: { stroke: "#8d877a"; stroke-dash: 4; font-color: "#615f56"; font-size: 13 } }

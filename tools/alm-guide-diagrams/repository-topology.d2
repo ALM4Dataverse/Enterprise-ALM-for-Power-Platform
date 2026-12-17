@@ -1,0 +1,38 @@
+direction: down
+
+title: |md
+  # Repository topology
+  App intent vs shared automation
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#233136"; stroke-width: 2; border-radius: 0; font-color: "#1c2324"; bold: true } }
+  accent: { style: { fill: "#1c2324"; stroke: "#1c2324"; border-radius: 0; font-color: "#fffdf8"; bold: true } }
+  soft: { style: { fill: "#f3ede0"; stroke: "#c9c0ae"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2324" } }
+  gold: { style: { fill: "#fbede7"; stroke: "#c9472b"; stroke-width: 2; border-radius: 0; font-color: "#5a2317"; bold: true } }
+  lane: { style: { fill: "#faf6ec"; stroke: "#c9c0ae"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2324"; bold: true } }
+  flow: { style: { stroke: "#233136"; stroke-width: 2.5; font-color: "#615f56"; font-size: 13 } }
+}
+
+source: "Versioned source" { class: lane
+  grid-rows: 1
+  grid-columns: 2
+  grid-gap: 14
+  app: "Application repository\nSolutions · config · data · assets · docs" { class: accent; icon: ./icons/book-light.svg; label.near: top-center; icon.near: bottom-center }
+  shared: "Shared automation\nTemplates · scripts · pinned tooling" { class: card; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+controls: "Delivery controls" { class: lane
+  grid-rows: 1
+  grid-columns: 2
+  grid-gap: 14
+  provider: "CI provider\nAzure DevOps or GitHub Actions" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+  secrets: "Protected values\nSecrets · identities · environment rules" { class: gold; icon: ./icons/lock.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+artifacts: "Artifact store\nImmutable builds · retention policy" { class: card; icon: ./icons/package.svg; label.near: top-center; icon.near: bottom-center }
+targets: "Dataverse environments\nApp users · settings · connections" { class: accent; icon: ./icons/layers-light.svg; label.near: top-center; icon.near: bottom-center }
+
+source -> controls: "commit or approved config change" { class: flow }
+controls -> artifacts: "publish build evidence" { class: flow }
+artifacts -> targets: "deploy the same artifact + target settings" { class: flow }

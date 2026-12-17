@@ -1,0 +1,44 @@
+name: Validate guide
+
+on:
+  pull_request:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check documentation links, anchors and assets
+        run: python scripts/check-docs.py
+
+      - name: Check generated diagrams exist
+        run: |
+          set -euo pipefail
+          test -f docs/assets/diagrams/alm-lifecycle.svg
+          test -f docs/assets/diagrams/alm-principles.svg
+          test -f docs/assets/diagrams/approach-landscape.svg
+          test -f docs/assets/diagrams/build-artifact-lineage.svg
+          test -f docs/assets/diagrams/configuration-layers.svg
+          test -f docs/assets/diagrams/custom-pipeline-map.svg
+          test -f docs/assets/diagrams/environment-topology.svg
+          test -f docs/assets/diagrams/promotion-and-recovery.svg
+          test -f docs/assets/diagrams/quality-gates.svg
+          test -f docs/assets/diagrams/release-package-anatomy.svg
+          test -f docs/assets/diagrams/repository-topology.svg
+          test -f docs/assets/diagrams/trust-boundaries.svg

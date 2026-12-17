@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Validate the Power Platform ALM Guide Markdown source."""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+
+
+def slugify(value: str) -> str:
+    value = re.sub(r"`([^`]+)`", r"\1", value)
+    value = re.sub(r"<[^>]+>", "", value)
+    value = value.strip().lower()
+    value = re.sub(r"[^\w\s-]", "", value)
+    value = re.sub(r"[-\s]+", "-", value)
+    return value.strip("-")
+
+
+def split_frontmatter(text: str) -> tuple[str, str]:
+    match = re.match(r"\A---\r?\n(.*?)\r?\n---\r?\n?", text, re.DOTALL)
+    if not match:
+        return "", text
+    return match.group(1), text[match.end() :]
+
+
+def heading_slugs(text: str) -> set[str]:
+    _, body = split_frontmatter(text)
+    slugs: set[str] = set()
+    in_fence = False
+    for line in body.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        match = HEADING_RE.match(line)
+        if match:
+            slugs.add(slugify(match.group(2)))
+    return slugs
+
+
+def main() -> int:
+    errors: list[str] = []
+    pages = sorted(DOCS.rglob("*.md"))
+    if not pages:
+        print("No Markdown pages found.", file=sys.stderr)
+        return 1
+    cache: dict[Path, str] = {}
+
+    def page_text(path: Path) -> str:
+        if path not in cache:
+            cache[path] = path.read_text(encoding="utf-8-sig")
+        return cache[path]
+
+    link_count = 0
+    image_count = 0
+    for page in pages:
+        rel = page.relative_to(ROOT).as_posix()
+        text = page_text(page)
+        frontmatter, body = split_frontmatter(text)
+        description = re.search(r"(?m)^description:\s*(.+?)\s*$", frontmatter)
+        if not description:
+            errors.append(f"{rel}: missing frontmatter description")
+        else:
+            value = description.group(1).strip().strip('"\'')
+            if not 100 <= len(value) <= 190:
+                errors.append(f"{rel}: description length {len(value)} (expected 100-190)")
+        h1_count = sum(1 for line in body.splitlines() if re.match(r"^#\s+", line))
+        if h1_count != 1:
+            errors.append(f"{rel}: expected one H1, found {h1_count}")
+        if "TODO" in text or "PLACEHOLDER" in text:
+            errors.append(f"{rel}: contains TODO or PLACEHOLDER")
+        if re.search(r"(?m)^```", text):
+            fence_count = sum(1 for line in text.splitlines() if re.match(r"^\s*```", line))
+            if fence_count % 2:
+                errors.append(f"{rel}: unbalanced code fences")
+        for match in LINK_RE.finditer(text):
+            is_image, _label, raw_target = match.groups()
+            target = raw_target.strip().strip("<>")
+            title_split = re.match(r"^(\S+)\s+['\"].*['\"]$", target)
+            if title_split:
+                target = title_split.group(1)
+            if target.startswith(("http://", "https://", "mailto:", "data:", "tel:")):
+                continue
+            if target.startswith("#"):
+                if target[1:] and target[1:] not in heading_slugs(body):
+                    errors.append(f"{rel}: missing anchor {target}")
+                continue
+            if is_image:
+                image_count += 1
+            else:
+                link_count += 1
+            path_part, _, fragment = target.partition("#")
+            if not path_part:
+                continue
+            decoded = unquote(path_part)
+            resolved = (page.parent / decoded).resolve()
+            if not resolved.exists():
+                errors.append(f"{rel}: missing target {raw_target}")
+                continue
+            if is_image and resolved.suffix.lower() == ".svg" and resolved.stat().st_size < 500:
+                errors.append(f"{rel}: suspiciously small SVG {raw_target}")
+            if resolved.suffix == ".md" and fragment:
+                if fragment not in heading_slugs(page_text(resolved)):
+                    errors.append(f"{rel}: missing anchor {raw_target}")
+
+    if errors:
+        print("Documentation checks failed:", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return 1
+    print(f"PASS: {len(pages)} pages, {link_count} local links, {image_count} images, all anchors and assets valid.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

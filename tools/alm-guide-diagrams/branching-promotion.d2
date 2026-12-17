@@ -1,0 +1,38 @@
+direction: down
+
+title: |md
+  # Branches and builds
+  Promote a tested build, not a branch
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#233136"; stroke-width: 2; border-radius: 0; font-color: "#1c2324"; bold: true; shadow: true } }
+  accent: { style: { fill: "#1c2324"; stroke: "#1c2324"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f3ede0"; stroke: "#c9c0ae"; stroke-width: 1.5; border-radius: 0; font-color: "#1c2324" } }
+  gold: { style: { fill: "#fbede7"; stroke: "#c9472b"; stroke-width: 2; border-radius: 0; font-color: "#5a2317"; bold: true; shadow: true } }
+  lane: { style: { fill: "#faf6ec"; stroke: "#c9c0ae"; stroke-width: 1.5; stroke-dash: 5; border-radius: 0; font-color: "#1c2324"; bold: true } }
+  flow: { style: { stroke: "#233136"; stroke-width: 2.5; font-color: "#615f56"; font-size: 14 } }
+}
+
+branches: "Where work happens" { class: lane
+  grid-rows: 2
+  grid-columns: 2
+  grid-gap: 14
+  feature: "Feature branch\nShort-lived change, reviewed by PR" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+  main: "Integration branch\nContinuous builds and validation" { class: soft; icon: ./icons/folder.svg; label.near: top-center; icon.near: bottom-center }
+  release: "Release branch\nStabilize a named version" { class: soft; icon: ./icons/tag.svg; label.near: top-center; icon.near: bottom-center }
+  hotfix: "Hotfix branch\nUrgent correction from production truth" { class: card; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+build: "What travels" { class: lane
+  grid-rows: 1
+  grid-columns: 2
+  grid-gap: 14
+  id: "Build identity\nCommit + run + pinned tools" { class: card; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+  tag: "Release record\nImmutable artifact + promotion tag" { class: accent; icon: ./icons/tag-light.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+branches -> build: "reviewed change becomes a numbered build" { class: flow }
+
+build -> environments: "same artifact, target settings applied at deployment" { class: flow }
+environments: "Development  →  Validation / QA  →  UAT  →  Production" { class: gold; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }

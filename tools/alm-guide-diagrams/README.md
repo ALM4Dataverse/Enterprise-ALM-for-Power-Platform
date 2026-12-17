@@ -1,0 +1,36 @@
+# ALM guide diagram sources
+
+Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
+directory. The diagrams share one visual identity: paper canvas, sharp ink-line cards,
+vermilion accents, line icons and centered sans-serif titles with a red rule.
+
+## Requirements
+
+- Python 3.10+ (standard library only)
+- [D2](https://d2lang.com) v0.11.0 or newer for the `.d2` sources. Put `d2` on PATH or
+  set `D2_BIN` to the executable path.
+
+## Regenerate
+
+Run from this directory:
+
+```powershell
+python generate_icons.py   # writes icons/*.svg
+python generate.py         # renders *.d2 to ../../docs/assets/diagrams/*.svg
+python generate_svg.py     # builds the custom lifecycle SVG
+```
+
+`generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
+map and centers title text with overflow enabled so fallback SVG fonts do not clip the
+last character. Each node that carries an icon uses `label.near: top-center` and
+`icon.near: bottom-center` so labels and icons never overlap.
+
+## Files
+
+- `icons/` — line icons in primary blue and light variants for dark cards.
+- `*.d2` — structural and comparison diagrams.
+- `generate_svg.py` — hand-composed lifecycle overview diagram.
+- `generate_icons.py` — icon source definitions.
+- `generate.py` — D2 batch renderer and SVG post-processing.
+
+Do not edit files under `docs/assets/diagrams/` by hand; edit the source and regenerate.
