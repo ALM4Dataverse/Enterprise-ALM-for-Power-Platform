@@ -42,17 +42,19 @@ Configuration keys and commands stay in the linked references.
 
 ## Strengths, limitations, and fit boundaries
 
+The table positions the three implementation routes alongside the context-only options: manual export and import, Dataverse Git integration and Power Platform Pipelines.
+
 | Approach | Strong fit | Poor fit or boundary |
 | --- | --- | --- |
 | Manual export and import | A prototype, one-off tenant move, or temporary recovery without automation | Frequent releases, several makers, change control, or proving which package deployed |
-| Built-in Dataverse Git integration | Maker-heavy fusion teams on Azure DevOps or GitHub that can meet managed-environment requirements | XML layouts, cross-tenant repositories, automated branch switching, or no managed environments; deployment needs Pipelines or CI |
+| Built-in Dataverse Git integration | Maker-heavy fusion teams on Azure DevOps or GitHub that can meet managed-environment requirements | XML layouts, cross-tenant repositories, automated branch switching, or no managed environments; deployment still needs pipeline automation or CI |
 | Power Platform Pipelines | In-product deployment of single solutions into managed environments where host-side retention matters | Data, assets, hooks, or multiple solutions in one release; non-managed targets; cross-tenant delivery; deep branch review |
 | Custom Azure DevOps pipeline | Teams already using Azure Repos with CI/CD skills, code-first components, custom validation, or unusual data and infrastructure needs | No platform-engineering capacity or a mandate to minimise pipeline maintenance |
 | Custom GitHub Actions workflow | Teams already using GitHub with CI/CD skills needing the same control through environments, reusable workflows and OIDC federation | No capacity to own workflow code, action pinning, secrets, runners and retries |
-| ALM4Dataverse | Teams on Azure DevOps or GitHub wanting configuration-driven multi-solution releases with data, assets, hooks and provider approvals without managed targets | Maker-only in-product deployment, immediate cross-tenant support, or automation that never needs configuration or shared-code upgrades |
+| ALM4Dataverse | Teams on Azure DevOps or GitHub wanting configuration-driven multi-solution releases with data, assets, hooks and provider approvals without managed targets | In-product only deployment, immediate cross-tenant support, or automation that never needs configuration or shared-code upgrades |
 | Scripts or third-party accelerators | A narrow, well-understood gap or an evaluated product with a clear support and exit path | New projects considering the retired ALM Accelerator, or scripts without an owner, tests, pinning or credential isolation |
 
-The trade-off is **control versus operating cost**. More control over source layout, packaging, validation and approvals means more pipeline code, identities and review work. A small team with one solution and simple managed targets may get adequate value from in-product capabilities; a multi-solution product with code components and configuration data usually needs a repository-centred process. Keeping source in standard Git and artefacts accessible hedges against lock-in.
+The trade-off is **control versus operating cost**. More control over source layout, packaging, validation and approvals means more pipeline code, identities and review work. As context, a small team with one simple solution may find manual delivery, Dataverse Git integration or in-product capabilities adequate, while a multi-solution product with code components and configuration data usually needs one of the repository-centred routes. Keeping source in standard Git and artefacts accessible hedges against lock-in.
 
 ## References and implementation resources
 

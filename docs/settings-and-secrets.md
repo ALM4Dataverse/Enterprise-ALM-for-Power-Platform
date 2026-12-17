@@ -32,7 +32,7 @@ Resolving these layers in order, validating them, and applying them at the right
 | Environment variable definitions and defaults | Solution definition | Managed definition; value is target customisation | Depends | Defaults safe, never production values |
 | Environment variable values | Key or placeholder | Provider variable or secret | If sensitive | May use Key Vault |
 | Connection references | Solution | Target connection ID | No | Connection must exist and be usable by owner |
-| Connections and sharing | Not in source | Created and shared by admin or maker | Credential stays with connector | Deployment does not create or share |
+| Connections and sharing | Not in source | Created and shared by an administrator or designated owner | Credential stays with connector | Deployment does not create or share |
 | Process owner (service account) | Owner key or setting | Licensed Dataverse user UPN | No | Owns and activates flows; not deployment identity |
 | Organisation and Power Platform settings | Pre- and post-deployment maps | Dataverse or Power Platform APIs | Via placeholders | Post-deployment maps restore tightened settings |
 | Security assignments and Dynamics 365 apps | Rules and minimum versions | Principals and roles must exist; apps installed or upgraded | No | No principal creation; app install cannot be rolled back |

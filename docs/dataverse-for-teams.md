@@ -36,7 +36,7 @@ Plan the upgrade as a migration project, not a button press:
 3. **Check capacity and licensing.** Ensure the tenant has enough Dataverse capacity for the environments you upgrade; the Teams pool doesn't transfer. Confirm users of the apps, flows and agents have the appropriate Power Apps, Power Automate or Copilot Studio licences for standard Dataverse. Budget time for licence queries before the deadline, not during cutover.
 4. **Upgrade selected environments.** Follow Microsoft's upgrade process before the decommission deadline. Treat upgrades in waves so support can help users through the change. If you need to delay, remember the September 2027 suspension makes apps unavailable even before decommission.
 5. **Apply standard environment governance.** After upgrade, put the environment into your normal environment groups, data policies, security groups and Managed Environments where licensing allows. Check the environment type, region, security group, owners and backups; those controls don't configure themselves.
-6. **Communicate and train.** Tell makers where their apps and flows moved and where to build new work. New apps, flows and agents should be created in standard Dataverse environments and added to Teams where needed, not in new Dataverse for Teams environments (which can no longer be created).
+6. **Communicate and train.** Tell app owners and makers where their apps and flows moved and where to build new work. New apps, flows and agents should be created in standard Dataverse environments and added to Teams where needed, not in new Dataverse for Teams environments (which can no longer be created).
 
 ## Modernise the upgraded apps for ALM
 
@@ -47,7 +47,7 @@ An upgraded environment may still contain apps, flows and agents built under the
 - **Review Copilot Studio agents.** Check the harness, non-solution-aware settings, channels and sharing — see [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md) and the [harness quirks](copilot-harness-quirks.md).
 - **Rebuild the connections.** Create and share target connections and map connection references for each environment; development connections tied to a personal account won't survive as a production pattern. See [Connections and connection references in ALM](connections-and-connection-references.md).
 - **Tighten sharing and ownership.** A team-scoped app may have been shared with everyone in the team by default. Review app sharing, security roles, flow owners, connector sharing and service accounts, and move critical flows to owned service identities.
-- **Validate the data and user journeys.** Check record counts, attachments, lookups, owners, security and the key user journeys after upgrade. Test with real roles, not just as a maker.
+- **Validate the data and user journeys.** Check record counts, attachments, lookups, owners, security and the key user journeys after upgrade. Test with real roles, not just with broad authoring access.
 - **Plan the next deployment path.** Decide whether upgraded apps should follow ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow; don't simply recreate the old one-off release habit in a bigger environment. [Choose a route](choose-a-route.md) compares the options.
 
 ## If you still have an active Teams environment

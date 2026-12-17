@@ -53,9 +53,10 @@ the pipeline into a pile of ad-hoc scripts.
   and ETL choices, ordering, idempotency, retry safety, privacy and ownership.
 - [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
   covers migration scope, mapping, rehearsal, cutover, reconciliation and evidence.
-- [Data, assets and hooks by approach](data-assets-approaches.md) compares how manual
-  processes, Power Platform Pipelines, custom Azure DevOps pipelines, custom GitHub Actions
-  workflows and ALM4Dataverse handle data, assets and hooks.
+- [Data, assets and hooks by approach](data-assets-approaches.md) compares how
+  ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows handle
+  data, assets and hooks, with manual processes and Power Platform Pipelines as comparison
+  context.
 
 ## Artefact guides
 

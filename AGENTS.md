@@ -38,9 +38,9 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
 
 - Focus the book on enterprise ALM with **ALM4Dataverse**, **custom Azure DevOps
   pipelines** and **custom GitHub Actions workflows** as the three implementation routes.
-  Power Platform Pipelines and manual delivery are context and comparison only where
-  relevant; they are never implementation tabs or a fourth implementation route and do
-  not need the same depth.
+  Power Platform Pipelines, manual delivery and Dataverse Git integration are context and
+  comparison only where relevant; they are never implementation tabs or a fourth
+  implementation route, and the book is not a Power Platform Pipelines manual.
 - Explain the general techniques, tools and trade-offs as the main content. Neutral
   comparisons belong in the body of the page; concrete implementation belongs in the
   three tabs under `## Implementation by approach`. Treat the three approaches with

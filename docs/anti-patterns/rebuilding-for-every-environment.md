@@ -59,7 +59,7 @@ Any change to an input, including hooks, mappings, script defaults or a pinned v
 ## References and implementation resources
 
 - [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) — source control, solutions, automation and promotion context.
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — how in-product Pipelines stores an exported artefact and promotes it through stages.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — context only: how in-product Pipelines stores an exported artefact and promotes it through stages.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider build and deployment building blocks.
 - [Azure Pipelines artefacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts) — publishing and consuming build output.
 - [GitHub Actions artefacts REST API](https://docs.github.com/en/rest/actions/artifacts) — querying retained packages.

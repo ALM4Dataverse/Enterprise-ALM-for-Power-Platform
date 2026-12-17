@@ -6,7 +6,7 @@ description: "How Power Platform environments, Dataverse solutions and branching
 
 Three decisions shape most Power Platform releases: which environments exist and what each is for, how customisations are divided into Dataverse solutions, and how branches and promotion move a change to production. In my view these three decisions belong together. Make them together and you get a release path that's easy to reason about. Make them separately and you'll get unexplained solution layers, import dependency errors, developers overwriting each other, and a production environment nobody can confidently rebuild.
 
-This page is the hub for those three decisions. It shows how the three enterprise routes—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—implement them, and where platform-native and manual options remain useful context. The practical detail lives in three focused pages:
+This page is the hub for those three decisions. It shows how the three enterprise routes—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—implement them, and where context-only options such as manual delivery, Dataverse Git integration and Power Platform Pipelines fit. The practical detail lives in three focused pages:
 
 - [Environment roles and topology](environment-topology.md) covers environment types, tenant and region boundaries, managed environments and licensing, shared versus isolated development, and lifecycle operations such as backup, reset, copy and delete.
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md) covers solution boundaries, publishers, dependencies, the solution artefact, install versus update versus upgrade, and how branching and promotion models fit together.
@@ -37,6 +37,8 @@ This page is the hub for those three decisions. It shows how the three enterpris
 
 ## Strengths and fit boundaries
 
+The table covers the three implementation routes alongside the context-only options above so you can see where each fits; the book's implementation depth stays with the three routes.
+
 | Approach | Strong fit | Poor fit or boundary |
 | --- | --- | --- |
 | Manual export and import | A small, low-change app or a one-off move between environments | Frequent releases, several makers, enforced change control or proving which package deployed |
@@ -44,7 +46,7 @@ This page is the hub for those three decisions. It shows how the three enterpris
 | Power Platform Pipelines | In-product deployment of one solution into managed targets where validation, host-side retention and optional delegated approvals matter | Multiple solutions or table data in one release, mandatory non-managed targets, cross-tenant delivery or deeper branch review |
 | Custom Azure DevOps pipeline | Teams already using Azure Repos or Azure Boards with CI/CD skills needing a topology, several solutions, data and assets that in-product tools don't cover | Teams with no platform-engineering capacity to own pipeline code, service connections, pinning, tokens and retries |
 | Custom GitHub Actions workflow | Teams already using GitHub with CI/CD skills needing the same control through environments, reusable workflows and OIDC federation | Teams without capacity to own workflow code, action pinning, secrets, runners and retries |
-| ALM4Dataverse | Teams on Azure DevOps or GitHub that want configuration-driven multi-solution releases with provider approvals and no managed-environment requirement | Maker-only in-product deployment, immediate cross-tenant support, or teams that never want to maintain configuration and shared-code upgrades |
+| ALM4Dataverse | Teams on Azure DevOps or GitHub that want configuration-driven multi-solution releases with provider approvals and no managed-environment requirement | In-product only deployment with no repository workflow, immediate cross-tenant support, or teams that never want to maintain configuration and shared-code upgrades |
 
 The trade-off is always **control versus operating cost**. More control over topology, solution boundaries and promotion means more setup, identities and review work. Keep environment and solution design simple enough that your team can actually operate it.
 

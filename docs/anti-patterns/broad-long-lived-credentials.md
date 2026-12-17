@@ -4,7 +4,7 @@ description: "Why one broad, long-lived pipeline identity or personal credential
 
 # Broad, long-lived pipeline credentials
 
-One service principal created during a rushed setup has System Administrator in every environment. Or the deployment uses a maker's personal account because it already had access. Or a personal access token with a two-year expiry sits in a variable group. It works for every pipeline, so nobody changes it.
+One service principal created during a rushed setup has System Administrator in every environment. Or the deployment uses a personal account because it already had access. Or a personal access token with a two-year expiry sits in a variable group. It works for every pipeline, so nobody changes it.
 
 That convenience is the problem. A credential that can change everything is one whose theft or accident can change everything, and a credential that never expires is one nobody remembers to review.
 
@@ -63,7 +63,7 @@ Where a client secret or certificate is unavoidable, give each environment its o
 
     Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
 
-    Never use personal access tokens or a personal maker account. Set an expiry and named owner for every application secret, audit environment secret access, and remove unused applications and environments.
+    Never use personal access tokens or a personal account for deployment. Set an expiry and named owner for every application secret, audit environment secret access, and remove unused applications and environments.
 
 ## References and implementation resources
 

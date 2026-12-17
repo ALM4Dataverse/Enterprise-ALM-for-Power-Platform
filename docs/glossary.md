@@ -44,14 +44,14 @@ Every chapter uses the same **Implementation by approach** tab structure for the
 - **Circular dependency**: solutions depending on each other directly or indirectly, so none can be installed or removed first cleanly. Group by real dependencies and deploy in fixed order.
 - **Dataverse for Teams environment**: a deprecated Dataverse environment tied one-to-one to a Microsoft Teams team. Creation ended on 15 November 2026; environments not upgraded are suspended on 15 September 2027 and decommissioned on 30 October 2027. See [Dataverse for Teams environments in ALM](dataverse-for-teams.md).
 - **Dataverse environment**: a Power Platform environment with a Dataverse database, identified by its URL such as `https://contoso-test.crm.dynamics.com`; automation exports from, imports into or deploys to it.
-- **Development environment**: where makers work on a branch or feature. Unmanaged solutions live here, and it's never a release target.
+- **Development environment**: where makers and developers work on a branch or feature. Unmanaged solutions live here, and it's never a release target.
 - **Environment**: in Power Platform, the container for apps, data, flows and connections, bound to one tenant and region with one Dataverse database at most. GitHub and Azure DevOps also use it for deployment protection.
 - **Environment reservation**: an explicit, time-limited claim on a shared development environment for one branch or stream, with serialised exports, imports and handover. It serialises access; it doesn't isolate parallel work.
 - **GitHub environment**: a named set of GitHub Actions variables, secrets and protection rules such as `Dev-main` or `PROD`; it can select a Dataverse environment, but it isn't one.
 - **Install, update, upgrade and skip**: how a target treats an incoming solution: install when absent, skip the same version, update within the same major and minor line (typically additive), or upgrade to a new major or minor, staging a managed layer that can remove components and data. Resolve pending upgrades first; uninstalling also deletes custom-table data.
 - **Managed environment**: an environment with premium governance (environment groups, sharing limits, solution checker enforcement, longer backup retention); carries licence obligations and is required for Power Platform Pipelines targets.
 - **Managed solution**: installed as a managed layer downstream. Components can be locked down, and deployment can update, upgrade or uninstall it; the default for test and production.
-- **Pipelines host**: stores Power Platform Pipelines configuration, runs and artefacts. Platform-host personal pipelines support three environments; custom hosts add sharing, extensions and up to seven stages.
+- **Pipelines host**: the environment that stores Power Platform Pipelines configuration, runs and artefacts. Platform-host and custom-host options differ in sharing, extensions and stage capacity.
 - **Production environment**: the live environment serving users and automation; approved managed builds only, with maker write access blocked.
 - **Solution**: the transport unit for Dataverse components such as tables, columns, forms, views, apps, flows, web resources, plug-ins and security roles; metadata and behaviour, not business records.
 - **Solution version**: the four-part Dataverse version of one solution, such as `1.4.0.7`, used to decide install, update, upgrade or skip; not the build version.
@@ -62,7 +62,7 @@ Every chapter uses the same **Implementation by approach** tab structure for the
 
 - **Branch**: a movable line of Git history. Short-lived feature branches isolate work; protected integration or release branches feed builds and deployments.
 - **Branch policy**: Azure Repos branch controls such as required reviewers, linked work items and build validation; Azure DevOps's counterpart to GitHub rulesets and protected branches.
-- **Dataverse Git integration**: built-in syncing of unmanaged solutions and objects between a developer environment and Azure DevOps or GitHub; maker source control, not deployment, so pair with Pipelines or provider pipelines.
+- **Dataverse Git integration**: built-in syncing of unmanaged solutions and objects between a developer environment and Azure DevOps or GitHub; source control for makers, not deployment, so use it alongside one of the three enterprise implementation routes rather than relying on it for deployment.
 - **Git**: the version control system behind Azure Repos and GitHub; it records intent and history, but doesn't validate packages, resolve settings or approve deployments.
 - **Merge**: combining commits from one branch into another as source. Git merges the text of unpacked solution files and conflicts need a person to resolve them; a merged commit must still be built and validated, because Dataverse can't merge environments. See [branching strategies and environments](branching-strategies.md).
 - **Pull request (PR)**: a reviewed proposal to merge one branch into another; review approves source changes, not a deployment.
@@ -162,7 +162,7 @@ Every chapter uses the same **Implementation by approach** tab structure for the
 - **GitHub Release**: a tagged release with optional assets; ALM4Dataverse attaches `artifacts.zip` and checker reports to a prerelease Release and prefers that asset when deploying.
 - **PAC CLI (Power Platform CLI, `pac`)**: Microsoft's command-line tool for exporting, importing, packing, unpacking, checking and versioning solutions, plus data, environments, Power Pages and code apps.
 - **Power Platform Build Tools**: Microsoft's Azure DevOps extension and tasks for export, pack, import, checker, environment, data and portal operations; uses service connection authentication and supports client secrets.
-- **Power Platform Pipelines**: Microsoft's in-product deployment pipelines where a host stores exported artefacts and stages deploy one solution in order. Targets must be managed, table data isn't deployed, extensions use Power Automate flows on a custom host, and cross-tenant deployment isn't supported.
+- **Power Platform Pipelines**: Microsoft's in-product deployment pipelines where a host stores exported artefacts and stages deploy one solution in order. Targets must be managed, table data isn't deployed, extensions use Power Automate flows on a custom host, and cross-tenant deployment isn't supported. This book treats it as context and comparison rather than an implementation route.
 - **SolutionPackager**: Microsoft's tool that unpacks a Dataverse solution zip into source files and packs them back, applying mappings; PAC CLI wraps the same packing model.
 
 ## Acronyms and abbreviations
@@ -227,7 +227,7 @@ Every chapter uses the same **Implementation by approach** tab structure for the
 ## References and implementation resources
 
 - [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm), [ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — Microsoft's lifecycle and solution model.
-- [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm), [Power Platform Pipelines](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — layering, pipelines and source control.
+- [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm), [Power Platform Pipelines](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — layering, context on platform-native pipelines and source control.
 - [SolutionPackager](https://learn.microsoft.com/en-us/power-platform/alm/solution-packager-tool) and [Power Platform CLI](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) — packing, unpacking and `pac` commands.
 - [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions.
 - [Deployment settings files](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools), [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [Application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) — target configuration and identities.

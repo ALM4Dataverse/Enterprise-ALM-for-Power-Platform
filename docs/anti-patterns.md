@@ -71,7 +71,7 @@ For the detail behind each fix, start with [environments and solutions](environm
 - [Organise your solutions](https://learn.microsoft.com/en-us/power-platform/alm/organize-solutions) and [use segmented solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) — solution boundaries and layering.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery planning.
 
-### Power Platform Pipelines, Git integration and provider automation
+### Git integration, Power Platform Pipelines and provider automation
 
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product deployment and source control options.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider automation building blocks.

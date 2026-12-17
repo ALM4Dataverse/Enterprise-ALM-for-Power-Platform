@@ -63,12 +63,15 @@ a controlled release.
 ## Approaches and choosing one
 
 There's no universal best approach. The right one depends on your team, constraints,
-provider investment and appetite for operating pipelines.
+provider investment and appetite for operating pipelines. The three routes this book
+implements in depth are ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub
+Actions workflows; manual delivery, Dataverse Git integration and Power Platform Pipelines
+are comparison context alongside them.
 
 - [Approaches](approaches.md) is the hub, with the summary comparison and fit boundaries.
-- [Approaches compared](approach-comparison.md) looks at manual export and import,
-  Dataverse Git integration, Power Platform Pipelines, custom Azure DevOps pipelines,
-  custom GitHub Actions workflows, ALM4Dataverse and other accelerators in detail.
+- [Approaches compared](approach-comparison.md) looks at ALM4Dataverse, custom Azure DevOps
+  pipelines, custom GitHub Actions workflows, manual export and import, Dataverse Git
+  integration, Power Platform Pipelines and other accelerators in detail.
 - [Choosing an approach](choosing-an-approach.md) covers platform boundaries, hybrid
   patterns, a decision path and exit or migration options.
 

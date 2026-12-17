@@ -47,17 +47,17 @@ Promotion mechanics — build identity, ordered environments, gates, hotfixes an
 
 ## Fit boundaries and trade-offs
 
-No approach removes the need for a release owner, backups, or a recovery runbook. The question is where to spend engineering effort and which platform controls you license.
+No approach removes the need for a release owner, backups, or a recovery runbook. The question is where to spend engineering effort and which platform controls you license. The table compares the three enterprise implementation routes — ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows — with manual delivery, Git integration and Power Platform Pipelines as context where they affect a decision.
 
 | Approach | Strengths | Limitations and poor fit |
 | --- | --- | --- |
 | Manual export and import | Direct import wizard access; works when automation is down | Weak identity and audit trail; easy to bypass order; manual recovery; poor for repeatable delivery |
 | Built-in Git integration | Good source review and history | Not a deployment mechanism or approval gate; needs a separate release path |
-| Power Platform Pipelines | Maker-friendly staged deployment with stored artefact, run history, delegated approvals, and managed environment controls | Managed targets; one solution per deployment; no unmanaged target deployment; fixed import behaviour; extension logic uses Power Automate flows; no table data or custom hooks |
+| Power Platform Pipelines | Low-friction in-product staged deployment with stored artefact, run history, delegated approvals, and managed environment controls | Managed targets; one solution per deployment; no unmanaged target deployment; fixed import behaviour; extension logic uses Power Automate flows; no table data or custom hooks |
 | Custom Azure DevOps or GitHub pipelines | Flexible gates, environments, identity integration, and policy controls | You implement and maintain build identity, idempotency, retention, and runbooks; provider plan limits apply |
 | ALM4Dataverse | Configuration-driven build-once deployment with provider-native gates, numbered packages, dependency order, hooks, data, and security assignments | Does not create environments, approve for you, test behaviour, or guarantee recovery; requires operating a provider, identities, retention, and hooks |
 
-A hybrid model can work: keep Power Platform Pipelines for simple maker-led apps and a Git-based pipeline for complex solutions, routing each solution through one primary path.
+Hybrid models can work when each solution follows one primary path: a composite enterprise release can use ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow, while Power Platform Pipelines or manual delivery remains a contextual option for simple, low-risk, solution-only releases. The controls and evidence above still apply, whichever path a solution takes.
 
 Before treating a promotion path as production-ready, confirm with its operators:
 
@@ -72,7 +72,7 @@ Before treating a promotion path as production-ready, confirm with its operators
 
 ### Promotion, approvals, and environment controls
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines), [Run pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/run-pipeline) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) — capabilities, managed environment requirements, staged runs, preflight validation and gated extension points for the platform-native option.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines), [Run pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/run-pipeline) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) — context on the platform-native alternative, its capabilities, managed environment requirements, staged runs, preflight validation and gated extension points.
 - [Define approvals and checks (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) — approvals, checks, and gates for environments and resources.
 - [Azure Pipelines environments](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) — deployment targets, checks, and permissions.
 - [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) — protection rules, required reviewers, wait timers, and branch or tag policies.

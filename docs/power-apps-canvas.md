@@ -13,7 +13,7 @@ This page covers canvas apps specifically. Power Apps Code Apps have their own [
 A canvas app isn't just the screens. A usable release coordinates:
 
 - **The app and its components.** App properties, screens, formulas, components and any component library dependencies. Changes to formulas or visibility are functional changes, even if the visual layout barely moves.
-- **Data sources and connections.** Dataverse tables, SharePoint lists, Office 365 services, custom connectors and flows. In a solution-aware app, connectors should bind to connection references rather than a maker's personal connection.
+- **Data sources and connections.** Dataverse tables, SharePoint lists, Office 365 services, custom connectors and flows. In a solution-aware app, connectors should bind to connection references rather than a personal connection.
 - **Environment-specific values.** Site URLs, list names, API endpoints, tenant or document locations, and app links. Environment variables carry these values, including data-source environment variables where a canvas app needs a target data source.
 - **Solution dependencies.** Canvas apps commonly depend on Dataverse tables, cloud flows, custom connectors, environment variables, connection references and the security roles used by their data sources. Add required objects before export; custom connectors belong in their own solution deployed first.
 - **Sharing and permissions.** App sharing with users, groups, security roles, Teams or the organisation's app catalogue isn't reliably carried by a solution. Plan who can use and edit the app in each environment, and verify it after deployment.
@@ -46,7 +46,7 @@ A canvas app's data sources are the usual source of environment leakage. Follow 
 4. Import custom connectors first if the app uses them, followed by the canvas app solution with target connection references and environment variable values mapped in deployment settings.
 5. Publish the imported app before sharing it, configure app sharing and permissions, and verify that users in the target can open it and read the right data.
 
-After deployment, check that app links or URLs used by other solutions aren't hard-coded to the development environment. App IDs and environment URLs change between environments; use environment variables and dynamic links where integrations or Teams tabs need the app. Share the app with the right Entra groups or security roles and test as a real user, not only as a maker or system administrator.
+After deployment, check that app links or URLs used by other solutions aren't hard-coded to the development environment. App IDs and environment URLs change between environments; use environment variables and dynamic links where integrations or Teams tabs need the app. Share the app with the right Entra groups or security roles and test as a real user, not only as an app author or system administrator.
 
 ## Testing and validation
 

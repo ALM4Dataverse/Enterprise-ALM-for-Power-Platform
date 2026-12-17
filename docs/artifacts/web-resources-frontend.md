@@ -58,8 +58,8 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
     `FileToPath` (matching SolutionPackager mapping types), point `source` at the build output
     and declare a `buildCommand` with the executable, arguments and optional working directory.
     BUILD runs the command and maps the generated file or folder into the unpacked solution
-    destination, so the managed package contains the reviewed output without requiring a maker
-    to upload it first.
+    destination, so the managed package contains the reviewed output without requiring a manual
+    upload first.
 
     Guided setup can discover a front-end project and help create the mapping. Keep
     `node_modules` and unrelated build output out of the artefact; dependencies are installed

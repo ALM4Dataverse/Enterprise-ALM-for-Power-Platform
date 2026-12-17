@@ -20,16 +20,18 @@ There's no universal default, and I'd be suspicious of anyone who tells you othe
 > **Start with constraints.** Environment count, licensing, provider investment and the
 > team that will operate the pipeline narrow the choices faster than a feature list.
 
-| If this describes your team | A sensible first option | Why it may fit |
-| --- | --- | --- |
-| Makers should deploy simple single-solution apps without learning Git or YAML, and targets can be managed environments | Power Platform Pipelines | Deployment stays inside Power Apps with preconfigured settings, validation and optional delegated approvals |
-| You need a maker-friendly source-control step first, with deployments handled by pipelines or the platform | Dataverse Git integration plus Power Platform Pipelines or custom pipelines | Makers sync solutions to a supported Git provider without building a custom export process |
-| You already use Azure DevOps or GitHub and need reviewable source, build-once artefacts, multiple solutions, target settings and data or hooks | Custom Azure DevOps pipeline, custom GitHub Actions workflow or ALM4Dataverse | All three build on provider tools; choose based on how much you want to own and maintain |
-| You have a working pipeline that your team understands | Keep it and improve one weak control point | Replacing a working process has a cost that should be justified by a concrete gap |
-| You need strict separation of duties, long-lived release evidence or complex multi-team flows | A custom pipeline with provider approvals, protected branches and environment controls, or ALM4Dataverse with provider controls | Provider controls are designed for these requirements, whether you assemble them yourself or use a framework |
-| Releases are rare and a small team can agree on a manual checklist | Manual export and import may be an honest starting point, but plan to move to an automated path | Manual steps are easy to begin and hard to make repeatable or auditable |
+The book implements three enterprise routes in depth. Options marked **comparison context** are legitimate where they fit, but the book covers them only where they affect a decision and does not provide implementation tabs for them.
 
-In short, Power Platform Pipelines is the shortest path for maker-led, single-solution releases into managed environments, and Git integration supplies source. This book focuses its implementation guidance on the three enterprise routes: ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows. They trade setup effort for control over builds, data, assets and approvals. If you already have a working pipeline, improving its weakest control point usually beats replacing it.
+| If this describes your team | Sensible option | Why it may fit |
+| --- | --- | --- |
+| You already use Azure DevOps or GitHub and need reviewable source, build-once artefacts, multiple solutions, target settings and data or hooks | ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow | These are the three enterprise routes covered in depth; choose based on how much you want to configure versus own and maintain |
+| You need strict separation of duties, long-lived release evidence or complex multi-team flows | A custom Azure DevOps pipeline or GitHub Actions workflow, or ALM4Dataverse with provider controls | Provider controls are designed for these requirements; the shared setup baselines cover common identity, approval and evidence practice |
+| You have a working pipeline that your team understands | Keep it and improve one weak control point | Replacing a working process has a cost that should be justified by a concrete gap |
+| Makers want in-product deployment of simple single-solution apps without learning Git or YAML, and targets can be managed environments | Power Platform Pipelines (**comparison context**) | Deployment stays inside Power Apps with preconfigured settings, validation and optional delegated approvals; the book covers the option only where it affects a decision |
+| You need a maker-friendly source-control step first, with deployment handled elsewhere | Dataverse Git integration plus a custom pipeline or Power Platform Pipelines (**comparison context**) | Makers sync solutions to a supported Git provider without building a custom export process; deployment still needs an implementation route or platform-native option |
+| Releases are rare and a small team can agree on a manual checklist | Manual export and import (**comparison context**) | Manual steps are easy to begin and hard to make repeatable or auditable; plan to move to an automated route |
+
+In short, this book's implementation depth is the three enterprise routes: ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows. Power Platform Pipelines is useful comparison context for managed, single-solution releases run by makers, and Dataverse Git integration supplies source; neither is a fourth implementation route here. The three routes trade setup effort for control over builds, data, assets and approvals. If you already have a working pipeline, improving its weakest control point usually beats replacing it.
 
 Whatever tool you pick, begin with separate development, test and production environments, a custom solution publisher, managed deployment to downstream environments, and a written recovery plan. Those choices matter more than the name of the pipeline.
 
@@ -39,7 +41,7 @@ Give each active branch or stream its own development environment. A branch only
 
 ## What does this book not cover?
 
-- **A full Power Platform Pipelines implementation manual.** Pipelines is covered where its managed-environment, scope and approval boundaries affect a decision. The implementation tabs concentrate on ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows; use Microsoft Learn for Pipelines host setup, stages and extensions.
+- **Full implementation manuals for Power Platform Pipelines, manual delivery or Dataverse Git integration.** Those options appear only as comparison context where their managed-environment, scope or approval boundaries affect a decision; they are not implementation routes in this book. The implementation tabs concentrate on ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows; use Microsoft Learn for Power Platform Pipelines host setup, stages and extensions.
 - **Step-by-step ALM4Dataverse setup.** Use the
   [quickstart for GitHub Actions](https://alm4dataverse.github.io/stable/getting-started/quickstart-github/) or
   [Azure DevOps](https://alm4dataverse.github.io/stable/getting-started/quickstart-azdo/), and

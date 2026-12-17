@@ -6,7 +6,7 @@ description: "The core principles behind trustworthy Power Platform delivery, th
 
 In my experience, a Power Platform release rarely goes wrong because of a missing pipeline task. You'll find a decision nobody made explicit: packages rebuilt differently for each environment, a connection reference edited by hand after deployment, or discovering during an incident that restoring an environment loses a day of business data.
 
-These principles are the control points that make a release trustworthy. They apply to every enterprise route this book covers in depth—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—and to simpler Power Platform Pipelines or manual delivery. Use them to design a process, compare the three routes fairly, or assess an existing one. For the overview, see [ALM principles and assessment](principles.md).
+These principles are the control points that make a release trustworthy. They apply to every enterprise route this book covers in depth—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—and remain relevant where Power Platform Pipelines, manual delivery or Dataverse Git integration are part of the wider picture. Use them to design a process, compare the three routes fairly, or assess an existing one. For the overview, see [ALM principles and assessment](principles.md).
 
 ## Core principles for trustworthy delivery
 
@@ -20,7 +20,7 @@ Here are eleven practical principles. Each one needs an owner, a visible practic
 | Build once, deploy many | The same numbered package is promoted to every environment | Rebuilds never tested with their target settings |
 | Immutable and reproducible artefacts | A build records inputs and tools and cannot change after success | The same version identifier means different content |
 | Environment-specific settings outside source | Connections, values, secrets and process owners are applied per target | Credentials leak into Git, or wrong values reach production |
-| Automate mechanics, keep judgement for risk | Pipelines repeat routine steps; people decide whether a risky change proceeds | Transcription errors and rubber-stamp approval |
+| Automate mechanics, keep judgement for risk | Automation repeats routine steps; people decide whether a risky change proceeds | Transcription errors and rubber-stamp approval |
 | Least privilege | People and pipeline identities get only the access their role needs | A stolen token or careless branch change alters production |
 | Approvals separated from deployment mechanics | An accountable person or group approves explicitly before deployment | Deployments happen without anyone accepting risk |
 | Observability and evidence | Logs, deployment records, drift reports and checks are retained and reviewed | Nobody can say what runs where or who approved it |
@@ -34,7 +34,7 @@ Here are eleven practical principles. Each one needs an owner, a visible practic
 
 **Managed downstream by default.** Development uses unmanaged solutions so makers can edit them. Test and production should receive managed solutions built from source, as Microsoft recommends in [moving from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm). That makes effects explicit but isn't harmless: imports can overwrite unmanaged customisations, upgrades can remove components, and uninstalling can delete data in custom tables or columns.
 
-**Build once, deploy many.** A build turns one commit into a numbered package; promotion selects that package for the next environment, applies its settings and records the result. Rebuilding for test, UAT and production breaks the evidence chain because dependency versions, generated assets or hooks may differ. Power Platform Pipelines deploys one stored artefact sequentially; custom pipelines and ALM4Dataverse use an explicit build artefact. See [builds and release artefacts](build-and-artifacts.md).
+**Build once, deploy many.** A build turns one commit into a numbered package; promotion selects that package for the next environment, applies its settings and records the result. Rebuilding for test, UAT and production breaks the evidence chain because dependency versions, generated assets or hooks may differ. As context, Power Platform Pipelines deploys one stored artefact sequentially, whereas custom pipelines and ALM4Dataverse promote an explicit build artefact. See [builds and release artefacts](build-and-artifacts.md).
 
 **Immutable and reproducible artefacts.** Build-once works only if the package can't be rewritten after success and is identified by more than a moving branch. Record source commit, tool versions and inputs, pin what you control, and retain the promoted package so deployment never rebuilds. Hosted runner updates and floating CLI or dependency versions cause silent differences.
 
@@ -42,7 +42,7 @@ Here are eleven practical principles. Each one needs an owner, a visible practic
 
 ### Automation, access and evidence
 
-**Automate mechanics, keep judgement for risk.** Pipelines reliably export, pack, apply settings, import in order and record results. People judge business risk, test evidence and release timing. A gate that asks a busy approver to approve routine deployments with no risk summary teaches everyone to click without reading; good gates show the change, evidence and target.
+**Automate mechanics, keep judgement for risk.** Automation reliably exports, packs, applies settings, imports in order and records results. People judge business risk, test evidence and release timing. A gate that asks a busy approver to approve routine deployments with no risk summary teaches everyone to click without reading; good gates show the change, evidence and target.
 
 **Least privilege.** Makers need development access, not production System Administrator rights. A deployment identity needs permission to import into its targets, not tenant-wide administration. Approvers need authority to approve, not the ability to rewrite the package. Least privilege limits what accidents, scripts or stolen tokens can affect; see [security and governance](security-governance.md).
 

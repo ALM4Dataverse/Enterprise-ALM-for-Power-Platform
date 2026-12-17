@@ -53,9 +53,9 @@ You don't have to fix everything at once. First stop emailing files: keep source
 
 ## References and implementation resources
 
-- [Export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/export-solutions) and [import, update and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) — the manual maker flow.
-- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product source control for makers.
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — stored artefacts and sequential managed promotion.
+- [Export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/export-solutions) and [import, update and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) — context only: the manual portal export and import flow.
+- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — context only: in-product source control as an alternative to Git-based delivery.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — context only: in-product stored artefacts and sequential managed promotion.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider build and deployment building blocks.
 - [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) — ALM4Dataverse build identity, artefact retention and promotion.
 - [Azure Pipelines artefacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts) and [GitHub Actions artefacts REST API](https://docs.github.com/en/rest/actions/artifacts) — storing packages for promotion and retention.

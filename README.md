@@ -1,25 +1,30 @@
 # Power Platform Enterprise ALM Bible
 
-A neutral, practical guide to enterprise application lifecycle management for **Power Apps**
-and **Dynamics 365** on **Microsoft Dataverse**.
+A neutral, practical enterprise ALM reference for **Power Platform**, **Dynamics 365** and
+Copilot apps built on **Microsoft Dataverse**.
 
 Read the book at
 **[alm4dataverse.github.io/power-platform-alm](https://alm4dataverse.github.io/power-platform-alm/)**.
 
-The book covers principles, environments and solutions, source control, delivery
-approaches, builds, deployment settings and identities, configuration data and assets,
-testing, approvals and recovery, security and operations. Each chapter uses **Implementation by approach** tabs for **ALM4Dataverse**, a
-**custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**, giving the
-tasks, actions, commands and controls needed to configure each route. The shared
-[standard implementation setup](docs/implementation-setup.md) chapter holds the repeated
-provider setup baselines for all three routes; chapter tabs link to it and add only
-topic-specific notes and quirks. Platform-specific chapters cover Copilot Studio agents,
-Copilot Managed Runtime, canvas apps, cloud flows and Dataverse for Teams.
+The book follows the whole lifecycle: principles, environments and solutions, source
+control, delivery approaches, builds, deployment settings and identities, configuration
+data and assets, testing, approvals and recovery, security and operations. Platform guides
+cover canvas apps, cloud flows, Copilot Studio agents, Copilot Managed Runtime and
+Dataverse for Teams.
 
-Power Platform Pipelines and manual delivery remain part of the neutral context where
-they affect a decision, but the book concentrates its implementation detail on the three
-enterprise routes above. ALM4Dataverse is included as one approach among several rather
-than the assumed answer.
+Every chapter starts with the general explanation and a neutral comparison. Implementation
+then sits in three **Implementation by approach** tabs: **ALM4Dataverse**, a **custom Azure
+DevOps pipeline** and a **custom GitHub Actions workflow**, giving the tasks, actions,
+commands and controls needed to configure each route. The shared
+[standard implementation setup](docs/implementation-setup.md) chapter holds the provider
+setup baselines for all three routes; chapter tabs link to it and add only topic-specific
+notes, commands and quirks.
+
+Power Platform Pipelines, manual delivery and Dataverse Git integration stay in the
+comparisons as context where they affect a decision. They aren't a fourth implementation
+route, and this isn't a Power Platform Pipelines manual. ALM4Dataverse is included as one approach among
+several rather than the assumed answer. The book is an early public preview, and content,
+comparisons and examples are still being reviewed.
 
 ## Repository layout
 

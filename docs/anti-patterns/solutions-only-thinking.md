@@ -17,11 +17,11 @@ solution is the centre of a Power Platform application, but it's rarely the whol
 ## Why teams fall into it
 
 Power Platform tooling encourages the idea. Solutions are the unit of packaging, the thing
-exported and imported, the focus of Git integration and the target of Power Platform
-Pipelines. Microsoft's guidance talks about solution-aware components, so it's easy to
-assume that anything important must be inside one. The demo works because the development
-environment already has the rows, connections, settings, Azure resources and people that
-the app quietly relies on.
+exported and imported, and the centre of in-product options such as Dataverse Git
+integration and Power Platform Pipelines. Microsoft's guidance talks about solution-aware
+components, so it's easy to assume that anything important must be inside one. The demo
+works because the development environment already has the rows, connections, settings,
+Azure resources and people that the app quietly relies on.
 
 Responsibility tends to be split too. Makers own the solution. Someone else manages Azure
 infrastructure, SharePoint sites, Power Pages, environment settings or reference data.

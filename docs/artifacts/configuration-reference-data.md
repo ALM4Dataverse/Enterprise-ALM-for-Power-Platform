@@ -15,7 +15,8 @@ contract, because it combines the usual risks of moving data with the risks of a
 Its release risks differ from schema deployment:
 
 - **Identity differs by environment.** Primary keys and lookup targets can be different
-  GUIDs, especially for records tied to business units or created by makers.
+  GUIDs, especially for records tied to business units or created independently in each
+  environment.
 - **Generated source is repository content.** Exported JSON persists in Git history and
   must not contain customer data, personal information, passwords or tokens.
 - **Repeated runs change state.** A create-only job duplicates rows; a missing delete

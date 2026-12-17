@@ -20,9 +20,9 @@ The controls below matter because each one changes what a deployment can do. Rea
 | Data protection and residency | Dataverse auditing, Purview activity logs, region placement, retention, cross-geo controls | Export only intended configuration data; avoid personal data in repositories and artefacts; test restores and retention |
 | Cost and capacity | Managed environment licensing, storage and capacity limits, runner minutes and paid parallelism | Budget for validation, backups, artefact retention, and long imports; monitor consumption |
 
-**Environment groups and rules** let a policy published on a group lock the corresponding setting across member environments, so environment administrators can't override it locally. **Managed environments** unlock sharing limits, extended backup retention, solution checker enforcement and environment groups, and are required as targets for Power Platform Pipelines. They complement deliberate environment and identity design; they don't replace it.
+**Environment groups and rules** let a policy published on a group lock the corresponding setting across member environments, so environment administrators can't override it locally. **Managed environments** unlock sharing limits, extended backup retention, solution checker enforcement and environment groups. They're also required as targets for Power Platform Pipelines, a platform-native alternative kept to comparison context in this book. Managed environments complement deliberate environment and identity design; they don't replace it.
 
-**Data loss prevention (DLP) policies** define which connectors can be used together and can restrict endpoints. They interact with ALM in both directions. A solution that adds a connector outside policy might import successfully but then fail for makers, so validate against target policies before release. A tightened policy can break a production app or flow without any deployment at all, so treat policy changes as operational changes with communication and testing.
+**Data loss prevention (DLP) policies** define which connectors can be used together and can restrict endpoints. They interact with ALM in both directions. A solution that adds a connector outside policy might import successfully but then fail at runtime for users, so validate against target policies before release. A tightened policy can break a production app or flow without any deployment at all, so treat policy changes as operational changes with communication and testing.
 
 Auditing should cover both administration and data access. Dataverse auditing records changes and access where it's enabled, with configurable retention, whilst Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Use both alongside provider logs so an investigator can connect a pipeline approval to the identity that changed an environment.
 
@@ -105,7 +105,7 @@ These official references cover platform governance, data policy, audit, monitor
 
 ### ALM4Dataverse operations and context
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — platform-native pipelines for managed single-solution delivery, kept for comparison and licensing context.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — comparison context for the platform-native option: managed single-solution delivery, host and target requirements and licensing.
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — ALM4Dataverse operational responsibilities.
 - [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) — application identities, service accounts, and federation.
 - [GitHub secrets and variables reference](https://alm4dataverse.github.io/stable/config/github-secrets/) — credential storage, explicit mapping, and OIDC subjects.

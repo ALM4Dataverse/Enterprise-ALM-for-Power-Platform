@@ -22,7 +22,7 @@ Most teams need a small set of recognisable roles. The names don't matter much; 
 | Build validation | Sandbox | Automation verifies import and upgrade | Updated in place without reset; disposable |
 | Test and UAT | Sandbox | Testers and business users verify deployment and requirements | Managed builds; non-production data; sign-off names a build identity |
 | Pre-production | Sandbox or production-like | Final checks with production-like configuration and integrations | Matches production state before release; no development |
-| Production | Production | Live service for end users and automation | Approved managed builds only; block maker edits |
+| Production | Production | Live service for end users and automation | Approved managed builds only; block direct edits |
 | Default | Default | Shared space for personal productivity | Not a delivery target; no manual backups |
 
 ### Default, developer and team environments
@@ -37,7 +37,7 @@ Environments belong to one tenant and region; data, apps, connections and gatewa
 
 Service updates roll out through geographic stations in sequence, so environments can briefly run different versions. Microsoft warns that a solution can't reliably be imported into an environment older than the one it was exported from, so keep development in the same or an earlier station than production.
 
-Platform-native options have their own host, region and tenant limits; check Microsoft documentation if you use Power Platform Pipelines. ALM4Dataverse on Azure DevOps requires the setup account, organisation and Dataverse environments in the same Entra tenant and targets the commercial public cloud for setup, with other clouds available through cloud selection ([provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/)). Custom Azure DevOps pipelines and GitHub Actions workflows can reach other tenants or clouds when identities and permissions allow, with the team owning that configuration and its security review.
+Platform-native deployment options such as Power Platform Pipelines have their own host, region and tenant limits; check Microsoft documentation if you use one. ALM4Dataverse on Azure DevOps requires the setup account, organisation and Dataverse environments in the same Entra tenant and targets the commercial public cloud for setup, with other clouds available through cloud selection ([provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/)). Custom Azure DevOps pipelines and GitHub Actions workflows can reach other tenants or clouds when identities and permissions allow, with the team owning that configuration and its security review.
 
 ### Managed environments and licensing
 

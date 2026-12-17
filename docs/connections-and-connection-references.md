@@ -17,7 +17,7 @@ This page distinguishes connectors, connections and connection references, then 
 | **Connection reference** | A solution component with a logical name and connector ID that apps, flows and agents bind to instead of a hard-coded connection | Inside a solution, with environment-specific behaviour at deployment | Yes. The definition travels; each environment needs a target connection mapped to it |
 | **Environment variable** | Key/value configuration such as a site URL, list name, endpoint or secret reference | Variable definition in the solution, value per environment | Definition travels; target value supplied at deployment |
 
-A connection reference doesn't contain credentials, grant permissions, remove connector licensing, or make a flow secure. It's a pointer. Changing a connection only requires updating the reference rather than editing every action in every flow. Without a reference, an imported flow or app can keep a maker's personal connection and fail or expose the wrong data in the target environment.
+A connection reference doesn't contain credentials, grant permissions, remove connector licensing, or make a flow secure. It's a pointer. Changing a connection only requires updating the reference rather than editing every action in every flow. Without a reference, an imported flow or app can keep a personal connection belonging to its author and fail or expose the wrong data in the target environment.
 
 > [!IMPORTANT]
 > **Create, authorise and share the target connection before deployment, then map it for that environment.** Deployment settings files and pipeline prompts can bind a connection reference to an existing connection; they don't create the connection, complete OAuth consent, share it with the process owner or make an unavailable service reachable.
@@ -90,7 +90,7 @@ Run a pre-deployment check that answers:
 - Does every required environment variable have a target value, and do secret variables reference a secret in the target vault?
 - Are DLP policies and target settings compatible with the connector?
 
-Platform-native Power Platform Pipelines performs upfront connection and variable validation and lets administrators preconfigure connections; a custom pipeline should do equivalent checks before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
+For comparison, platform-native Power Platform Pipelines performs upfront connection and variable validation and lets administrators preconfigure connections; a custom pipeline should do equivalent checks before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
 
 ### 6. Deploy with the settings file
 
@@ -100,7 +100,7 @@ Pass the rendered deployment settings with the solution import:
 pac solution import --path <solution.zip> --environment <target> --settings-file <settings.json> --publish-changes
 ```
 
-With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. In a manual import, the wizard prompts you to map connections and supply variable values; a mapping prompt doesn't replace creating or sharing the connection. Interactive imports may not prompt for values that already exist in the environment or have defaults. If you use Power Platform Pipelines instead of a provider pipeline, note that stage-owner delegation has limitations with custom deployment settings files.
+With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. In a manual import, the wizard prompts you to map connections and supply variable values; a mapping prompt doesn't replace creating or sharing the connection. Interactive imports may not prompt for values that already exist in the environment or have defaults. If you are considering Power Platform Pipelines instead of one of the three implementation routes, note that stage-owner delegation has limitations with custom deployment settings files.
 
 After import, confirm that connection references are bound to the intended connections and that dependent flows are switched on and published as required. Importing a solution doesn't prove that an external service is reachable or that consent hasn't expired.
 
@@ -117,7 +117,7 @@ Record which target, solution version, connection references, connection IDs and
 - **Wrong connector ID or duplicate connector names.** Two references for the same connector get swapped between sites, lists or tenants.
 - **Custom connector imported after the consumer.** Azure can't resolve the connection reference during import; deploy the connector solution first.
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
-- **Personal account owns the connection.** The flow works until the maker leaves or consent expires; use owned service accounts or application identities and plan rotation.
+- **Personal account owns the connection.** The flow works until the owning user leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
 ## Implementation by approach
 

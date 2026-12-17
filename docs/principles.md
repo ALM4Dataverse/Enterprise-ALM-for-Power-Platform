@@ -6,7 +6,7 @@ description: "How to use Power Platform ALM principles to assess an existing rel
 
 Most ALM failures in Power Platform and Dynamics 365 aren't caused by a missing pipeline step. They come from decisions nobody made explicit: who may change production, packages rebuilt differently per environment, connection references edited by hand after deployment. I've seen each of these end in the same place—an incident call where restoring an environment loses a day of business data.
 
-The principles behind this page are the control points that make a release trustworthy. They apply to every enterprise route this book covers in depth—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—and they remain valid if you use Power Platform Pipelines or manual delivery as a simpler starting point. Use them to design a process, compare the three routes fairly, or assess an existing one without starting over. This page gives you the overview, a way to assess where you are, and a practical route forward. The eleven principles themselves and who should own each control are on [core principles for trustworthy delivery](core-principles.md); the common shortcuts that undermine them each have their own page in the [anti-patterns section](anti-patterns.md).
+The principles behind this page are the control points that make a release trustworthy. They apply to every enterprise route this book covers in depth—ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow—and they remain relevant where Power Platform Pipelines, manual delivery or Dataverse Git integration are part of the wider picture. Use them to design a process, compare the three routes fairly, or assess an existing one without starting over. This page gives you the overview, a way to assess where you are, and a practical route forward. The eleven principles themselves and who should own each control are on [core principles for trustworthy delivery](core-principles.md); the common shortcuts that undermine them each have their own page in the [anti-patterns section](anti-patterns.md).
 
 ![Numbered control points for a trustworthy release, from source of truth through build, approval, deployment, evidence and recovery](assets/diagrams/alm-principles.svg)
 
@@ -25,7 +25,7 @@ Figure 1 groups the control points into eight rules along a numbered path from r
 
 === "Custom Azure DevOps pipeline"
 
-    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). To make these principles auditable, restrict bypass permissions on branch policies and deployment environments, make the pipeline fail when a required check, settings value or verification step is missing, and record the identity, build ID, commit, approver and smoke-test result in the run. Use `PowerPlatformWhoAmi@2` and a post-import smoke check so a green run isn't just a successful file copy. Power Platform Pipelines offers some of these controls for managed single-solution deployments, but a custom Azure Pipeline can implement the full set for multi-solution and data releases.
+    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). To make these principles auditable, restrict bypass permissions on branch policies and deployment environments, make the pipeline fail when a required check, settings value or verification step is missing, and record the identity, build ID, commit, approver and smoke-test result in the run. Use `PowerPlatformWhoAmi@2` and a post-import smoke check so a green run isn't just a successful file copy. As context, Power Platform Pipelines offers some of these controls for managed single-solution deployments, while a custom Azure Pipeline can implement the full set for multi-solution and data releases.
 
 === "Custom GitHub Actions workflow"
 
@@ -70,7 +70,7 @@ A staged adoption plan is usually more durable than a redesign.
 | Days 31 to 60 | Build a numbered package from a commit, move target settings and secrets to CI, add static checks, require validation before merge | The same build identity reached test and production; a target value changed without editing source |
 | Days 61 to 90 | Add human approval on a protected production environment, post-deployment checks, drift comparison, recovery tests and retention | A simulated failure was recovered or forward-fixed; the team can show who approved what |
 
-The order can change with risk and licensing; a maker-led app may begin with Power Platform Pipelines or manual delivery and add controls as it grows.
+The order can change with risk and licensing; teams already using Power Platform Pipelines or manual delivery can adopt controls first and change tooling later.
 
 ![Release learning loop from change request and reviewed source commit through a numbered build, checks and approval, deployment, verification, evidence and improvement](assets/diagrams/release-learning-loop.svg)
 
@@ -80,9 +80,9 @@ The order can change with risk and licensing; a maker-led app may begin with Pow
 
 ### Provider automation, Git integration and platform context
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) - context on stored-artefact promotion, managed target requirements and maker source sync.
+- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) - context on stored-artefact promotion, managed target requirements and source sync from developer environments.
 - [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for export, build, deployment and checks.
-- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction), [solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and [pipeline commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pipeline) - the underlying `pac` interfaces.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - the underlying `pac` interfaces for the three routes.
 - [Power Platform Build Tools repository](https://github.com/microsoft/powerplatform-build-tools) and [Power Platform Actions repository](https://github.com/microsoft/powerplatform-actions) - source and issue tracking for Microsoft's tasks and actions.
 - [ALM Accelerator for Power Platform (deprecated)](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) - official deprecation status.
 
