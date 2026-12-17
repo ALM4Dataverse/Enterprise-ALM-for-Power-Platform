@@ -36,26 +36,28 @@ Put the solution source in a shared repository and make changes arrive through r
 
 You don't have to fix everything at once. First stop emailing files: keep source in one repository, store released packages in one place with a named owner, and write down what went where. Then automate the build and deployment. [Source control and repository structure](../source-control.md), [builds and artefacts](../build-and-artifacts.md) and [approaches compared](../approaches.md) cover the options.
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | Immediate, familiar, no setup | No review, artefact identity or record; fine for prototypes, weak for production |
-| Dataverse Git integration | In-product source capture, branches and pull requests | Source only; deployment still needs Pipelines or a provider pipeline |
-| Power Platform Pipelines | Host exports, stores and promotes the artefact into managed targets | One solution per deployment, no table data; targets must be managed |
-| Custom Azure DevOps or GitHub pipelines | Reviewed source, built packages, retained artefacts and recorded deployments | You build and maintain the pipeline, identity and retention |
-| Other accelerators and scripts | Varies by product | Check support, maintenance and exit path; ALM Accelerator is deprecated |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse replaces the desktop handoff with generated provider pipelines. EXPORT writes unpacked source to an application branch, BUILD packs a numbered package with a manifest and dependency lock, and DEPLOY promotes that exact build identity into each target with environment-specific settings applied at deployment. Packages and reports are stored as provider artefacts, and on GitHub the archive attaches to a prerelease Release so a retained copy survives Actions expiry. Source and deployment tags record what was built and where it went.
 
-ALM4Dataverse replaces the desktop handoff with generated provider pipelines. EXPORT writes unpacked source to an application branch, BUILD packs a numbered package with a manifest and dependency lock, and DEPLOY promotes that exact build identity into each target with environment-specific settings applied at deployment. Packages and reports are stored as provider artefacts, and on GitHub the archive attaches to a prerelease Release so a retained copy survives Actions expiry. Source and deployment tags record what was built and where it went.
+    The framework doesn't remove your responsibilities. You still configure branch protection and reviewers, decide retention, check hooks and assets, and stop people importing zips around the pipeline. ALM4Dataverse is maintained by the team using it, not a managed service; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-The framework doesn't remove your responsibilities. You still configure branch protection and reviewers, decide retention, check hooks and assets, and stop people importing zips around the pipeline. ALM4Dataverse is maintained by the team using it, not a managed service; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Make the build pipeline, not a person with a zip, produce every downstream package. Export or check out reviewed source, pack managed and unmanaged zips with `PowerPlatformPackSolution@2` or `pac solution pack`, compute checksums and publish them with `PublishPipelineArtifact`. Deployments download that build's artefact and use a rendered deployment settings file.
 
-## References and custom-pipeline building blocks
+    Don't accept a zip attached to a chat message or copied from a desktop as deployment input. If an emergency manual import is unavoidable, record the exception, commit the source, rebuild through the pipeline and reconcile the target afterwards. Tag the source commit and retain the artefact.
+
+=== "Custom GitHub Actions workflow"
+
+    Make a workflow build every package from a reviewed commit with `pack-solution@v1` or `pac solution pack`, compute checksums and upload it as a workflow artefact or GitHub Release. Deploy jobs download that exact artefact and never accept a locally zipped file as release input.
+
+    If an exception is approved, create a follow-up commit and build through the workflow, reconcile the target and record the exception in the release notes. Protect branches and release tags so no one can attach an unverified zip as a release; store provenance such as commit SHA, run ID and checksums with the artefact.
+
+## References and implementation resources
 
 - [Export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/export-solutions) and [import, update and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) — the manual maker flow.
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product source control for makers.

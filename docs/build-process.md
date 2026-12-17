@@ -6,7 +6,7 @@ description: "How Power Platform builds resolve inputs, choose triggers and iden
 
 A build isn't just a YAML job that zips up a solution. It's the point where reviewed source, configuration, data, assets and tooling become one versioned artefact, and the point where you get to prove that the package can be produced consistently and installed cleanly before anything reaches a real environment.
 
-This page covers what goes into a build, what triggers it, which identity runs it, the sequence of steps you'll see in any Power Platform build, how static and deployment validation fit, and how to pin dependencies for repeatable builds. For what ends up inside the artefact and how to store and promote it, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md). For the overview and approach comparison, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md).
+This page covers what goes into a build, what triggers it, which identity runs it, the sequence of steps you'll see in any Power Platform build, how static and deployment validation fit, and how to pin dependencies for repeatable builds. For what ends up inside the artefact and how to store and promote it, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md). For the hub overview and implementation tabs, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md).
 
 ## Build inputs, triggers, and identities
 
@@ -74,32 +74,88 @@ Pin exact versions where audit or reproducibility needs justify the maintenance,
 
 Build commands need similar discipline: use lockfiles, avoid unpinned downloads, and avoid timestamps or machine paths in generated output. Job containers give consistent tools but don't replace the host runner. Self-hosted runners can be pinned and patched, but they add patching, trust, cleanup and credential-isolation duties. Because checker behaviour and feeds can't be frozen, retain and deploy the artefact, not a future rebuild.
 
-## How common approaches handle build validation and pinning
+## Implementation by approach
 
-| Approach | Build trigger and identity | Validation and pinning | Fit boundaries |
-| --- | --- | --- | --- |
-| Manual export and import | Person exports and imports by hand, often with their own account | Manual checks; tooling wherever it runs | Weak lineage, no automated validation; fits prototypes, learning and recovery, not promotion |
-| Built-in Dataverse Git integration | Makers commit unmanaged source to a bound Git repo; managed packages built separately, such as with `pac solution pack` or Power Platform Pipelines | Not a build or release pipeline; no validation of its own | Maker-friendly source control; fits teams standardising source control before automation |
-| Power Platform Pipelines | Platform exports managed and unmanaged solutions on request and promotes the same unmodified artefact through stages | Low setup effort, preflight checks, tamper-protected promotion, host backups | One solution per deployment, no table data or external assets, managed targets, no cross-tenant deployment, limited import behaviour; fits maker-led single-solution apps |
-| Custom Azure DevOps or GitHub pipelines | YAML using PAC CLI, Build Tools or GitHub Actions; team implements triggers, numbering, tags, locking and provenance | Team configures checks, validation and dependency versions; can standardise across workloads | Maximum flexibility; every safeguard and edge case is your maintenance burden; fits organisations with mature platform engineering |
-| ALM4Dataverse | Generated BUILD caller packages a commit using shared scripts and configuration, with provider triggers | Built-in SemVer, content claims, validation, lock and provider storage | Needs its configuration model and generated callers; custom behaviour needs hooks or a fork; fits Git-based multi-solution delivery |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-None of this is about picking the most sophisticated tool for its own sake. Manual export is fine for prototypes and recovery, but it doesn't give you a build identity, automated validation or pinned tooling. Built-in Git integration gets maker source under control and leaves the release gap to you. Power Platform Pipelines gives low-effort promotion with preflight checks, but handles one solution at a time, so multi-solution products with data and hooks usually need something else. Custom pipelines give full control over triggers, checks and pinning, at the cost of owning all of it. Evaluate any tool on pinned dependencies, verifiable identity, visible retention and a workable exit path; Microsoft deprecated the ALM Accelerator for Power Platform, so check that before standardising on it.
+    ALM4Dataverse's generated BUILD caller turns a branch commit into a numbered package that later deployment stages select by exact identity. It reads solutions in dependency order from `alm-config.psd1`, runs mapped `buildCommand` entries, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    A **build version** identifies build, branch and run. ALM4Dataverse derives it from a `MAJOR.MINOR` line, the CI run number as `PATCH`, and a normalised branch name as the prerelease identifier: `main` at base `2.1` yields `2.1.42-main`, while `feat/abc` at base `1.0` yields `1.0.43-feat-abc`. The branch suffix remains after promotion; there's no stable promotion workflow. `build-version.json` records version, branch, commit, provider and run ID, and an annotated source tag such as `v2.1.42-main` points to the commit. See [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/#build-source-identity-and-github-releases).
 
-ALM4Dataverse's generated BUILD caller turns a branch commit into a numbered package that later deployment stages select by exact identity. It reads solutions in dependency order from `alm-config.psd1`, runs mapped `buildCommand` entries, packs managed and unmanaged packages, copies configured assets and data, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` and `build-version.json`. Later deployment jobs use the packaged scripts and lock, so tool changes affect the next build, not an older artefact.
+    The **solution version collision guard** fingerprints each package in an annotated `alm4dv/solution-content/<solution>/<version>` tag. Identical rebuilds pass, while different content under a claimed version fails BUILD. Claims are append-only and may remain after a later failure, intentionally leaving a version gap; the guard is enabled by default and requires the build identity to fetch `origin` and create tags. See the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard).
 
-A **build version** identifies build, branch and run. ALM4Dataverse derives it from a `MAJOR.MINOR` line, the CI run number as `PATCH`, and a normalised branch name as the prerelease identifier: `main` at base `2.1` yields `2.1.42-main`, while `feat/abc` at base `1.0` yields `1.0.43-feat-abc`. The branch suffix remains after promotion; there's no stable promotion workflow. `build-version.json` records version, branch, commit, provider and run ID, and an annotated source tag such as `v2.1.42-main` points to the commit. See [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/#build-source-identity-and-github-releases).
+    Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them when a failed build must block merges. On GitHub the generated workflow triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or merge queue. For outputs, Azure DevOps publishes the `artifacts` pipeline artefact and a source tag; GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
-The **solution version collision guard** fingerprints each package in an annotated `alm4dv/solution-content/<solution>/<version>` tag. Identical rebuilds pass, while different content under a claimed version fails BUILD. Claims are append-only and may remain after a later failure, intentionally leaving a version gap; the guard is enabled by default and requires the build identity to fetch `origin` and create tags. See the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard).
+=== "Custom Azure DevOps pipeline"
 
-Solution Checker can run globally or per solution with thresholds and overrides, and deployment validation can deploy a baseline and candidate to a configured environment. BUILD doesn't add branch policies or pull-request gates; configure them when a failed build must block merges. On GitHub the generated workflow triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or merge queue. For outputs, Azure DevOps publishes the `artifacts` pipeline artefact and a source tag; GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+    Use the Power Platform Build Tools in a build pipeline, with a development service connection for export and no target service connection for a package-only build. A minimal sequence is:
 
-</aside>
+    ```yaml
+    steps:
+      - task: PowerPlatformToolInstaller@2
+      - task: PowerPlatformWhoAmi@2
+        inputs:
+          authenticationType: PowerPlatformSPN
+          PowerPlatformSPN: contoso-dev
+      - task: PowerPlatformExportSolution@2
+        inputs:
+          authenticationType: PowerPlatformSPN
+          PowerPlatformSPN: contoso-dev
+          SolutionName: ContosoCore
+          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/ContosoCore.zip
+      - task: PowerPlatformUnpackSolution@2
+        inputs:
+          SolutionInputFile: $(Build.ArtifactStagingDirectory)/ContosoCore.zip
+          SolutionTargetFolder: solutions/ContosoCore
+          SolutionType: Managed
+      - task: PowerPlatformPackSolution@2
+        inputs:
+          SolutionSourceFolder: solutions/ContosoCore
+          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip
+          SolutionType: Managed
+      - task: PowerPlatformChecker@2
+        inputs:
+          PowerPlatformSPN: contoso-dev
+          FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip'
+          RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
+      - publish: $(Build.ArtifactStagingDirectory)
+        artifact: release-$(Build.BuildId)
+    ```
 
-## References and custom-pipeline building blocks
+    Set the service connection and branch conditions as variables, pin task versions and add a deployment job or separate pipeline for optional BUILD validation against a disposable target environment.
+
+=== "Custom GitHub Actions workflow"
+
+    Use a clean hosted runner, explicit Node and tool setup, and Microsoft's Power Platform Actions. They authenticate with an application user's `app-id`, `client-secret` and `tenant-id`; use an environment or repository secret scoped to the workflow. The equivalent workflow is:
+
+    ```yaml
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+        permissions:
+          contents: read
+          actions: write
+        steps:
+          - uses: actions/checkout@<commit-sha>
+          - uses: microsoft/powerplatform-actions/actions-install@v1
+          - uses: microsoft/powerplatform-actions/check-solution@v1
+            with:
+              environment-url: ${{ vars.DEV_URL }}
+              app-id: ${{ secrets.PP_APP_ID }}
+              client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+              tenant-id: ${{ secrets.PP_TENANT_ID }}
+              path: solutions/ContosoCore
+              geo: Europe
+          - uses: actions/upload-artifact@<commit-sha>
+            with:
+              name: release-${{ github.sha }}
+              path: out/
+    ```
+
+    Wrap the source export and pack steps similarly with `export-solution@v1`, `unpack-solution@v1` and `pack-solution@v1`. For workload identity federation instead of a client secret, use `pac` CLI steps with GitHub OIDC (`id-token: write`) and a federated Entra credential; `powerplatform-actions` currently expects application credentials.
+
+## References and implementation resources
 
 ### PAC CLI and packaging
 
@@ -134,5 +190,4 @@ Solution Checker can run globally or per solution with thresholds and overrides,
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Power Platform ALM approaches compared](approaches.md)

@@ -6,17 +6,17 @@ description: "Start with Power Platform ALM foundations: principles, environment
 
 If you're working out how Power Platform and Dynamics 365 delivery should hang together,
 this is the place to start. The pages here give you the ideas, vocabulary and trade-offs
-that the rest of the fieldbook builds on. You don't need to read them all in order, but
+that the rest of the book builds on. You don't need to read them all in order, but
 the more of them you understand, the easier the delivery decisions get later.
 
 ## Start with the orientation pages
 
-- [Fieldbook overview](overview.md) - what the guide covers, how it's organised and the
+- [Enterprise ALM overview](overview.md) - what the guide covers, how it's organised and the
   map to every page.
 - [Quick answers](quick-answers.md) - short answers to the questions readers usually ask
   first, including what ALM means and which approach to start with.
 - [Glossary](glossary.md) - plain-English definitions for the terms used throughout the
-  fieldbook, including the ones that mean different things to makers, admins and pipeline
+  book, including the ones that mean different things to makers, admins and pipeline
   engineers.
 
 ## Principles and ownership
@@ -37,7 +37,7 @@ Before you can automate anything, you need to know where work happens, how custo
 are split into solutions and how branches turn into releases.
 
 - [Environments, solutions and branching](environments-and-solutions.md) is the hub for
-  this topic, including how the common approaches handle it.
+  this topic, including the implementation tabs for the three enterprise routes.
 - [Environment roles and topology](environment-topology.md) covers development, test and
   production roles, tenant and region boundaries, managed environments and recovery.
 - [Branching strategies and environments](branching-strategies.md) covers one branch per
@@ -52,8 +52,8 @@ are split into solutions and how branches turn into releases.
 Source control records what you intended to build. It doesn't, on its own, turn that into
 a controlled release.
 
-- [Source control and repositories](source-control.md) is the hub, covering how the
-  approaches compare and where ALM4Dataverse fits.
+- [Source control and repositories](source-control.md) is the hub, comparing the
+  approaches and showing how to implement source control in each route.
 - [Repository structure](repository-structure.md) explains what belongs in Git, unpacked
   solutions versus packed artefacts, and repository layouts.
 - [Branches, reviews and governance](branches-and-reviews.md) covers branching, pull-request
@@ -81,20 +81,32 @@ more than one target. Write down what happens after a failed deployment and how 
 recover. If a current process feels painful, use the [anti-patterns section](anti-patterns.md)
 to find the weakest control before redesigning everything.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse is one implementation of the practices in this section, based on
-repository-driven delivery with Azure DevOps or GitHub Actions. It assumes separate
-development, test and production environments, source-controlled solutions, managed
-deployment downstream and one immutable build promoted through targets. It doesn't choose
-your topology, design your solution boundaries or run your recovery drills; those remain
-team decisions. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-page explains where the framework stops.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-</aside>
+    ALM4Dataverse is one implementation of the practices in this section, based on
+    repository-driven delivery with Azure DevOps or GitHub Actions. It assumes separate
+    development, test and production environments, source-controlled solutions, managed
+    deployment downstream and one immutable build promoted through targets. It doesn't choose
+    your topology, design your solution boundaries or run your recovery drills; those remain
+    team decisions. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+    page explains where the framework stops.
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    Start an Azure DevOps implementation with a repository, a protected `main` branch, a Power Platform service connection for development and one for each downstream target, and a variable group per environment. Add a build pipeline that packs source and publishes an artefact, then a deployment pipeline that imports it into test with a rendered deployment settings file. Add approvals and production only after that loop works.
+
+    If you adopt ALM4Dataverse, guided setup creates the configuration and caller pipelines for you; review the generated service connection and variable group choices, `alm-config.psd1` and branch mapping before committing. Keep a named owner for pipeline code, service connections, variable groups, identities and retention.
+
+=== "Custom GitHub Actions workflow"
+
+    Start a GitHub implementation with a repository, rulesets protecting `main`, one Entra application and environment per target, GitHub environments for `test` and `production` (or your equivalent) and a build workflow that uploads an immutable artefact. Add a deployment workflow that downloads that artefact and imports it with environment-scoped values.
+
+    If you adopt ALM4Dataverse, `setup-github.ps1` generates `alm-config.psd1` and caller workflows; review the generated environments, secrets and variables, and confirm your plan supports environment reviewers before relying on them. Keep an owner for workflows, secrets, application users, retention and framework upgrades.
+
+## References and implementation resources
 
 - [Overview of application lifecycle management with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm) - Microsoft's definition and scope of ALM.
 - [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) - environments, solutions, source control and automation in one place.

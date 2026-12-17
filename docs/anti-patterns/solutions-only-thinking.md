@@ -96,36 +96,39 @@ covers the platform pieces for configuration data, while the [Power Pages ALM ov
 and [PnP PowerShell](https://pnp.github.io/powershell/) cover site content. The key is to
 include them in the release plan rather than bolt them on after a failed deployment.
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it covers | Where solutions-only thinking still bites |
-| --- | --- | --- |
-| Manual export and import | Solutions exported by hand; everything else depends on operator knowledge | Reference data, settings, connections and infrastructure are easy to forget or do differently each time |
-| Dataverse Git integration and Power Platform Pipelines | Solution source control and managed solution deployment, with some target settings | Table data, arbitrary assets, Azure resources, SharePoint and classic portal files need separate ownership and steps |
-| Custom Azure DevOps or GitHub pipelines | Can package and deploy solutions, data, infrastructure, assets and hooks in order | You have to discover the whole system, assign owners and write the steps; a solution-only pipeline saves little over a manual one |
-| ALM4Dataverse | Config-driven composite artefact with solutions, data, assets, hooks, mappings, modules and more | It still needs you to identify and configure what belongs outside the solution |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse takes the composite-release view seriously. `alm-config.psd1` can declare
+    not just `solutions` but also `data`, `assets`, `hooks`, component `mappings`, `modules`,
+    `classicPowerPagesSites`, `sharepointpnp`, `managedIdentities` and `securityAssignments`.
+    BUILD packages those pieces into one numbered artefact, and DEPLOY applies them in a
+    defined sequence around solution import. Environment Analysis (preview) can compare
+    configured data, modules, portals, SharePoint and more, and explicitly reports areas it
+    can't assess.
 
-ALM4Dataverse takes the composite-release view seriously. `alm-config.psd1` can declare
-not just `solutions` but also `data`, `assets`, `hooks`, component `mappings`, `modules`,
-`classicPowerPagesSites`, `sharepointpnp`, `managedIdentities` and `securityAssignments`.
-BUILD packages those pieces into one numbered artefact, and DEPLOY applies them in a
-defined sequence around solution import. Environment Analysis (preview) can compare
-configured data, modules, portals, SharePoint and more, and explicitly reports areas it
-can't assess.
+    That doesn't mean every project needs every setting. It means the pipeline has a place
+    for each piece once you've established that the system needs it. ALM4Dataverse won't
+    invent your inventory, create Azure resources or connections, choose owners or write your
+    smoke tests. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+    page sets out the boundary, and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
+    lists the options.
 
-That doesn't mean every project needs every setting. It means the pipeline has a place
-for each piece once you've established that the system needs it. ALM4Dataverse won't
-invent your inventory, create Azure resources or connections, choose owners or write your
-smoke tests. The [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-page sets out the boundary, and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
-lists the options.
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Treat the solution as one item in a composite release. Add pipeline steps for configuration data (`PowerPlatformExportData@2`/`PowerPlatformImportData@2`), custom assets copied into the artefact, infrastructure via Bicep/Terraform, classic Power Pages upload and reviewed hook scripts. Order these after the schema they depend on and verify their results.
 
-## References and custom-pipeline building blocks
+    Capture the assets from the reviewed commit into the build artefact and record checksums or counts. Give each artefact type an owner, an idempotent contract and a verification check. Don't bury long manual checklists in a deployment runbook or assume a successful solution import means the app is ready.
+
+=== "Custom GitHub Actions workflow"
+
+    Treat the solution as one item in a composite workflow: add steps for data (`export-data@v1`/`import-data@v1`), assets and hooks copied into the release artefact, infrastructure, portals and verification. Put the ordered steps in a reusable workflow or job and pass environment values through secrets and variables.
+
+    Upload all artefacts from the reviewed commit, verify counts or checksums and retain evidence. Give each asset type an owner and a retry-safe contract. Don't rely on a manual post-deployment checklist when a workflow step or test can make the dependency and verification explicit.
+
+## References and implementation resources
 
 - [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) - where solutions fit in the wider lifecycle.
 - [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) and [Microsoft Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) - moving rows outside solutions.

@@ -65,26 +65,28 @@ If an environment must be shared between streams, reserve it explicitly for one 
 
 Plan when branch environments are retired and when backups expire.
 
-## How common approaches handle environment topology
+## Implementation by approach
 
-| Approach | Topology it can support | Constraints and obligations |
-| --- | --- | --- |
-| Manual export and import | Any topology an operator can reach by hand | No enforced record or review, manual target values and recovery that depends on backups and memory; suits a small, low-change app |
-| Dataverse Git integration | Developer environments connected to Azure DevOps or GitHub | Not a deployment engine; use in developer environments, not test or production; binds one branch at a time and needs managed environments where listed as a prerequisite |
-| Power Platform Pipelines | Host plus stages around one development environment, with managed targets | Requires managed targets with licensing and enforcement obligations; one development environment per solution; cross-geo needs the host setting; cross-tenant deployment isn't supported |
-| Custom Azure DevOps or GitHub pipelines | Any reachable topology you choose to build | Can reach other tenants or clouds when identities and permissions allow, but the team owns that configuration and its security review |
-| Other accelerators and scripts | Varies by implementation | Support, lifecycle and exit paths vary; the ALM Accelerator for Power Platform is [deprecated](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md#environments-solutions-and-branching)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
-ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md#environments-solutions-and-branching)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+    Deployment uses existing environments listed with their credentials and target settings, installs managed packages by default, and allows `deployUnmanaged` per solution. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments aren't required, which leaves managed licensing and environment-group decisions to you. Setup expects the setup account, organisation and Dataverse environments in the same Entra tenant and uses the commercial public cloud for setup, with other clouds reachable through cloud selection. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-Deployment uses existing environments listed with their credentials and target settings, installs managed packages by default, and allows `deployUnmanaged` per solution. IMPORT uses unmanaged packages, builds deploy by identity, and optional build validation updates a shared environment in place. Managed environments aren't required, which leaves managed licensing and environment-group decisions to you. Setup expects the setup account, organisation and Dataverse environments in the same Entra tenant and uses the commercial public cloud for setup, with other clouds reachable through cloud selection. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Model each target as an Azure Pipelines environment with its own Power Platform service connection, variable group and approval checks. Development is used by EXPORT and BUILD validation; test and production are deployment targets with separate environments and identities. Keep a dedicated build-validation environment so concurrent builds don't collide, and don't create a Power Platform Pipelines host just to use Azure Pipelines.
 
-## References and custom-pipeline building blocks
+    Use one pipeline per branch or a template whose stages are conditional on the source branch. For cross-tenant or cross-cloud designs, create separate service connections and variable groups with explicit identities and data-residency review; don't share production secrets across tenants. Record environment type, region, managed status and security group outside the YAML and check them before promoting.
+
+=== "Custom GitHub Actions workflow"
+
+    Model each target as a GitHub environment with its own URL variable, connection references, secrets, required reviewers and deployment branch policy. Development, a dedicated validation target, test and production need separate environments and separate Entra application users; workflows select the environment by branch or explicit dispatch input rather than by editing YAML for each release.
+
+    Use `environment:` on deployment jobs so protection rules and secrets apply automatically, and use `concurrency` groups to prevent overlapping deployments to the same environment. Cross-tenant or cross-region delivery needs a deliberate identity and networking design; GitHub environments alone don't solve data residency. Record managed status, region, security group and owners in an environment inventory.
+
+## References and implementation resources
 
 ### Environments, governance and lifecycle
 
@@ -111,7 +113,7 @@ Deployment uses existing environments listed with their credentials and target s
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](overview.md)
+- [Power Platform Enterprise ALM](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)

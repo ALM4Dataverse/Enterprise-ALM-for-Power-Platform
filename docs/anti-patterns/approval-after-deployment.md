@@ -34,26 +34,28 @@ Put the gate before deployment, on a protected environment or stage that holds t
 
 Give approvers the exact build identity, target, changes since the last deployment, test results, known limitations and how recovery would work. Ask for a reason or linked change item with each decision. Restrict bypass paths through permissions, branch protection and environment rules, and review approval records periodically. For freezes and urgent fixes, define a compressed hotfix path in advance. [Approvals and recovery](../approvals-recovery.md) and [core principles](../core-principles.md) set out the controls.
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | Approvals in tickets, email or chat | Nothing enforces them; the importer prepared the package; weak evidence |
-| Dataverse Git integration | Pull request review for source changes | Source review isn't production approval; merging doesn't deploy |
-| Power Platform Pipelines | Stage ordering and optional delegated deployments with approvals through flows or extensions | No universal approval by default; extensions vary by host and region |
-| Custom Azure DevOps or GitHub pipelines | Pre-deployment approvals, checks, locks and environment protection | You configure who approves what and keep bypass paths closed |
-| Other accelerators and scripts | Varies by product | Check where the gate sits and whether it can be bypassed |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse uses the provider's native gates. On Azure DevOps, stages wait for configured approvals and checks, and setup creates an approvers team per target that you populate. On GitHub it uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode: each stage is dispatched with the same build identity and checks the previous gate passed. That enforces recorded order, not independent approval, and depends on restricting who can edit workflows and move tags. Name the exact build, because a blank selector chooses the latest successful build.
 
-ALM4Dataverse uses the provider's native gates. On Azure DevOps, stages wait for configured approvals and checks, and setup creates an approvers team per target that you populate. On GitHub it uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode: each stage is dispatched with the same build identity and checks the previous gate passed. That enforces recorded order, not independent approval, and depends on restricting who can edit workflows and move tags. Name the exact build, because a blank selector chooses the latest successful build.
+    The limits matter. ALM4Dataverse doesn't choose approvers, write approval reasons or create reviewers. Optional Environment Analysis (preview) gives a read-only comparison before deployment but doesn't gate DEPLOY. Your team still owns approver groups, branch protection, bypass prevention, change windows and the hotfix process; see [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-The limits matter. ALM4Dataverse doesn't choose approvers, write approval reasons or create reviewers. Optional Environment Analysis (preview) gives a read-only comparison before deployment but doesn't gate DEPLOY. Your team still owns approver groups, branch protection, bypass prevention, change windows and the hotfix process; see [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Place approval before the deployment job changes anything: use an Azure Pipelines **environment** with an approval check on the target (or a pre-deployment gate) so the job doesn't even start until approval is recorded. Bind the approval to the exact build/run ID and make the deployment job download that artefact; don't add an approval step after import or ask for sign-off in chat.
 
-## References and custom-pipeline building blocks
+    If a post-change verification is required, keep it as a separate verification step after the approved deployment and record the result; don't confuse verification with authorisation. Give approval permissions to an independent group, and restrict bypass and self-approval.
+
+=== "Custom GitHub Actions workflow"
+
+    Use a GitHub **environment** with required reviewers on the deployment job so the job waits before it downloads secrets or imports anything. The reviewer sees the run and commit; the deployment must use that run's artefact. Don't put approval in a comment, issue or later workflow step that runs after production has changed.
+
+    If your GitHub plan doesn't enforce environment reviewers, implement a separate approval gate before the deploy job or use an external approval system, and record the approver against the run. Keep post-deployment smoke checks as verification evidence, not as the approval decision.
+
+## References and implementation resources
 
 - [Azure Pipelines approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [environments](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) — pre-deployment approvals, checks and locks.
 - [Deployments and environments in GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) and [managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — required reviewers and protection rules.

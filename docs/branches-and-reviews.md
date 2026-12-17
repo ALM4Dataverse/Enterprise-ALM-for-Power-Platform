@@ -60,35 +60,37 @@ Before creating or restructuring a repository, answer these questions with its o
 6. **Which platform controls exist on the current plan?** Check branch protection, required reviewers, environments, runner minutes, storage retention and private repository limits.
 7. **How will the repository survive a tooling change?** Keep standard Git history, documented identities and exportable packages so the team can change providers or approaches without losing source.
 
-The [environment and solutions page](environments-and-solutions.md) covers topology and solution segmentation, the [build and artefacts page](build-and-artifacts.md) explains packaging and lineage, and the [custom pipeline reference](custom-pipeline-reference.md) maps each source-control stage to official commands and APIs.
+The [environment and solutions page](environments-and-solutions.md) covers topology and solution segmentation, the [build and artefacts page](build-and-artifacts.md) explains packaging and lineage, and the [implementation tabs](build-process.md#implementation-by-approach) on the build chapter show the commands, tasks and actions for each route.
 
 > [!TIP]
 > **Keep the exit path open.** Document the unpacked format, identities and artefact retention
 > so the team can change providers or frameworks without losing source history or
 > deployable packages.
 
-## How common approaches handle branches and repository controls
+## Implementation by approach
 
-| Approach | Branching and review | Credentials and secrets | Constraints |
-| --- | --- | --- | --- |
-| Manual export and import | Team agreement and hand-offs; no enforced review | Target values handled by hand, with no enforced record | Weak evidence and no enforced branch protection |
-| Dataverse Git integration | In-product commit and pull, branches and pull requests; one branch per binding | Provider controls; deployment still handled by Pipelines or CI | Managed environments listed as a prerequisite, Azure DevOps and GitHub only, no cross-tenant use, commit all pending changes |
-| Power Platform Pipelines | Sequential stages with validation and optional delegated approvals; no branch collaboration | Delegated deployments can use a service principal instead of the maker's identity | Managed targets, one solution per deployment, no cross-tenant deployment |
-| Custom Azure DevOps or GitHub pipelines | Branch policies, PR validation, environment approvals, tags and artefact stores | Provider secret stores, variable groups and workload identity federation, with the team owning scopes, rotation and runner hardening | Team owns pipeline code, pinning, retries and maintenance |
-| Scripts or third-party accelerators | Varies by implementation | Support and isolation vary | Scripts without an owner, tests, pinning or credential isolation are a common risk |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse works alongside the branch policies and environment controls of whichever provider you use, rather than replacing them. EXPORT writes solution source and increments versions into an application branch. Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance, and setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
-ALM4Dataverse works alongside the branch policies and environment controls of whichever provider you use, rather than replacing them. EXPORT writes solution source and increments versions into an application branch. Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance, and setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+    Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion. Setup and APPLY-CONFIG generate workflow or pipeline files from `alm-config.psd1`, and shared automation is pinned explicitly through `repository` and `ref`. GitHub can use the public shared repository directly or a fork; Azure DevOps setup imports a copy. Credentials, connection IDs, environment-variable values and process owners stay in GitHub environments and secrets or Azure DevOps service connections, variable groups and environments.
 
-Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion. Setup and APPLY-CONFIG generate workflow or pipeline files from `alm-config.psd1`, and shared automation is pinned explicitly through `repository` and `ref`. GitHub can use the public shared repository directly or a fork; Azure DevOps setup imports a copy. Credentials, connection IDs, environment-variable values and process owners stay in GitHub environments and secrets or Azure DevOps service connections, variable groups and environments.
+    ALM4Dataverse doesn't replace branch policies, testing or backups. Configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets, and remember that the manual gate-tag mode records order, not independent approval. Azure DevOps setup expects the organisation and Dataverse environments to share an Entra tenant, and required-reviewer approvals depend on your GitHub plan. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-ALM4Dataverse doesn't replace branch policies, testing or backups. Configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets, and remember that the manual gate-tag mode records order, not independent approval. Azure DevOps setup expects the organisation and Dataverse environments to share an Entra tenant, and required-reviewer approvals depend on your GitHub plan. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Configure **Branch policies** on `main`: require a minimum number of reviewers, optional **Check for linked work items**, comment resolution, and **Build validation** pointing at your pull-request validation pipeline. Set **Automatically included reviewers** for path owners, limit **Bypass policies** permissions, and protect tags with tag permissions. Give the pipeline identity read-only repository access except for the export job that pushes source.
 
-## References and custom-pipeline building blocks
+    Use `trigger: none` and `pr: none` where a template is included by another pipeline, and define `pr:` triggers for validation. Service connections and variable groups should be authorised per pipeline rather than open to every pipeline in the project. Review changes to pipeline YAML and reusable templates with the same code-owner policy as application code.
+
+=== "Custom GitHub Actions workflow"
+
+    Use a **ruleset** or protected branch for `main` requiring pull requests, at least one approving review, CODEOWNERS review for pipeline and template paths, required status checks, stale-approval dismissal and no force pushes or deletions. Block direct pushes and don't give Actions or a personal account bypass.
+
+    Validate pull requests with a dedicated workflow using `on: pull_request`, with read-only `contents` permission and no access to environment secrets. Put deployment secrets only on protected environments. Pin third-party actions to full commit SHAs and keep `GITHUB_TOKEN` permissions job-scoped. Configure tag protection or a release ruleset for release tags, and review changes to `.github/workflows` and shared workflow files through CODEOWNERS.
+
+## References and implementation resources
 
 ### GitHub controls and security
 

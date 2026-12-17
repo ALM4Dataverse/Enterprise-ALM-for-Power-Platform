@@ -6,7 +6,7 @@ description: "Compare Power Platform ALM testing and validation approaches, from
 
 A successful deployment proves that a pipeline imported a package and completed its steps. It doesn't prove that a flow still runs, that a security role sees the right records, or that a business process produces the correct outcome. Those claims need different evidence, collected at different lifecycle points.
 
-This page separates validation, testing, and deployment success, compares how common approaches handle them, and shows where ALM4Dataverse fits. For the practical detail, see [A Power Platform testing strategy for ALM](testing-strategy.md): it covers the test portfolio, managing test data and shared environments, where checks run across pull request, scheduled and release gates, and what ALM can and cannot prove.
+This page separates validation, testing, and deployment success, shows how each of the three enterprise routes implements checks and gates, and explains where ALM4Dataverse fits. For the practical detail, see [A Power Platform testing strategy for ALM](testing-strategy.md): it covers the test portfolio, managing test data and shared environments, where checks run across pull request, scheduled and release gates, and what ALM can and cannot prove.
 
 ## Validation, testing, and deployment success are different
 
@@ -31,42 +31,26 @@ Treating a green deployment as a finished release, or a large UI suite as suffic
 > integration suites and smoke tests answer different questions; record what each gate
 > proves and keep acceptance testing explicit.
 
-## Comparing testing and validation across approaches
+## Implementation by approach
 
-The approaches differ in how much validation is built in, how easily tests run, and where approval sits.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-| Approach | Built-in validation | Test execution and gating | Fit and limitations |
-| --- | --- | --- | --- |
-| Manual checks and maker portals | Solution Checker in the maker portal; manual import | People run tests; gates rely on discipline | Small teams and low-risk changes; weak repeatability and evidence |
-| Git integration and Power Platform Pipelines | Target pre-deployment checks for dependencies, connections, and environment variables; managed environment checker enforcement | Approvals and delegated deployments; custom host extensions add pre-export, pre-approval, and pre-deployment logic via Power Automate | Maker-centric, solution-focused teams; arbitrary test suites need external integration or custom host work; targets require managed environments and licensing |
-| Custom Azure DevOps or GitHub pipelines | Whatever you script: checker, unit, integration, UI, load, and security checks | Branch policies, required status checks, environment approvals, artefact retention | Maximum flexibility and maintenance burden; needs engineering capacity and secure runner and secret design |
-| ALM4Dataverse | Optional Solution Checker and deployment validation in BUILD; preview read-only environment comparison | Validation fails the build; merge gating is configured in the source-control provider; COMPARE reviews drift and impact | Teams on GitHub Actions or Azure Pipelines wanting configurable validation and evidence without building pipelines from scratch; no functional test suite |
-| Third-party and community tools | Varies; community frameworks add unit testing, mocking, and UI automation | Integration depends on pipeline support and licensing | Useful complements, especially for .NET unit tests and Playwright UI tests; evaluate maintenance and support |
+    ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a preview comparison workflow. PAC Solution Checker can run against packed solution zips before deployment validation, with findings at or above a configurable threshold failing the build. Deployment validation authenticates against a named validation environment, packages the artefact, and runs the normal deployment script there, so an import, upgrade, or hook failure fails the build. Merge gating isn't created for you: you make validation a required check with an Azure DevOps build validation branch policy or a GitHub ruleset or branch protection required check. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature whose results may be incomplete or incorrect; it reports drift and deployment impact and doesn't gate DEPLOY. ALM4Dataverse supplies no unit, UI, or load tests, or UAT sign-off.
 
-### Manual checks and maker portals
+    For the detailed behaviour, configuration keys, shared validation environment caveats and exact links, see the [ALM4Dataverse implementation tab](testing-strategy.md#how-alm4dataverse-approaches-this) in the test strategy page.
 
-Running Solution Checker in the maker portal and importing manually gives immediate feedback with no pipeline. Manual smoke tests and UAT remain essential for judgement and exploration. The limitation is consistency: a checker run someone chooses to perform isn't a gate, manual steps leave uneven evidence, and shared environments accumulate changes that make comparisons hard.
+=== "Custom Azure DevOps pipeline"
 
-### Git integration and Power Platform Pipelines
+    Implement static validation with `PowerPlatformChecker@2` against a development or dedicated checker service connection, publishing checker logs as an artefact. Validate the packaged managed solution by importing it into a disposable or serialised validation environment with `PowerPlatformImportSolution@2`, `PowerPlatformApplySolutionUpgrade@2` and `PowerPlatformPublishCustomizations@2`, using a validated deployment settings file.
 
-Pipelines in Power Platform validate solution deployments against the target before deployment, catching missing dependencies and invalid connection or environment variable values. Approvals and delegated deployments separate the requester from the deploying identity. Automated tests beyond that rely on Power Automate gated extensions in a custom host or external CI/CD integration. This fits maker-led, solution-centric teams; teams with large custom codebases, UI suites, or load tests generally use a developer pipeline.
+    Add a separate test step (Pester, Playwright, API or data checks) after import and publish results as artefacts. Keep the validation environment independent from production and record which build and settings it received. For a final target, add smoke checks on installed solution versions, process activation, connector calls and key user journeys.
 
-### Custom Azure DevOps and GitHub pipelines
+=== "Custom GitHub Actions workflow"
 
-Custom pipelines can implement the whole portfolio: checker tasks, .NET and JavaScript runners, Playwright UI tests, API integration suites, load tests, policy scans, and report publishing. Azure Pipelines provides branch policies, approvals, and test reporting; GitHub offers rulesets, required status checks, and environment protection. These capabilities depend on pinned dependencies, least-privilege identities, isolated environments, deterministic data, and timeouts that don't orphan state. Azure Test Plans can organise manual UAT alongside automated results.
+    Implement static validation with `check-solution@v1` (or `pac solution check`) on the packed solution, uploading checker logs as an artefact. Validate deployment with a workflow job that downloads the release artefact and calls `import-solution@v1`, `upgrade-solution@v1` and `publish-solution@v1` against a disposable validation environment using environment secrets and rendered settings.
 
-### Other test tooling and accelerators
-
-Test Studio, Playwright samples, FakeXrmEasy, Azure Load Testing, and Azure Test Plans complement rather than complete an ALM strategy. ALM Accelerator for Power Platform is deprecated and shouldn't be chosen for new implementations. ALM4Dataverse and commercial products package validation and promotion mechanics, but you still decide what to test and what evidence is required.
-
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
-
-ALM4Dataverse makes two validation steps optional parts of BUILD, alongside a preview comparison workflow. PAC Solution Checker can run against packed solution zips before deployment validation, with findings at or above a configurable threshold failing the build. Deployment validation authenticates against a named validation environment, packages the artefact, and runs the normal deployment script there, so an import, upgrade, or hook failure fails the build. Merge gating isn't created for you: you make validation a required check with an Azure DevOps build validation branch policy or a GitHub ruleset or branch protection required check. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature whose results may be incomplete or incorrect; it reports drift and deployment impact and doesn't gate DEPLOY. ALM4Dataverse supplies no unit, UI, or load tests, or UAT sign-off.
-
-For the detailed behaviour, configuration keys, shared validation environment caveats and exact links, see [ALM4Dataverse footnote](testing-strategy.md#how-alm4dataverse-approaches-this) in the test strategy page.
-
-</aside>
+    Add test steps for Playwright, Pester or API checks after import and upload results. Keep validation in its own environment and never reuse production credentials. For target verification, inspect solution versions, flow owners/activation, connection references and user-visible behaviour; gate promotion on evidence rather than only on the import completing.
 
 ## Strengths, limitations, and fit boundaries
 
@@ -82,7 +66,7 @@ Every approach benefits from a deliberate test portfolio. The differences are in
 
 A sensible progression starts with static checks and deployment validation, adds unit tests around frequently changing code, automates a few critical user journeys, and keeps UAT focused on risk and outcomes. Whether validation is a hard merge gate or a pre-release checkpoint depends on change risk and environment maturity. Validation environments must stay representative and safe to mutate, test data must be controlled, and reports must tie to an exact build and be retained for release decisions and incident reviews.
 
-## References and custom-pipeline building blocks
+## References and implementation resources
 
 These official references map to the main validation and testing layers described above.
 
@@ -133,7 +117,7 @@ These official references map to the main validation and testing layers describe
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](overview.md)
+- [Power Platform Enterprise ALM](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
@@ -144,7 +128,6 @@ These official references map to the main validation and testing layers describe
 - [A Power Platform testing strategy for ALM](testing-strategy.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/)
 - [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/)
 - [Troubleshooting](https://alm4dataverse.github.io/stable/usage/troubleshooting/)

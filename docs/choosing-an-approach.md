@@ -4,7 +4,7 @@ description: "Decide which Power Platform ALM approach fits your team: shared re
 
 # Choosing a Power Platform ALM approach
 
-Choosing an approach isn't about picking a winner from a feature list. Platform requirements often decide more than preference, and the way your team works decides most of the rest. This page covers the parts of that decision that don't depend on a feature matrix: what every approach has to answer, where platform boundaries push back, how teams mix paths, a decision path with a checklist, and how to leave an approach later. For the neutral comparison of the approaches themselves, see [Power Platform ALM approaches compared](approach-comparison.md); for the short version, start at the [approaches hub](approaches.md).
+Choosing an approach isn't about picking a winner from a feature list. Platform requirements often decide more than preference, and the way your team works decides most of the rest. This page covers the parts of that decision that don't depend on a feature matrix: what every approach has to answer, where platform boundaries push back, how teams mix paths, a decision path with a checklist, and how to leave an approach later. For the neutral comparison of the approaches themselves, see [Power Platform ALM approaches compared](approach-comparison.md); for the short version, start at the [approaches hub](approaches.md). The implementation tabs in each chapter cover the three enterprise routes: ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows.
 
 ## What every ALM approach has to decide
 
@@ -107,16 +107,28 @@ Move the source of truth first, then a non-production target, then production. F
 > artefacts through the agreed retention period, and remove old credentials only after a
 > repeated deployment and recovery check succeed.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse fits the repository-based branch of this decision when a team uses Azure DevOps or GitHub and wants a shared, configuration-driven implementation of multi-solution releases with data, assets, hooks, and provider approvals without managed targets. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup, so the team doesn't have to build every packaging and ordering step from scratch.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-It is an opinionated framework, not a managed service. The team still owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades, and should weigh the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) choices, and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) before adopting it. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) is a fair place to check whether Power Platform Pipelines or a hand-built pipeline would suit you better.
+    ALM4Dataverse fits the repository-based branch of this decision when a team uses Azure DevOps or GitHub and wants a shared, configuration-driven implementation of multi-solution releases with data, assets, hooks, and provider approvals without managed targets. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup, so the team doesn't have to build every packaging and ordering step from scratch.
 
-</aside>
+    It is an opinionated framework, not a managed service. The team still owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades, and should weigh the [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) choices, and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) before adopting it. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) is a fair place to check whether Power Platform Pipelines or a hand-built pipeline would suit you better.
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    Translate the decision into Azure DevOps artefacts: a repository with protected main, one service connection and variable group per target, branch-mapped pipelines, environment approvals and locks, and an artefact store. If the team doesn't want to own stage logic, ALM4Dataverse generates the caller pipelines and shared stages; if you need unusual orchestration, keep the YAML in your own repository and treat it as a tested product.
+
+    Power Platform Pipelines remains a platform-native alternative when targets are managed and a single solution per deployment fits. For enterprise multi-solution or data and asset releases, the practical implementation choices in this book are ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow. Check provider plan limits, tenant boundaries and who will maintain each script, connection and credential.
+
+=== "Custom GitHub Actions workflow"
+
+    Translate the decision into GitHub artefacts: a repository with protected branches and rulesets, environment-scoped variables and secrets, a dedicated Entra application user per target, workflows for build and deployment, and a release/artefact store. Choose a custom workflow when you need complete control over build, data, hooks or approvals; choose ALM4Dataverse when you want shared automation and configuration-driven callers while keeping GitHub as the provider.
+
+    Power Platform Pipelines remains a platform-native alternative for managed, single-solution deployments. For enterprise multi-solution releases or custom assets, implement either the maintained framework or your own workflows. GitHub environment reviewers generally need a plan that supports them; confirm that before promising an approval gate, and remember that a GitHub reviewer isn't a substitute for a separate deployment identity.
+
+## References and implementation resources
 
 **Platform requirements and host limits**
 
@@ -145,4 +157,3 @@ The companion pages carry the full reference lists for source formats, Pipelines
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) — what lives outside solutions and how it reaches environments.
 - [Approvals, promotion, and recovery](approvals-recovery.md) — gates, separation of duties, partial failures, and honest recovery.
 - [Power Platform ALM security, governance, and operations](security-governance.md) — supply-chain security, access governance, and operating model.
-- [Custom pipeline reference map](custom-pipeline-reference.md) — official building blocks for building a pipeline from scratch.

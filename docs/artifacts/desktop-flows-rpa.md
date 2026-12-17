@@ -53,25 +53,28 @@ The usual pipeline checks need extensions for RPA:
 - **Queue, concurrency and maintenance.** Monitor queues and machine health, and check that maintenance windows don't clash with scheduled unattended runs. Document how stuck sessions, locked screens or missing UI elements are cleared, and make failed runs visible to someone who can act.
 - **Change control on the machine.** Application updates, browser updates and Windows patches can break selectors or change dialogs. Include machine images and target applications in the release notes and in regression tests, not only the Power Automate solution.
 
-## How common approaches handle desktop flows
+## Implementation by approach
 
-| Approach | Flow packaging and promotion | Runtime and boundary |
-| --- | --- | --- |
-| Manual share or export from Power Automate | Share a desktop flow or export an unmanaged solution by hand | Fast for a prototype; weak version traceability, no enforced settings, easy to leave a personal connection or dev machine in the target |
-| Solutions with a provider pipeline | Managed solution export and staged deployment with connection references and environment variables | Good fit; the pipeline promotes the flow and settings, but machines, runtime installs, credentials and connections remain environment preparation |
-| Power Platform Pipelines | Promotes solutions through managed stages with approvals and settings checks | Same solution boundary; confirm desktop flow package limits and schema support, and prepare target machines and connections outside the pipeline |
-| Custom Azure DevOps or GitHub pipelines | Builds an immutable solution artefact, deploys with deployment settings, can run readiness checks and smoke tests | Maximum control and evidence; team owns service-principal connections, machine lifecycle, Key Vault access, run-owner setup and RPA monitoring |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse promotes solutions in configured dependency order, records target environment values and connection references, and can apply hooks and post-deployment checks like any other solution. Put the desktop flow, its calling cloud flow and their connection references in a solution that builds and deploys through the normal release path; guided setup discovers the solution's connection references and environment variables per target.
 
-ALM4Dataverse promotes solutions in configured dependency order, records target environment values and connection references, and can apply hooks and post-deployment checks like any other solution. Put the desktop flow, its calling cloud flow and their connection references in a solution that builds and deploys through the normal release path; guided setup discovers the solution's connection references and environment variables per target.
+    It doesn't install the machine runtime, register machines or machine groups, create or share desktop flow connections, or guarantee unattended capacity. Those remain environment preparation and runbook steps. A deployment hook can check machine readiness or verify a connection, but keep hooks read-only and repeatable because they also run during validation and import. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-It doesn't install the machine runtime, register machines or machine groups, create or share desktop flow connections, or guarantee unattended capacity. Those remain environment preparation and runbook steps. A deployment hook can check machine readiness or verify a connection, but keep hooks read-only and repeatable because they also run during validation and import. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Include desktop flows in the solution and deploy them with `PowerPlatformImportSolution@2` after target machine groups, gateway connections and desktop flow connections exist. Those environment resources aren't created or carried by solution import; configure them in Power Automate for desktop/Power Platform admin centre and record them as prerequisites.
 
-## References and custom-pipeline building blocks
+    Verify desktop flow connections and run credentials after deployment, then run a small test through the target machine group. The pipeline service identity must be allowed to import and activate the flow, while the process owner needs a licence and access to the machines and connections. Don't rely on import success alone to prove a workstation can run the flow.
+
+=== "Custom GitHub Actions workflow"
+
+    Deploy solutions containing desktop flows with `import-solution@v1` after machine groups, gateways and desktop flow connections are prepared in the target. Solution import moves the flow definition; it doesn't provision machines, install Power Automate for desktop or register credentials.
+
+    Use environment-scoped settings for any connection references and environment variables, then verify flow state, ownership and run history. Run a controlled test on a representative machine group and retain the evidence. Keep machine provisioning and credential rotation in a separate runbook with clear owners.
+
+## References and implementation resources
 
 - [Introduction to use ALM for desktop flows](https://learn.microsoft.com/en-us/power-automate/desktop-flows/alm/alm-intro) - the end-to-end ALM path for cloud and desktop flows, service principal setup and deployment settings.
 - [Add a cloud flow, desktop flow and connection reference to a solution](https://learn.microsoft.com/en-us/power-automate/desktop-flows/alm/alm-solution) - creating flows inside solutions and mapping connection references.

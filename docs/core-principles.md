@@ -92,28 +92,28 @@ Principles without owners are wishes. Ownership means someone is accountable for
 > [!IMPORTANT]
 > **Name one accountable owner per control.** Ownership covers branch protection, build definitions, environment settings, approvals, secrets and recovery testing. Shared responsibility without a named owner is where controls lapse.
 
-## How common approaches meet these principles
+## Implementation by approach
 
-None of these approaches satisfies every principle automatically. The [principles overview](principles.md) looks at the same question approach by approach, and [approaches compared](approaches.md) covers fit and operating cost.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-| Approach | Principles it supports | Where it leaves gaps |
-| --- | --- | --- |
-| Manual export and import | Any topology an operator can reach; disciplined publishing, checklists and approval can follow the principles | No enforced record or review; manual target values; recovery depends on backups and memory |
-| Dataverse Git integration | Maker-friendly syncing with Azure DevOps or GitHub, branches and pull requests; a useful on-ramp for fusion teams | Not a deployment engine; recommended for developer environments, with managed builds and deployment handled by pipelines |
-| Power Platform Pipelines | Export once, sequential managed deployment, prevalidation of connections and variables, stored artefacts and optional delegated approvals | Managed targets required with enforcement rolling out from October 2026, one development environment per solution, one solution per deployment, no data, limited import control, no cross-tenant deployment |
-| Custom Azure DevOps or GitHub pipelines | Full control of review, packaging, target settings, identities, approvals and evidence using PAC CLI, Build Tools or GitHub Actions | Team owns pipeline code, pinning, token scopes, retries, error handling, platform changes and maintenance |
-| Other accelerators and scripts | May package useful conventions and provider integration | Support varies; the ALM Accelerator for Power Platform is [deprecated](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) |
+    ALM4Dataverse encodes several principles in shared Azure DevOps and GitHub automation. EXPORT writes solution source and increments versions into an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build using target-specific connection references, environment values and process owners and installs managed solutions by default, and IMPORT synchronises a development environment from source. Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    The framework doesn't supply judgement or your whole operating model. Branch policies, functional testing, backups and recovery, identity scoping, secret rotation, retention and hook safety stay with your team, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). For branch mapping see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); for deployment mechanics see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
-ALM4Dataverse encodes several principles in shared Azure DevOps and GitHub automation. EXPORT writes solution source and increments versions into an application branch, BUILD creates a numbered immutable package, DEPLOY promotes that build using target-specific connection references, environment values and process owners and installs managed solutions by default, and IMPORT synchronises a development environment from source. Approvals use provider environment controls; Git tags and release records preserve deployment history; optional Solution Checker analysis and deployment validation add checks before promotion.
+=== "Custom Azure DevOps pipeline"
 
-The framework doesn't supply judgement or your whole operating model. Branch policies, functional testing, backups and recovery, identity scoping, secret rotation, retention and hook safety stay with your team, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). For branch mapping see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); for deployment mechanics see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+    Enforce the principles with Azure DevOps controls rather than good intentions: protected branches and Build validation for review, one service connection and variable group per environment, deployment job approvals and exclusive locks for separation of duties, pinned task versions and agent images, and immutable pipeline artefacts for build-once delivery. Use Key Vault-backed variable groups and restrict service connection authorisation to the pipelines that need them.
 
-</aside>
+    Every deployment should leave evidence in the run logs, environment history and artefacts: build ID, commit, settings version, approver and verification result. Use `PowerPlatformWhoAmi@2` and a post-import smoke check so a green pipeline isn't just a successful file copy.
 
-## References and custom-pipeline building blocks
+=== "Custom GitHub Actions workflow"
+
+    Enforce the principles with rulesets and CODEOWNERS for review, environment protection rules for approvals and secrets, `permissions:` blocks and `id-token: write` only where federation is used, pinned commit SHAs for every third-party action, and immutable artefacts or Releases for build-once delivery. Put a `concurrency` group on each deployment environment so two releases can't overlap.
+
+    Retain run logs, deployment history, artefacts and verification output longer than your audit window. Use `who-am-i@v1` and a post-deployment smoke check, and make sure a workflow run that rebuilds source cannot satisfy the approval for a different artefact. Don't treat GitHub environment protection as independent approval unless your plan actually enforces reviewers.
+
+## References and implementation resources
 
 ### Microsoft ALM and deployment guidance
 

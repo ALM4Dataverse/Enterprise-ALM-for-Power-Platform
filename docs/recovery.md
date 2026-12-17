@@ -6,7 +6,7 @@ description: "Recover safely from a failed Power Platform deployment: weigh forw
 
 "Roll back the deployment" sounds reassuring, as if you can press undo and get exactly the environment you had before. In Dataverse deployments that's rarely true. An older package may be blocked over a newer solution, may not remove later components, or may restore old behaviour while the data stays in a new format.
 
-This page explains what recovery really offers, how to plan backups, retention and communication around it, and how common approaches compare. For the wider picture of promotion, gates and approvals, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
+This page explains what recovery really offers, how to plan backups, retention and communication around it, and how each enterprise route implements recovery controls. For the wider picture of promotion, gates and approvals, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
 
 ## Recovery is a set of options, not a rollback button
 
@@ -47,32 +47,30 @@ Power Platform automatically backs up environments with a Dataverse database and
 - Record how to obtain and deploy a retained package during an incident, including who may deploy and approve outside normal hours.
 - Tell users, service desk, and data owners what changed and what is unavailable. After recovery, verify the environment, remove temporary access, and record follow-up actions.
 
-## Comparing recovery across approaches
+## Implementation by approach
 
-All approaches share Dataverse's import, backup, and restore constraints. They differ in how they identify the artefact, how much recovery is built in, and how much of the process you have to design and rehearse yourself.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-| Approach | What recovery looks like | Limits and fit |
-| --- | --- | --- |
-| Manual export and import | Direct import wizard access; works when automation is down | Weak artefact identity and audit trail; easy to bypass order; manual recovery; poor for repeatable delivery |
-| Built-in Git integration | Source review and history for the code and solutions in the repository | Not a deployment mechanism, approval gate or environment backup; needs a separate release and recovery path |
-| Power Platform Pipelines | If the pipeline setting allows it, users can redeploy previous solution versions from run history | Otherwise only higher versions can deploy, with manual version editing and import as the workaround; doesn't restore backups or reverse data migrations; one solution per deployment, managed targets, no unmanaged target deploy |
-| Custom Azure DevOps or GitHub pipelines | Provider gates and environments; you can script build selection, verification and forward fixes | Doesn't ensure retries are safe, pointers are recorded or solutions are staged in dependency order; you implement and maintain build identity, idempotency, retention and runbooks; provider plan limits apply |
-| ALM4Dataverse | Forward-fix and restore decision with numbered build versions, source tags, `deployed/<environment>` pointers, run logs and Environment Analysis reports | Doesn't guarantee recovery, create environments or restore backups; records show what was deployed where and in what order but can't reconstruct a deleted artefact; retention and cleanup are yours |
+    ALM4Dataverse treats recovery as a forward-fix and restore decision, not automated undo. Its guidance states that deploying an older build isn't guaranteed to reverse solution downgrades, removed components, unmanaged layers, or data migrations. Retry guidance is conservative: confirm the previous Dataverse operation finished, resolve pending upgrades or conflicts, and rerun the same build. Hooks are expected to be repeatable, and redeploying may skip a same-version solution import while still running hooks, activation, and publishing.
 
-A hybrid model can work, but no approach removes the need for a release owner, backups, or a recovery runbook.
+    Records supporting audit and recovery are build versions and source tags, `deployed/<environment>` pointers, GitHub predecessor gate tags in manual mode, provider run logs, and Environment Analysis reports. They show what was deployed where and in what order; they aren't backups and can't reconstruct a deleted artefact. Retention settings and Release cleanup determine whether an older build remains available, which [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) treats as yours to own.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    The optional `alm4d` CLI exposes deployment, approval, environment setting, and comparison requests through the provider's authorisation model; see [approval commands](https://alm4dataverse.github.io/stable/cli/approval/), [DEPLOY commands](https://alm4dataverse.github.io/stable/cli/deploy/), [COMPARE commands](https://alm4dataverse.github.io/stable/cli/compare/), and [environment commands](https://alm4dataverse.github.io/stable/cli/environment/).
 
-ALM4Dataverse treats recovery as a forward-fix and restore decision, not automated undo. Its guidance states that deploying an older build isn't guaranteed to reverse solution downgrades, removed components, unmanaged layers, or data migrations. Retry guidance is conservative: confirm the previous Dataverse operation finished, resolve pending upgrades or conflicts, and rerun the same build. Hooks are expected to be repeatable, and redeploying may skip a same-version solution import while still running hooks, activation, and publishing.
+=== "Custom Azure DevOps pipeline"
 
-Records supporting audit and recovery are build versions and source tags, `deployed/<environment>` pointers, GitHub predecessor gate tags in manual mode, provider run logs, and Environment Analysis reports. They show what was deployed where and in what order; they aren't backups and can't reconstruct a deleted artefact. Retention settings and Release cleanup determine whether an older build remains available, which [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) treats as yours to own.
+    Retain numbered pipeline artefacts and tags longer than your approval and recovery window, and record the backup label in the deployment job summary. Before a destructive production change, run `PowerPlatformBackupEnvironment@2` or `pac admin backup --environment <target> --label <label>`; to diagnose, restore with `PowerPlatformRestoreEnvironment@2` or `pac admin restore` into a copy after review. Redeploying an earlier artefact re-imports the package but doesn't undo schema or data changes.
 
-The optional `alm4d` CLI exposes deployment, approval, environment setting, and comparison requests through the provider's authorisation model; see [approval commands](https://alm4dataverse.github.io/stable/cli/approval/), [DEPLOY commands](https://alm4dataverse.github.io/stable/cli/deploy/), [COMPARE commands](https://alm4dataverse.github.io/stable/cli/compare/), and [environment commands](https://alm4dataverse.github.io/stable/cli/environment/).
+    Use Azure Pipelines environment history and retained logs to identify the last known good build, the settings that were applied and the approver. Timeouts in `PowerPlatformImportSolution@2` are unknown states: inspect the target before retrying, use an exclusive lock to stop overlapping jobs and record the observed solution versions. Rehearse restore and roll-forward on a non-production environment and keep the runbook with the pipeline code.
 
-</aside>
+=== "Custom GitHub Actions workflow"
 
-## References and custom-pipeline building blocks
+    Keep GitHub Releases or long-retention workflow artefacts for every production build, and record the commit, run ID, settings version and backup label in the deployment summary or issue. Before destructive changes, run `backup-environment@v1` or `pac admin backup`; restore to a separate target with `restore-environment@v1` or `pac admin restore` after review. Re-importing an older package through `import-solution@v1` doesn't reverse data migrations or deleted components.
+
+    Use environment deployment history and run logs to find the last known good commit and approved artefact. GitHub workflow timeouts don't stop a server-side import, so check the target and use environment `concurrency` to block overlapping deployments. Rehearse recovery on a non-production environment and store the runbook with the workflows; protect recovery credentials separately from routine deployment identities.
+
+## References and implementation resources
 
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments) — backup types, retention, restore restrictions, and post-restore behaviour.
 - [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) — copies for validation, recovery rehearsal, or migration.
@@ -93,7 +91,7 @@ The optional `alm4d` CLI exposes deployment, approval, environment setting, and 
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](overview.md)
+- [Power Platform Enterprise ALM](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
@@ -105,7 +103,6 @@ The optional `alm4d` CLI exposes deployment, approval, environment setting, and 
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
 - [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)

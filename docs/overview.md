@@ -1,15 +1,15 @@
 ---
-description: "A preview fieldbook for Power Platform and Dynamics 365 ALM: principles, approaches, delivery, testing, recovery and a map of every guide page."
+description: "Power Platform Enterprise ALM: principles, approaches, delivery, testing and recovery, with implementation tabs for three enterprise routes."
 ---
 
-# Power Platform ALM Fieldbook (Preview)
+# Power Platform Enterprise ALM
 
 > [!NOTE]
-> **PREVIEW:** This fieldbook is an early public preview. Content, comparisons and examples are still being reviewed and may change.
+> **PREVIEW:** This book is an early public preview. Content, comparisons and examples are still being reviewed and may change.
 
 Application lifecycle management (ALM) is the set of practices, decisions and controls that carry a business application from an idea to production and through every change after that. In Microsoft Power Platform and Dynamics 365, ALM touches far more than code. It involves environments that hold data and configuration, Dataverse solutions that package components, source control that records intent, build processes that create deployable artefacts, and deployment processes that change live business systems.
 
-Here's the central idea of this fieldbook: reliable delivery comes from a small number of habits applied consistently. A change should be traceable to a reviewed source commit. A package should be built once and promoted unchanged. Environment-specific values should live with the environment, not inside the package. Every production change should be observable, approved by the right people, and recoverable by a plan you've tested. Tools support those habits; they don't replace them.
+Here's the central idea of this book: reliable delivery comes from a small number of habits applied consistently. A change should be traceable to a reviewed source commit. A package should be built once and promoted unchanged. Environment-specific values should live with the environment, not inside the package. Every production change should be observable, approved by the right people, and recoverable by a plan you've tested. Tools support those habits; they don't replace them.
 
 ![ALM lifecycle loop showing plan, develop, build, deploy, operate and learn, with feedback feeding the next change](assets/diagrams/alm-lifecycle.svg)
 
@@ -19,7 +19,7 @@ Figure 1 shows the lifecycle this guide uses throughout. Work moves from a plann
 
 ## Scope and audience
 
-This guide covers ALM for applications built on Power Platform, including Power Apps, Power Automate, Power Pages, Microsoft Copilot Studio and Dynamics 365 customer engagement apps that run on Dataverse. It focuses on the path from a maker's change to a running production application: source control, solution design, environments, builds, deployment settings, data and assets, validation, approvals, recovery and governance.
+This book covers ALM for applications built on Power Platform, including Power Apps, Power Automate, Power Pages, Microsoft Copilot Studio, Microsoft Copilot Managed Runtime apps and Dynamics 365 customer engagement apps that run on Dataverse. It focuses on the path from a maker's change to a running production application: source control, solution design, environments, builds, deployment settings, data and assets, validation, approvals, recovery and governance.
 
 It's written for several readers who share responsibility for that path.
 
@@ -31,15 +31,15 @@ It's written for several readers who share responsibility for that path.
 | Release managers and technical leads | Approval gates, release windows, hotfixes, evidence and recovery plans | [Approvals and recovery](approvals-recovery.md), [Testing and validation](testing-validation.md) |
 | Architects and ALM leads | Choosing an approach, setting standards and assessing an existing process | [Approaches compared](approaches.md), [Principles](principles.md) |
 
-The guide assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Fieldbook glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
+The guide assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Enterprise ALM glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
 
 This guide doesn't cover application design, licensing negotiation, detailed tenant administration unrelated to ALM, or the Finance and Operations application lifecycle toolchain, which uses different tooling. It also doesn't reproduce the step-by-step setup instructions for ALM4Dataverse. Those live in the [automated setup guide](https://alm4dataverse.github.io/stable/setup/automated-setup/) and the provider quickstarts.
 
 ## A crowded landscape of approaches
 
-Power Platform teams can choose from several ways to move solutions between environments. Some teams export and import solution files by hand. Some use the source control integration built into Power Apps. Some use Power Platform Pipelines, the in-product deployment feature. Others build their own Azure DevOps pipelines or GitHub workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or GitHub Actions. ALM4Dataverse is an open-source implementation of the last pattern.
+Power Platform teams can choose from several ways to move solutions between environments. Some teams export and import solution files by hand. Some use the source control integration built into Power Apps. Some use Power Platform Pipelines, the in-product deployment feature, or build their own Azure DevOps pipelines or GitHub workflows around the Power Platform CLI (PAC CLI), Power Platform Build Tools or GitHub Actions. ALM4Dataverse is an open-source implementation of the last pattern.
 
-Each page explains these common approaches at comparable depth and covers their fit, cost and limits. An **ALM4Dataverse footnote** sits under that general explanation on each page, describing one implementation's particular choices separately from the comparison.
+This book concentrates its implementation depth on three enterprise routes: **ALM4Dataverse**, a **custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**. Every chapter's **Implementation by approach** tabs give the tasks, actions, commands and controls for each. Power Platform Pipelines and manual delivery remain in the comparisons where they affect a decision, so you can tell when a platform-native option fits, without pretending this book gives a full Pipelines implementation manual.
 
 The approaches compared across the guide are:
 
@@ -62,7 +62,7 @@ The guide treats delivery as a feedback loop rather than a single successful dep
 
 *Figure 2. Delivery is a feedback loop: reviewed source, built-once packages, operations and evidence shape the next set of controls.*
 
-This is why the guide links deployment design to testing, approvals, recovery and governance instead of treating them as separate projects. Each later page describes one part of the loop and shows how the common approaches behave there.
+This is why the book links deployment design to testing, approvals, recovery and governance instead of treating them as separate projects. Each later page describes one part of the loop and gives implementation tabs for the three enterprise routes.
 
 > [!TIP]
 > **Use the lifecycle as a checklist.** For any change, ask where it was reviewed, which
@@ -75,7 +75,7 @@ The guide is organised into the groups below. Every page can be read on its own,
 
 | Group | Pages |
 | --- | --- |
-| Start here | [Fieldbook overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
+| Start here | [Enterprise ALM overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
 | Foundations | [Power Platform ALM principles and best practices](principles.md) · [Core principles](core-principles.md) |
 | Anti-patterns | [Anti-patterns overview](anti-patterns.md) · [Editing production directly](anti-patterns/editing-production-directly.md) · [Desktop zip releases](anti-patterns/desktop-zip-releases.md) · [Rebuilding for every environment](anti-patterns/rebuilding-for-every-environment.md) · [Target values and secrets in Git](anti-patterns/target-values-and-secrets-in-git.md) · [Giant or uncontrolled solutions](anti-patterns/giant-or-uncontrolled-solutions.md) · [Unmanaged customisations downstream](anti-patterns/unmanaged-customizations-downstream.md) · [Broad, long-lived credentials](anti-patterns/broad-long-lived-credentials.md) · [Approval after deployment](anti-patterns/approval-after-deployment.md) · [Successful import as a working release](anti-patterns/successful-import-as-working-release.md) · [Solutions-only thinking](anti-patterns/solutions-only-thinking.md) |
 | Section landings | [Foundations](foundations.md) · [Delivery pipeline](delivery-pipeline.md) · [Operations and reference](operations-and-reference.md) · [Choose a route](choose-a-route.md) |
@@ -85,11 +85,10 @@ The guide is organised into the groups below. Every page can be read on its own,
 | Builds and deployment settings | [Power Platform builds, packages and release artefacts](build-and-artifacts.md) · [Build process](build-process.md) · [Artefact management](artifact-management.md) · [Dependencies and pinning](dependencies-and-pinning.md) · [Dataverse deployment settings, connections and identities](deployment-settings.md) · [Connections and connection references](connections-and-connection-references.md) · [Settings and secrets](settings-and-secrets.md) · [Deployment identities](deployment-identities.md) |
 | Data, assets and hooks | [Dataverse configuration data, assets and hooks in ALM](data-assets-hooks.md) · [Data movement principles](data-movement-principles.md) · [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md) · [Data and asset approaches](data-assets-approaches.md) |
 | Artefact guides | [Solutions and packages in ALM](artifacts/solutions-and-packages.md) · [Custom connectors and API integrations](artifacts/custom-connectors.md) · [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md) · [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) · [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) · [Power Apps Code Apps in ALM](artifacts/code-apps.md) · [Power Pages sites in ALM](artifacts/power-pages-sites.md) · [Azure infrastructure in ALM](artifacts/azure-infrastructure.md) · [SharePoint templates and site artefacts in ALM](artifacts/sharepoint-templates.md) · [Configuration and reference data in ALM](artifacts/configuration-reference-data.md) · [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md) · [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md) · [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md) · [Release artefacts, manifests and evidence in ALM](artifacts/release-artifacts-evidence.md) |
-| Platform guides | [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md) · [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md) · [Power Apps canvas apps in ALM](power-apps-canvas.md) · [Power Automate cloud flows in ALM](power-automate-cloud-flows.md) · [Dataverse for Teams environments in ALM](dataverse-for-teams.md) |
+| Platform guides | [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md) · [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md) · [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md) · [Power Apps canvas apps in ALM](power-apps-canvas.md) · [Power Automate cloud flows in ALM](power-automate-cloud-flows.md) · [Dataverse for Teams environments in ALM](dataverse-for-teams.md) |
 | Testing and validation | [Power Platform ALM testing and validation](testing-validation.md) · [Testing strategy](testing-strategy.md) |
 | Approvals and recovery | [Power Platform deployment approvals, promotion and recovery](approvals-recovery.md) · [Approvals and promotion](approvals-and-promotion.md) · [Recovery](recovery.md) · [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md) |
 | Security, governance and operations | [Power Platform ALM security, governance and operations](security-governance.md) · [Release supply chain](release-supply-chain.md) · [Governance and operations](governance-and-operations.md) |
-| Custom pipeline reference | [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md) · [Lifecycle stages reference](lifecycle-stages-reference.md) · [Custom pipeline checklist](custom-pipeline-checklist.md) · [Custom pipeline references](custom-pipeline-references.md) |
 
 The pages also link to the existing ALM4Dataverse guides for configuration, setup and day-to-day operations rather than repeating their reference detail.
 
@@ -97,22 +96,34 @@ The pages also link to the existing ALM4Dataverse guides for configuration, setu
 
 Most readers arrive with a specific decision. The diagram below routes the most common questions to the section that addresses them first. The linked map above names every destination page.
 
-![Reading map from the first decision to principles, environments and solutions, approaches, source control, builds, testing, approvals, security and the custom pipeline reference](assets/diagrams/reading-map.svg)
+![Reading map from the first decision to principles, environments and solutions, approaches, source control, builds, testing, approvals, security and the implementation tabs](assets/diagrams/reading-map.svg)
 
 *Figure 3. The reading map routes your first decision to the section that answers it, then points to the detail when you need it.*
 
 If you're new to the topic, start with [principles](principles.md) and then [environments and solutions](environments-and-solutions.md). Those two pages establish the vocabulary and design choices that every later page builds on. If you already have a working process, start with [approaches](approaches.md) and use the assessment guidance in [principles](principles.md) to find the weakest control point before changing tools. For one-line definitions and a quick starting screen, use [Quick answers](quick-answers.md).
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. It organises delivery around four operations that map to the lifecycle in Figure 1: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-It's one option, not a prerequisite for the practices in this guide. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
+    ALM4Dataverse is an MIT-licensed implementation of a repository-based ALM flow for Dataverse applications on Azure DevOps or GitHub Actions. It organises delivery around four operations that map to the lifecycle in Figure 1: EXPORT captures development changes into a branch, BUILD creates a numbered immutable package, DEPLOY promotes that package using target-specific settings, and IMPORT rebuilds or synchronises a development environment from source. Hooks, configuration data, assets, Solution Checker analysis and optional deployment validation extend the package without changing the core flow.
 
-</aside>
+    It's one option, not a prerequisite for the practices in this guide. Teams can adopt it for one application while other applications use Power Platform Pipelines, simple manual releases or their own workflows. For the detailed view of what it automates and what remains the team's job, see the [repository overview](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-works), [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), and the [FAQ](https://alm4dataverse.github.io/stable/faqs/). Configuration detail lives in the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), and the comparison with Power Platform Pipelines and hand-written pipelines is covered in the [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines).
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    Choose Azure DevOps when your organisation already uses Azure Repos, Azure Pipelines, service connections and Key Vault. Start with the [source-control route](source-control.md), then build the smallest loop: export or validate source, pack a numbered artefact and import it into one test environment with its own service connection and variable group. Add approval-protected production only once that loop is repeatable.
+
+    Use the tabs on each chapter for implementation detail: **ALM4Dataverse** for the configuration-driven framework, **Custom Azure DevOps pipeline** for a hand-built pipeline using Power Platform Build Tools or PAC CLI, and **Custom GitHub Actions workflow** for the GitHub equivalent. Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments, but this book's implementation depth concentrates on the three enterprise paths above.
+
+=== "Custom GitHub Actions workflow"
+
+    Choose GitHub when your organisation already uses GitHub for source control, reviews and Actions. Start with the [source-control route](source-control.md), then build the smallest loop: pack a numbered artefact from a reviewed commit, upload it as an artefact or Release, and import it into one test environment using an environment-scoped application identity. Add a production environment with reviewers only once that loop is repeatable.
+
+    Use the tabs on each chapter for implementation detail: **ALM4Dataverse** for the configuration-driven framework, **Custom GitHub Actions workflow** for a hand-built workflow using Microsoft's Power Platform Actions or PAC CLI, and **Custom Azure DevOps pipeline** for the Azure DevOps equivalent. Power Platform Pipelines remains a platform-native alternative for managed single-solution deployments; this book concentrates on the three enterprise paths above.
+
+## References and implementation resources
 
 ### Microsoft ALM and platform guidance
 
@@ -163,7 +174,7 @@ It's one option, not a prerequisite for the practices in this guide. Teams can a
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
+- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Glossary](glossary.md)
 - [Anti-patterns](anti-patterns.md)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

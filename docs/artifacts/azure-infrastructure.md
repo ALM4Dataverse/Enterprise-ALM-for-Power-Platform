@@ -52,41 +52,69 @@ import; run dependent Azure or DNS changes after as appropriate. Test reruns and
 failures, because Azure changes may already have applied when a later step fails. A failed
 pipeline doesn't mean Azure quietly undid everything for you.
 
-## How common approaches handle Azure infrastructure
+## Implementation by approach
 
-| Approach | What it does | Main boundary |
-| --- | --- | --- |
-| Manual Azure CLI or portal deployment | Engineer applies changes during a release | Hard to reproduce, review and audit; state and parameter handling depends on the operator |
-| Built-in solution pipelines | Promote Dataverse solutions | Does not deploy Bicep or Terraform modules as part of the release |
-| Custom provider pipelines | Validate and apply modules with Azure CLI, Bicep and Terraform tasks | Team owns state, identities, ordering, validation and failure recovery |
-| ALM4Dataverse | Declares pinned modules, validates during BUILD and deploys before solution imports | Requires Azure credentials, target variables and supported tooling versions |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse declares infrastructure in top-level `modules` entries with explicit type,
+    path, scope and parameters. Parameters name CI environment variables rather than storing
+    values in `alm-config.psd1`; optional parameters with declared defaults can be omitted when
+    the variable is absent. Subscription, resource group and location values are supplied by
+    the target environment, and local module dependencies must be listed in `assets` so they
+    are staged into the artefact. That way the same module source reaches every environment
+    while the values stay target-specific.
 
-ALM4Dataverse declares infrastructure in top-level `modules` entries with explicit type,
-path, scope and parameters. Parameters name CI environment variables rather than storing
-values in `alm-config.psd1`; optional parameters with declared defaults can be omitted when
-the variable is absent. Subscription, resource group and location values are supplied by
-the target environment, and local module dependencies must be listed in `assets` so they
-are staged into the artefact. That way the same module source reaches every environment
-while the values stay target-specific.
+    BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
+    versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
+    imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
+    leave partial resource changes that need review before retrying. Environment Analysis
+    performs plan-only infrastructure assessment, and files such as Terraform state, variable
+    files and credential patterns are filtered from assets.
 
-BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
-versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
-imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
-leave partial resource changes that need review before retrying. Environment Analysis
-performs plan-only infrastructure assessment, and files such as Terraform state, variable
-files and credential patterns are filtered from assets.
+    See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
+    [Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
+    [Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
+    [Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
 
-See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
-[Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
-[Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
-[Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Deploy infrastructure as an explicit stage after the solution import or in a dependent pipeline. Use an Azure Resource Manager service connection with workload identity federation, run `az deployment group create` or Bicep/Terraform tasks with the reviewed module from the build artefact, and store Terraform state in an Azure Storage backend with locked access. Keep parameters in environment-scoped variable groups and Key Vault.
 
-## References and custom-pipeline building blocks
+    ```yaml
+    - task: AzureCLI@2
+      inputs:
+        azureSubscription: contoso-test-azure
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: az deployment group create --resource-group $(RESOURCE_GROUP) --template-file release/infra/main.bicep --parameters environment=$(ENVIRONMENT)
+    ```
+
+    Use a separate service connection and approval for production, record the deployment outputs and don't run infrastructure changes from a developer workstation against production.
+
+=== "Custom GitHub Actions workflow"
+
+    Deploy infrastructure in a dedicated job after solutions or in a separate workflow, using GitHub OIDC to obtain short-lived Azure credentials. `azure/login@v2` with `id-token: write` and a federated credential scoped to the repository, branch and environment avoids a stored Azure client secret. Run `az deployment group create`, Bicep or Terraform from the reviewed build artefact.
+
+    ```yaml
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@<commit-sha>
+        with:
+          name: release-${{ github.sha }}
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az deployment group create --resource-group "$RESOURCE_GROUP" --template-file release/infra/main.bicep --parameters environment=production
+    ```
+
+    Use a remote Terraform backend with state locking, environment-scoped variables and separate jobs for plan and apply with approval.
+
+## References and implementation resources
 
 - [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview), [Bicep CLI deployment guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli) and [Bicep file structure](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file) - Bicep authoring and deployment.
 - [Terraform on Azure overview](https://learn.microsoft.com/en-us/azure/developer/terraform/overview) and [Terraform backends](https://developer.hashicorp.com/terraform/language/backend) - Terraform workflow and remote state.
@@ -97,7 +125,7 @@ See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)

@@ -119,25 +119,72 @@ Record which target, solution version, connection references, connection IDs and
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
 - **Personal account owns the connection.** The flow works until the maker leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
-## How common approaches handle connections
+## Implementation by approach
 
-| Approach | How connections are prepared and mapped | Main boundary |
-| --- | --- | --- |
-| Manual export and import | Operator creates connections in the target and picks them in the import wizard | Easy to miss sharing, consent or the right connection; little enforced evidence |
-| Power Platform Pipelines | Validates connection references and variables upfront; admins can preconfigure connections; delegated deployment supported | Targets must be managed; custom deployment settings files aren't supported in the maker experience for stage-owner delegation; connections still need creating and consenting |
-| Custom Azure DevOps or GitHub pipelines | Render deployment settings per environment from provider variables and secrets; deploy with PAC CLI or Build Tools | Team owns environment prerequisites, validation, connection sharing, rotation, monitoring and evidence |
-| Maintained frameworks and accelerators | Discovery and per-environment value capture plus deployment ordering | Connections, consent, sharing and credential lifecycle remain environment administration |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse keeps target-specific values in the CI provider's environment configuration rather than in `alm-config.psd1`. Guided setup discovers connection references and environment variables in the selected solutions and accepts values per environment; non-sensitive values live in provider variables and sensitive values in provider secrets. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
 
-ALM4Dataverse keeps target-specific values in the CI provider's environment configuration rather than in `alm-config.psd1`. Guided setup discovers connection references and environment variables in the selected solutions and accepts values per environment; non-sensitive values live in provider variables and sensitive values in provider secrets. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
+    It doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-It doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Before an Azure Pipelines deployment, create and share the connection in the target environment; pipeline code can't consent or share it. Store target connection IDs in the environment's variable group and render a deployment settings file in the deployment job from that variable group and Key Vault-backed secrets. Keep the template and keys in source control, never populated target values.
 
-## References and custom-pipeline building blocks
+    ```powershell
+    $settings = @{
+        ConnectionReferences = @(
+            @{
+                LogicalName = 'contoso_sharedsharepointonline_projects'
+                ConnectorId = '/providers/Microsoft.PowerApps/apis/shared_sharepointonline'
+                ConnectionId = $env:CONTOSO_PROJECTS_CONNECTION_ID
+            }
+        )
+        EnvironmentVariables = @(
+            @{ SchemaName = 'contoso_ProjectsSiteUrl'; Value = $env:CONTOSO_PROJECTS_SITE_URL }
+        )
+    } | ConvertTo-Json -Depth 6
+    $settings | Set-Content -Path $(Build.ArtifactStagingDirectory)/settings.json -Encoding utf8
+    ```
+
+    Then deploy with `PowerPlatformImportSolution@2`, `UseDeploymentSettingsFile: true`, `DeploymentSettingsFile: $(Build.ArtifactStagingDirectory)/settings.json`, `PublishChanges: true`. Validate that every connection ID resolves in the target and is shared with the process owner before import; fail the job early if a variable is missing.
+
+=== "Custom GitHub Actions workflow"
+
+    Create and share the target connection first, then store its ID as a GitHub environment variable (non-sensitive) and generate the deployment settings file in the deployment job. Pull the template from source, substitute values from `vars` and `secrets`, and keep the rendered file out of Git. Get the ID from **Data > Connections** in the target environment, not from the connection reference record.
+
+    ```yaml
+    - name: Render deployment settings
+      shell: pwsh
+      run: |
+        $settings = @{
+          ConnectionReferences = @(@{
+            LogicalName = 'contoso_sharedsharepointonline_projects'
+            ConnectorId = '/providers/Microsoft.PowerApps/apis/shared_sharepointonline'
+            ConnectionId = '${{ vars.PROJECTS_CONNECTION_ID }}'
+          })
+          EnvironmentVariables = @(@{
+            SchemaName = 'contoso_ProjectsSiteUrl'
+            Value = '${{ vars.PROJECTS_SITE_URL }}'
+          })
+        } | ConvertTo-Json -Depth 6
+        $settings | Set-Content release/settings.json -Encoding utf8
+    - uses: microsoft/powerplatform-actions/import-solution@v1
+      with:
+        environment-url: ${{ vars.POWERPLATFORM_URL }}
+        app-id: ${{ secrets.PP_APP_ID }}
+        client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+        tenant-id: ${{ secrets.PP_TENANT_ID }}
+        solution-file: release/solution.zip
+        use-deployment-settings-file: true
+        deployment-settings-file: release/settings.json
+        publish-changes: true
+    ```
+
+    Never expose the rendered settings file as an uploaded artefact or log it; it contains target identifiers and may contain secret references.
+
+## References and implementation resources
 
 - [Connection references overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) - connection references, connections, sharing and binding behaviour.
 - [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment settings JSON, `pac solution create-settings`, obtaining target IDs and Build Tools import.

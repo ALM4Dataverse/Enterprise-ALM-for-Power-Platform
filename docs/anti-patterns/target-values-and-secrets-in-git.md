@@ -34,26 +34,28 @@ Keep the template and defaults in Git so reviewers see what the application expe
 
 Use workload identity federation where you can, so there's no stored secret. Where client secrets remain, give each environment its own, record an owner and expiry, and rotate with an overlap. Enable secret scanning and push protection. If a secret leaks, revoke and replace it immediately and review audit logs; deleting the line isn't enough. See [deployment settings](../deployment-settings.md), [security and governance](../security-governance.md) and [source control](../source-control.md).
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | Values are typed into the import wizard | No central store; values get pasted into files and chat |
-| Dataverse Git integration | Source review for development | Stores source, not secrets or target values |
-| Power Platform Pipelines | Prompts for and validates connections and environment variables per stage | One solution, managed targets, limited scope beyond those |
-| Custom Azure DevOps or GitHub pipelines | Variable groups, Key Vault links, environment variables and scoped secrets | You configure scoping, federation, validation and rotation |
-| Other accelerators and scripts | Varies by product | Check where credentials live and how they're rotated |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse keeps target values out of the application repository. Connections, process owners, environment-variable values and credentials live in GitHub environment variables and explicitly mapped secrets, or Azure DevOps variable groups and per-environment service connections. Composite actions receive only selected secrets, and the docs recommend workload identity federation over client secrets. Deployment validates resolved values before changing the target.
 
-ALM4Dataverse keeps target values out of the application repository. Connections, process owners, environment-variable values and credentials live in GitHub environment variables and explicitly mapped secrets, or Azure DevOps variable groups and per-environment service connections. Composite actions receive only selected secrets, and the docs recommend workload identity federation over client secrets. Deployment validates resolved values before changing the target.
+    It doesn't do security governance for you. It doesn't configure Key Vault, Conditional Access or DLP, set expiry policy, or decide who reads each environment's secrets. Its build checks are guard rails, not a secret scanner, so review hook output and configuration data like code. Secret scope, rotation, access reviews and a history cleanup plan remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-It doesn't do security governance for you. It doesn't configure Key Vault, Conditional Access or DLP, set expiry policy, or decide who reads each environment's secrets. Its build checks are guard rails, not a secret scanner, so review hook output and configuration data like code. Secret scope, rotation, access reviews and a history cleanup plan remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Keep only templates and key names in Git. Store non-sensitive target values in environment-scoped variable groups and secrets in Key Vault-linked groups; render `settings.json` inside the deployment job from those variables. Add secret scanning and a pull-request check that rejects populated connection IDs, tokens, passwords or client secrets.
 
-## References and custom-pipeline building blocks
+    Use `PowerPlatformImportSolution@2` with the rendered deployment settings file and avoid echoing it. Mask secrets in logs, restrict variable group access to the deployment pipeline, and rotate any secret that has ever been committed.
+
+=== "Custom GitHub Actions workflow"
+
+    Keep target values in GitHub environment variables and credentials in environment or organisation secrets, and render deployment settings inside the deployment job. Enable secret scanning and push protection, add a validation step for accidentally committed connection IDs or populated settings files, and never upload rendered settings as workflow artefacts.
+
+    Use `import-solution@v1` with the deployment settings file and avoid printing it. Store only non-sensitive configuration defaults in repository variables. If a secret is exposed, rotate it, review access and remove it from history according to your incident process.
+
+## References and implementation resources
 
 - [Pre-populate connection references and environment variables](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — the deployment settings file format.
 - [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [connection references](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) — what the solution defines versus what the target supplies.

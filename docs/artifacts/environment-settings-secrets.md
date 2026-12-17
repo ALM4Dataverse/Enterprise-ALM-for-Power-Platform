@@ -54,40 +54,43 @@ logs, artefacts and reports. Use reserved or synthetic values in examples.
 which environment, but avoid writing secret values or unnecessary personal data into
 deployment records. You want a trail you can audit, not a second copy of your secrets.
 
-## How common approaches handle settings and secrets
+## Implementation by approach
 
-| Approach | Where values live | Main boundary |
-| --- | --- | --- |
-| Manual deployment and settings files | Operator edits settings or environment values before import | Easy to expose secrets, apply the wrong target values or miss a new key |
-| Built-in Power Platform Pipelines | Preconfigured connections, environment variables and deployment settings | Some configuration remains interactive; extensions require a custom host and flows |
-| Custom Azure DevOps or GitHub pipelines | Provider variable groups, environments, secret stores and federated identities | Team owns variable schema, validation, rotation, logs and manual prerequisites |
-| ALM4Dataverse | Target environment settings and secret stores, with generated deployment settings | Connections and some identities remain environment administration |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse keeps target-specific values in the CI provider's environment configuration
+    rather than in `alm-config.psd1`. Deployment reads the selected environment's variables
+    and secrets, checks required values and the target identity before importing, and records
+    what was applied. In other words, it fails early if something's missing rather than
+    finding out partway through an import.
 
-ALM4Dataverse keeps target-specific values in the CI provider's environment configuration
-rather than in `alm-config.psd1`. Deployment reads the selected environment's variables
-and secrets, checks required values and the target identity before importing, and records
-what was applied. In other words, it fails early if something's missing rather than
-finding out partway through an import.
+    Guided setup discovers the selected solutions' connection references and environment
+    variables, lets you enter target values, and warns about missing required values without
+    displaying saved secret values. Managed identities, workload identity federation and
+    security assignments have dedicated configuration paths so identities stay
+    environment-specific. Environment Analysis previews settings and connection-reference
+    resolution without writing secret values to its report.
 
-Guided setup discovers the selected solutions' connection references and environment
-variables, lets you enter target values, and warns about missing required values without
-displaying saved secret values. Managed identities, workload identity federation and
-security assignments have dedicated configuration paths so identities stay
-environment-specific. Environment Analysis previews settings and connection-reference
-resolution without writing secret values to its report.
+    See [Deployment settings, connections and identities](../deployment-settings.md),
+    [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/),
+    [Configure deployment settings in guided setup](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
+    [Configure authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
+    [Adding Dataverse components: Organization-wide settings](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings).
 
-See [Deployment settings, connections and identities](../deployment-settings.md),
-[ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/),
-[Configure deployment settings in guided setup](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
-[Configure authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
-[Adding Dataverse components: Organization-wide settings](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Use Azure DevOps variable groups for non-sensitive target values, Key Vault-linked groups for secrets and one group per environment. Commit only a deployment settings template generated from the solution; render the settings file in the deployment job and pass it to `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true`. Fail the job if a required connection reference or environment variable is missing.
 
-## References and custom-pipeline building blocks
+    Create and share connections before deployment; the pipeline supplies the target connection ID but doesn't create consent or sharing. For secret environment variables, store the Key Vault secret reference in the target environment, not the raw value in Git or logs. Record which target and settings version were applied without logging secrets.
+
+=== "Custom GitHub Actions workflow"
+
+    Use GitHub environment variables and secrets scoped to each target. Render the deployment settings file from a committed template inside the deployment job and pass it to `import-solution@v1` with `use-deployment-settings-file: true`; never commit or upload the rendered file. Prefer one environment per target so secrets can't leak across test and production jobs.
+
+    Create, consent and share target connections before deployment, and store only the connection ID in environment configuration. Use Key Vault-backed secret environment variables in Dataverse for secrets, with target-specific secret references and least-privilege vault access. Add a validation step for missing variables and mask secret values in logs.
+
+## References and implementation resources
 
 - [Deployment settings file](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) and [Use environment variables in solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) - settings and variable definitions.
 - [Create a connection reference](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/create-connection-reference) and [Manage application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - target connection and identity prerequisites.
@@ -98,7 +101,7 @@ See [Deployment settings, connections and identities](../deployment-settings.md)
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Deployment settings, connections and identities](../deployment-settings.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)

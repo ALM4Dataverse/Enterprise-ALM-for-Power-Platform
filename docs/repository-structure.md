@@ -91,32 +91,34 @@ Only versioned source belongs in Git. The CI provider holds protected values and
 
 *Figure 3. Ownership of source, pipeline behaviour, artefacts, and runtime settings should be explicit; each layer has a different change cadence and access boundary.*
 
-## How common approaches handle repository structure
+## Implementation by approach
 
-| Approach | Where source lives and what it holds | Limits and obligations |
-| --- | --- | --- |
-| Manual export and import | Zip files a person saves, commits or shares | Source control becomes optional documentation; no enforced review and shared environments are hard to coordinate |
-| Built-in Dataverse Git integration | Unmanaged solution changes in YAML, including canvas apps, synced with Azure DevOps or GitHub from a solution's Source control page; environment or solution binding | One branch per binding, Azure DevOps and GitHub only, managed environments listed as a prerequisite, no cross-tenant use; tracks development source, so deployment still needs Pipelines or CI |
-| Power Platform Pipelines | Host-stored deployment artefacts and history rather than Git | No branch collaboration or repository source files; can pair with Git integration or CI |
-| Custom Azure DevOps or GitHub pipelines | A layout the team designs with PAC CLI, Build Tools or Actions, reviewed through Git and built in CI | Team owns packaging, identities, error handling, validation and security |
-| Scripts or third-party accelerators | Whatever scripts or products package or sync | Support, format and exit paths vary |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse treats the application repository as the durable definition of an application and the shared repository as a versioned dependency. Each application repository holds unpacked source, `alm-config.psd1`, optional data and assets, hooks, and generated callers; shared implementation lives in a shared repository referenced explicitly. EXPORT writes changes to a branch, BUILD creates a numbered package, and DEPLOY installs it with target settings.
 
-ALM4Dataverse treats the application repository as the durable definition of an application and the shared repository as a versioned dependency. Each application repository holds unpacked source, `alm-config.psd1`, optional data and assets, hooks, and generated callers; shared implementation lives in a shared repository referenced explicitly. EXPORT writes changes to a branch, BUILD creates a numbered package, and DEPLOY installs it with target settings.
+    - **EXPORT owns solution folders.** EXPORT writes unpacked source and increments changed solution versions, so hand edits under `solutions/` don't survive the next export. Use source mappings for built components; see [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/).
+    - **Generated callers stay generated.** Setup and APPLY-CONFIG create workflow or pipeline files from `alm-config.psd1`; edit configuration, commit and regenerate. See [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [updating](https://alm4dataverse.github.io/stable/usage/updating/).
+    - **Shared automation is pinned explicitly.** `repository` and `ref` identify the shared source and its branch, tag or commit. GitHub can use the public shared repository directly or a fork; Azure DevOps setup imports a copy. Pin a release tag or commit when changes need review before adoption.
+    - **Target values stay out of source.** Credentials, connection IDs, environment-variable values and process owners live in GitHub environments and secrets or Azure DevOps service connections, variable groups and environments; see [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/).
+    - **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
 
-- **EXPORT owns solution folders.** EXPORT writes unpacked source and increments changed solution versions, so hand edits under `solutions/` don't survive the next export. Use source mappings for built components; see [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/).
-- **Generated callers stay generated.** Setup and APPLY-CONFIG create workflow or pipeline files from `alm-config.psd1`; edit configuration, commit and regenerate. See [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [updating](https://alm4dataverse.github.io/stable/usage/updating/).
-- **Shared automation is pinned explicitly.** `repository` and `ref` identify the shared source and its branch, tag or commit. GitHub can use the public shared repository directly or a fork; Azure DevOps setup imports a copy. Pin a release tag or commit when changes need review before adoption.
-- **Target values stay out of source.** Credentials, connection IDs, environment-variable values and process owners live in GitHub environments and secrets or Azure DevOps service connections, variable groups and environments; see [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/).
-- **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
+    The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) documents the files and ownership rules, and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) lists the boundaries ALM4Dataverse leaves to your team.
 
-The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) documents the files and ownership rules, and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) lists the boundaries ALM4Dataverse leaves to your team.
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Use a layout that makes the pipeline inputs obvious: `solutions/` for unpacked source, `data/` for configuration schemas and packages, `assets/` or `hooks/` for scripts and templates, `infra/` for Bicep or Terraform, `pipelines/` for YAML templates, and `alm-config.psd1` if you use ALM4Dataverse. Keep deployment settings templates and generated manifests in the repository, but no populated target values or secrets.
 
-## References and custom-pipeline building blocks
+    Add branch policies for `main` and CODEOWNERS-equivalent reviewers for pipeline paths, and authorise pipelines to use specific service connections. Split shared pipeline templates into a separate repository or folder with explicit version refs if several applications use them, and keep a README that explains how to run local validation.
+
+=== "Custom GitHub Actions workflow"
+
+    Use `solutions/` for unpacked source, `data/` for schemas and packages, `assets/` or `hooks/` for scripts and templates, `infra/` for Bicep or Terraform, `.github/workflows/` for caller workflows, and `.github/actions/` or a shared repository for composite actions. Add CODEOWNERS for workflows and hook scripts, and commit lock files for Node or tool dependencies.
+
+    Use GitHub rulesets to protect `main` and tag patterns, and keep deployment values in GitHub environments rather than repository files. Split shared workflows into reusable workflows referenced by commit SHA or a protected tag. Keep credentials, populated deployment settings, `.env` files, private transcripts and target identifiers out of the repository and check for them in pull-request validation.
+
+## References and implementation resources
 
 ### Solution source formats and packing
 

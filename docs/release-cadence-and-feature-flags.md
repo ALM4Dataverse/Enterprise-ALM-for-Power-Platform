@@ -71,25 +71,28 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 - **Keep operational kill switches separate from release flags.** A long-lived switch that disables an integration or expensive process is an operational control and needs an owner, documentation and regular testing. Don't mix it with rollout flags that are meant to be removed.
 - **Plan the rollback story.** Turning a flag off stops the new behaviour, but it doesn't undo records created, emails sent or data migrated while it was on. Decide how those side effects are handled, and keep forward-fix and environment recovery options ready.
 
-## How common approaches handle cadence and flags
+## Implementation by approach
 
-| Approach | Release scheduling and batching | Runtime feature flags |
-| --- | --- | --- |
-| Manual export and import | Schedule by hand; release contents depend on who exports and imports | Usually manual record edits or separate apps; little audit or consistency |
-| Git integration and Power Platform Pipelines | Pull requests, approvals and staged promotion; scheduling and release trains are process choices around the pipeline | No built-in cross-component feature-flag service; use environment variables, config tables or external services |
-| Custom Azure DevOps or GitHub pipelines | Provider schedules, gates, approvals and release tags can automate train checkpoints and evidence | Pipeline can deploy flag configuration, but runtime evaluation, audit and cleanup belong to the app and platform design |
-| Maintained frameworks and ALM4Dataverse | Build identity, tags and ordered promotion support either continuous flow or train cadence | Configuration data and environment variables can carry flag settings; flag evaluation and lifecycle remain yours |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records an immutable build identity and source tag, DEPLOY promotes that identity and keeps deployment and approval evidence, and target environment variables and configuration data can carry flag settings per environment.
 
-ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records an immutable build identity and source tag, DEPLOY promotes that identity and keeps deployment and approval evidence, and target environment variables and configuration data can carry flag settings per environment.
+    It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 
-It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Implement cadence with branch triggers, schedules and Azure Pipelines environment approvals rather than manual release dates. A release train can be a branch or tag that triggers a multi-stage deployment pipeline with gates matching your windows; hotfixes use a separate short-lived branch and the same gates. Feature flags belong in configuration data, environment variables or a feature-management service, not hard-coded build branches.
 
-## References and custom-pipeline building blocks
+    Keep one build per train and promote the same artefact through stages; don't rebuild for a later date. Record which flags and configuration values were enabled for each environment in the run or release notes. Use `PowerPlatformExportData@2`/`PowerPlatformImportData@2` or an approved flag service for flag updates, and keep an emergency disable path tested before you need it.
+
+=== "Custom GitHub Actions workflow"
+
+    Implement cadence with `on: schedule`, branch or tag triggers and GitHub environment protection rules. A release train is a tag or branch that triggers the deployment workflow; hotfix workflows use a narrow environment branch policy and the same review gates. Store feature flags in environment configuration, configuration data or a feature service rather than branching build logic.
+
+    Use one build workflow result and promote that same artefact or Release through test and production, with environment reviewers and concurrency locks. Record flag state, commit and deployment IDs in the release. Scheduled workflows can be delayed or disabled after repository inactivity, so don't make them the only safety control for production changes.
+
+## References and implementation resources
 
 - [Power Platform release plans](https://learn.microsoft.com/en-us/power-platform/release-plan/) and [Important changes coming in Power Platform](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) - planned platform waves, early access and deprecations to test before production.
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) - staged solution promotion, validation and approvals.

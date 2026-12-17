@@ -47,38 +47,41 @@ external connections. Record the applied template version, target site and any m
 prerequisites such as site creation or term store setup. A green pipeline only proves the
 template applied, not that the site works.
 
-## How common approaches handle SharePoint templates
+## Implementation by approach
 
-| Approach | Capture and apply | Main boundary |
-| --- | --- | --- |
-| Manual site provisioning and PnP PowerShell | Operator edits the site and runs templates locally | Hard to reproduce, review and audit across environments |
-| Built-in solution pipelines | Promote Dataverse solutions | SharePoint templates are outside solution deployment |
-| Custom pipelines | Export, store, validate and apply templates through PnP PowerShell or scripts | Team owns permissions, site URLs, idempotency and verification |
-| ALM4Dataverse | Configured template sets with EXPORT capture, BUILD validation and DEPLOY application | Requires SharePoint permissions, PnP PowerShell and target URL variables |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse supports SharePoint PnP template sets through the top-level `sharepointpnp`
+    setting. Each set names a repository folder and optionally overrides the site URL variable,
+    defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template file in each configured
+    set folder unless the set disables export; BUILD packages the configured paths
+    automatically and requires every set folder to contain at least one top-level XML file.
+    DEPLOY applies configured templates in order using PnP PowerShell with the target site URL
+    and authentication context supplied by CI.
 
-ALM4Dataverse supports SharePoint PnP template sets through the top-level `sharepointpnp`
-setting. Each set names a repository folder and optionally overrides the site URL variable,
-defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template file in each configured
-set folder unless the set disables export; BUILD packages the configured paths
-automatically and requires every set folder to contain at least one top-level XML file.
-DEPLOY applies configured templates in order using PnP PowerShell with the target site URL
-and authentication context supplied by CI.
+    Guided setup includes a **Configure SharePoint PnP templates** editor for template set
+    paths and URL variable names. It stores variable names, not site URLs or credentials, so
+    target addresses stay with your CI configuration where they belong. PnP.PowerShell 3.4.0 or
+    later is required for the supported authentication flow, and the Entra application needs
+    the appropriate SharePoint permissions.
 
-Guided setup includes a **Configure SharePoint PnP templates** editor for template set
-paths and URL variable names. It stores variable names, not site URLs or credentials, so
-target addresses stay with your CI configuration where they belong. PnP.PowerShell 3.4.0 or
-later is required for the supported authentication flow, and the Entra application needs
-the appropriate SharePoint permissions.
+    See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
+    [SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
 
-See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
-[SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Keep PnP provisioning templates and site assets in the repository and copy them into the release artefact. In the deployment job, authenticate with a dedicated Entra app or certificate stored in Key Vault, connect to the target site URL from the environment variable group, and apply the template with `Invoke-PnPSiteTemplate` (or equivalent PnP PowerShell command). Run it as an explicit ordered step and capture results.
 
-## References and custom-pipeline building blocks
+    Make the template application idempotent, avoid destructive overwrites unless reviewed, and use target-specific site URLs from configuration. Test against a non-production site first, verify permissions and content afterwards, and keep the PnP version pinned in the build or deployment environment.
+
+=== "Custom GitHub Actions workflow"
+
+    Store PnP templates and site assets in the repository and release artefact. In the deployment job, install a pinned PnP PowerShell version, authenticate with a certificate or Entra application secret scoped to the target environment, connect to the environment's site URL and apply the template with `Invoke-PnPSiteTemplate`. Use `shell: pwsh` and fail the job on errors.
+
+    Make repeated application safe, review destructive template changes and record the template checksum and target site in evidence. The GitHub-hosted runner is ephemeral, so don't rely on cached credentials or interactive sign-in; keep secrets masked and limit the job's permissions to the target site.
+
+## References and implementation resources
 
 - [PnP PowerShell](https://pnp.github.io/powershell/), [Get-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Get-PnPSiteTemplate.html) and [Invoke-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Invoke-PnPSiteTemplate.html) - capture and apply provisioning templates.
 - [Provisioning templates in site scripts](https://learn.microsoft.com/en-us/sharepoint/dev/declarative-customization/site-design-pnp-provisioning) - how templates fit site design.
@@ -89,7 +92,7 @@ See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/shar
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Azure infrastructure in ALM](azure-infrastructure.md)

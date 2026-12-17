@@ -49,43 +49,42 @@ component binding versioned inside the solution. Supply the application ID, cert
 thumbprint or other environment-specific values at deployment, and grant Azure
 permissions separately for each target. Rotate and revoke credentials deliberately.
 
-## How common approaches handle compiled components
+## Implementation by approach
 
-| Approach | What it provides | Main boundary |
-| --- | --- | --- |
-| Maker portal and manual registration | Immediate feedback while developing components | No enforced source-to-package path, signing or target identity checks |
-| Built-in Git integration and Power Platform Pipelines | Solution source control and solution promotion | Build output and environment-specific managed identity values still need a custom process |
-| Custom pipelines with PAC CLI or provider tasks | Reproducible build, mapping, signing and deployment | The team owns mapping, secret handling, review and validation |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-Managed identities are a platform feature. A pipeline doesn't create Azure resources, role
-assignments or Entra credentials for you. The official references describe the platform
-pieces; your team still has to choose which parts to automate and which to keep as
-deliberate manual steps.
+    ALM4Dataverse builds mapped components during its build stage from repository-relative
+    paths. A solution entry can declare `mappings` for plug-in assemblies, plug-in packages or
+    other unpacked solution files, with a build command and deterministic output mapped into
+    the package. Guided setup can discover plug-ins and create the mapping, then test the
+    result in a validation environment. So you get a repeatable path from source to package
+    rather than a hand-registered assembly that only exists on one machine.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    For managed identities, a solution can declare `managedIdentities` entries that bind the
+    Dataverse identity record to environment-specific application IDs. Deployment patches the
+    exported value before import, and deployment reports describe the Entra and Azure values
+    each target still needs. If you're on an earlier fixed release without this capability, it
+    reports the configuration as unsupported; upgrade the shared version before using it.
 
-ALM4Dataverse builds mapped components during its build stage from repository-relative
-paths. A solution entry can declare `mappings` for plug-in assemblies, plug-in packages or
-other unpacked solution files, with a build command and deterministic output mapped into
-the package. Guided setup can discover plug-ins and create the mapping, then test the
-result in a validation environment. So you get a repeatable path from source to package
-rather than a hand-registered assembly that only exists on one machine.
+    See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/),
+    [Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
+    [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
+    [`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
 
-For managed identities, a solution can declare `managedIdentities` entries that bind the
-Dataverse identity record to environment-specific application IDs. Deployment patches the
-exported value before import, and deployment reports describe the Entra and Azure values
-each target still needs. If you're on an earlier fixed release without this capability, it
-reports the configuration as unsupported; upgrade the shared version before using it.
+=== "Custom Azure DevOps pipeline"
 
-See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/),
-[Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
-[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
-[`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
+    Build plug-in assemblies, custom controls and related assets in a pinned .NET/Node job, sign them where required, and map built outputs into the solution before `PowerPlatformPackSolution@2`. Deploy the solution with `PowerPlatformImportSolution@2`, which imports the plug-in assembly as a solution component; configure Dataverse managed identities or environment-specific app registrations outside the package where they can't travel.
 
-</aside>
+    Verify that the assembly registered on the expected steps and that the target identity has the required Dataverse roles and access to downstream resources. Custom control bundles should be built from the reviewed commit and included in the solution rather than uploaded by hand. Run a smoke test that invokes the plug-in or control path.
 
-## References and custom-pipeline building blocks
+=== "Custom GitHub Actions workflow"
+
+    Build plug-ins and controls in a pinned toolchain job (`actions/setup-dotnet`, `actions/setup-node`, lock files), sign as needed and map outputs into the solution before `pack-solution@v1`. Deploy with `import-solution@v1` and a rendered settings file for target connection references and environment variables.
+
+    Managed identities and app registrations are environment configuration and don't travel in the solution; provision them separately with environment-specific secrets or federated credentials and verify least-privilege Dataverse roles. Upload build logs and checksums, and invoke the plug-in or control path in post-deployment verification.
+
+## References and implementation resources
 
 - [Write a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in) and [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in) - assembly and registration lifecycle.
 - [Create and register a plug-in package using PAC CLI](https://learn.microsoft.com/en-us/power-platform/developer/howto/cli-create-package) and [Create a plug-in package with Visual Studio](https://learn.microsoft.com/en-us/power-platform/developer/howto/vs-create-package) - package structure and registration.
@@ -96,7 +95,7 @@ See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/a
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)

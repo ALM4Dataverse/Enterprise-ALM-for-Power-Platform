@@ -1,5 +1,5 @@
 ---
-description: "Overview of Power Platform ALM security, governance and operations: trust boundaries, approach comparison, fit trade-offs and where to start."
+description: "Power Platform ALM security, governance and operations: trust boundaries, implementation tabs, fit trade-offs, supply-chain controls and where to start."
 ---
 
 # Power Platform ALM security, governance, and operations
@@ -13,43 +13,31 @@ This page is the overview. It compares the main delivery approaches and sets out
 - [Power Platform release supply chain security](release-supply-chain.md) walks through trust boundaries in the release path and the controls for each one: least-privilege tokens and permissions, federation and narrow secret scoping, protecting the code and configuration that run with deployment rights, and runner and artefact integrity.
 - [Power Platform ALM governance and operations](governance-and-operations.md) covers identities, environments and data; a multi-team operating model; and the alerts and evidence that keep operations observable and repeatable.
 
-## How common approaches handle security and governance
+## Implementation by approach
 
-### Manual export and import
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-Manual delivery has almost no pipeline supply chain to secure, because people export and import by hand. Governance then rests on environment roles, Conditional Access and manual discipline. Approvals are social or ticketed, files can be mishandled, and evidence ends up scattered. It might suit small or isolated environments that have no automation identity, but don't expect much separation of duties or traceability.
+    ALM4Dataverse works with the provider's security model rather than replacing it. Its generated workflows and pipelines encode a specific permission set, credential pattern and packaging approach. Tenant governance, provider settings and environment data remain yours.
 
-### Built-in Git integration
+    The two focused chapters explain how that works in practice:
 
-Built-in Git integration improves source governance through branches and pull requests. It doesn't create a deployment supply chain, deployment identity or approval gate, though. Whoever imports the solution still needs platform access and environment governance. It's a source-control layer, and it has to be paired with a governed release path.
+    - [Release supply chain security](release-supply-chain.md#how-alm4dataverse-approaches-this) covers the declared workflow permissions, federated identities, scoped secrets and pinned automation built into the generated provider files.
+    - [Governance and operations](governance-and-operations.md#how-alm4dataverse-approaches-this) covers declarative security assignments, read-only environment analysis, the CLI operations that support governance, and the controls you still own.
 
-### Power Platform Pipelines
+    Its limits matter just as much. ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/), [GitHub credentials](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/), and [updating and credential rotation](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access). Plan and runner limits are in [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/).
 
-Pipelines in Power Platform runs inside the platform and inherits its governance model. Administrators control the host, managed environments and environment groups, connector policies, and who can create or share pipelines. The admin deployment page shows deployments and approvals across hosts. Delegated deployment with a service principal or stage owner separates the requesting maker from the deploying identity, and approvals run through configured Power Automate flows or gated extensions.
+=== "Custom Azure DevOps pipeline"
 
-The trade-offs here are platform boundaries rather than defects. Pipelines doesn't replace provider controls for source review, secret management or third-party supply chains, and it isn't designed for multi-solution, unmanaged target or cross-tenant delivery. Extensions add Power Automate flows and connections that you also need to own and monitor. Your organisation still owns Conditional Access, DLP content, backups, capacity and access reviews.
+    Combine provider and platform controls: Azure DevOps repository and pipeline permissions, per-environment service connections and variable groups, Key Vault-backed secrets, environment approvals and exclusive locks, protected branches and agent pool security. In the Power Platform admin centre, manage environment security groups, DLP policies, managed environments, role assignments, audit settings and conditional access independently of the pipeline.
 
-### Custom Azure DevOps and GitHub pipelines
+    Map every deployable environment to one service connection and one application user with least-privilege roles. Use build and deployment identities separately, and keep tenant administrator credentials off routine pipelines. Monitor Azure DevOps audit logs, service connection usage and environment history, and review connector and data-policy exceptions with the platform team.
 
-Custom pipelines give you the deepest control over the supply chain. You choose the runner model, token permissions, federation subjects, secret storage, action or task pinning, artefact handling and policy checks. They also expose the most surface to misconfiguration: a permissive token, an unpinned action, a long-lived secret or a shared runner can undermine otherwise sound Dataverse governance. They fit organisations with platform security expertise and a maintenance owner. They fit poorly when they're built once and then left unowned.
+=== "Custom GitHub Actions workflow"
 
-### Maintained frameworks and accelerators
+    Combine GitHub controls with Power Platform administration: rulesets, CODEOWNERS, environment protection, scoped secrets, OIDC federation, least-privilege `permissions:`, pinned actions and audit log streaming. In the Power Platform admin centre, manage environment security groups, DLP policies, managed environments, role assignments, audit and conditional access independently.
 
-Maintained frameworks and accelerators, including ALM4Dataverse, package conventions, stage handling and generated provider files so teams don't rebuild everything from scratch. That cuts down on bespoke automation, but it doesn't hand you governance on a plate. You still own environments, identities, approvals, credentials, provider configuration and recovery, and the shared automation becomes a dependency you review and update.
-
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
-
-ALM4Dataverse works with the provider's security model rather than replacing it. Its generated workflows and pipelines encode a specific permission set, credential pattern and packaging approach. Tenant governance, provider settings and environment data remain yours.
-
-The two focused chapters explain how that works in practice:
-
-- [Release supply chain security](release-supply-chain.md#how-alm4dataverse-approaches-this) covers the declared workflow permissions, federated identities, scoped secrets and pinned automation built into the generated provider files.
-- [Governance and operations](governance-and-operations.md#how-alm4dataverse-approaches-this) covers declarative security assignments, read-only environment analysis, the CLI operations that support governance, and the controls you still own.
-
-Its limits matter just as much. ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/), [GitHub credentials](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/), and [updating and credential rotation](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access). Plan and runner limits are in [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/).
-
-</aside>
+    Give each target its own Entra application user and GitHub environment, and keep admin identities out of application workflows. Use Dependabot or scheduled review for action pins and dependencies, restrict who can manage environments and organisation secrets, and review workflow runs and environment deployments for suspicious activity or bypass attempts.
 
 ## Fit boundaries and trade-offs
 
@@ -65,9 +53,9 @@ So which approach fits? It depends on how much of the supply chain and platform 
 
 Whichever approach you choose, start with a small baseline: strong authentication for administrators, dedicated environments and identities, federation or tightly scoped secrets, protected deployment branches, an environment approval for production, connector policies, auditing with retention, tested backups, and an owner for every pipeline. Review the baseline after incidents and at a regular cadence. Governance that's never tested tends to exist only on paper.
 
-## References and custom-pipeline building blocks
+## References and implementation resources
 
-The full grouped reference lists for each side of the boundary are in [release supply chain security](release-supply-chain.md#references-and-custom-pipeline-building-blocks) and [governance and operations](governance-and-operations.md#references-and-custom-pipeline-building-blocks). These are useful cross-cutting starting points:
+The full grouped reference lists for each side of the boundary are in [release supply chain security](release-supply-chain.md#references-and-implementation-resources) and [governance and operations](governance-and-operations.md#references-and-implementation-resources). These are useful cross-cutting starting points:
 
 - [Power Platform security overview](https://learn.microsoft.com/en-us/power-platform/admin/security/security-overview) — platform security model, environments, and administrative roles.
 - [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — premium governance, security, and operational capabilities.
@@ -91,9 +79,5 @@ The full grouped reference lists for each side of the boundary are in [release s
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
-- [Power Platform custom pipeline lifecycle stages reference](lifecycle-stages-reference.md)
-- [Power Platform custom pipeline security and reliability checklist](custom-pipeline-checklist.md)
-- [Power Platform ALM references and custom-pipeline building blocks](custom-pipeline-references.md)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)

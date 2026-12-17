@@ -12,8 +12,8 @@ pages, so you can read the overview or jump straight to the part you need.
 
 ## Builds and release artefacts
 
-- [Builds, packages and release artefacts](build-and-artifacts.md) is the hub, covering how
-  the common approaches compare, where ALM4Dataverse fits and the pitfalls to watch.
+- [Builds, packages and release artefacts](build-and-artifacts.md) is the hub, covering build
+  design, the implementation tabs and the pitfalls to watch.
 - [Building releases reproducibly](build-process.md) covers build inputs and triggers,
   build identities, the build sequence, validation and dependency pinning.
 - [Managing release artefacts](artifact-management.md) covers what a release artefact
@@ -28,7 +28,7 @@ A release artefact should be reusable across environments, which means target va
 credentials must stay outside it.
 
 - [Deployment settings, connections and identities](deployment-settings.md) is the hub,
-  covering approach comparisons, ALM4Dataverse details and common pitfalls.
+  covering implementation tabs, ALM4Dataverse details and common pitfalls.
 - [Settings, values and secrets](settings-and-secrets.md) covers the layers of
   environment-specific configuration, deployment settings files, precedence and
   validation.
@@ -56,8 +56,8 @@ the pipeline into a pile of ad-hoc scripts.
 ## Artefact guides
 
 The artefact guides give each type of release content its own focused chapter, covering
-the challenge, techniques that work across tools, approach comparison and ALM4Dataverse
-details:
+the challenge, techniques that work across tools and implementation tabs for ALM4Dataverse,
+custom Azure DevOps pipelines and custom GitHub Actions workflows:
 
 - [Solutions and packages](artifacts/solutions-and-packages.md)
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
@@ -91,11 +91,14 @@ has its own authoring, source or runtime model.
   deployment checks.
 - [Dataverse for Teams environments in ALM](dataverse-for-teams.md) covers the deprecation
   timeline, limitations, upgrade to Dataverse and modernising legacy team environments.
+- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md) covers Microsoft's
+  managed app runtime, Git-backed projects, deployment targets, approvals, shared
+  connections and ALM4Dataverse CMR automation.
 
 ## Testing, approvals and recovery
 
 - [Testing and validation](testing-validation.md) is the hub for what validation and
-  testing prove, how the approaches compare and where ALM4Dataverse fits.
+  testing prove, implementation tabs and where ALM4Dataverse fits.
 - [Testing and validation strategy](testing-strategy.md) covers the test portfolio, test
   data, shared environments, where checks run and what ALM can't prove.
 - [Approvals, promotion and recovery](approvals-recovery.md) is the hub for promoting a
@@ -116,23 +119,35 @@ publishing. Checks happen before promotion where they can, and post-deployment s
 tests prove the result works. Approval gates sit before deployment, and recovery plans are
 tested before you need them.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse implements this pipeline as shared Azure DevOps and GitHub automation driven
-by `alm-config.psd1`. BUILD creates one numbered immutable artefact and records its
-identity and dependency locks. DEPLOY resolves target settings and identities, deploys
-configured infrastructure and solutions in dependency order, applies data, assets and
-hooks in sequence, and records what reached the environment. IMPORT rebuilds and installs
-unmanaged packages into development. Environment Analysis (preview) adds a read-only
-comparison before deployment and explicitly marks areas it can't assess. The work still
-depends on your configuration, identities, tests and recovery plan; the
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-page explains the split.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-</aside>
+    ALM4Dataverse implements this pipeline as shared Azure DevOps and GitHub automation driven
+    by `alm-config.psd1`. BUILD creates one numbered immutable artefact and records its
+    identity and dependency locks. DEPLOY resolves target settings and identities, deploys
+    configured infrastructure and solutions in dependency order, applies data, assets and
+    hooks in sequence, and records what reached the environment. IMPORT rebuilds and installs
+    unmanaged packages into development. Environment Analysis (preview) adds a read-only
+    comparison before deployment and explicitly marks areas it can't assess. The work still
+    depends on your configuration, identities, tests and recovery plan; the
+    [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+    page explains the split.
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    An Azure DevOps delivery pipeline has a repository with protected branches, an export pipeline or stage for development, a build pipeline that packs a numbered artefact, and deployment stages mapped to Azure Pipelines environments. Each target has its own Power Platform service connection, variable group (with Key Vault-linked secrets), environment approvals and exclusive locks. The deployment stage downloads the exact build artefact and applies rendered deployment settings.
+
+    Use Power Platform Build Tools or `pac` scripts for export, unpack, pack, checker, import, upgrade, publish, data, portal and backup operations. Split export, build and deploy identities and pipelines so a production deployment needs only read access to the artefact and the target service connection. Custom hooks and asset deployment are explicit numbered steps in the same artefact, not scripts on an operator's laptop.
+
+=== "Custom GitHub Actions workflow"
+
+    A GitHub delivery pipeline uses protected branches and rulesets, a workflow for export or pull-request validation, a build workflow that produces an immutable artefact or GitHub Release, and deployment workflows that reference GitHub environments. Each environment holds its own Power Platform URL, connection values, secrets and required reviewers; give each target a dedicated Entra application user.
+
+    Use `microsoft/powerplatform-actions` for solution, data, portal and backup steps or `pac` CLI scripts for finer control, and pin every action to a commit SHA. Upload the artefact with `actions/upload-artifact` or attach it to a Release; deployment jobs download that exact artefact, render deployment settings from environment variables and secrets, import, upgrade and verify. Keep hooks, infrastructure and data steps in the same release flow with their own evidence.
+
+## References and implementation resources
 
 - [Builds and release artefacts](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) - ALM4Dataverse build and deployment behaviour.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - settings, modules, assets, hooks and data.

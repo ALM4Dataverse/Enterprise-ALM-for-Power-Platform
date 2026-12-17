@@ -6,7 +6,7 @@ description: "What a Power Platform release artefact contains, how build, soluti
 
 An artefact is only useful if you can trust it. The whole point of build-once promotion is that the package you tested in test is the exact package that reaches production: not a fresh export, not a rebuild with newer tooling, and not a zip someone found in a chat message. Once you've pinned down what a release artefact contains and how its versions work, storage, retention and promotion become much easier to reason about.
 
-This page explains what a release artefact is, how build, solution and release versions differ, what managed and unmanaged packages and artefact contents include, and how to store, retain and promote artefacts without losing a build you may need later. For the build steps, triggers, validation and dependency pinning that produce the artefact, see [Building and validating a Power Platform release](build-process.md). For the approach comparison and overview, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md).
+This page explains what a release artefact is, how build, solution and release versions differ, what managed and unmanaged packages and artefact contents include, and how to store, retain and promote artefacts without losing a build you may need later. For the build steps, triggers, validation and dependency pinning that produce the artefact, see [Building and validating a Power Platform release](build-process.md). For the overview and implementation tabs, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md).
 
 ## What a release artefact is
 
@@ -72,28 +72,42 @@ To promote a build safely:
 
 Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed rollback: downgrades, removed components, unmanaged layers and data migrations can make reverse deployment unsafe. Retain artefacts and backups your tested recovery strategy needs; see [Retry, redeploy, and recovery](https://alm4dataverse.github.io/stable/usage/deploying/#retry-redeploy-and-recovery).
 
-## How common approaches handle artefact storage and promotion
+## Implementation by approach
 
-| Approach | Artefact model and store | Strengths | Limitations and fit boundaries |
-| --- | --- | --- | --- |
-| Manual export and import | Export zips live wherever the team stores them; imports go through the portal or PAC CLI | Immediate, no pipeline setup, simple mental model | Weak lineage, manual settings, no automated validation; fits prototypes, learning and recovery, not promotion |
-| Built-in Dataverse Git integration | Makers commit unmanaged source to a bound Git repo; managed packages built separately, such as with `pac solution pack` or Power Platform Pipelines | Maker-friendly source control, readable source, collaboration | Not a build or release pipeline; no artefact store or validation; fits teams standardising source control before automation |
-| Power Platform Pipelines | Platform exports managed and unmanaged solutions on request, stores them in the pipelines host, promotes the same unmodified artefact through stages | Low setup, preflight checks, tamper-protected promotion, host backups | One solution per deployment, no table data or external assets, managed targets, no cross-tenant deployment, limited import behaviour; host retention uses bulk delete jobs and redeploying earlier versions depends on a setting; fits maker-led single-solution apps |
-| Custom Azure DevOps or GitHub pipelines | YAML using PAC CLI, Build Tools or GitHub Actions packs, checks, uploads, publishes and deploys; team implements numbering, tags, locking, provenance and retention | Maximum flexibility; can standardise across workloads | Every safeguard, cleanup rule and edge case is your maintenance burden; fits organisations with mature platform engineering |
-| ALM4Dataverse | Generated BUILD caller packages a commit using shared scripts and configuration with built-in SemVer, content claims, validation, lock and provider storage | Shared packaging, guards, validation, provenance and cleanup | Needs its configuration model and generated callers; custom behaviour needs hooks or a fork; fits Git-based multi-solution delivery |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-A copied zip from manual export has no inherent link to a reviewed commit, tool versions or import settings, so it works for prototypes and recovery but not controlled promotion. Built-in Git integration solves source control and nothing else in the release path. Power Platform Pipelines gives build-once artefact promotion with preflight validation and tamper-protected stages on managed environments, but covers solutions plus connection references and environment variables, keeps one solution per deployment, and leaves data, external assets and cross-tenant deployment out of scope. Custom pipelines let you design any store, retention rule and promotion gate you like, as long as you accept the maintenance. Whatever you choose, make retention deliberate and keep an exit path; Microsoft deprecated the ALM Accelerator for Power Platform, so check pinned dependencies, verifiable identity, visible retention and exit path before standardising.
+    ALM4Dataverse's generated BUILD caller packages a branch commit with shared scripts and configuration, with built-in SemVer, content claims, validation, a dependency lock and provider storage; later stages select that package by exact identity. Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    Retention follows the provider. Azure DevOps follows project or pipeline retention policy. On GitHub, cleanup keeps the newest configured Releases per branch (default 10) plus active `deployed/<environment>` pointer targets, writes an `alm4dataverse/metadata/<release-tag>` metadata tag before deletion, leaves source and gate tags alone, has no dry run, and can remove a fixed baseline Release not referenced by an active pointer. The exact packaging tree is documented under [Artefact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout), and the tags in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/). See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
-ALM4Dataverse's generated BUILD caller packages a branch commit with shared scripts and configuration, with built-in SemVer, content claims, validation, a dependency lock and provider storage; later stages select that package by exact identity. Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset.
+=== "Custom Azure DevOps pipeline"
 
-Retention follows the provider. Azure DevOps follows project or pipeline retention policy. On GitHub, cleanup keeps the newest configured Releases per branch (default 10) plus active `deployed/<environment>` pointer targets, writes an `alm4dataverse/metadata/<release-tag>` metadata tag before deletion, leaves source and gate tags alone, has no dry run, and can remove a fixed baseline Release not referenced by an active pointer. The exact packaging tree is documented under [Artefact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout), and the tags in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/). See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+    Publish the package and manifest with `PublishPipelineArtifact` and consume them in deployment stages with `DownloadPipelineArtifact`. A pipeline artefact is immutable once attached to a run; retention is controlled by the pipeline's retention policy. Give the artefact an identity that includes build ID, commit, version and checksum manifest. Use pipeline resources or a dedicated release pipeline if you need a gate between a published run and deployment.
 
-</aside>
+    ```yaml
+    - publish: $(Build.ArtifactStagingDirectory)/artifacts
+      artifact: release-$(Build.BuildId)
+      displayName: Publish immutable release artefact
+    ```
 
-## References and custom-pipeline building blocks
+    Deployment jobs must select a completed build by ID and download that artefact. Never repack source in the deployment stage. For longer retention, store a copy in Azure Artifacts or an approved blob container with immutable policy and an index that links build ID, commit and checksums.
+
+=== "Custom GitHub Actions workflow"
+
+    Upload the release folder with `actions/upload-artifact` with a short retention day count for CI, or attach it to an immutable GitHub Release for a long-lived release record. Use a build manifest with commit SHA, run ID, solution versions, tool versions and SHA-256 checksums. In deployment jobs, download by artefact name or use `gh release download` for the chosen tag; do not rebuild.
+
+    ```yaml
+    - uses: actions/upload-artifact@<commit-sha>
+      with:
+        name: release-${{ github.sha }}
+        path: artifacts/
+        retention-days: 90
+    ```
+
+    Deployment workflows should have `permissions: contents: read` and `actions: read` unless they create a Release. Protect release tags and keep release assets write-restricted. Remember that workflow artefacts expire; long-lived evidence belongs in Releases or approved external storage.
+
+## References and implementation resources
 
 ### PAC CLI and packaging
 
@@ -135,6 +149,5 @@ Retention follows the provider. Azure DevOps follows project or pipeline retenti
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/)
 - [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/)

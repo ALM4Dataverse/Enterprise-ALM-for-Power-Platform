@@ -6,7 +6,7 @@ description: "Compare Power Platform ALM approaches fairly: manual export and im
 
 Microsoft Power Platform gives you several legitimate ways to move solutions from development to production. A small team can export and import through the maker portal. Another organisation can connect environments to Git and deploy through Power Platform Pipelines. A platform team can build Azure DevOps or GitHub pipelines around the Power Platform CLI (PAC CLI), and another can adopt ALM4Dataverse or a partner accelerator. Each model divides responsibility differently among makers, administrators, release managers, and pipeline code.
 
-There's no universally best approach. Fit depends on who owns the release process, how many solutions and developers are involved, whether configuration data and assets must move with the solution, which environments and licences exist, how much pipeline engineering the organisation can sustain, and what evidence regulators or auditors expect. This page compares the main approaches neutrally, identifies their fit boundaries, and explains how you can combine or migrate between them. It doesn't replace the official requirements or the detailed ALM4Dataverse setup guides linked below. For the decision itself, including platform boundaries, hybrid patterns, a checklist, and exit paths, see [choosing a Power Platform ALM approach](choosing-an-approach.md).
+There's no universally best approach. Fit depends on who owns the release process, how many solutions and developers are involved, whether configuration data and assets must move with the solution, which environments and licences exist, how much pipeline engineering the organisation can sustain, and what evidence regulators or auditors expect. This page compares the main approaches neutrally, identifies their fit boundaries, and explains how you can combine or migrate between them. The book's implementation tabs, covered in the [delivery pipeline overview](delivery-pipeline.md), concentrate on ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows; Power Platform Pipelines is summarised here as a platform-native option where managed, single-solution delivery fits. For the decision itself, including platform boundaries, hybrid patterns, a checklist, and exit paths, see [choosing a Power Platform ALM approach](choosing-an-approach.md).
 
 ## The landscape of Power Platform ALM approaches
 
@@ -60,18 +60,30 @@ The first table compares delivery capabilities; the second compares operating ch
 
 Start with the simplest model that meets real requirements, then move when a boundary hurts. With managed environments and one solution, Pipelines plus optional Git integration can provide reviewed, repeatable deployment. Multi-solution builds, data, assets, or hooks need a provider pipeline, ALM4Dataverse, or another supported accelerator. Manual export and import is a temporary bridge, not production control.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse is one option in the landscape for teams using Azure DevOps or GitHub that want a shared implementation of repository-based delivery. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better, and the [README comparison](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-compares) summarises feature coverage.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-The framework keeps a small application repository per application and a shared automation repository referenced by an explicit `repository` and `ref`. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup. EXPORT writes unpacked source from development to a branch. BUILD produces a numbered package with pinned dependencies, optional Solution Checker, and optional deployment validation. DEPLOY installs the selected package in dependency order and applies target connections, environment values, process ownership, security assignments, hooks, and optional infrastructure or data moves. Authorisation uses provider features: Azure DevOps environment approvals and locks, or GitHub environment reviewers where the plan supports them, with manual gate tags as a fallback that records order rather than independent approval. Managed environments aren't required for target deployment.
+    ALM4Dataverse is one option in the landscape for teams using Azure DevOps or GitHub that want a shared implementation of repository-based delivery. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better, and the [README comparison](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-compares) summarises feature coverage.
 
-ALM4Dataverse isn't a managed service. The team owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades. Its [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page lists these obligations; [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) covers setup choices; and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compares provider constraints. Environment Analysis is **PREVIEW** and may be incomplete or incorrect. [Source control](source-control.md) covers repository structure and [build and artefacts](build-and-artifacts.md) covers packaging.
+    The framework keeps a small application repository per application and a shared automation repository referenced by an explicit `repository` and `ref`. Guided or manual setup writes `alm-config.psd1` and generates provider callers for EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, and cleanup. EXPORT writes unpacked source from development to a branch. BUILD produces a numbered package with pinned dependencies, optional Solution Checker, and optional deployment validation. DEPLOY installs the selected package in dependency order and applies target connections, environment values, process ownership, security assignments, hooks, and optional infrastructure or data moves. Authorisation uses provider features: Azure DevOps environment approvals and locks, or GitHub environment reviewers where the plan supports them, with manual gate tags as a fallback that records order rather than independent approval. Managed environments aren't required for target deployment.
 
-</aside>
+    ALM4Dataverse isn't a managed service. The team owns identities, secrets, branch policies, tests, backups, hooks, retention, and shared-version upgrades. Its [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) page lists these obligations; [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) covers setup choices; and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compares provider constraints. Environment Analysis is **PREVIEW** and may be incomplete or incorrect. [Source control](source-control.md) covers repository structure and [build and artefacts](build-and-artifacts.md) covers packaging.
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    Build a multi-stage Azure Pipeline in Azure Repos or a GitHub repository connected through Azure Pipelines. Keep an export stage for development, a build stage that packs from the reviewed commit, and deployment stages that target Azure Pipelines environments.
+
+    Use one Power Platform service connection per target environment, a variable group for non-sensitive target values and Key Vault-backed secrets, and either the Power Platform Build Tools tasks or script steps calling `pac`. Publish the packed solution and manifest with `PublishPipelineArtifact`, then download that exact artefact in later stages. Azure Pipelines environments provide approvals, checks and exclusive locks; managed environments aren't required. The team owns the YAML, templates, service connections, agent images, scripts and evidence.
+
+=== "Custom GitHub Actions workflow"
+
+    Build a workflow in GitHub with jobs for export, build and deployment, triggered by `push`, `pull_request` or `workflow_dispatch`. Use GitHub environments for `test` and `production` with required reviewers, deployment branch rules and environment-scoped secrets or variables.
+
+    Microsoft's `powerplatform-actions` provide export, unpack, pack, check, import, upgrade and data actions. They currently authenticate with an application user's application ID and client secret (or username and password); store those values as environment secrets and prefer per-environment application users. Pin each action to a reviewed commit SHA, upload the immutable package with `actions/upload-artifact` or attach it to a GitHub Release, and download that same package in deployment jobs. Managed environments aren't required. For federation rather than stored secrets, use `pac` CLI steps with GitHub's OpenID Connect token and a federated Entra credential; the team owns the workflow and script logic.
+
+## References and implementation resources
 
 **Built-in Dataverse Git integration and source formats**
 
@@ -120,4 +132,3 @@ ALM4Dataverse isn't a managed service. The team owns identities, secrets, branch
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) — what lives outside solutions and how it reaches environments.
 - [Approvals, promotion, and recovery](approvals-recovery.md) — gates, separation of duties, partial failures, and honest recovery.
 - [Power Platform ALM security, governance, and operations](security-governance.md) — supply-chain security, access governance, and operating model.
-- [Custom pipeline reference map](custom-pipeline-reference.md) — official building blocks for building a pipeline from scratch.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Power Platform ALM Fieldbook Markdown source."""
+"""Validate the Power Platform Enterprise ALM Markdown source."""
 
 from __future__ import annotations
 
@@ -79,6 +79,17 @@ def main() -> int:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
         if "TODO" in text or "PLACEHOLDER" in text:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
+        if "fieldbook-footnote" in text:
+            errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
+        for label in (
+            '=== "ALM4Dataverse"',
+            '=== "Custom Azure DevOps pipeline"',
+            '=== "Custom GitHub Actions workflow"',
+        ):
+            if label not in text:
+                errors.append(f"{rel}: missing implementation tab {label}")
+        if 'id="how-alm4dataverse-approaches-this"' not in text:
+            errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
         if re.search(r"(?m)^```", text):
             fence_count = sum(1 for line in text.splitlines() if re.match(r"^\s*```", line))
             if fence_count % 2:

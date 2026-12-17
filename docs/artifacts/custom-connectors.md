@@ -104,25 +104,28 @@ The connector definition and its environment values are only half the configurat
 
 If several environments use the same custom connector, expect a separate connection and usually separate connector sharing per environment. A connector defined once should not mean one connection shared across development, test and production.
 
-## How common approaches handle custom connectors
+## Implementation by approach
 
-| Approach | Deployment order and configuration | Main boundary |
-| --- | --- | --- |
-| Manual export and import | Operator imports the connector solution first, then the app solution | Easy to import in the wrong order, leave dev host/auth values in place or forget sharing and connections; weak evidence |
-| Dataverse Git integration and Power Platform Pipelines | Solutions and environment variables travel through the provider; connections and variables can be validated per stage | The connector solution still needs its own deployment order before consuming solutions; sharing, connections and resaving remain environment steps |
-| Custom Azure DevOps or GitHub pipelines | Pipeline can deploy connector solution first, render per-environment variable values and connection references, then deploy consumers | Team owns order, Key Vault references, credentials, post-import save, sharing validation and smoke tests |
-| Maintained frameworks and accelerators | Configuration and solution order can be expressed in the framework | The framework doesn't remove the separate connector solution, target values, connection creation or sharing steps |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse deploys the solutions listed in `alm-config.psd1` in dependency order. Put the separate custom connector solution before every solution that uses it, and keep the connector out of consuming solutions. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values: use those for the connector solution's host and security variables, and use the consuming solution's connection references for target connections. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deployment settings](https://alm4dataverse.github.io/stable/usage/deploying/).
 
-ALM4Dataverse deploys the solutions listed in `alm-config.psd1` in dependency order. Put the separate custom connector solution before every solution that uses it, and keep the connector out of consuming solutions. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values: use those for the connector solution's host and security variables, and use the consuming solution's connection references for target connections. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deployment settings](https://alm4dataverse.github.io/stable/usage/deploying/).
+    ALM4Dataverse doesn't create connections, configure connector sharing or role assignments, or resave custom connectors after deployment. It applies target settings and connections during deployment; the connector solution, Key Vault access, connections, sharing and smoke tests remain part of your environment preparation and runbook. Check [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundaries.
 
-ALM4Dataverse doesn't create connections, configure connector sharing or role assignments, or resave custom connectors after deployment. It applies target settings and connections during deployment; the connector solution, Key Vault access, connections, sharing and smoke tests remain part of your environment preparation and runbook. Check [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundaries.
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Keep the custom connector in its own solution and deploy it before every consuming solution. In Azure Pipelines, import the connector solution with `PowerPlatformImportSolution@2` and a deployment settings file that supplies its host, authentication and secret environment variables (`@environmentVariables(...)` values in the connector definition). Then configure connector sharing/role assignments and create the target connection.
 
-## References and custom-pipeline building blocks
+    Only after the connector is deployed, shared and its connection exists should the consuming solution deploy with its connection reference mapping. Resave the connector after changing environment variable values where the platform requires it, and call one of its operations in a post-deploy smoke test. The connector definition doesn't carry credentials or sharing.
+
+=== "Custom GitHub Actions workflow"
+
+    Split the custom connector into its own solution and deploy it in an earlier job or workflow than the consuming app/flow solution. Use `import-solution@v1` with a rendered deployment settings file for the connector solution's environment variables, then create/share the connector role assignments and the target connection. Deploy consuming solutions in a later job with a settings file that maps their connection references to that connection.
+
+    Importing the connector doesn't import credentials or sharing. Resave or verify the connector when its environment variables change, and run an operation smoke test against the target host. Pin the connector solution's version separately from consuming solutions and record the deployment order.
+
+## References and implementation resources
 
 - [Create custom connectors in solutions](https://learn.microsoft.com/en-us/connectors/custom-connectors/customconnectorssolutions) - solution custom connectors, import order, credential re-entry, role assignments and known limitations.
 - [Use environment variables in solution custom connectors](https://learn.microsoft.com/en-us/connectors/custom-connectors/environment-variables) - `@environmentVariables(...)` syntax, supported fields, Key Vault secrets, save-time behaviour and removing values from solutions.

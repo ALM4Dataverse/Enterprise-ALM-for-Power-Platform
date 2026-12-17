@@ -88,32 +88,61 @@ Validate early; a half-failed deployment has already changed something. Discover
 
 Validation isn't atomic: import, app installation, settings, hooks and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success isn't functional acceptance. The preview Environment Analysis report compares supplied values privately.
 
-## How common approaches handle settings and secrets
+## Implementation by approach
 
-| Approach | Settings and secret model | Strengths | Limitations and fit boundaries |
-| --- | --- | --- | --- |
-| Manual export and import | Import prompts for connections and variables; importer is often process owner | No setup; wizard guides entry | Hand re-entry, weak audit, wrong selections; fits prototypes, recovery, not production control |
-| Built-in Dataverse Git integration | Source control covers unmanaged source; target settings out of scope | Native maker source control | Not a deployment settings mechanism; needs a release path; fits source-control standardisation |
-| Power Platform Pipelines | Connections and variables validated upfront; admins can preconfigure connections; runs as maker or delegated service principal or stage owner | Low overhead, validation, approvals and sharing via delegated deployments | Managed targets, limited settings beyond connection references and variables, no custom `DeploymentSettings.json` in maker experience for stage-owner delegation, no data or hooks; fits maker-led single-solution apps |
-| Custom Azure DevOps or GitHub pipelines | Settings JSON, PAC CLI, placeholders, or API scripts; hooks handle extra settings | Any scriptable settings mechanism; full control of secrets, approvals and evidence | You own discovery, secrets, ownership, sharing validation and audit; fits bespoke CI needs |
-| ALM4Dataverse | Provider variables and secrets hold connection IDs, variable values, service account UPN and settings placeholders; deployment assigns owners, security, pre/post settings | Discovery, warnings, ownership, settings maps, security assignments | Needs provider and Entra administration; connections and users are your responsibility; values live in provider stores; fits Git-based multi-solution delivery |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-Power Platform Pipelines validates connections and variables upfront, lets admins preconfigure connections, and supports delegated deployments where a service principal deploys with approval and sharing. A custom `DeploymentSettings.json` isn't supported in the maker experience for stage-owner delegation, and connection references without a value can't be updated; deployed objects belong to the deploying identity. Custom pipelines leave the model to you: render settings files at deploy rather than committing secrets, make post-import patches idempotent and verify sharing. Manual import helps development, but production consistency depends on memory. Choose the lightest approach for your surface.
+    ALM4Dataverse keeps target-specific values out of `alm-config.psd1` and generated pipeline files. Guided setup discovers connection references and environment-variable definitions in selected solutions and accepts values per environment: development, optional BUILD validation, and each target. Missing required values warn; non-sensitive values go to provider variables and sensitive values to provider secrets.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    On GitHub, values live in environment variables and secrets; shared actions map variables to runtime names and pass only selected secrets through each stage's `secrets-json` input, with prefixed repository variables as fallback. On Azure DevOps, values live in the `Environment-<name>` variable group, with sensitive names in each stage's `secretVariables`. The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only.
 
-ALM4Dataverse keeps target-specific values out of `alm-config.psd1` and generated pipeline files. Guided setup discovers connection references and environment-variable definitions in selected solutions and accepts values per environment: development, optional BUILD validation, and each target. Missing required values warn; non-sensitive values go to provider variables and sensitive values to provider secrets.
+    Connection references use `DataverseConnRef_<schema_name>` or JSON in `DATAVERSE_CONNECTION_REFS` (legacy alias `DATAVERSE_CONN_REFS`). Individual values apply first, JSON values override matching names, and newer JSON wins when both are non-empty; configure each reference once. Environment variables use `DataverseEnvVar_<schema_name>`, with sensitive values stored as secrets and mapped explicitly. Mapping order and aliases are documented in [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases), and the resolver skips null or empty values rather than using them to clear existing Dataverse values.
 
-On GitHub, values live in environment variables and secrets; shared actions map variables to runtime names and pass only selected secrets through each stage's `secrets-json` input, with prefixed repository variables as fallback. On Azure DevOps, values live in the `Environment-<name>` variable group, with sensitive names in each stage's `secretVariables`. The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only.
+    The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSESERVICEACCOUNTUPN` in GitHub; a solution can override it with `serviceAccountUpnConfigKey`. Deployment assigns and activates processes for that user. Organisation settings, OrgDbOrgSettings, and Power Platform settings apply before deployment and after `postDeploy`, letting settings such as unmanaged-customisation lockdown relax during import and restore afterwards. Placeholders such as `$(ENV_VAR)` and DotLiquid filters resolve from provider variables; missing variables fail deployment. Security assignments run after hooks and data without creating principals.
 
-Connection references use `DataverseConnRef_<schema_name>` or JSON in `DATAVERSE_CONNECTION_REFS` (legacy alias `DATAVERSE_CONN_REFS`). Individual values apply first, JSON values override matching names, and newer JSON wins when both are non-empty; configure each reference once. Environment variables use `DataverseEnvVar_<schema_name>`, with sensitive values stored as secrets and mapped explicitly. Mapping order and aliases are documented in [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases), and the resolver skips null or empty values rather than using them to clear existing Dataverse values.
+=== "Custom Azure DevOps pipeline"
 
-The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSESERVICEACCOUNTUPN` in GitHub; a solution can override it with `serviceAccountUpnConfigKey`. Deployment assigns and activates processes for that user. Organisation settings, OrgDbOrgSettings, and Power Platform settings apply before deployment and after `postDeploy`, letting settings such as unmanaged-customisation lockdown relax during import and restore afterwards. Placeholders such as `$(ENV_VAR)` and DotLiquid filters resolve from provider variables; missing variables fail deployment. Security assignments run after hooks and data without creating principals.
+    Use Azure DevOps **variable groups** for non-sensitive target values and **Azure Key Vault-linked variable groups** or secret variables for credentials. Scope each variable group to its environment, authorise only the deployment pipeline, and render a per-target deployment settings file in the job from those variables and secrets. Keep the template and key names in source control; never commit populated values or logs containing them.
 
-</aside>
+    ```yaml
+    - task: AzureKeyVault@2
+      inputs:
+        azureSubscription: contoso-keyvault-connection
+        KeyVaultName: contoso-alm-kv
+        SecretsFilter: 'PP-CLIENT-SECRET'
+    - task: PowerPlatformImportSolution@2
+      inputs:
+        authenticationType: PowerPlatformSPN
+        PowerPlatformSPN: contoso-prod
+        SolutionInputFile: $(Pipeline.Workspace)/release/ContosoCore_managed.zip
+        UseDeploymentSettingsFile: true
+        DeploymentSettingsFile: $(Pipeline.Workspace)/release/settings.json
+        PublishChanges: true
+    ```
 
-## References and custom-pipeline building blocks
+    Mask secrets, avoid passing them in command-line arguments where possible, and rotate them deliberately. Connection creation, consent and sharing remain target prerequisites.
+
+=== "Custom GitHub Actions workflow"
+
+    Use GitHub **environment variables** for non-sensitive values and **environment secrets** for credentials, scoped so only deployment jobs can read them. Render deployment settings in the job from a committed template; don't upload the rendered file as an artefact or print it. Microsoft's Power Platform Actions accept `app-id`, `client-secret` and `tenant-id`; for secretless federation use `pac` CLI with GitHub OIDC and a federated Entra credential.
+
+    ```yaml
+    - name: Write deployment settings
+      shell: pwsh
+      env:
+        CONNECTION_ID: ${{ vars.CONTOSO_PROJECTS_CONNECTION_ID }}
+        SITE_URL: ${{ vars.CONTOSO_PROJECTS_SITE_URL }}
+      run: |
+        $settings = Get-Content settings.template.json -Raw | ConvertFrom-Json
+        $settings.ConnectionReferences[0].ConnectionId = $env:CONNECTION_ID
+        ($settings.EnvironmentVariables | Where-Object SchemaName -eq 'contoso_ProjectsSiteUrl').Value = $env:SITE_URL
+        $settings | ConvertTo-Json -Depth 6 | Set-Content release/settings.json -Encoding utf8
+    ```
+
+    Only jobs that need `id-token: write` should request it, and secrets should be scoped to protected branches and the specific environment.
+
+## References and implementation resources
 
 ### Deployment settings files, connections, and environment variables
 
@@ -139,7 +168,6 @@ The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSES
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/)
 - [Organization and Power Platform settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/)

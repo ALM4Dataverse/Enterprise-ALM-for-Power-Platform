@@ -54,42 +54,32 @@ Useful measures include deployment frequency, lead time from merge to production
 > unexpected permission changes, confirmed drift and expiring credentials are more useful
 > than a large dashboard nobody reads.
 
-## How common approaches handle governance and operations
+## Implementation by approach
 
-### Manual export and import
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-Manual delivery leans on Dataverse roles, Conditional Access and whatever discipline the team brings. Governance is only as repeatable as the people doing it, evidence sits in scattered tickets and desktops, and alerts depend on someone noticing. It can work for small or isolated environments, but don't count on strong separation of duties.
+    ALM4Dataverse works inside the platform's governance model. It applies the controls that belong to deployment and gives you declarative tooling for some common governance tasks; tenant-wide policy and environment lifecycle remain yours.
 
-### Built-in Git integration
+    - **Security assignments and environment controls.** Declarative `securityAssignments` applies roles, column security profiles, and owner-team membership after data and hooks. It does not create users, teams, roles, or connections, and broad `Replace` or default-team rules carry warnings. Provider approvals and branch policies still govern promotion.
+    - **Read-only analysis and operations tooling.** Optional COMPARE reports drift and security-assignment changes without modifying the environment; it is a **PREVIEW** feature. The `alm4d` CLI supports identity, approval, environment, and plan commands, and the project dashboard provides a **PREVIEW** view of deployments and approvals.
+    - **Clear limits.** ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/), and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
 
-Built-in Git integration helps with source history and review. It doesn't add deployment identities, environment gates or operational observability, so platform access and environment governance still apply to whoever imports the solution.
+=== "Custom Azure DevOps pipeline"
 
-### Power Platform Pipelines
+    Implement day-to-day operations in Azure DevOps through scoped permissions: project and repository roles for source, service connection and variable group permissions for identities, environment approvals and checks for production, and audit of pipeline edits. Use Key Vault-backed variable groups for secrets and rotate client secrets on a schedule.
 
-Pipelines runs inside Power Platform, so it inherits managed environments, environment groups, connector policies and host administration. Administrators get a central deployment page and can delegate deployment to a service principal or stage owner. Your organisation still owns Conditional Access, DLP content, backups, capacity and access reviews, and extension flows and connections need their own owners and monitoring.
+    Keep run logs, environment deployment history, backup labels and deployment evidence longer than your audit window. Use `pac admin` commands or admin APIs from a controlled pipeline for environment backup, restore, copy, reset and metrics; keep tenant-admin credentials separate from deployment identities. Document who owns each service connection, variable group, environment and pipeline, and review inactive ones quarterly.
 
-### Custom Azure DevOps and GitHub pipelines
+=== "Custom GitHub Actions workflow"
 
-Custom pipelines let you choose the identity, secret store, approval gate, audit trail and alerting integration you use. They also rely on you to maintain every one of those controls, and they fit poorly when nobody has clear ownership of the automation.
+    Implement GitHub operations with rulesets and CODEOWNERS for source, environment protection and scoped secrets for target access, and least-privilege `permissions:` in workflows. Restrict who can edit workflows, environments and organisation secrets; pin actions to SHAs and enable Dependabot or equivalent review for action updates.
 
-### Maintained frameworks and accelerators
+    Use workflow run history, deployment history, environment protection rules and audit log streaming as operational evidence. Backups, restores and environment administration use a separate admin identity from deployment; schedule and rotate client secrets, and record ownership for each environment, secret and reusable workflow. Ephemeral hosted runners reduce persistence risk; self-hosted runners need patching, isolation and credential review.
 
-A framework such as ALM4Dataverse can package security assignments, deployment gates and environment analysis so you're not building them from scratch. You still own tenant governance, provider configuration, environment lifecycle and recovery, and you review the framework's defaults and shared updates as part of your operating model.
+## References and implementation resources
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
-
-ALM4Dataverse works inside the platform's governance model. It applies the controls that belong to deployment and gives you declarative tooling for some common governance tasks; tenant-wide policy and environment lifecycle remain yours.
-
-- **Security assignments and environment controls.** Declarative `securityAssignments` applies roles, column security profiles, and owner-team membership after data and hooks. It does not create users, teams, roles, or connections, and broad `Replace` or default-team rules carry warnings. Provider approvals and branch policies still govern promotion.
-- **Read-only analysis and operations tooling.** Optional COMPARE reports drift and security-assignment changes without modifying the environment; it is a **PREVIEW** feature. The `alm4d` CLI supports identity, approval, environment, and plan commands, and the project dashboard provides a **PREVIEW** view of deployments and approvals.
-- **Clear limits.** ALM4Dataverse does not configure Conditional Access, DLP, environment groups, backups, branch policies, or Dataverse roles, and does not guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/), and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
-
-</aside>
-
-## References and custom-pipeline building blocks
-
-These official references cover platform governance, data policy, audit, monitoring and the Power Platform Pipelines security model. Provider-side supply-chain and identity references live in [release supply chain security](release-supply-chain.md#references-and-custom-pipeline-building-blocks).
+These official references cover platform governance, data policy, audit, monitoring and the Power Platform Pipelines security model. Provider-side supply-chain and identity references live in [release supply chain security](release-supply-chain.md#references-and-implementation-resources).
 
 ### Power Platform identity, environment governance, and data policy
 
@@ -145,7 +135,6 @@ These official references cover platform governance, data policy, audit, monitor
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Power Platform ALM approaches compared](approaches.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

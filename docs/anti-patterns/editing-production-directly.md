@@ -44,26 +44,28 @@ Then give people a hotfix path that's faster than the bypass but still controlle
 
 Finally, reconcile what's there. Export production edits into source, review them like any change, remove the unmanaged layer and deploy managed from a clean baseline. Test on a copy first, because removing components can remove data. For wider controls, see [principles](../principles.md), [security and governance](../security-governance.md) and [approvals and recovery](../approvals-recovery.md).
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | Familiar screens and immediate edits | No enforced review or record; production access is the only gate |
-| Dataverse Git integration | Reviewed source changes in Git for development | No protection against editing production outside the source flow |
-| Power Platform Pipelines | Managed deployment of stored artefacts through stages into managed targets | Who has maker access to production |
-| Custom Azure DevOps or GitHub pipelines | An enforced build, settings and approval path for normal releases | Access design, hotfix process and reconciliation |
-| Other accelerators and scripts | Varies by product and ownership | Check support, access model and exit path |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse gives you a controlled production path to point people at. EXPORT writes source to an application branch, BUILD creates a numbered immutable package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners. IMPORT synchronises development from source. Build identities and deployment tags show what went where.
 
-ALM4Dataverse gives you a controlled production path to point people at. EXPORT writes source to an application branch, BUILD creates a numbered immutable package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners. IMPORT synchronises development from source. Build identities and deployment tags show what went where.
+    It doesn't fix the operating model on its own. It doesn't configure Dataverse roles, remove anyone's production access, create a hotfix process or guarantee recovery. Optional Environment Analysis (preview, and may be incomplete or incorrect) can confirm drift, but the team decides what to do. Access, branch policies, backups and routing changes through the release path remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-It doesn't fix the operating model on its own. It doesn't configure Dataverse roles, remove anyone's production access, create a hotfix process or guarantee recovery. Optional Environment Analysis (preview, and may be incomplete or incorrect) can confirm drift, but the team decides what to do. Access, branch policies, backups and routing changes through the release path remain your job; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Remove standing maker access to production and make the deployment pipeline the only routine path that changes managed solutions. Use environment security groups, restrict System Customizer/System Administrator roles, block unmanaged customisations in managed environments where appropriate, and let only the deployment service connection import `PowerPlatformImportSolution@2` from an approved artefact.
 
-## References and custom-pipeline building blocks
+    If an emergency edit is unavoidable, record it in an incident or exception log, export or recreate the change in development, and deploy through the pipeline so source and target converge. Use managed-solution layers and Environment Analysis or `pac solution list` checks to detect drift between source and production.
+
+=== "Custom GitHub Actions workflow"
+
+    Restrict direct production maker access and environment roles, and make the approved workflow the only routine deployment path. Deploy managed solutions with `import-solution@v1` using target environment secrets that only the protected production environment exposes.
+
+    For an emergency fix, make the change in a hotfix branch, run the same build and deployment workflow, and record the exception. Verify that source, pipeline artefact and target agree after the incident. Protect production environments so only the owning main or hotfix branch can deploy, and review environment access and solution layers regularly.
+
+## References and implementation resources
 
 - [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — unmanaged and managed layers, publishers and lifecycle actions.
 - [Move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) — why downstream environments should receive managed solutions.

@@ -60,23 +60,26 @@ Until an environment is upgraded, treat it as frozen legacy:
 - Monitor capacity, avoid hitting the 2 GB limit, and put a dated owner on the migration plan.
 - Don't build a new ALM process around Dataverse for Teams or expect full Dataverse tools to connect to it. Upgrade it to Dataverse first, then apply normal environment and solution delivery controls.
 
-## How common approaches handle Teams environments
+## Implementation by approach
 
-| Approach | How it moves or shares customisations | Main boundary |
-| --- | --- | --- |
-| Teams app export/import customisations | Export customisations from one team and import into another using the Power Apps Teams app | Basic copying between teams; not controlled dev/test/prod promotion or managed releases |
-| One-click deployment inside Teams | Deploys a solution/package within Teams for a team environment | Limited governance, no full multi-environment topology, no direct API access |
-| Upgrade to Dataverse then standard solutions | Converts the team environment to full Dataverse; solutions, pipelines and provider tooling then operate normally | Requires capacity, licensing, governance setup and migration effort before the deadline |
-| Retire the environment | Leave unused team apps to expire or delete them with the team | Must still tell users and preserve anything the business needs; deletion loses data |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse targets standard Dataverse environments and doesn't upgrade Dataverse for Teams environments or use them as deployment targets. Its solution-based pipeline needs the normal Dataverse environment and API access that Dataverse for Teams limits. Upgrade the environment to Dataverse first, then bring the upgraded apps, flows, agents and data into your standard repositories, connection mapping and deployment process. See [environment roles and topology](environment-topology.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-ALM4Dataverse targets standard Dataverse environments and doesn't upgrade Dataverse for Teams environments or use them as deployment targets. Its solution-based pipeline needs the normal Dataverse environment and API access that Dataverse for Teams limits. Upgrade the environment to Dataverse first, then bring the upgraded apps, flows, agents and data into your standard repositories, connection mapping and deployment process. See [environment roles and topology](environment-topology.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Azure Pipelines can't deploy into a Dataverse for Teams environment: the environment lacks a full Dataverse database/API surface and is bound to a team's Microsoft 365 group. Don't add it as a service connection target. Use the admin centre and Microsoft's documented upgrade process to convert environments you need, create standard Dataverse service connections for the upgraded environments, then run your normal export, build and deploy pipelines.
 
-## References and custom-pipeline building blocks
+    Use a short-lived inventory script or admin API calls in a pipeline only to report Teams environment types, owners, capacity and last activity for migration tracking. Treat the upgrade itself as a planned change with backup and verification, and configure environment groups, data policies and security groups after the upgrade before the first deployment.
+
+=== "Custom GitHub Actions workflow"
+
+    GitHub Actions can't import solutions into a Dataverse for Teams environment; it cannot meet the platform and API requirements of a standard Dataverse target. Inventory Teams environments through the Power Platform admin APIs, then upgrade the ones you keep through Microsoft's supported process. After upgrade, create the usual Entra application user, repository environment variables/secrets and deployment workflow for the resulting standard environment.
+
+    Use a scheduled workflow or script for inventory and reminders rather than attempting deployment. Clean up old pipeline identities and credentials tied to a team or retired environment. For apps that stay in Teams, deploy the upgraded standard Dataverse solution through GitHub Actions and add it to Teams as a channel app or tab afterwards.
+
+## References and implementation resources
 
 - [About the Microsoft Dataverse for Teams environment](https://learn.microsoft.com/en-us/power-platform/admin/about-teams-environment) - environment lifecycle, capacity limits, upgrade process and decommission guidance.
 - [Important changes (deprecations) coming in Power Platform](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) - Dataverse for Teams timeline, suspension and decommission dates.

@@ -6,7 +6,7 @@ description: "Principles for moving Dataverse data and deployment assets safely:
 
 Once a release has to carry more than solution metadata, the hard questions start. Should this reference row be declarative or a script? What happens if the job times out halfway through? Who owns the exported JSON, the hook script, and the Terraform state that now sit in your repository?
 
-This page sets out the rules that make data movement and asset deployment safe, whichever tool you use. If you're still deciding what belongs in your package, start with [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md). If you want the approach-by-approach comparison and the detailed ALM4Dataverse mapping, read [comparing ALM approaches for data, assets, and hooks](data-assets-approaches.md).
+This page sets out the rules that make data movement and asset deployment safe, whichever tool you use. If you're still deciding what belongs in your package, start with [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md). If you want implementation tabs for the three routes and the detailed ALM4Dataverse mapping, read [data, assets and hooks by approach](data-assets-approaches.md).
 
 ## Principles for moving data and assets safely
 
@@ -68,43 +68,39 @@ Assets are executable deployment content. Hook scripts, templates, and portal fi
 > keep credentials out of them, and assign an owner, test approach and recovery
 > responsibility to each data set and asset.
 
-## How common approaches handle safe movement
+## Implementation by approach
 
-Approaches differ less in what's technically possible than in what they enforce for you, how they extend, and who owns the result. Here's how the main options line up on safe data and asset movement.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-| Approach | What helps you move data and assets safely | Main boundary |
-| --- | --- | --- |
-| Manual portal operations and scripts | Low setup cost; visible steps; good for exploration | Operator memory decides ordering and idempotency; secrets and data can end up on desktops; no reliable evidence |
-| Configuration Migration Tool (CMT) and `pac data` | Schema-based export and import for configuration and test data | Interactive or manually scripted; not designed for large volumes or continuous integration; `pac data` is available only in the .NET Full Framework CLI |
-| Git integration and Power Platform Pipelines | Solution versioning, target setting validation, approvals, delegated deployment and gated extensions | Table data and arbitrary assets are outside solution packages and need a separate process; extensions use Power Automate flows, need a custom pipelines host, and can't be used for personal pipelines |
-| Custom Azure DevOps or GitHub pipelines | Full control over packaging, data, infrastructure, ordering, gates and evidence; access to CMT, `pac data`, Dataverse APIs, Bicep or Terraform and PnP templates | You design, secure, test and maintain retry-safe logic, identities, secret delivery, version pinning and drift monitoring; a maintained script set is an asset, and undocumented one-off scripts become a liability |
-| External ETL and integration platforms | Volume, history, scheduling, recurring sync, master data and integrations outside Dataverse with their own owner and monitoring | Not a deployment hook; release coordination with schema changes still has to be designed |
+    ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Detailed rules live in the linked guides; this section maps the framework to the principles above.
 
-Fit boundaries matter. Heavy transactional data or near-real-time integration belongs in an integration platform, not a deployment hook. Teams without appetite for pipeline code or PowerShell may prefer a narrower platform feature. Portals or Azure infrastructure with independent lifecycles may deserve separate pipelines and gates.
+    **Configuration data through the `data` setting.** EXPORT writes selected records to JSON folders after solutions are exported and versioned. BUILD validates entries and packages existing folders. DEPLOY, IMPORT, and build deployment validation apply records in configured order after customisations are published, process deletion markers in reverse order, then run `postDeploy`. Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks, ignore and no-update columns, deletion options, and dependency-aware parallel jobs. The documentation warns that this isn't an environment backup or general migration service and that exported records become repository content. See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/), [Configuration data](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data), and [Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/), which can convert a CMT schema into `data` entries without importing packages or creating record files.
 
-Hybrid patterns are common: Pipelines in Power Platform for solution promotion with a custom pipeline for Azure resources, or `data` for release configuration with separate ETL for business data. Every item needs one owner, one source of truth, and a defined order relative to its dependencies. For the full comparison by approach, see [comparing ALM approaches for data, assets, and hooks](data-assets-approaches.md).
+    **Assets copied into the artefact.** Paths in `assets` are copied verbatim into the build artefact at repository-relative locations, carrying hook scripts, templates, and other files deployment needs. Risky Terraform state, variable, and credential filenames are filtered, but filtering doesn't detect arbitrary secrets; BUILD also refuses staging trees with symbolic links or Terraform state. Deployment hooks must be packaged in `assets` or a `data` folder because listing a hook doesn't copy its script. See [Assets](https://alm4dataverse.github.io/stable/config/alm-config/#assets), [Configure deployment assets and hooks](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/), and [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout).
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    **Read-only comparison before deployment.** PREVIEW: Environment Analysis compares a target with the last deployed build and the proposed build. For configuration data it reports identifiers and changed columns, not other values; for hook files it compares content but never runs hooks and marks effects unassessed. SharePoint contents and some portal values are also not assessed. Treat the report as evidence, not a simulation; see [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
-ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Detailed rules live in the linked guides; this section maps the framework to the principles above.
+    **What remains outside.** ALM4Dataverse doesn't replace ETL, master data management, or end-to-end tests. Hooks are trusted PowerShell that you own. Large or regulated data movements should stay with dedicated tooling unless `data` or a narrow hook genuinely fits.
 
-**Configuration data through the `data` setting.** EXPORT writes selected records to JSON folders after solutions are exported and versioned. BUILD validates entries and packages existing folders. DEPLOY, IMPORT, and build deployment validation apply records in configured order after customisations are published, process deletion markers in reverse order, then run `postDeploy`. Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks, ignore and no-update columns, deletion options, and dependency-aware parallel jobs. The documentation warns that this isn't an environment backup or general migration service and that exported records become repository content. See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/), [Configuration data](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data), and [Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/), which can convert a CMT schema into `data` entries without importing packages or creating record files.
+    > [!TIP]
+    > **Use the simplest mechanism that fits.** Use declarative configuration data for small,
+    > structured rows, a hook only for release-specific logic, and external integration for
+    > large or continuous movement.
 
-**Assets copied into the artefact.** Paths in `assets` are copied verbatim into the build artefact at repository-relative locations, carrying hook scripts, templates, and other files deployment needs. Risky Terraform state, variable, and credential filenames are filtered, but filtering doesn't detect arbitrary secrets; BUILD also refuses staging trees with symbolic links or Terraform state. Deployment hooks must be packaged in `assets` or a `data` folder because listing a hook doesn't copy its script. See [Assets](https://alm4dataverse.github.io/stable/config/alm-config/#assets), [Configure deployment assets and hooks](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/), and [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout).
+=== "Custom Azure DevOps pipeline"
 
-**Read-only comparison before deployment.** PREVIEW: Environment Analysis compares a target with the last deployed build and the proposed build. For configuration data it reports identifiers and changed columns, not other values; for hook files it compares content but never runs hooks and marks effects unassessed. SharePoint contents and some portal values are also not assessed. Treat the report as evidence, not a simulation; see [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+    Implement data movement as explicit steps after solution import in the same deployment job or a dependent job: `PowerPlatformImportData@2` for schema-based data packages, or reviewed PowerShell/Web API scripts for transformations. Keep schema, data packages and scripts in the reviewed build artefact, pass environment values through variable groups and Key Vault-backed secrets, and use deployment approvals for destructive steps.
 
-**What remains outside.** ALM4Dataverse doesn't replace ETL, master data management, or end-to-end tests. Hooks are trusted PowerShell that you own. Large or regulated data movements should stay with dedicated tooling unless `data` or a narrow hook genuinely fits.
+    Make every data step idempotent with natural keys and create-or-update semantics, record counts or hashes and fail clearly on partial success. Make sure the pipeline orders data before hooks or assets that depend on it. Don't put business data or secrets in Git; keep large or continuous movement in dedicated integration tooling.
 
-> [!TIP]
-> **Use the simplest mechanism that fits.** Use declarative configuration data for small,
-> structured rows, a hook only for release-specific logic, and external integration for
-> large or continuous movement.
+=== "Custom GitHub Actions workflow"
 
-</aside>
+    Use ordered workflow steps after `import-solution@v1` and `upgrade-solution@v1`: `import-data@v1` with a CMT schema/package, or reviewed PowerShell/Web API scripts with environment-scoped values. Keep data packages and scripts in the release artefact, and use a protected deployment environment for credentials and approvals.
 
-## References and custom-pipeline building blocks
+    Record counts or checksums and the source commit in the run summary, make reruns safe with natural keys and completed-work checks, and use a concurrency lock so two deployments don't move the same data at once. Use ephemeral hosted runners or clean containers; never leave credentials, state or downloaded data on a persistent runner. Keep secrets out of logs and artefacts and separate large ETL from release-time configuration data.
+
+## References and implementation resources
 
 - [Move configuration data across environments with the Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) — schema, export, import, logging, and limitation model.
 - [Create a schema to export configuration data](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [Import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) — schema and package workflows.
@@ -123,7 +119,7 @@ ALM4Dataverse treats the release as a composite artefact and makes several non-s
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](overview.md)
+- [Power Platform Enterprise ALM](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
@@ -137,7 +133,6 @@ ALM4Dataverse treats the release as a composite artefact and makes several non-s
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/)
 - [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 - [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/)

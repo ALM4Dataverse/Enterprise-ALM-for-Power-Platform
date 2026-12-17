@@ -37,26 +37,28 @@ Make managed the default outside development, and keep unmanaged editing in deve
 
 Restrict write access downstream, require approval for production changes, and use managed environments or environment groups where licensing allows to block unmanaged customisations and lock settings. Add drift comparison so unexpected layers surface before a release does. See [environments and solutions](../environments-and-solutions.md) and [security and governance](../security-governance.md).
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | The import wizard offers managed or unmanaged, and unmanaged feels simpler | No default or enforcement; drift accumulates |
-| Dataverse Git integration | Versioned source for unmanaged development solutions | Not a downstream deployment mechanism and doesn't police target layers |
-| Power Platform Pipelines | Deploys managed solutions only, to managed-environment targets | One solution per deployment; migrating existing layers is yours |
-| Custom Azure DevOps or GitHub pipelines | Can deploy managed by default and check layers | You configure and enforce it; nothing stops a manual import |
-| Other accelerators and scripts | Varies by implementation | Check the default deployment type and exception handling |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse installs managed solutions by default in DEPLOY, choosing install, update, upgrade or skip from the target's installed state and applying target settings at deployment. IMPORT synchronises development from source, where unmanaged belongs. A solution can opt into unmanaged deployment with `deployUnmanaged` where genuinely needed, so the default is visible in configuration rather than accidental.
 
-ALM4Dataverse installs managed solutions by default in DEPLOY, choosing install, update, upgrade or skip from the target's installed state and applying target settings at deployment. IMPORT synchronises development from source, where unmanaged belongs. A solution can opt into unmanaged deployment with `deployUnmanaged` where genuinely needed, so the default is visible in configuration rather than accidental.
+    It won't clean up an environment for you. Removing existing unmanaged layers, deciding on exceptions and protecting against data loss during migration are team decisions needing testing and a clear owner. ALM4Dataverse doesn't manage environment roles, block manual imports or guarantee recovery if a layer removal goes wrong; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-It won't clean up an environment for you. Removing existing unmanaged layers, deciding on exceptions and protecting against data loss during migration are team decisions needing testing and a clear owner. ALM4Dataverse doesn't manage environment roles, block manual imports or guarantee recovery if a layer removal goes wrong; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Promote managed solutions downstream. Have the build publish managed zips, and have deployment jobs import them with `PowerPlatformImportSolution@2`, `SolutionInputFile` pointing at the managed package and `HoldingSolution: true` followed by `PowerPlatformApplySolutionUpgrade@2` when an upgrade is required. Keep unmanaged imports to development environments and controlled synchronisation (IMPORT) workflows, not production deployment.
 
-## References and custom-pipeline building blocks
+    Block or review direct unmanaged customisations in target environments where the platform supports it. Use managed-solution layer checks and environment comparison to detect drift, and record which managed solution version is deployed. If an upstream unmanaged layer exists, treat it as an incident and reconcile it through source and a new build.
+
+=== "Custom GitHub Actions workflow"
+
+    Promote managed solution packages only. `pack-solution@v1` should produce the managed artefact (or both managed and unmanaged packages labelled separately), and deployment uses `import-solution@v1` with the managed file plus `stage-and-upgrade` where appropriate. Never deploy an unmanaged package to production as a shortcut.
+
+    Restrict direct production customisation through environment security and platform settings, and use managed-solution layers or a verification step to detect unmanaged layers. Reconcile any upstream customisation through a development change, source control, a new build and the normal workflow.
+
+## References and implementation resources
 
 - [Move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) — the recommended path and its caveats.
 - [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — unmanaged and managed solutions and lifecycle actions.

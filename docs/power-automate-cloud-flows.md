@@ -73,26 +73,28 @@ Flows can cause real side effects on their first run: sending emails, posting to
 
 Remember the evaluation gap: a successful import or a green flow checker doesn't prove a scheduled or event-triggered flow will work at 2 a.m. or handle a real payload. Add target smoke tests and meaningful alerts.
 
-## How common approaches handle cloud flows
+## Implementation by approach
 
-| Approach | Packaging and promotion | Main boundary |
-| --- | --- | --- |
-| Personal or non-solution flows | Created in My flows and shared by hand | Direct connections, ownership limits and no managed promotion; unsuitable for controlled ALM |
-| Manual solution export and import | Flows in a solution exported and imported with connection references | Works, but connection mapping, variables, ownership and flow state need careful manual checks |
-| Power Platform Pipelines | Managed solution promotion with staged approvals and upfront connection/variable validation | Targets must be managed; platform-host personal pipelines can't be extended; one solution per deployment |
-| Custom Azure DevOps or GitHub pipelines | Automated solution build/deploy with deployment settings, tests, approvals and code-level automation | Team owns identities, connections, retries, flow activation checks and monitoring |
-| Dataverse SDK/Web API automation | Manage solution-aware flow records and state programmatically as part of a pipeline | Team owns error handling, permissions and testing; unsupported for non-solution flows |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    Cloud flows travel inside the Power Platform solutions that ALM4Dataverse lists in `alm-config.psd1`, so EXPORT, BUILD, DEPLOY and IMPORT move them with the rest of the solution in dependency order. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values; deployment applies target connections, environment values, process ownership and activation after the solution import, and records the result. Custom connector solutions must still be listed and deployed before flow solutions that use them.
 
-Cloud flows travel inside the Power Platform solutions that ALM4Dataverse lists in `alm-config.psd1`, so EXPORT, BUILD, DEPLOY and IMPORT move them with the rest of the solution in dependency order. Guided setup discovers connection references and environment variables in selected solutions and accepts per-environment values; deployment applies target connections, environment values, process ownership and activation after the solution import, and records the result. Custom connector solutions must still be listed and deployed before flow solutions that use them.
+    ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [deployment settings](deployment-settings.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [deployment settings](deployment-settings.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Build solution-aware cloud flows inside your solution, export and pack them with the solution, and deploy connector solutions first. In Azure Pipelines, import the flow solution with target connection references and environment variables rendered into a deployment settings file, then verify that each flow is on and has the intended licensed process owner.
 
-## References and custom-pipeline building blocks
+    Flows created directly in a solution use connection references; legacy flows using direct connections need fixing before promotion. Environment-variable changes made outside ALM aren't picked up by running flows until the flow is saved or turned off and on, so prefer redeploying the solution. Add a smoke test that triggers each flow and checks run history; the pipeline doesn't prove that a scheduled or event trigger works.
+
+=== "Custom GitHub Actions workflow"
+
+    Put cloud flows in solution-aware form, remove direct connections in favour of connection references, and use environment variables with Secret variables backed by Key Vault for secrets. A GitHub workflow runs `export-solution@v1`, `unpack-solution@v1`, `pack-solution@v1`, then `import-solution@v1` with a rendered deployment settings file; deploy custom connector solutions first.
+
+    After import, confirm the flow is enabled, the process owner is the right licensed identity and connections are shared and consented. Trigger the flow once with safe test data and inspect run history. Changing an environment variable directly doesn't refresh running flows until they are saved or re-enabled, so redeploy or re-publish as part of the release.
+
+## References and implementation resources
 
 - [Understand the benefits of solution-aware cloud flows](https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/understand-benefits-solution-aware-flows) - connections versus connection references, environment variables and ownership limits.
 - [Overview of solution-aware flows](https://learn.microsoft.com/en-us/power-automate/overview-solution-flows) and [Create a cloud flow in a solution](https://learn.microsoft.com/en-us/power-automate/create-flow-solution) - prerequisites, creation and adding existing flows.

@@ -84,25 +84,28 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Schedule the reconciliation report and exception register for review before go/no-go. After go-live, monitor duplicate detection, failed integrations, record ownership and support tickets during the hypercare period. A migration isn't finished when the job completes; it's finished when the business can use the data and someone owns the exceptions.
 
-## How common approaches handle migration and reconciliation
+## Implementation by approach
 
-| Approach | Migration mechanism | Reconciliation and boundaries |
-| --- | --- | --- |
-| Manual export, import and spreadsheets | Operator exports source data, transforms by hand and imports or enters records | Best for tiny fixes; weak repeatability, traceability and rollback; manual errors are hard to separate from source errors |
-| Power Platform Pipelines and built-in Git integration | Promotes solutions and configuration definitions; table data stays outside deployment | Not a business-data migration tool; reconciliation, extract timing and cutover planning remain separate |
-| Deployment hooks or pipeline scripts | Can run bounded data migrations alongside a deployment | Repeatable only if scripts are idempotent and guarded; long migrations can exceed pipeline timeouts and mutate validation targets; keep business migration separate where practical |
-| Dedicated migration/ETL process with API or platform tooling | Source-controlled mappings and loads, staged rehearsal, chunking and error handling | Strongest fit for volume, history and complex reconciliation; needs its own owner, monitoring, privacy review and cutover runbook |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse provides a `dataMigrations` hook at the migration point in deployment, after solutions upgrade and before later deployment steps, alongside general deployment hooks. Use it for bounded, idempotent old-to-new schema data movement during an upgrade, not for a one-off business-data cutover. Because deployment hooks also run during BUILD validation, IMPORT and retried deployments, guard on the target environment, schema version and migration state before moving anything.
 
-ALM4Dataverse provides a `dataMigrations` hook at the migration point in deployment, after solutions upgrade and before later deployment steps, alongside general deployment hooks. Use it for bounded, idempotent old-to-new schema data movement during an upgrade, not for a one-off business-data cutover. Because deployment hooks also run during BUILD validation, IMPORT and retried deployments, guard on the target environment, schema version and migration state before moving anything.
+    Configuration and reference data also travel through the `data` setting, which uses natural keys and deletion markers to make small, repeatable configuration movement safe. Keep large or one-off business migrations in a separate process with their own reconciliation and approval evidence, and use ALM4Dataverse to deploy the schema, configuration and code around that release. See [Configuration and reference data](artifacts/configuration-reference-data.md), [Data, assets and hooks](data-assets-hooks.md), [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md), and [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
-Configuration and reference data also travel through the `data` setting, which uses natural keys and deletion markers to make small, repeatable configuration movement safe. Keep large or one-off business migrations in a separate process with their own reconciliation and approval evidence, and use ALM4Dataverse to deploy the schema, configuration and code around that release. See [Configuration and reference data](artifacts/configuration-reference-data.md), [Data, assets and hooks](data-assets-hooks.md), [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md), and [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Put schema changes in managed solutions and keep data migration in its own ordered pipeline step after the solution upgrade. Use `PowerPlatformBackupEnvironment@2` before a destructive production change, take a reconciliation report or row counts before and after, and run `PowerPlatformImportData@2` or a reviewed PowerShell/Web API script with stable keys and idempotent checks. Don't hide large business-data loads in solution import.
 
-## References and custom-pipeline building blocks
+    Use an Azure Pipelines deployment job with the production service connection, variable group and Key Vault secrets, and an approval check for the migration stage. Record the schema version, script version, commit, backup label, record counts and reconciliation result as pipeline evidence. Rehearse the upgrade and migration against a copy of production, including a rerun of the migration script and the forward-fix plan.
+
+=== "Custom GitHub Actions workflow"
+
+    Deploy the managed solution with `import-solution@v1` and `upgrade-solution@v1`, then run a separate, explicitly approved workflow job for data migration. Run `backup-environment@v1` or `pac admin backup` before destructive changes, put target values in environment variables and secrets, and run idempotent scripts or `import-data@v1` using Configuration Migration Tool schemas.
+
+    Record row counts, checksums, before-and-after reconciliation, the backup label and the script commit in the workflow summary and attach evidence to the environment deployment. Limit secrets to the production environment and pin actions to commit SHAs. Rehearse on a restored copy, test repeating the migration, and remember that redeploying an earlier solution doesn't reverse a data migration.
+
+## References and implementation resources
 
 - [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [Create a schema to export configuration data](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [Import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) - schema-based configuration data movement.
 - [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) - `pac data` export and import commands.

@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository is the source for the **Power Platform ALM Fieldbook (Preview)**, a separate
+This repository is the source for **Power Platform Enterprise ALM**, a separate
 documentation section published at
 [alm4dataverse.github.io/power-platform-alm](https://alm4dataverse.github.io/power-platform-alm/).
 The docs-site shell, navigation, landing page, stylesheet, ebook builder and publishing
@@ -31,18 +31,21 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
 - Give every page a clear through-line: why it matters, how to decide, how the approaches
   differ, what can go wrong and where to read the official detail.
 - Do not repeat the authorship or neutrality note on inner pages. The author link and
-  neutrality note belong only on the Fieldbook landing page (and the generated ebook cover
+  neutrality note belong only on the book landing page (and the generated ebook cover
   and front matter); chapters should demonstrate neutrality without announcing it.
 
 ## Neutrality and factual boundaries
 
-- Treat Microsoft platform features, Power Platform Pipelines, custom Azure DevOps and
-  GitHub pipelines, scripts and accelerators with equal seriousness. ALM4Dataverse is one
-  approach among several; never rank it first by default or frame general guidance around
-  it.
+- Focus the book on enterprise delivery with **ALM4Dataverse**, **custom Azure DevOps
+  pipelines** and **custom GitHub Actions workflows** as the three implementation routes.
+  Power Platform Pipelines and manual delivery remain part of the neutral context and
+  comparison where relevant, but they are not implementation tabs and do not need the
+  same depth.
 - Explain the general techniques, tools and trade-offs as the main content. Neutral
-  comparisons belong in the body of the page; the ALM4Dataverse implementation is a
-  footnote under that explanation, not a primary section.
+  comparisons belong in the body of the page; concrete implementation belongs in the
+  three tabs under `## Implementation by approach`. Treat the three approaches with
+  equal seriousness; ALM4Dataverse is one option among several, never ranked first by
+  default or used as the frame for general guidance.
 - State limitations, licensing or plan requirements, preview status and deprecated tools
   explicitly. Do not invent capabilities, dates, limits or links, and do not claim any
   model is universally best.
@@ -62,23 +65,36 @@ workflows live in `ALM4Dataverse/alm4dataverse.github.io`.
 - A hub page explains the topic and links its child pages rather than duplicating their
   detail. Every child page must be readable on its own and follow this page contract.
 - Start with the general explanation of the techniques and tools, then the relevant neutral
-  comparison. Then place **one** ALM4Dataverse footnote under that explanation using:
+  comparison. Then replace any approach-comparison section with **one** tab group under
+  `## Implementation by approach` using these exact labels:
 
-```html
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+```markdown
+## Implementation by approach
 
-General explanation ends above this block. Put ALM4Dataverse's specific choices,
-limits and links here, proportionately and without overselling it.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-</aside>
+    Put ALM4Dataverse's specific choices, commands, limits and links here.
+
+=== "Custom Azure DevOps pipeline"
+
+    Put concrete Azure DevOps tasks, service connections, variable groups,
+    approvals and YAML snippets here.
+
+=== "Custom GitHub Actions workflow"
+
+    Put concrete GitHub workflow steps, actions, environments, permissions and
+    security notes here.
 ```
 
-  Keep the `id="how-alm4dataverse-approaches-this"` anchor so existing links still work.
-  Do not turn it back into an H2 or add another ALM4Dataverse-specific heading. Keep the
-  footnote proportional; if it becomes longer than the general explanation, cut it back
-  and link to the relevant ALM4Dataverse reference instead.
-- End every page with `## References and custom-pipeline building blocks` and
+  Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse tab so
+  existing links still work. Each tab should give the reader enough detail to implement
+  and configure that approach for the page's topic, with official tasks, actions or
+  commands where useful. Do not add a separate ALM4Dataverse heading or leave a
+  `fieldbook-footnote` aside on any page. Keep the ALM4Dataverse tab proportional; if it
+  becomes longer than the general explanation, cut it back and link to the relevant
+  ALM4Dataverse reference instead.
+- End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`)
   sparingly for key controls and practical warnings; they render as field-notebook sticky
@@ -96,7 +112,7 @@ limits and links here, proportionately and without overselling it.
 
 - `docs/glossary.md` is the in-site glossary. Do not link readers to the external
   ALM4Dataverse glossary.
-- Add every new term, acronym or overloaded word introduced in the Fieldbook to the
+- Add every new term, acronym or overloaded word introduced in the book to the
   glossary, in the appropriate category and with a concise British-English definition.
 - Include confusion-busting entries where useful (for example Dataverse versus GitHub
   versus Azure DevOps environment, application user versus process owner, managed versus
@@ -111,13 +127,13 @@ limits and links here, proportionately and without overselling it.
   `docs/core-principles.md`; never bury a new anti-pattern only in a table.
 - Each anti-pattern page covers: what it looks like, why teams fall into it, what it costs,
   how to spot it, how to fix it, a neutral comparison of how approaches handle it, the
-  ALM4Dataverse footnote, references and related reading.
+  implementation tabs, references and related reading.
 - Use consistent names and links from the hub; include the new page in the overview map
   and related reading where relevant.
 
 ## Navigation, section landings and overview map
 
-- The Fieldbook has four section landing pages: `foundations.md`,
+- The book has four section landing pages: `foundations.md`,
   `delivery-pipeline.md`, `operations-and-reference.md` and `choose-a-route.md`. Each
   explains its section and links every page in it.
 - `overview.md` must name every destination page in its grouped guide map. When adding,
@@ -125,7 +141,7 @@ limits and links here, proportionately and without overselling it.
   1. the relevant hub and section landing pages;
   2. `overview.md` and its grouped map (and quick answers if needed);
   3. the docs-site navigation in `scripts/build.py` (`build_power_platform_alm_nav`);
-  4. the Fieldbook landing page (`projects/power-platform-alm/templates/index.md`) if
+  4. the book landing page (`projects/power-platform-alm/templates/index.md`) if
      chapter counts, section cards or links change;
   5. the docs-site validation smoke checks and assertions when structure changes;
   6. `README.md` if the repository layout or coverage summary changes.
@@ -159,23 +175,23 @@ python generate_branch_diagrams.py
 
 ## Website, landing page and ebooks
 
-- The Fieldbook website uses the field-notebook look defined in
+- The book website uses the field-notebook look defined in
   `theme/assets/stylesheets/brand-power-platform-alm.css` in the docs-site repository:
   warm cream paper, navy ink, red margin rule, yellow highlighter accents, mono labels and
   field-note callouts. Keep new UI and content styles within that palette and visual
   language. Do not introduce generic corporate styling or a second theme.
 - The landing page lives in the docs-site repository and is only the entry point. Keep it
   short, voice-consistent and focused on helping readers choose where to start.
-- The Fieldbook builds a fixed-layout PDF and a reflowable EPUB 3 through
+- The book builds a fixed-layout PDF and a reflowable EPUB 3 through
   `scripts/fieldbook_ebook.py` in the docs-site repository. Content changes must render
   cleanly in both: the PDF uses the notebook palette, cover, bookmark/contents navigability
-  and styled footnotes/callouts; the EPUB uses matching CSS within e-reader limits.
-  Do not add raw HTML beyond the footnote aside pattern unless the ebook and site
-  renderers both support it; ordinary Markdown, tables, lists, callouts, code blocks,
-  links and generated SVG diagrams are supported.
-- If you change page counts or the Fieldbook landing template, update the chapter count
+  and styled callouts/tabs; the EPUB uses matching CSS within e-reader limits. Do not add
+  raw HTML beyond the anchor span pattern unless the ebook and site renderers both support
+  it; ordinary Markdown, tables, lists, callouts, tabbed blocks, code blocks, links and
+  generated SVG diagrams are supported.
+- If you change page counts or the book landing template, update the chapter count
   shown on the landing page, the docs-site validation assertions and release a new
-  Fieldbook tag (`vX.Y.Z`) before merging docs-site changes that need the published
+  book tag (`vX.Y.Z`) before merging docs-site changes that need the published
   stable version.
 - The author's voice and British English apply to landing copy, ebook front matter,
   metadata, validation messages that readers see and redirect/404 copy where relevant.
@@ -193,7 +209,7 @@ git diff --check
 Also check that every new or edited page has a 140-160 character description, no leftover
 American spellings in prose, no broken anchors, and that any new page is linked from its
 section landing and `overview.md` map. For navigation, landing-page, stylesheet or ebook
-changes, run a local Fieldbook build from the docs-site repository using `scripts/build.py
+changes, run a local book build from the docs-site repository using `scripts/build.py
 build --project power-platform-alm` and verify the generated HTML, PDF and EPUB.
 
 Never put credentials, tokens or real tenant, environment or user identifiers in source,

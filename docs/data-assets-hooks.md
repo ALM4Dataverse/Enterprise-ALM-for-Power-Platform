@@ -48,7 +48,7 @@ Hooks are the escape hatch you reach for when a solution import can't express th
 
 ## Manage each artefact deliberately
 
-Classifying content for a release package is only the first step. Each artefact also has its own change cadence, owner, and failure modes. Each guide below covers one artefact type: the release challenge, techniques that work across tools, how common approaches handle it, and where ALM4Dataverse fits.
+Classifying content for a release package is only the first step. Each artefact also has its own change cadence, owner, and failure modes. Each guide below covers one artefact type: the release challenge, techniques that work across tools, implementation tabs for each approach, and where ALM4Dataverse fits.
 
 | Artefact type | Guide | What it covers |
 | --- | --- | --- |
@@ -70,21 +70,33 @@ Classifying content for a release package is only the first step. Each artefact 
 > [!TIP]
 > **Choose the mechanism per artefact, not per pipeline.** Solutions, data, infrastructure, hooks and evidence have different lifecycles. Give each artefact one clear owner, one source of truth, one deployment order and one verification step, then compose those steps into the release path.
 
-How you deliver each artefact matters as much as what you put in it. The [principles for moving data and assets safely](data-movement-principles.md) cover declarative, imperative and ETL choices, ordering, retries, privacy, secrets and ownership. For moving business records at cutover, with rehearsal and reconciliation evidence, see [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md). For the neutral comparison of approaches and the detailed ALM4Dataverse mapping, see [how common ALM approaches handle data, assets, and hooks](data-assets-approaches.md).
+How you deliver each artefact matters as much as what you put in it. The [principles for moving data and assets safely](data-movement-principles.md) cover declarative, imperative and ETL choices, ordering, retries, privacy, secrets and ownership. For moving business records at cutover, with rehearsal and reconciliation evidence, see [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md). For implementation tabs and the detailed ALM4Dataverse mapping, see [data, assets and hooks by approach](data-assets-approaches.md).
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+## Implementation by approach
 
-ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Configuration data is selected through the `data` setting. Paths in `assets` copy hook scripts, templates and other files verbatim into the build artefact. PowerShell `hooks` run at fixed lifecycle points, including `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and `postDeploy`. Component mappings and configured modules cover adjacent assets such as plug-in packages, web resources, Code Apps, Bicep or Terraform modules, classic Power Pages sites and SharePoint PnP templates. Environment Analysis (PREVIEW) adds a read-only comparison before deployment.
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-It doesn't replace ETL, master data management or end-to-end tests. Hooks are trusted PowerShell that you own, and large or regulated data movements should stay with dedicated tooling unless `data` or a narrow hook genuinely fits. For the full breakdown, including the exact ordering and deletion rules, see [how common ALM approaches handle data, assets, and hooks](data-assets-approaches.md) and the [principles for moving data and assets safely](data-movement-principles.md).
+    ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`. Configuration data is selected through the `data` setting. Paths in `assets` copy hook scripts, templates and other files verbatim into the build artefact. PowerShell `hooks` run at fixed lifecycle points, including `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and `postDeploy`. Component mappings and configured modules cover adjacent assets such as plug-in packages, web resources, Code Apps, Bicep or Terraform modules, classic Power Pages sites and SharePoint PnP templates. Environment Analysis (PREVIEW) adds a read-only comparison before deployment.
 
-> [!TIP]
-> **Use the simplest mechanism that fits.** Use declarative configuration data for small, structured rows, a hook only for release-specific logic, and external integration for large or continuous movement.
+    It doesn't replace ETL, master data management or end-to-end tests. Hooks are trusted PowerShell that you own, and large or regulated data movements should stay with dedicated tooling unless `data` or a narrow hook genuinely fits. For the full breakdown, including the exact ordering and deletion rules, see [data, assets and hooks by approach](data-assets-approaches.md) and the [principles for moving data and assets safely](data-movement-principles.md).
 
-</aside>
+    > [!TIP]
+    > **Use the simplest mechanism that fits.** Use declarative configuration data for small, structured rows, a hook only for release-specific logic, and external integration for large or continuous movement.
 
-## References and custom-pipeline building blocks
+=== "Custom Azure DevOps pipeline"
+
+    Treat data, assets and hooks as part of one composite artefact. A build pipeline copies declared assets and scripts from the reviewed commit, records their hashes in the manifest and publishes them with solution zips. A deployment job downloads that artefact, imports solutions in dependency order using the Power Platform tasks, then runs ordered steps for data (`PowerPlatformImportData@2` or `pac data import`), infrastructure, portals and hooks.
+
+    Pass target values only through variable groups and Key Vault-backed secrets, and give each hook a timeout, logging and idempotent check. Run `dataMigrations` or schema-compatibility hooks after solution upgrade and before dependent steps only when you control that ordering explicitly. Don't run unreviewed scripts straight from a mutable branch or copy secrets into artefacts.
+
+=== "Custom GitHub Actions workflow"
+
+    Build one release artefact containing solution zips, a manifest with hashes, data packages, hook scripts, infrastructure modules and portal artefacts. A deployment workflow downloads that artefact, imports solutions with `import-solution@v1`, upgrades if needed, then runs ordered PowerShell or shell steps for data (`import-data@v1`), infrastructure, PnP, Power Pages uploads or hooks.
+
+    Give the deployment job only the environment secrets required for those steps, and separate export, build and deploy jobs with least-privilege `permissions:`. Hooks must be idempotent and fail with clear messages; log counts or checksums, not secrets or personal data. Store evidence as workflow artefacts or summaries and rehearse repeated runs against a non-production environment.
+
+## References and implementation resources
 
 Use these official references when implementing the pieces yourself. Each group maps to a stage or concern in the lifecycle.
 
@@ -127,7 +139,7 @@ Use these official references when implementing the pieces yourself. Each group 
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](overview.md)
+- [Power Platform Enterprise ALM](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
@@ -139,7 +151,6 @@ Use these official references when implementing the pieces yourself. Each group 
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/)
 - [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 - [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/)

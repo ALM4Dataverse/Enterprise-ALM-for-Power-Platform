@@ -55,43 +55,46 @@ memberships and process-owner access in the target environment. Record what was 
 without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
 same thing as a permission that works.
 
-## How common approaches handle security assignments
+## Implementation by approach
 
-| Approach | What it covers | Main boundary |
-| --- | --- | --- |
-| Manual environment administration | Administrators assign roles, profiles and team membership | Error-prone repetition, weak audit and environment drift |
-| Built-in solution deployment | Ships role and profile definitions inside solutions | Does not assign environment-specific principals automatically |
-| Custom scripts or hooks | Automate assignments with Dataverse APIs or PowerShell | Team owns idempotency, ordering, permission checks and error handling |
-| ALM4Dataverse | Declarative `securityAssignments` applied after deployment | Does not create users, roles, profiles or connections; those remain administration |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse supports optional `securityAssignments` in `alm-config.psd1`. Assignments
+    apply environment-specific Dataverse security after configured data and the `postDeploy`
+    hook, so teams created by data or a hook can exist before assignment rules run. That
+    ordering matters — assigning a team before it exists is never going to work.
 
-ALM4Dataverse supports optional `securityAssignments` in `alm-config.psd1`. Assignments
-apply environment-specific Dataverse security after configured data and the `postDeploy`
-hook, so teams created by data or a hook can exist before assignment rules run. That
-ordering matters — assigning a team before it exists is never going to work.
+    The configuration supports adding roles, replacing direct roles in one business unit,
+    removing listed roles, assigning column security profiles and adding users to owner teams.
+    It doesn't create users, teams, roles, column security profiles or connections, and it
+    doesn't remove a team, role or profile. Those remain environment administration, and
+    pretending otherwise just moves the problem.
 
-The configuration supports adding roles, replacing direct roles in one business unit,
-removing listed roles, assigning column security profiles and adding users to owner teams.
-It doesn't create users, teams, roles, column security profiles or connections, and it
-doesn't remove a team, role or profile. Those remain environment administration, and
-pretending otherwise just moves the problem.
+    Prefer Entra group teams for stable membership; their membership is managed outside this
+    configuration. Default/system-managed teams are rejected rather than modified, and
+    deployment roles should avoid broad grants such as System Administrator. Guided setup
+    includes a **Configure security assignments** editor, and Environment Analysis reports
+    direct role, column security profile and owner-team differences while marking inherited
+    membership as unassessed.
 
-Prefer Entra group teams for stable membership; their membership is managed outside this
-configuration. Default/system-managed teams are rejected rather than modified, and
-deployment roles should avoid broad grants such as System Administrator. Guided setup
-includes a **Configure security assignments** editor, and Environment Analysis reports
-direct role, column security profile and owner-team differences while marking inherited
-membership as unassessed.
+    See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
+    [Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
+    [`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
 
-See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
-[Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
-[`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Solution import carries role and team definitions where they are solution components, but principal membership and environment-specific assignments usually need a separate step. Use a reviewed PowerShell or Dataverse Web API script in the deployment job with environment-scoped principal arguments, or a declarative assignment mechanism if your framework supports it. Never commit real user, group or tenant identifiers.
 
-## References and custom-pipeline building blocks
+    Assign least-privilege roles to the target's application users and groups, verify with WhoAmI and a role query, and record what was assigned without secrets. Treat assignment removals carefully: desired-state rules can remove access if they diverge from other admin processes, so define ownership between the pipeline and the environment administrator.
+
+=== "Custom GitHub Actions workflow"
+
+    Run a reviewed PowerShell or Dataverse Web API step after `import-solution@v1` to create environment-specific team membership and role assignments, using environment variables or secrets for principal IDs and a dedicated deployment identity. Keep definitions in source, target principals in environment configuration and never commit real tenant identifiers.
+
+    Verify least privilege with a query or read-only check and retain evidence of what was assigned. Use desired-state assignment only where the pipeline is the owner; otherwise use additive checks so an automated run doesn't remove access managed elsewhere. Separate tenant admin operations from routine deployment identities.
+
+## References and implementation resources
 
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Column security](https://learn.microsoft.com/en-us/power-platform/admin/field-level-security) - Dataverse security model.
 - [Business units](https://learn.microsoft.com/en-us/power-platform/admin/create-edit-business-units) and [Teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - business-unit scope and team types.
@@ -102,7 +105,7 @@ See [Security assignments](https://alm4dataverse.github.io/stable/usage/security
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

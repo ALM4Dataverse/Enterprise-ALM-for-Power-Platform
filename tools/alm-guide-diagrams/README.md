@@ -1,4 +1,4 @@
-# ALM Fieldbook diagram sources
+# Power Platform Enterprise ALM diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
 directory. The diagrams share one visual identity: field-notebook style: warm paper

@@ -53,42 +53,45 @@ An imperative hook fits one-time transformations or schema transitions. External
 transform and load (ETL) fits volume, history, scheduling and integrations. See the
 [principles for moving data and assets safely](../data-movement-principles.md).
 
-## How common approaches handle configuration data
+## Implementation by approach
 
-| Approach | How it moves data | Main boundary |
-| --- | --- | --- |
-| Configuration Migration Tool (CMT) and `pac data` | Schema-based export and import of configuration or test data | Interactive or manually scripted; not designed for large volumes or continuous integration |
-| Manual export and import | Operator exports and imports files between environments | Ordering, matching and deletion behaviour depend on memory and manual checks |
-| Built-in pipelines | Validate deployment settings and promote solutions | Table data is outside solution packages and needs a separate process |
-| Custom pipelines and ALM4Dataverse | Version selected records, match natural keys, apply after solutions and order deletions | Team owns table selection, retention, privacy and integration boundaries |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    ALM4Dataverse treats configured `data` entries as part of the release artefact. EXPORT
+    writes selected records to JSON folders after solutions are exported and versioned. BUILD
+    validates entries and packages existing folders. DEPLOY, IMPORT and build deployment
+    validation apply records in configured order after customisations are published, process
+    removal markers in reverse order, then run `postDeploy`. In other words, the data lands
+    after the schema is in place, and removals happen in reverse so cascading deletes don't pull
+    the rug from under later steps.
 
-ALM4Dataverse treats configured `data` entries as part of the release artefact. EXPORT
-writes selected records to JSON folders after solutions are exported and versioned. BUILD
-validates entries and packages existing folders. DEPLOY, IMPORT and build deployment
-validation apply records in configured order after customisations are published, process
-removal markers in reverse order, then run `postDeploy`. In other words, the data lands
-after the schema is in place, and removals happen in reverse so cascading deletes don't pull
-the rug from under later steps.
+    Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks,
+    ignore and no-update columns, deletion options and dependency-aware parallel jobs. The
+    setting is for application-owned configuration, not an environment backup or general
+    migration service. Guided setup can configure data entries or convert a CMT schema without
+    creating record files. Environment Analysis compares a target with the deployed and
+    proposed builds and reports identifiers and changed columns, not all values — so treat it
+    as a pointer to what changed, not a full data diff.
 
-Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks,
-ignore and no-update columns, deletion options and dependency-aware parallel jobs. The
-setting is for application-owned configuration, not an environment backup or general
-migration service. Guided setup can configure data entries or convert a CMT schema without
-creating record files. Environment Analysis compares a target with the deployed and
-proposed builds and reports identifiers and changed columns, not all values — so treat it
-as a pointer to what changed, not a full data diff.
+    See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/),
+    [Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/),
+    [Configuration data reference](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data) and
+    [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
-See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/),
-[Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/),
-[Configuration data reference](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data) and
-[Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Package the Configuration Migration Tool schema and data separately from the solution, upload them with the build artefact, and import with `PowerPlatformImportData@2` or `pac data import` after the schema solution is deployed. Use natural keys and upsert settings so a rerun updates rather than duplicates rows, and pass target values through environment-scoped variables.
 
-## References and custom-pipeline building blocks
+    Use PowerShell or REST steps for small deletes or transformations, with explicit checks for completion and row counts. Don't commit real customer data or secrets; use synthetic or reserved example data in schemas. Record the imported record counts, schema version and environment in the deployment evidence.
+
+=== "Custom GitHub Actions workflow"
+
+    Keep the Configuration Migration Tool schema and data in the repository or release artefact and import it with `import-data@v1` or `pac data import` in a deployment job after solution import. Use `export-data@v1` or `pac data export` in development/export workflows to capture changes, and review schema diffs in pull requests.
+
+    Make imports idempotent with stable keys and upsert configuration, keep secrets and production data out of Git, and store evidence such as row counts and schema version in the run summary. Scope data jobs to the target environment and use a concurrency lock so two imports don't race.
+
+## References and implementation resources
 
 - [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [Create a schema to export configuration data](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [Import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) - CMT schema and package workflows.
 - [Configuration Migration tool in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools) - where configuration and test data fit in ALM.
@@ -99,7 +102,7 @@ See [Version configuration data](https://alm4dataverse.github.io/stable/usage/ve
 
 ## Related reading
 
-- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Power Platform Enterprise ALM](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

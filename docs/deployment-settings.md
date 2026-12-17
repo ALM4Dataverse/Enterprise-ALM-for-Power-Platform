@@ -6,35 +6,44 @@ description: "Compare how Power Platform approaches resolve environment-specific
 
 A release artefact travels unchanged from development to test and production, but the application inside it can't be entirely environment-neutral. Flows need environment-specific connections and endpoints, deployed cloud flows need a licensed owner that remains after the job finishes, and secrets must never travel inside the artefact.
 
-**Deployment settings** bridge one immutable artefact and many targets: connection IDs, environment-variable values, process ownership, organisation and Power Platform settings, and the deployment identity. Get this wrong and you get the classic "it worked in test" failures: flows pointing at a development SharePoint site, sitting owned by a disabled maker, or failing because a secret expired. This page is the hub. It compares how common approaches handle settings and identities, adds an ALM4Dataverse footnote, and lists pitfalls and controls. Two companion pages take the technical detail:
+**Deployment settings** bridge one immutable artefact and many targets: connection IDs, environment-variable values, process ownership, organisation and Power Platform settings, and the deployment identity. Get this wrong and you get the classic "it worked in test" failures: flows pointing at a development SharePoint site, sitting owned by a disabled maker, or failing because a secret expired. This page is the hub. It opens implementation tabs for settings and identities across the three enterprise routes, then lists pitfalls and controls. Two companion pages take the technical detail:
 
 - [Environment-specific settings, connections, and secrets](settings-and-secrets.md) covers the three layers of target configuration, where environment-specific values come from, deployment settings files, and precedence and validation at deployment.
 - [Deployment identities, authentication, and credential lifecycle](deployment-identities.md) covers identities for deployment, ownership and runtime, authentication methods for pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation.
 
-## How common approaches handle settings and identities
+## Implementation by approach
 
-| Approach | Settings and identity model | Strengths | Limitations and fit boundaries |
-| --- | --- | --- | --- |
-| Manual export and import | Import prompts for connections and variables; importer is often process owner | No setup; wizard guides entry | Hand re-entry, weak audit, wrong selections; fits prototypes, recovery, not production control |
-| Built-in Dataverse Git integration | Source control covers unmanaged source; target settings and identity out of scope | Native maker source control | Not a deployment settings mechanism; needs a release path; fits source-control standardisation |
-| Power Platform Pipelines | Connections and variables validated upfront; admins can preconfigure connections; runs as maker or delegated service principal or stage owner | Low overhead, validation, approvals and sharing via delegated deployments | Managed targets, limited settings beyond connection references and variables, no custom `DeploymentSettings.json` in maker experience for stage-owner delegation, no data or hooks; fits maker-led single-solution apps |
-| Custom Azure DevOps or GitHub pipelines | Settings JSON, PAC CLI, placeholders, or API scripts; identity via service connection, OIDC, secret, or certificate; hooks handle extra settings | Any scriptable settings mechanism; full control of secrets, rotation, approvals, evidence | You own discovery, secrets, ownership, sharing validation and audit; fits bespoke CI needs |
-| ALM4Dataverse | Provider variables and secrets hold connection IDs, variable values, service account UPN and settings placeholders; deployment assigns owners, security, pre/post settings; WIF or secret per environment | Discovery, warnings, WIF, ownership, settings maps, security assignments, identity separation | Needs provider and Entra administration; connections and users are your responsibility; values live in provider stores; fits Git-based multi-solution delivery |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-Power Platform Pipelines is strongest where manual import is weakest: connections and variables are validated upfront, admins can preconfigure connections, and delegated deployments let a service principal deploy with approval and sharing. Microsoft's docs note that a custom `DeploymentSettings.json` isn't supported in the maker experience for stage-owner delegated deployments, and connection references without a value can't be updated; deployed objects belong to the deploying identity.
+    ALM4Dataverse keeps target-specific values out of `alm-config.psd1` and generated pipeline files. Guided setup discovers connection references and environment-variable definitions in selected solutions and accepts values per environment: development, optional BUILD validation, and each target. Missing required values warn; non-sensitive values go to provider variables and sensitive values to provider secrets. On GitHub, values live in environment variables and secrets, and shared actions pass only selected secrets through each stage's `secrets-json` input. On Azure DevOps, values live in the `Environment-<name>` variable group, with sensitive names in each stage's `secretVariables`. The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only.
 
-Custom pipelines leave the model to you: render settings files at deploy rather than committing secrets, make post-import patches idempotent, and verify sharing. Manual import helps development, but production consistency depends on memory. Choose the lightest approach for your surface: in-product pipelines for one maker-led solution on managed environments; a provider pipeline or ALM4Dataverse for multi-solution releases with data and hooks. The detail behind these differences is in [Environment-specific settings, connections, and secrets](settings-and-secrets.md) and [Deployment identities, authentication, and credential lifecycle](deployment-identities.md).
+    Deployment assigns and activates processes for the configured process owner, applies organisation settings, OrgDbOrgSettings and Power Platform settings before deployment and after `postDeploy` so settings such as unmanaged-customisation lockdown can relax during import and restore afterwards, resolves placeholders from provider variables with missing variables failing deployment, and runs security assignments after hooks and data without creating principals. [Environment-specific settings, connections, and secrets](settings-and-secrets.md) documents the provider keys, mapping order, aliases and placeholder rules; [Deployment identities, authentication, and credential lifecycle](deployment-identities.md) covers the identities, permissions and credential lifecycle.
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    For property rules and setup steps, see [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), and [Organization and Power Platform settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
-ALM4Dataverse keeps target-specific values out of `alm-config.psd1` and generated pipeline files. Guided setup discovers connection references and environment-variable definitions in selected solutions and accepts values per environment: development, optional BUILD validation, and each target. Missing required values warn; non-sensitive values go to provider variables and sensitive values to provider secrets. On GitHub, values live in environment variables and secrets, and shared actions pass only selected secrets through each stage's `secrets-json` input. On Azure DevOps, values live in the `Environment-<name>` variable group, with sensitive names in each stage's `secretVariables`. The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only.
+=== "Custom Azure DevOps pipeline"
 
-Deployment assigns and activates processes for the configured process owner, applies organisation settings, OrgDbOrgSettings and Power Platform settings before deployment and after `postDeploy` so settings such as unmanaged-customisation lockdown can relax during import and restore afterwards, resolves placeholders from provider variables with missing variables failing deployment, and runs security assignments after hooks and data without creating principals. [Environment-specific settings, connections, and secrets](settings-and-secrets.md) documents the provider keys, mapping order, aliases and placeholder rules; [Deployment identities, authentication, and credential lifecycle](deployment-identities.md) covers the identities, permissions and credential lifecycle.
+    Commit a deployment settings template generated from the exact solution zip with `pac solution create-settings --solution-zip <zip> --settings-file settings.template.json`. In the deployment job, render the target settings from variable groups, environment variables and Key Vault secrets into `settings.json`, then import with the deployment settings file rather than letting the task prompt interactively.
 
-For property rules and setup steps, see [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), and [Organization and Power Platform settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+    ```yaml
+    - task: PowerPlatformImportSolution@2
+      inputs:
+        authenticationType: PowerPlatformSPN
+        PowerPlatformSPN: contoso-test
+        SolutionInputFile: $(Pipeline.Workspace)/release/ContosoCore_managed.zip
+        UseDeploymentSettingsFile: true
+        DeploymentSettingsFile: $(Pipeline.Workspace)/release/settings.json
+        PublishChanges: true
+    ```
 
-</aside>
+    Fail early if a connection reference or environment variable has no target value. Keep target connection IDs and values out of Git; capture the connection ID from **Data > Connections** in the target environment, not from the connection-reference record. Validate that connections are created, consented and shared before deployment.
+
+=== "Custom GitHub Actions workflow"
+
+    Render a deployment settings file per target in the deployment job from a committed template plus GitHub environment variables and secrets. Import it with `use-deployment-settings-file: true` and `deployment-settings-file: release/settings.json` in `import-solution@v1`; keep the rendered file out of Git and out of uploaded workflow artefacts.
+
+    The settings file must cover every `ConnectionReferences` entry (logical name, connector ID and target connection ID) and every non-default `EnvironmentVariables` entry. Create and share target connections before the job; deployment can't consent or grant access. Use environment-scoped values so test and production can't read each other's connection IDs or secrets, and add a validation step that fails if a referenced variable or secret is empty. Use the same template in a pre-deployment check and in deployment to avoid drift.
 
 ## Pitfalls and controls
 
@@ -47,7 +56,7 @@ For property rules and setup steps, see [GitHub secrets and variables](https://a
 | Setup permissions mistaken for runtime access, or over-scoped identity | Pipeline lacks roles, consent or sharing, or a leak grants broad access | Verify as pipeline identity per environment; separate identities and least-privilege roles |
 | Subject mismatch, expired or exposed secret | Login fails after rename, expires silently, or leaks in logs | Document subjects, track expiry, prefer WIF, never echo secrets, make hooks idempotent |
 
-## References and custom-pipeline building blocks
+## References and implementation resources
 
 ### Deployment settings files, connections, and environment variables
 
@@ -121,7 +130,6 @@ For property rules and setup steps, see [GitHub secrets and variables](https://a
 - [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
 - [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM reference map for custom pipelines](custom-pipeline-reference.md)
 - [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/)
 - [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/)
 - [GitHub secrets and variables reference](https://alm4dataverse.github.io/stable/config/github-secrets/)

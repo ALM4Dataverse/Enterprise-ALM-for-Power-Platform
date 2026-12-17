@@ -1,29 +1,33 @@
-# Power Platform ALM Fieldbook (Preview)
+# Power Platform Enterprise ALM
 
-A neutral, field-notebook guide to application lifecycle management for
-**Power Apps** and **Dynamics 365** on **Microsoft Dataverse**.
+A neutral, practical guide to application lifecycle management for **Power Apps** and
+**Dynamics 365** on **Microsoft Dataverse**.
 
-Read the preview fieldbook at
+Read the book at
 **[alm4dataverse.github.io/power-platform-alm](https://alm4dataverse.github.io/power-platform-alm/)**.
 
-The fieldbook covers principles, environments and solutions, source control, delivery
+The book covers principles, environments and solutions, source control, delivery
 approaches, builds, deployment settings and identities, configuration data and assets,
-testing, approvals and recovery, security and operations, and a reference map for teams
-building their own Azure DevOps or GitHub pipelines.
+testing, approvals and recovery, security and operations. Every chapter replaces the old
+approach comparisons with **Implementation by approach** tabs for **ALM4Dataverse**, a
+**custom Azure DevOps pipeline** and a **custom GitHub Actions workflow**, giving the
+tasks, actions, commands and controls needed to configure each route. Platform-specific
+chapters cover Copilot Studio agents, Copilot Managed Runtime, canvas apps, cloud flows
+and Dataverse for Teams.
 
-This is a preview edition, written to be useful whatever tool a team chooses. Manual export and import,
-built-in Git integration, Power Platform Pipelines, custom Azure DevOps and GitHub
-pipelines, scripts and accelerators are described with their fit and limitations, and
-ALM4Dataverse is included as one approach among several rather than the assumed answer.
+Power Platform Pipelines and manual delivery remain part of the neutral context where
+they affect a decision, but the book concentrates its implementation detail on the three
+enterprise routes above. ALM4Dataverse is included as one approach among several rather
+than the assumed answer.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `docs/` | Guide pages and generated diagram assets |
-| `brand/` | Guide logo, favicon and social card |
+| `docs/` | Book pages and generated diagram assets |
+| `brand/` | Logo, favicon and social card |
 | `tools/alm-guide-diagrams/` | D2 sources, sequence and lifecycle SVG generators, icons and regeneration instructions |
-| `scripts/check-docs.py` | Local documentation link, anchor and asset checks |
+| `scripts/check-docs.py` | Local documentation link, anchor, tab and asset checks |
 
 ## Diagrams and icons
 
@@ -47,13 +51,13 @@ The documentation site build also runs from
 
 ## Contributing and style
 
-Read [AGENTS.md](AGENTS.md) before editing. The Fieldbook is written in the author's
-British English voice: direct, practical, contractions allowed, explaining why things
-matter in practice. Keep the guide neutral, accurate and useful to advanced readers
-building custom pipelines. General techniques and tools lead each page; ALM4Dataverse is
-one implementation and appears only in the standard footnote. Summarise the voice,
-footnote format, page-size limits, glossary, anti-pattern, landing-page, diagram and
-ebook rules in `AGENTS.md` before changing structure or adding pages.
+Read [AGENTS.md](AGENTS.md) before editing. The book is written in the author's British
+English voice: direct, practical, contractions allowed, explaining why things matter in
+practice. Keep the guide accurate and useful to advanced readers building enterprise
+delivery pipelines. General techniques and tools lead each page; the three implementation
+routes sit in the standard **Implementation by approach** tabs. Summarise the voice, tab
+format, page-size limits, glossary, anti-pattern, landing-page, diagram and ebook rules in
+`AGENTS.md` before changing structure or adding pages.
 
 ## License
 

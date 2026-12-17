@@ -41,26 +41,28 @@ Build once from a reviewed commit into a numbered, immutable package. Promote th
 
 Any change to an input, including hooks, mappings, script defaults or a pinned version, creates a new build identity and fresh validation. A hotfix follows the same rule on a compressed path: branch from released source, build one package, check and approve quickly, then promote it. [Builds and artefacts](../build-and-artifacts.md) and [deployment settings](../deployment-settings.md) go deeper.
 
-## How common approaches handle this
+## Implementation by approach
 
-| Approach | What it gives you | What it leaves with you |
-| --- | --- | --- |
-| Manual export and import | Exports whatever is in the source environment at that moment | Rebuilding per target is the norm; no shared identity |
-| Dataverse Git integration | Reviewed source in Git, ready for a build | Not a build or deployment engine; promotion is separate |
-| Power Platform Pipelines | Exports once and deploys that same managed artefact through sequential stages | One solution per deployment, managed targets, no table data |
-| Custom Azure DevOps or GitHub pipelines | Can build once, publish an immutable artefact and deploy it with target settings | You must design and enforce it; nothing stops a rebuild |
-| Other accelerators and scripts | Varies by implementation | Check how artefacts are identified and retained |
+=== "ALM4Dataverse"
+    <span id="how-alm4dataverse-approaches-this"></span>
 
-<aside class="fieldbook-footnote" id="how-alm4dataverse-approaches-this" markdown="1">
-<p class="fieldbook-footnote__label">Footnote · ALM4Dataverse</p>
+    BUILD turns a reviewed commit into a numbered package recorded in `build-version.json` and a source tag. DEPLOY promotes that build without repacking it. On Azure DevOps the release uses the selected BUILD pipeline artefact; on GitHub it accepts an exact Release tag, BUILD name or run ID and prefers the Release asset. Target connections, environment values and process owners are applied during deployment, not compiled in.
 
-BUILD turns a reviewed commit into a numbered package recorded in `build-version.json` and a source tag. DEPLOY promotes that build without repacking it. On Azure DevOps the release uses the selected BUILD pipeline artefact; on GitHub it accepts an exact Release tag, BUILD name or run ID and prefers the Release asset. Target connections, environment values and process owners are applied during deployment, not compiled in.
+    Two details matter. A blank selector chooses the latest successful build, so name the build. Tags and pointers record identity and order; they aren't copies of the package or backups. Retention, cleanup schedules, branch policies and reviewed hook changes remain your responsibility; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
-Two details matter. A blank selector chooses the latest successful build, so name the build. Tags and pointers record identity and order; they aren't copies of the package or backups. Retention, cleanup schedules, branch policies and reviewed hook changes remain your responsibility; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+=== "Custom Azure DevOps pipeline"
 
-</aside>
+    Build once from the reviewed commit and promote the same immutable artefact. The build job uses `PowerPlatformPackSolution@2` and `PublishPipelineArtifact`; deployment jobs use `DownloadPipelineArtifact` and `PowerPlatformImportSolution@2` with target-specific settings. Never run a pack step inside a deployment job or let each environment re-export source.
 
-## References and custom-pipeline building blocks
+    Use a unique build ID and commit in the artefact name, record checksums in a manifest, and make approval refer to that build. If a hotfix is needed, create a new commit and build, pass it through the same stages and keep the previous artefact for comparison.
+
+=== "Custom GitHub Actions workflow"
+
+    Build once in a workflow triggered by the commit, upload the package with `actions/upload-artifact` or attach it to a GitHub Release, and make every deployment job download that exact artefact before `import-solution@v1`. Don't run `pack-solution@v1` in deployment jobs or rebuild from a different branch for each environment.
+
+    Name artefacts with the commit SHA or run ID, record checksums and tool versions, and make environment approvals apply to a run that references that artefact. Use `workflow_run` or environment deployment records if a separate deployment workflow needs to select a prior build by ID rather than always using latest.
+
+## References and implementation resources
 
 - [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) — source control, solutions, automation and promotion context.
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — stored artefact export and sequential promotion.
