@@ -197,7 +197,7 @@ def build() -> str:
   {holes}
   <line x1="58" y1="0" x2="58" y2="880" stroke="{RED}" stroke-width="1.5" opacity="0.9"/>
 
-  <text x="86" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6">POWER PLATFORM ENTERPRISE ALM / FIELD NOTEBOOK</text>
+  <text x="86" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6">POWER PLATFORM ENTERPRISE ALM BIBLE / FIELD NOTEBOOK</text>
   <text x="1034" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="#46658f" letter-spacing="0.6" text-anchor="end">EDITION 1.0 / 2026</text>
   <rect x="80" y="60" width="402" height="25" fill="{HILITE}" opacity="0.92"/>
   <text x="86" y="87" font-family="{MONO}" font-size="38" font-weight="700" fill="{INK}">The ALM lifecycle</text>

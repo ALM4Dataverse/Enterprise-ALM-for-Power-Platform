@@ -101,7 +101,7 @@ deployment records. You want a trail you can audit, not a second copy of your se
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](../overview.md)
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Deployment settings, connections and identities](../deployment-settings.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)

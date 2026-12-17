@@ -99,7 +99,7 @@ Give each active branch or stream its own development environment. A branch only
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM approaches](approaches.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)
 - [Choosing a Power Platform ALM approach](choosing-an-approach.md)

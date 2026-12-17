@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository is the source for **Power Platform Enterprise ALM**, a separate
+This repository is the source for **Power Platform Enterprise ALM Bible**, a separate
 documentation section published at
 [alm4dataverse.github.io/power-platform-alm](https://alm4dataverse.github.io/power-platform-alm/).
 The docs-site shell, navigation, landing page, stylesheet, ebook builder and publishing

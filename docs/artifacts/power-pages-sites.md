@@ -97,7 +97,7 @@ release evidence. A successful upload doesn't tell you whether the site actually
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](../overview.md)
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)

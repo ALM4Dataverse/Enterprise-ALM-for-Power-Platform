@@ -107,7 +107,7 @@ before you need it is time well spent.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](../overview.md)
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Power Platform environments, solutions, and branching models](../environments-and-solutions.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Builds, packages, and release artefacts](../build-and-artifacts.md)

@@ -1,5 +1,5 @@
 ---
-description: "Choose your starting route through the Power Platform Enterprise ALM based on whether you are new to ALM, choosing an approach or building a pipeline."
+description: "Choose your starting route through the Power Platform Enterprise ALM Bible based on whether you are new to ALM, choosing an approach or building a pipeline."
 ---
 
 # Choose your Power Platform ALM route
@@ -14,7 +14,7 @@ detail when a real decision needs it.
 
 Start with the ideas and vocabulary before diving into pipeline mechanics:
 
-1. [Enterprise ALM overview](overview.md) explains the lifecycle and maps every page.
+1. [Enterprise ALM Bible overview](overview.md) explains the lifecycle and maps every page.
 2. [Quick answers](quick-answers.md) gives straight answers on what ALM is, which
    approach to start with and what the guide doesn't cover.
 3. [Principles and assessment](principles.md) introduces the control points behind

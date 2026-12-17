@@ -113,7 +113,7 @@ Plan when branch environments are retired and when backups expire.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)

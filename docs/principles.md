@@ -118,7 +118,7 @@ The order can change with risk and licensing; a maker-led app may begin with Pow
 
 - [Core principles for trustworthy delivery](core-principles.md) - the eleven principles and ownership.
 - [Power Platform ALM anti-patterns](anti-patterns.md) - the common shortcuts that break these principles and how to spot them.
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)
 - [Power Platform ALM approaches compared](approaches.md)

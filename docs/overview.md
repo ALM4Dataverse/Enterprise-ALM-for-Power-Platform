@@ -1,8 +1,8 @@
 ---
-description: "Power Platform Enterprise ALM: principles, approaches, delivery, testing and recovery, with implementation tabs for three enterprise routes."
+description: "Power Platform Enterprise ALM Bible: principles, approaches, delivery, testing and recovery, with implementation tabs for three enterprise routes."
 ---
 
-# Power Platform Enterprise ALM
+# Power Platform Enterprise ALM Bible
 
 > [!NOTE]
 > **PREVIEW:** This book is an early public preview. Content, comparisons and examples are still being reviewed and may change.
@@ -31,7 +31,7 @@ It's written for several readers who share responsibility for that path.
 | Release managers and technical leads | Approval gates, release windows, hotfixes, evidence and recovery plans | [Approvals and recovery](approvals-recovery.md), [Testing and validation](testing-validation.md) |
 | Architects and ALM leads | Choosing an approach, setting standards and assessing an existing process | [Approaches compared](approaches.md), [Principles](principles.md) |
 
-The guide assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Enterprise ALM glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
+The guide assumes basic familiarity with Dataverse solutions, but it explains each term the first time it matters. If a term is unfamiliar, the [Enterprise ALM Bible glossary](glossary.md) collects the definitions used here and points you to the relevant chapters. If you just want a short definition of ALM and a quick steer on where to start, [Quick answers](quick-answers.md) covers both in a couple of minutes.
 
 This guide doesn't cover application design, licensing negotiation, detailed tenant administration unrelated to ALM, or the Finance and Operations application lifecycle toolchain, which uses different tooling. It also doesn't reproduce the step-by-step setup instructions for ALM4Dataverse. Those live in the [automated setup guide](https://alm4dataverse.github.io/stable/setup/automated-setup/) and the provider quickstarts.
 
@@ -75,7 +75,7 @@ The guide is organised into the groups below. Every page can be read on its own,
 
 | Group | Pages |
 | --- | --- |
-| Start here | [Enterprise ALM overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
+| Start here | [Enterprise ALM Bible overview](overview.md) · [Quick answers](quick-answers.md) · [Glossary](glossary.md) |
 | Foundations | [Power Platform ALM principles and best practices](principles.md) · [Core principles](core-principles.md) |
 | Anti-patterns | [Anti-patterns overview](anti-patterns.md) · [Editing production directly](anti-patterns/editing-production-directly.md) · [Desktop zip releases](anti-patterns/desktop-zip-releases.md) · [Rebuilding for every environment](anti-patterns/rebuilding-for-every-environment.md) · [Target values and secrets in Git](anti-patterns/target-values-and-secrets-in-git.md) · [Giant or uncontrolled solutions](anti-patterns/giant-or-uncontrolled-solutions.md) · [Unmanaged customisations downstream](anti-patterns/unmanaged-customizations-downstream.md) · [Broad, long-lived credentials](anti-patterns/broad-long-lived-credentials.md) · [Approval after deployment](anti-patterns/approval-after-deployment.md) · [Successful import as a working release](anti-patterns/successful-import-as-working-release.md) · [Solutions-only thinking](anti-patterns/solutions-only-thinking.md) |
 | Section landings | [Foundations](foundations.md) · [Delivery pipeline](delivery-pipeline.md) · [Operations and reference](operations-and-reference.md) · [Choose a route](choose-a-route.md) |

@@ -2,7 +2,7 @@
 description: "Definitions of Power Platform and Dataverse ALM terms: environments, solutions, builds, artefacts, settings, identities, data, testing and recovery."
 ---
 
-# Power Platform Enterprise ALM glossary
+# Power Platform Enterprise ALM Bible glossary
 
 Glossaries can be dull, so I've tried to make this one useful. Entries are grouped by the part of delivery they belong to and run alphabetically within each group. Definitions are short on purpose, with links to the chapters that cover the subject properly.
 
@@ -224,7 +224,7 @@ Several words mean different things depending on who's saying them. **Environmen
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Branching strategies and environments](branching-strategies.md)

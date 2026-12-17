@@ -131,7 +131,7 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)

@@ -91,7 +91,7 @@ environment, you want to know before users do.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](../overview.md)
+- [Power Platform Enterprise ALM Bible](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)

@@ -65,7 +65,7 @@ The trade-off is always **control versus operating cost**. More control over top
 
 ## Related reading
 
-- [Power Platform Enterprise ALM](overview.md)
+- [Power Platform Enterprise ALM Bible](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Core principles for trustworthy delivery](core-principles.md)
 - [Environment roles and topology](environment-topology.md)

@@ -11,7 +11,7 @@ the more of them you understand, the easier the delivery decisions get later.
 
 ## Start with the orientation pages
 
-- [Enterprise ALM overview](overview.md) - what the guide covers, how it's organised and the
+- [Enterprise ALM Bible overview](overview.md) - what the guide covers, how it's organised and the
   map to every page.
 - [Quick answers](quick-answers.md) - short answers to the questions readers usually ask
   first, including what ALM means and which approach to start with.

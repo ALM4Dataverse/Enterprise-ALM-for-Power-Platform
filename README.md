@@ -1,4 +1,4 @@
-# Power Platform Enterprise ALM
+# Power Platform Enterprise ALM Bible
 
 A neutral, practical guide to application lifecycle management for **Power Apps** and
 **Dynamics 365** on **Microsoft Dataverse**.

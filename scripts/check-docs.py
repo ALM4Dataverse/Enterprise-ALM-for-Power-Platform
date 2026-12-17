@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Power Platform Enterprise ALM Markdown source."""
+"""Validate the Power Platform Enterprise ALM Bible Markdown source."""
 
 from __future__ import annotations
 
