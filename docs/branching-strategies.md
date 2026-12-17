@@ -88,13 +88,13 @@ Dataverse has no three-way merge for environments. Importing an unmanaged soluti
 
 - **Keep branches short-lived and bring `main` in often.** Small, frequent merges cost far less than a long branch that collides with everything at the end. Merge or rebase from protected `main` into feature branches regularly, then validate.
 - **Reduce overlapping ownership.** Give each table or component one owning team, and split solutions by lifecycle or ownership where practical. Parallel branches are easiest when they touch different files.
-- **Resolve conflicts deliberately.** Inspect the XML or YAML, decide how to combine the changes, and recreate anything needed in the maker tools. Exporting from a clean environment often produces the resolved source.
+- **Resolve conflicts deliberately.** Inspect the XML or YAML, understand what each side changes, and merge the source carefully. Direct editing is fine when you know the file; recreating in a development environment is an option, not a requirement.
 - **Synchronise environments after merges.** Merging source doesn't update a development environment. Import or rebuild from the merged source so the next export starts from the same baseline.
 - **Merge in the right directions.** Feature branches merge to protected `main` by pull request. Hotfixes merge to `main` and then back to `develop`. Retire a feature branch and its environment after merge.
 - **Never merge zipped packages by hand.** A solution zip exported from an environment is a deployment package, not merge source. Loading one over another can silently replace components and leaves no reviewable history.
 
 > [!TIP]
-> **Treat the merged commit as a new candidate.** Resolve conflicts, build once, validate in an environment that reflects the target, then promote that build. Don't reuse a package built before the merge.
+> **Treat the merged commit as a new candidate.** Resolve conflicts, build once, validate in a target-like environment, then promote it. Don't reuse a package built before the merge.
 
 ### Merging when the process is manual
 
