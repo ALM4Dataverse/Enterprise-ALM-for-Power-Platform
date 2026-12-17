@@ -220,6 +220,45 @@ analyses packages against Microsoft's rules and runs from Power Apps, PAC CLI or
 pipelines, but it does not prove behavior. See
 [solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker).
 
+## Managing the solution artifact
+
+A solution is both the unit of packaging and the unit of deployment state. Treating it as a release artifact means knowing which package kind is built, which version is installed where, and what Dataverse is expected to do when that package reaches a target.
+
+### What travels inside a solution
+
+A solution carries metadata and behavior, not the business data those components operate on:
+
+| Content | In the solution? | Release responsibility |
+| --- | --- | --- |
+| Tables, columns, forms, views, charts, apps, flows, web resources, roles, environment variable and connection reference definitions | Yes | Build managed packages for downstream; keep unpacked source reviewable in Git |
+| Plug-ins, custom controls and code assets | Yes, as components or mapped build output | Build from pinned source, sign where required, and map generated output into the package |
+| Configuration and reference rows, attachments, notes | Schema only | Deliver through separate configuration data or integration tooling |
+| Environment-specific values, secrets and connection IDs | No | Supply from provider settings or secret stores at deployment |
+| Azure infrastructure, SharePoint templates and classic Power Pages files | No | Deploy with the matching tool as ordered release steps |
+| Security role definitions and column security profiles | Yes | Ship inside the solution; assign principals per environment separately |
+
+### Install, update, or upgrade?
+
+The target environment's installed solution state, not the pipeline's intent, decides whether deployment installs, updates, upgrades or skips a package. Make that decision explicit so reruns are idempotent and an upgrade is never mistaken for a rebuild.
+
+| Target state | Decision | What deployment expects | Main risks and checks |
+| --- | --- | --- | --- |
+| Solution not installed | **Install** | First import creates the solution and its components | Missing dependencies, publisher mismatch, unmet prerequisites and configuration data that must follow the import. Test a managed install in a representative target. |
+| Same solution version installed | **Skip** | A retry should leave the target unchanged | Different package content under the same version is not delivered. Bump the solution version and produce a new build identity whenever content changes. |
+| Different version installed with the same major and minor | **Update** | Applies a compatible, typically additive change within the same version line | Updates are a poor way to remove components or change data shape. Confirm the package is additive and that no pending upgrade blocks it. |
+| Different version installed with a different major or minor | **Upgrade** | Stages and applies a new managed layer; components omitted from the new package can be removed | Upgrade paths can delete components or data. Plan migrations that need both old and new schema, verify the rollback plan and treat downgrades as recovery rather than a normal deployment. |
+| Pending upgrade already staged | **Resolve first** | Apply or deliberately remove the pending upgrade before another conflicting upgrade | Removing a pending upgrade can lose data. Do not stack conflicting upgrades or assume a retry is safe. |
+| Unmanaged customization in the target | **Remediate** | Managed import may overwrite or conflict with unmanaged changes | Reconcile or remove the unmanaged layer rather than forcing an import over drift. |
+
+A solution version and a build identity answer different questions. The solution version tells Dataverse how to compare the package with what is installed: install, update or upgrade. The build identity tells people and auditors which commit, pipeline run and pinned inputs produced the release. Record both together, and keep one immutable build for every release rather than rebuilding inside each environment.
+
+> [!TIP]
+> **Rehearse all three transitions.** Test a fresh install, an update from the currently deployed version and an upgrade from the previous major or minor line in a disposable target. The transition that fails most often is the upgrade with a schema or data migration, not the initial install.
+
+**Prefer additive upgrades and explicit migrations.** Keep schema changes additive where practical, run data migrations while both old and new components exist, and verify the target after the upgrade applies. When an upgrade removes a table, column or component, test with production-like data first and record what data is intentionally removed or transformed.
+
+**Keep recovery separate from deployment.** Retained older packages are useful for baselines and investigation, but an older solution package is not guaranteed to downgrade a target. Use a forward fix, a tested restore or a recreation plan for recovery; see [Approvals, promotion and recovery](approvals-recovery.md).
+
 ## Branching and promotion models
 
 A branch model defines where work lives, how it is reviewed and what counts as releasable.
