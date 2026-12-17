@@ -46,73 +46,25 @@ Classifying content correctly prevents brittle pipelines and hidden manual steps
 
 ## Manage each artifact deliberately
 
-Classifying content for a release package is the first step. Each artifact also has its own change cadence, ownership and failure modes. The sections below describe the main artifacts a Power Platform team manages, common challenges and techniques that apply whether you use built-in capabilities, custom pipelines or a framework.
+Classifying content for a release package is the first step. Each artifact also has its own
+change cadence, ownership and failure modes. Each guide below covers one artifact type:
+the release challenge, techniques that work across tools, how common approaches handle it
+and where ALM4Dataverse fits.
 
-### Solutions and packages
-
-**Challenge.** A solution mixes schema, UI, automation and code into one versioned unit. Its import action depends on what is already installed, layering can conflict with unmanaged customizations, and a version bump can hide changes that should have been a separate release or migration.
-
-**Technique.** Keep unpacked source reviewable, use one publisher and clear solution boundaries, and build managed packages for downstream targets. Record build identity separately from solution version, keep solutions in dependency order and test install, update and upgrade paths. See [Managing the solution artifact](environments-and-solutions.md#managing-the-solution-artifact) and [Dependencies, versioning and quality checks](environments-and-solutions.md#dependencies-versioning-and-quality-checks).
-
-### Plug-ins, custom controls and managed identities
-
-**Challenge.** Compiled components bring language toolchains, signing, package format choices and registration metadata. A plug-in that calls Azure resources may also need a Dataverse managed identity whose application and tenant IDs differ by environment.
-
-**Technique.** Build assemblies and plug-in packages from pinned repository source, commit source and lockfiles rather than `bin/` or `obj/`, and map only the required build output into the solution. Sign where required and verify the signed package in a disposable environment. For managed identities, keep the solution record and component binding versioned while supplying environment-specific application IDs, certificates and Azure permissions at deployment. Rotate and revoke credentials deliberately; see [Managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/) for one implementation's setup pattern and [Security, governance and operations](security-governance.md) for identity boundaries.
-
-### Web resources and bundled front-end assets
-
-**Challenge.** Web resources are often generated from many source files, then bundled and minified. The repository can drift from what is packaged, bundles can depend on unpinned Node packages, and hard-coded URLs or keys can leak environment assumptions into code.
-
-**Technique.** Keep the source project and lockfile in Git, build the bundle during the build stage from pinned dependencies, and map the deterministic output or grouped web-resource folders into the solution. Review source diffs rather than only generated files, exclude `node_modules` unless intentional, and pass environment-specific endpoints at runtime through configuration rather than baking them into the bundle.
-
-### Code Apps
-
-**Challenge.** A Code App combines a front-end project with Power Platform metadata and may be packaged inside a solution or pushed after import. Build output, environment APIs and publish order can differ from ordinary web resources.
-
-**Technique.** Keep the app project in source control with a lockfile, build it in the pipeline and choose one publishing method per release: patch the built app into the solution package before import, or push it after solution import and publishing. Treat the strategy as part of the release contract, avoid hand-editing deployed build output, supply environment endpoints through runtime configuration, and include a post-deployment smoke test.
-
-### Power Pages sites
-
-**Challenge.** Classic Power Pages configuration lives largely outside the Dataverse solution and needs environment-specific site settings, deployment profiles and careful handling of deleted components. Code sites add a Node build and a separate upload step. Both can hold secrets, site URLs and customer-visible content.
-
-**Technique.** Keep downloaded site source and configuration in Git, use per-environment profiles for values that vary by target, and review deletion manifests before enabling destructive changes. Keep secrets out of site configuration and source; prefer runtime values for code sites. Build with pinned tooling, upload only after the target is ready, and verify pages, permissions and web roles after deployment. Record which profile applied to which environment as release evidence.
-
-### Azure infrastructure and SharePoint templates
-
-**Challenge.** Infrastructure and SharePoint artifacts are not installed by solution import. Terraform state, environment-specific parameters, Azure permissions and site URLs need separate ownership, and an infrastructure change can outlive a failed release because it is not rolled back with the solution.
-
-**Technique.** Keep Bicep or Terraform source and SharePoint PnP templates in version control, exclude Terraform state and plans from source and artifacts, pin CLI and provider versions, and deploy with a least-privilege federated or managed identity. Validate plans and templates in a non-production target first, make them idempotent, and order them relative to solution import: prerequisites before, dependent post-deployment work after. Keep remote state and recovery ownership explicit.
-
-### Configuration and reference data
-
-**Challenge.** Business records are not metadata. Their identities often differ between environments, exports can leak personal or sensitive data, a rerun can duplicate rows and removing a row can erase values users maintain in production.
-
-**Technique.** Version only small, application-owned configuration rows with deliberate column selection and filtering. Match records with natural keys, declare explicit delete or deactivate behavior, order dependencies before dependents and test repeated runs. Keep large, continuous or transactional data in an integration process with its own owner and monitoring; see [Declarative, imperative, or external ETL](#declarative-imperative-or-external-etl).
-
-### Environment settings, connections and secrets
-
-**Challenge.** Environment URLs, connection IDs, environment variable values, client secrets and process-owner accounts differ per target. Deployment settings files are plaintext, connections are usually created interactively, and a missing key can fail midway through a deployment.
-
-**Technique.** Keep definitions, schemas and defaults in source, and supply values from provider environment settings and secret stores at deployment time. Validate every required value and identity before importing, prefer workload identity federation or managed identities, and document which connections and app users remain manual prerequisites. Record ownership and expiry for anything that still needs rotation; see [Deployment settings, connections and identities](deployment-settings.md).
-
-### Security roles, teams and assignments
-
-**Challenge.** Role and column-profile definitions can ship in a solution, but the principals who receive them do not. User and team IDs differ across environments, role assignments are additive, and default teams are tied to business units.
-
-**Technique.** Ship security definitions as managed components and apply environment-specific assignments as an explicit, idempotent step after deployment. Prefer Entra security groups for stable membership, avoid broad roles such as System Administrator for deployment identities, and avoid creating or modifying system-managed default teams. Review effective permissions and verify that service accounts and process owners have only what their work requires; see [Security, governance and operations](security-governance.md).
-
-### Deployment hooks and scripts
-
-**Challenge.** Hooks run arbitrary code with deployment credentials. They can be non-idempotent, depend on local files, mutate a validation environment, run in an unexpected order or log sensitive values. A timeout can leave work running after the job reports failure.
-
-**Technique.** Reserve hooks for logic that declarative settings and data cannot express. Package hook scripts in the immutable artifact rather than referencing external paths, make them target-aware and safe to repeat, fail loudly on unexpected state and log identifiers without secrets. Test hooks in disposable validation environments and remember that deployment validation runs them too. Keep migration hooks aligned with staged upgrade ordering and record what they changed; see [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) and [Ordering, idempotency, and retry safety](#ordering-idempotency-and-retry-safety).
-
-### Release artifacts, manifests and evidence
-
-**Challenge.** Build outputs expire, tags and pointers can be moved or outlive the package they reference, and logs or artifacts can contain secrets or personal data. A successful deployment record can be mistaken for proof that the application works.
-
-**Technique.** Publish one immutable artifact per build with a manifest of source commit, run identity, pinned tool versions and checksums. Promote by exact build identity rather than branch or latest pointer, keep release tags append-only, and align retention with approval, audit and recovery windows. Retain evidence needed to explain what reached which environment, protect it like production content and pair it with smoke tests and acceptance evidence; see [Builds and artifacts](build-and-artifacts.md) and [Testing and validation](testing-validation.md).
+| Artifact type | Guide | What it covers |
+| --- | --- | --- |
+| Solutions and packages | [Solutions and packages](artifacts/solutions-and-packages.md) | Managed and unmanaged packages, dependencies, install, update and upgrade decisions |
+| Plug-ins, custom controls and managed identities | [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) | Compiled component builds, signing, mapping and environment-specific identities |
+| Web resources and bundled front-end assets | [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) | Pinned front-end builds, deterministic mapping and runtime configuration |
+| Code Apps | [Power Apps Code Apps](artifacts/code-apps.md) | Project builds, publish methods, solution packaging and smoke tests |
+| Power Pages sites | [Power Pages sites](artifacts/power-pages-sites.md) | Classic site downloads and profiles, code sites and post-upload verification |
+| Azure infrastructure | [Azure infrastructure](artifacts/azure-infrastructure.md) | Bicep and Terraform state, parameters, validation, ordering and recovery |
+| SharePoint templates | [SharePoint templates and site artifacts](artifacts/sharepoint-templates.md) | PnP template capture, permissions, site URLs and idempotent application |
+| Configuration and reference data | [Configuration and reference data](artifacts/configuration-reference-data.md) | Selection, natural keys, ordering, removal behavior and privacy |
+| Environment settings, connections and secrets | [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md) | Definitions versus target values, validation, identities and secret handling |
+| Security roles, teams and assignments | [Security roles, teams and assignments](artifacts/security-roles-assignments.md) | Shipped definitions, environment-specific principals and least-privilege review |
+| Deployment hooks and scripts | [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) | Hook boundaries, packaging, ordering, retry safety and validation |
+| Release artifacts, manifests and evidence | [Release artifacts, manifests and evidence](artifacts/release-artifacts-evidence.md) | Immutable builds, provenance, retention and acceptance evidence |
 
 > [!TIP]
 > **Choose the mechanism per artifact, not per pipeline.** Solutions, data, infrastructure, hooks and evidence have different lifecycles. Give each artifact one clear owner, one source of truth, one deployment order and one verification step, then compose those steps into the release path.

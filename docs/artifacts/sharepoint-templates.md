@@ -1,0 +1,90 @@
+---
+description: "How to version, capture, apply, and verify SharePoint PnP provisioning templates and site artifacts through Dataverse ALM with least privilege."
+---
+
+# SharePoint templates and site artifacts in ALM
+
+SharePoint site content and provisioning templates are not Dataverse solution components.
+A PnP provisioning template can define lists, pages, web parts, terms and other site
+artifacts, but applying it depends on the target site URL, tenant permissions and existing
+site state. Treat template sets as versioned deployment artifacts with explicit ownership
+and verification.
+
+## Why SharePoint templates need a deliberate release path
+
+SharePoint provisioning is idempotent only when the template and target are designed for
+it. Common problems include:
+
+- Site URLs, tenant identifiers or credentials are hard-coded into templates or shared
+  configuration.
+- A template overwrites content that users or another process changed after the last
+  release.
+- The pipeline identity lacks SharePoint permissions or uses a broad tenant-wide grant.
+- Templates are edited in a live site without a matching repository source change.
+
+## Techniques that work across tools
+
+**Keep templates in source control.** Capture or author PnP templates as files in the
+application repository, review changes like application code and record which template
+version reached each environment.
+
+**Supply site URLs and credentials per target.** Use provider environment variables,
+variable groups or secret stores for site URLs and authentication. Grant only the
+SharePoint and Microsoft Graph permissions the template handlers require, preferably using
+a federated identity rather than stored credentials.
+
+**Validate templates and order deployment.** Validate template syntax and required inputs
+during the build, then apply templates relative to solution deployment: prerequisites
+before import and dependent site changes after. Make repeated runs safe for the template's
+scope, and test in a disposable site before applying to production.
+
+**Verify the site after provisioning.** Check pages, lists, permissions, web parts and
+external connections. Record the applied template version, target site and any manual
+prerequisites such as site creation or term store setup.
+
+## How common approaches handle SharePoint templates
+
+| Approach | Capture and apply | Main boundary |
+| --- | --- | --- |
+| Manual site provisioning and PnP PowerShell | Operator edits the site and runs templates locally | Hard to reproduce, review and audit across environments |
+| Built-in solution pipelines | Promote Dataverse solutions | SharePoint templates are outside solution deployment |
+| Custom pipelines | Export, store, validate and apply templates through PnP PowerShell or scripts | Team owns permissions, site URLs, idempotency and verification |
+| ALM4Dataverse | Configured template sets with EXPORT capture, BUILD validation and DEPLOY application | Requires SharePoint permissions, PnP PowerShell and target URL variables |
+
+## How ALM4Dataverse approaches this
+
+ALM4Dataverse supports SharePoint PnP template sets through the top-level
+`sharepointpnp` setting. Each set names a repository folder and optionally overrides the
+site URL variable, defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template
+file in each configured set folder unless the set disables export; BUILD packages the
+configured paths automatically and requires every set folder to contain at least one
+top-level XML file. DEPLOY applies configured templates in order using PnP PowerShell
+with the target site URL and authentication context supplied by CI.
+
+Guided setup includes a **Configure SharePoint PnP templates** editor for template set
+paths and URL variable names. It stores variable names, not site URLs or credentials.
+PnP.PowerShell 3.4.0 or later is required for the supported authentication flow, and the
+Entra application needs the appropriate SharePoint permissions.
+
+See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
+[SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
+
+## References and custom-pipeline building blocks
+
+- [PnP PowerShell](https://pnp.github.io/powershell/), [Get-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Get-PnPSiteTemplate.html) and [Invoke-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Invoke-PnPSiteTemplate.html) - capture and apply provisioning templates.
+- [Provisioning templates in site scripts](https://learn.microsoft.com/en-us/sharepoint/dev/declarative-customization/site-design-pnp-provisioning) - how templates fit site design.
+- [SharePoint permission levels](https://learn.microsoft.com/en-us/sharepoint/understanding-permission-levels) and [Customize SharePoint site permissions](https://learn.microsoft.com/en-us/sharepoint/customize-sharepoint-site-permissions) - least-privilege access for deployment identities.
+- [Microsoft Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference) - application permissions used by template handlers.
+- [SharePoint Framework overview](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/sharepoint-framework-overview) - authoring custom SharePoint components as code.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider orchestration around SharePoint steps.
+
+## Related reading
+
+- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
+- [Solutions and packages in ALM](solutions-and-packages.md)
+- [Azure infrastructure in ALM](azure-infrastructure.md)
+- [Power Pages sites in ALM](power-pages-sites.md)
+- [Environment settings, connections and secrets](environment-settings-secrets.md)
+- [Deployment hooks and scripts](deployment-hooks-scripts.md)
+- [Security, governance and operations](../security-governance.md)

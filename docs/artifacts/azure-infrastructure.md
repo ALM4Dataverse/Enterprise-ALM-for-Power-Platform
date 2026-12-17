@@ -1,0 +1,98 @@
+---
+description: "How to version, validate, deploy, and recover Azure infrastructure with Bicep or Terraform safely alongside Dataverse solution releases in ALM."
+---
+
+# Azure infrastructure in ALM
+
+Azure resources that an application depends on are not Dataverse solution components.
+Bicep and Terraform carry their own source, state, parameter values and deployment
+permissions. They must be ordered relative to solution imports, and a failed deployment
+does not automatically roll them back.
+
+## Why infrastructure needs its own deployment contract
+
+Infrastructure changes can outlive a failed release because Azure deployment is not
+transactional with solution import. Typical problems include:
+
+- Terraform state or plan files enter source control or a build artifact, exposing
+  sensitive values or causing concurrent runs to corrupt state.
+- Environment-specific subscription IDs, location, parameters or secrets are written into
+  shared files.
+- A pipeline uses a broad credential instead of a least-privilege identity.
+- A module changes before a dependent solution is ready, or runs after import when the
+  solution expected it first.
+
+## Techniques that work across tools
+
+**Keep modules in version control and state remote.** Store Bicep files or Terraform root
+modules in Git, pin provider and CLI versions, and use a protected remote state backend
+with locking and separate state for each target. Never package Terraform state, plans,
+variable files or credentials as deployment assets.
+
+**Pass target values from CI configuration.** Reference environment variable names in
+configuration and supply their values from the provider's variable groups or environment
+settings. Keep subscription IDs, resource group names, locations and secrets out of the
+shared repository config.
+
+**Validate before deploying.** Run Bicep lint or validation and Terraform format, init
+and validate against pinned tool versions during the build. Review plans for production
+before applying. Use a disposable non-production target for integration checks.
+
+**Use least-privilege federated or managed identities.** Grant the pipeline identity only
+the roles and scope needed for the configured modules. Keep state storage and recovery
+ownership explicit, and record which module version and parameter set reached each
+environment.
+
+**Order infrastructure relative to solutions.** Deploy prerequisites before solution
+import; run dependent Azure or DNS changes after as appropriate. Test reruns and partial
+failures because Azure changes may already have applied when a later step fails.
+
+## How common approaches handle Azure infrastructure
+
+| Approach | What it does | Main boundary |
+| --- | --- | --- |
+| Manual Azure CLI or portal deployment | Engineer applies changes during a release | Hard to reproduce, review and audit; state and parameter handling depends on the operator |
+| Built-in solution pipelines | Promote Dataverse solutions | Does not deploy Bicep or Terraform modules as part of the release |
+| Custom provider pipelines | Validate and apply modules with Azure CLI, Bicep and Terraform tasks | Team owns state, identities, ordering, validation and failure recovery |
+| ALM4Dataverse | Declares pinned modules, validates during BUILD and deploys before solution imports | Requires Azure credentials, target variables and supported tooling versions |
+
+## How ALM4Dataverse approaches this
+
+ALM4Dataverse declares infrastructure in top-level `modules` entries with explicit type,
+path, scope and parameters. Parameters name CI environment variables rather than storing
+values in `alm-config.psd1`; optional parameters with declared defaults can be omitted when
+the variable is absent. Subscription, resource group and location values are supplied by
+the target environment, and local module dependencies must be listed in `assets` so they
+are staged into the artifact.
+
+BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
+versions in the artifact's dependency lock. DEPLOY runs configured modules before solution
+imports using Azure CLI or Terraform. Deployment is not transactional, so failed runs can
+leave partial resource changes that need review before retrying. Environment Analysis
+performs plan-only infrastructure assessment, and files such as Terraform state,
+variable files and credential patterns are filtered from assets.
+
+See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
+[Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
+[Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
+[Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
+
+## References and custom-pipeline building blocks
+
+- [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview), [Bicep CLI deployment guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli) and [Bicep file structure](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file) - Bicep authoring and deployment.
+- [Terraform on Azure overview](https://learn.microsoft.com/en-us/azure/developer/terraform/overview) and [Terraform backends](https://developer.hashicorp.com/terraform/language/backend) - Terraform workflow and remote state.
+- [Azure CLI authentication](https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli) and [Azure role-based access control](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview) - deploying with least-privilege identities.
+- [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) - avoiding long-lived cloud credentials in CI.
+- [Integrate Bicep with Azure Pipelines](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/add-template-to-azure-pipelines) and [Deploy Bicep files with GitHub Actions](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-github-actions) - provider pipeline examples.
+- [GitHub Actions for Azure](https://learn.microsoft.com/en-us/azure/developer/github/github-actions) - GitHub-based Azure deployment options.
+
+## Related reading
+
+- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
+- [Solutions and packages in ALM](solutions-and-packages.md)
+- [SharePoint templates and site artifacts in ALM](sharepoint-templates.md)
+- [Environment settings, connections and secrets](environment-settings-secrets.md)
+- [Deployment hooks and scripts](deployment-hooks-scripts.md)
+- [Approvals, promotion and recovery](../approvals-recovery.md)
+- [Security, governance and operations](../security-governance.md)

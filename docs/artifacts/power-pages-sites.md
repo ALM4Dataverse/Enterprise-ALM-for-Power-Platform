@@ -1,0 +1,95 @@
+---
+description: "How to release classic and code-based Power Pages sites through source control, deployment profiles, uploads, security checks, and verification."
+---
+
+# Power Pages sites in ALM
+
+Power Pages sites need their own delivery path because their content and configuration
+largely live outside Dataverse solution metadata. Classic sites exchange files with PAC
+CLI and environment-specific profiles, while single-page-application code sites combine a
+Node.js build with a solution component and a separate upload step.
+
+## Two site models, two release paths
+
+| Site model | Where content lives | Typical ALM flow | Main risks |
+| --- | --- | --- | --- |
+| Classic Power Pages site | Downloaded site files and configuration outside the solution | `pac pages download` and `pac pages upload` with a per-environment deployment profile | Deletion manifests, environment values, secrets and site drift |
+| Power Pages code site (SPA) | Front-end project plus solution packaging | Build the project, package or upload with `pac pages upload-code-site` | Dependency drift, upload order and runtime environment values |
+
+Both models can include site URLs, customer-visible content, authentication settings and
+secrets. Neither is safely handled by assuming solution import carries everything.
+
+## Techniques that work across tools
+
+**Keep downloaded site source or code project in Git.** Review site changes like
+application code. For classic sites, treat the exported site folder as versioned source,
+not as a one-off local copy.
+
+**Use per-environment deployment profiles.** Keep values that differ by target, such as
+site bindings or settings, in profiles or provider configuration instead of editing files
+for each environment. Never put secrets or credentials in site source or committed
+profiles; supply them at deployment time.
+
+**Review deletion manifests before destructive changes.** A classic site upload can remove
+components absent from the downloaded source. Review deletion manifests and enable
+removal only after confirming the change is intentional and tested.
+
+**Build code sites with pinned tooling.** For a code site, keep the project and lockfile
+in Git, build with a pinned Node.js version, and choose whether the built site is packaged
+in a Dataverse solution or uploaded with `pac pages upload-code-site`. Avoid hand-editing
+deployed output and supply environment endpoints through runtime values.
+
+**Verify after upload.** Check pages, permissions, web roles, site settings and sign-in
+behavior in the target environment. Record which profile applied to which environment as
+release evidence.
+
+## How common approaches handle Power Pages
+
+| Approach | Classic sites | Code sites | Main boundary |
+| --- | --- | --- | --- |
+| Manual portal download and upload | Operator runs PAC CLI locally with a chosen profile | Developer builds and uploads from a workstation | Operator-dependent ordering, weak evidence and profile mistakes |
+| Built-in pipelines and Git integration | Not a solution-only deployment path | Solution component handling where supported | Site file exchange and profile validation remain separate work |
+| Custom pipelines | Scripted download, profile selection, upload, deletion review and verification | Build and upload step ordered with solution deployment | Team owns credentials, profile values, storage and rollback plan |
+| ALM4Dataverse | `classicPowerPagesSites` entries with PAC CLI and profiles | `codeSites` project paths and solution integration | Requires supported release, permissions and target verification |
+
+## How ALM4Dataverse approaches this
+
+ALM4Dataverse treats classic Power Pages sites as top-level `classicPowerPagesSites`
+entries. Each entry names the site, repository path, website ID, data model and optional
+per-environment deployment profiles. EXPORT downloads each configured site, while DEPLOY
+checks the target profile before uploading. Guided setup can list sites from the
+development environment or accept a typed website ID, and preserves unknown configuration
+keys.
+
+Single-page-application code sites are listed in a solution's `codeSites`. BUILD installs
+dependencies and builds the project with the configured Node.js version, then includes
+only the required configuration and compiled output in the artifact. DEPLOY uploads the
+compiled site with `pac pages upload-code-site` after solutions are published. Code sites
+have no deployment profiles, so keep environment-specific values out of the compiled
+bundle and read them at runtime. Activate a newly uploaded site before the next upload;
+repeated uploads to an inactive site can create additional inactive sites.
+
+See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/),
+[Adding Dataverse components: Power Pages sites](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-pages-sites),
+[Classic Power Pages sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#classic-power-pages-sites) and
+[Power Pages code sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
+
+## References and custom-pipeline building blocks
+
+- [Overview of Power Pages ALM](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm) and [Manage environment-specific values in Power Pages ALM](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/environment-specific-values) - standard, enhanced and SPA code site models.
+- [Power Platform CLI pages command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/pages) - `pac pages download`, `pac pages upload` and `pac pages upload-code-site`.
+- [Create and deploy a single-page application in Power Pages](https://learn.microsoft.com/en-us/power-pages/configure/create-code-sites) - SPA build and upload workflow.
+- [Power Pages security](https://learn.microsoft.com/en-us/power-pages/security/power-pages-security) - permissions to verify after deployment.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions).
+- [Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - adjacent solution packaging operations.
+
+## Related reading
+
+- [Power Platform ALM Fieldbook (Preview)](../overview.md)
+- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
+- [Solutions and packages in ALM](solutions-and-packages.md)
+- [Web resources and bundled front-end assets](web-resources-frontend.md)
+- [Power Apps Code Apps in ALM](code-apps.md)
+- [SharePoint templates and site artifacts in ALM](sharepoint-templates.md)
+- [Environment settings, connections and secrets](environment-settings-secrets.md)
+- [Security roles, teams and assignments](security-roles-assignments.md)

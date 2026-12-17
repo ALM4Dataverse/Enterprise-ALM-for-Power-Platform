@@ -110,7 +110,7 @@ part of the loop and shows how the common approaches behave there.
 
 ## Map of the guide
 
-The guide is organized into six sections. Each page can be read on its own, but the pages
+The guide is organized into seven sections. Each page can be read on its own, but the pages
 reference one another so you can start with the decision in front of you and follow the
 detail when you need it.
 
@@ -124,6 +124,18 @@ detail when you need it.
 | Build and deployment settings | [Power Platform builds, packages, and release artifacts](build-and-artifacts.md) | How to build once, version, store and promote immutable artifacts |
 | Build and deployment settings | [Dataverse deployment settings, connections, and identities](deployment-settings.md) | How to keep environment-specific configuration and identities outside the package |
 | Data, assets and testing | [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) | How to deliver configuration data, code assets and custom steps safely |
+| Artifact guides | [Solutions and packages in ALM](artifacts/solutions-and-packages.md) | How to manage managed packages, dependencies, updates and upgrades |
+| Artifact guides | [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) | How to build, sign, map and deploy compiled components and identities |
+| Artifact guides | [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) | How to build and map front-end bundles and keep runtime values outside them |
+| Artifact guides | [Power Apps Code Apps in ALM](artifacts/code-apps.md) | How to build, publish and package Code Apps consistently |
+| Artifact guides | [Power Pages sites in ALM](artifacts/power-pages-sites.md) | How to release classic sites and code sites with profiles and verification |
+| Artifact guides | [Azure infrastructure in ALM](artifacts/azure-infrastructure.md) | How to validate, deploy and recover Bicep or Terraform resources |
+| Artifact guides | [SharePoint templates and site artifacts in ALM](artifacts/sharepoint-templates.md) | How to capture, apply and verify PnP templates with least privilege |
+| Artifact guides | [Configuration and reference data in ALM](artifacts/configuration-reference-data.md) | How to select, match, order and safely remove configuration records |
+| Artifact guides | [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md) | How to keep target values, connections and secrets outside artifacts |
+| Artifact guides | [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md) | How to ship definitions and apply environment-specific assignments |
+| Artifact guides | [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md) | How to package, order and test hooks safely across lifecycle stages |
+| Artifact guides | [Release artifacts, manifests and evidence in ALM](artifacts/release-artifacts-evidence.md) | How to retain immutable provenance, deployment evidence and recovery plans |
 | Data, assets and testing | [Power Platform ALM testing and validation](testing-validation.md) | Which checks belong in pull requests, builds and release gates |
 | Approvals, recovery and security | [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md) | How to gate promotion, handle failure and recover honestly |
 | Approvals, recovery and security | [Power Platform ALM security, governance, and operations](security-governance.md) | How to protect the pipeline supply chain and operate ALM at scale |
