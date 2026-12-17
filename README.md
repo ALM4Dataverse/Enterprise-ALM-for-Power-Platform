@@ -46,8 +46,13 @@ The documentation site build also runs from
 
 ## Contributing and style
 
-Read [AGENTS.md](AGENTS.md) before editing. Keep the guide neutral, accurate, plain
-language and useful to advanced readers building custom pipelines.
+Read [AGENTS.md](AGENTS.md) before editing. The Fieldbook is written in the author's
+British English voice: direct, practical, contractions allowed, explaining why things
+matter in practice. Keep the guide neutral, accurate and useful to advanced readers
+building custom pipelines. General techniques and tools lead each page; ALM4Dataverse is
+one implementation and appears only in the standard footnote. Summarise the voice,
+footnote format, page-size limits, glossary, anti-pattern, landing-page, diagram and
+ebook rules in `AGENTS.md` before changing structure or adding pages.
 
 ## License
 
