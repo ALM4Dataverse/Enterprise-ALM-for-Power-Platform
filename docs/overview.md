@@ -62,6 +62,11 @@ setup instructions for ALM4Dataverse. Those live in the
 
 ## A neutral guide to a crowded landscape
 
+> [!NOTE]
+> **About neutrality.** This fieldbook is written by the author of ALM4Dataverse, but it
+> tries to stay neutral. Every approach is described with its fit and limits, and
+> ALM4Dataverse is one option among several rather than the assumed answer.
+
 Power Platform teams can choose from several ways to move solutions between
 environments. Some teams export and import solution files by hand. Some use the source
 control integration built into Power Apps. Some use Power Platform Pipelines, the
