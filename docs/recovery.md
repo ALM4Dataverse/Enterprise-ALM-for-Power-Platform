@@ -6,7 +6,7 @@ description: "Recover safely from a failed Power Platform deployment: weigh forw
 
 "Roll back the deployment" sounds reassuring, as if you can press undo and get exactly the environment you had before. In Dataverse deployments that's rarely true, because solutions, data and environment configuration each move in one direction.
 
-This page explains what recovery really offers, how to plan backups, retention and communication around it, and how ALM4Dataverse — the primary enterprise route this book uses — implements recovery controls, comparing what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the wider picture of promotion, gates and approvals, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
+This page explains what recovery really offers, how to plan backups, retention and communication around it, and how ALM4Dataverse — the primary enterprise route this book uses — implements recovery controls, comparing what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the wider picture of promotion, gates and approvals, see [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) and the [delivery pipeline overview](delivery-pipeline.md).
 
 ## Recovery is a set of options, not a rollback button
 
@@ -97,17 +97,18 @@ What you would have to build and maintain to match ALM4Dataverse is the Power Pl
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
-- [Power Platform ALM principles and best practices](principles.md)
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM approaches](approaches.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
+- [Power Platform ALM principles and assessment](principles.md)
+- [Power Platform environment roles and topology](environment-topology.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Power Platform ALM approaches compared](approach-comparison.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
+- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
+- [Power Platform release supply chain security](release-supply-chain.md)
 - [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
 - [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)

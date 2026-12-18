@@ -146,6 +146,6 @@ workflow maintenance.
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
 - [Power Pages sites in ALM](power-pages-sites.md)
-- [Environment settings, connections and secrets](environment-settings-secrets.md)
+- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
 - [Testing and validation](../testing-validation.md)
-- [Builds, packages, and release artefacts](../build-and-artifacts.md)
+- [Building and validating a Power Platform release](../build-process.md)

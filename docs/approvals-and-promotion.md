@@ -6,7 +6,7 @@ description: "Promote one immutable Power Platform build through ordered environ
 
 Every deployment changes an environment people depend on, so you need two clear answers before it runs: *Should this change reach this environment?* and *Is the package that arrives the same package that was reviewed?* Approval answers the first and promotion answers the second.
 
-Get them right and every gate blocks a specific failure and leaves evidence behind. Get them wrong and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works. This page covers build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong, with ALM4Dataverse implementation guidance and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. For how these controls fit with recovery, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
+Get them right and every gate blocks a specific failure and leaves evidence behind. Get them wrong and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works. This page covers build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong, with ALM4Dataverse implementation guidance and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. For how these controls fit with recovery, see [Recovering from a failed Power Platform deployment](recovery.md) and the [delivery pipeline overview](delivery-pipeline.md).
 
 ## Promote one build through ordered environments
 
@@ -20,7 +20,7 @@ The central rule is **build once, deploy the same artefact to every target**. Th
 | Connection references and variables | Schema names and solution defaults | Target connection IDs and environment-variable values |
 | Build identity | Version, source commit, run ID, and provenance | Not changed after the build |
 
-Rebuilding between environments breaks the link between an approval and its content. A fresh dependency, tool download, configuration file, or commit can change what reaches production. Promotion works best when the approver sees an exact build identity and the pipeline deploys only that identity, not "the latest build from the branch". Tags and pointers identify what was deployed but can't reconstruct a deleted package, so retention is part of promotion. For artefact design and identity, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md) and [Release artefacts, manifests and evidence](artifacts/release-artifacts-evidence.md).
+Rebuilding between environments breaks the link between an approval and its content. A fresh dependency, tool download, configuration file, or commit can change what reaches production. Promotion works best when the approver sees an exact build identity and the pipeline deploys only that identity, not "the latest build from the branch". Tags and pointers identify what was deployed but can't reconstruct a deleted package, so retention is part of promotion. For the build that creates the package, see [Building and validating a Power Platform release](build-process.md). For artefact contents, storage and retention, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md).
 
 ## Design gates that match the risk
 
@@ -136,18 +136,18 @@ GitHub provides deployment environments with protection rules, required reviewer
 
 - [Enterprise ALM for Power Platform](overview.md)
 - [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
-- [Power Platform ALM principles and best practices](principles.md)
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM approaches](approaches.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
+- [Power Platform ALM principles and assessment](principles.md)
+- [Power Platform environment roles and topology](environment-topology.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Power Platform ALM approaches compared](approach-comparison.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
+- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Release artefacts, manifests and evidence](artifacts/release-artifacts-evidence.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
+- [Power Platform release supply chain security](release-supply-chain.md)
 - [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
 - [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)

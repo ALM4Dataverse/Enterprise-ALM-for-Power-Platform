@@ -1,12 +1,14 @@
 ---
-description: "What belongs in a Power Platform Git repository, how unpacked solution source compares with packed artefacts, and how to structure application repositories."
+description: "Source control and repository structure for Power Platform teams: what belongs in Git, solution source formats, layouts and the ALM4Dataverse baseline."
 ---
 
-# Structuring a Power Platform source repository
+# Source control and repository structure
 
-Source control gives Power Platform work durable history—who changed what, when, and which version was released—and gives makers, developers and platform teams a shared place to collaborate. But a repository only helps you if it holds the right things, in a layout your pipeline and your reviewers can actually work with. I've seen repositories fail review not because Git was the wrong tool, but because it held the wrong files in the wrong shape.
+Source control gives Power Platform work durable history—who changed what, when and which version was released—and gives makers, developers and platform teams a shared place to collaborate. In my experience it's the first habit that makes everything else in application lifecycle management (ALM) possible. But a repository only helps you if it holds the right things, in a layout your pipeline and reviewers can actually work with. I've seen repositories fail review not because Git was the wrong tool, but because it held the wrong files in the wrong shape.
 
-Get this wrong and you'll spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is sitting in your secret scanning alerts. This page covers what belongs in Git, how unpacked solution source differs from packed packages, and how repository structures work with ALM4Dataverse, the book's primary enterprise implementation route, and what custom Azure DevOps or GitHub Actions automation would have to add to match. It also explains why many repositories with copied or bespoke pipelines become a maintenance burden and how ALM4Dataverse keeps application repositories thin. Branch protection, approvals, secrets hygiene and choosing a provider live in [branches, reviews, and repository hygiene](branches-and-reviews.md).
+It's necessary but not sufficient, though: a Git commit doesn't validate a package, resolve a production connection, enforce an approval or prove a deployment succeeded. Get the boundary wrong and you'll spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is sitting in your secret scanning alerts. This page covers that boundary: what belongs in Git, unpacked source versus packed artefacts, repository layouts and shared implementation trade-offs. It then sets out the implementation with ALM4Dataverse, the book's primary enterprise implementation route, and compares what custom Azure DevOps pipelines and GitHub Actions workflows would have to add to match.
+
+Branch protection, approvals and secrets hygiene live in [branches, reviews, and repository hygiene](branches-and-reviews.md); provider fit lives in [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md); the portfolio view is in [scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
 ## Why source control is not enough
 
@@ -16,15 +18,13 @@ A common misconception is that connecting an environment to Git turns delivery i
 
 *Figure 1. Source control captures and reviews change, while separate pipeline and environment stages turn that change into a deployable, auditable release.*
 
-Figure 1 shows what Git doesn't supply. Export or unpack must be repeatable, review needs configured branch protection, the build must be reproducible and retained, and deployment must use the exact built artefact rather than re-exporting the environment.
-
-Three failure modes show why a commit alone isn't a release:
+Figure 1 shows what Git doesn't supply. Export or unpack must be repeatable, review needs configured branch protection, the build must be reproducible and retained, and deployment must use the exact built artefact rather than re-exporting the environment. Three failure modes show why a commit alone isn't a release:
 
 - **Unreviewed changes.** A maker edits a shared environment after the release build; Git keeps the earlier commit while the environment moves on.
 - **Mutable or unattached packages.** A team replaces a zip under the same name and version, or commits to a branch no pipeline watches.
 - **Environment values in Git.** Connection IDs, URLs or test credentials are committed temporarily, then persist in history or reach the wrong environment.
 
-Source control anchors a core [ALM principle](core-principles.md): a reviewable, versioned truth for application intent. The rest of this page keeps that truth clean and connects it to build and deployment.
+Source control anchors a core [ALM principle](principles.md): a reviewable, versioned truth for application intent. [Designing solutions and branching models](solutions-and-branching.md) covers how solutions are split and how branches map to environments.
 
 ## What belongs in Git, and what does not
 
@@ -65,11 +65,11 @@ Native Git integration always writes YAML and stores canvas app `.pa.yaml` sourc
 Practical rules follow from the pack and unpack boundary:
 
 - **Treat `solutions/` as generated output.** In ALM4Dataverse, EXPORT recreates `solutions/` from development, so hand edits are lost on the next export. Review pull-request diffs, but customise in Dataverse or through build mappings.
-- **Don't commit both managed and unmanaged packages.** Build managed packages from one source; committing both invites drift and obscures what deployed.
+- **Don't commit both managed and unmanaged packages.** Build managed packages from one source; committing both invites drift and obscures what deployed. [Building and validating a release](build-process.md) covers packaging.
 - **Increment solution versions deliberately.** Changed content needs a new version. EXPORT increments versions and BUILD guards content collisions; see [version increments](https://alm4dataverse.github.io/stable/usage/exporting-changes/#version-increments) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 - **Handle binaries and canvas apps consciously.** Build assemblies and bundles from source where possible. Azure DevOps has an effective single-file Git limit around 17 MB, so large canvas apps or assemblies can fail; split components. With Git integration, publish canvas apps before committing and avoid hand-editing `.pa.yaml` when code components exist.
 
-## Repository structures: application repositories, shared automation, and monorepos
+## Repository structures: single-app, monorepo and shared automation
 
 Repository structure determines who reviews a change, how independently an application releases, and how much automation is duplicated. Three patterns cover most Power Platform organisations.
 
@@ -95,15 +95,20 @@ Only versioned source belongs in Git. The CI provider holds protected values and
 
 Starting from one template and copying it into each application repository feels cheap, but it creates a portfolio of large, divergent pipeline codebases. Each copy carries its own copy of provider glue, packaging logic, deployment settings handling, approvals and security configuration. A provider task or action upgrade, a dependency patch or a security fix then has to be repeated and verified in every repository, often differently. Controls and evidence drift between teams, and scarce platform expertise is spent maintaining duplicates and chasing inconsistencies rather than improving one delivery path.
 
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds the delivery intent, `solutions/` holds exported solution source, `assets/`, `data/` and `hooks/` hold the application's assets, versioned configuration records and hooks, and the generated callers are small workflows or pipelines that reference the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and tested once, and ownership is explicit: platform and shared maintainers own the shared templates, scripts, actions and their upgrades and security fixes, while application teams own their configuration, solutions, data, assets, hooks and provider controls. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers repository topology, shared-version rollout and ownership at portfolio scale.
+ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds the delivery intent, `solutions/` holds exported solution source, `assets/`, `data/` and `hooks/` hold the application's assets, versioned configuration records and hooks, and the generated callers are small workflows or pipelines that reference the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and tested once, and ownership is explicit: platform and shared maintainers own the shared templates, scripts, actions and their upgrades and security fixes, while application teams own their configuration, solutions, data, assets, hooks and provider controls. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers repository topology, shared-version rollout and ownership at portfolio scale. [Branches, reviews, and repository hygiene](branches-and-reviews.md) covers branch protection and review controls.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) documents the files and ownership rules. `solutions/` is generated by EXPORT, so hand edits are lost on the next export; use source mappings for built components ([exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/)). `alm-config.psd1` drives generated callers; edit configuration, commit and regenerate rather than editing generated workflows or pipelines ([re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup), [updating](https://alm4dataverse.github.io/stable/usage/updating/)).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) keeps `solutions/` for EXPORT-managed source, `alm-config.psd1` for setup and delivery intent, `data/` for versioned configuration records, and generated workflows or pipelines as small callers into shared code.
 
-`repository` and `ref` pin the shared source and its branch, tag or commit; GitHub can use the public shared repository directly or a fork, while Azure DevOps setup imports a copy. The documented layout uses XML under `solutions/<unique-name>/`; if the organisation standardises on YAML, verify the chosen pipeline, mappings and hooks support it before migrating. [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) lists the boundaries ALM4Dataverse leaves to your team.
+- **EXPORT owns solution folders.** EXPORT writes unpacked source and increments changed solution versions, so hand edits under `solutions/` don't survive the next export. Use source mappings for built components; see [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/).
+- **Generated callers stay generated.** APPLY-CONFIG creates workflow or pipeline files from `alm-config.psd1`; edit configuration, commit and regenerate. See [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [updating](https://alm4dataverse.github.io/stable/usage/updating/). `repository` and `ref` pin the shared source and its branch, tag or commit; GitHub can use the public shared repository directly or a fork, while Azure DevOps setup imports a copy.
+- **Target values stay out of source.** See [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) for where credentials, connection IDs, environment-variable values and process owners live.
+- **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
+
+ALM4Dataverse doesn't replace branch policies, testing or backups; configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Capability and extension comparison
 
@@ -111,11 +116,11 @@ ALM4Dataverse is the book's primary enterprise implementation route. The custom 
 
 ### Custom Azure DevOps pipeline
 
-Azure Repos provides folders, branch policies, path-scoped reviewers and repository permissions, and Azure Pipelines provides YAML templates that can be split into a separate repository or folder with explicit version references. To match ALM4Dataverse, a custom pipeline would have to define and maintain its own layout for `solutions/`, `data/`, `assets/` or `hooks/`, `infra/` and `pipelines/`, keep deployment settings templates and generated manifests without populated target values or secrets, version shared pipeline templates, protect pipeline paths with path-scoped reviewers, and provide a README and local validation guidance. `alm-config.psd1` appears only if the team also uses ALM4Dataverse.
+Azure Repos or a connected GitHub repository provides Git history, pull requests, branch policies, build validation, linked work items, repository permissions and tag controls, and Azure Pipelines YAML templates can be split into a separate repository or folder with explicit version references. To match ALM4Dataverse, a custom pipeline would have to define and maintain its own layout for `solutions/`, `data/`, `assets/` or `hooks/`, `infra/` and `pipelines/`, keep deployment settings templates and generated manifests without populated target values or secrets, version shared pipeline templates, protect pipeline, hook and configuration paths with path-scoped reviewers, use a dedicated export identity that can push without bypassing review, and provide a README and local validation guidance. `alm-config.psd1` appears only if the team also uses ALM4Dataverse.
 
 ### Custom GitHub Actions workflow
 
-GitHub provides `.github/workflows/`, composite actions or reusable workflows in a shared repository, CODEOWNERS, branch rulesets and dependency lock files. To match ALM4Dataverse, a custom workflow would have to define and maintain its repository layout, lock files for Node or tool dependencies, reusable workflows referenced by commit SHA or a protected tag, path-scoped reviewers for workflow and hook script paths, and pull-request checks that keep credentials, populated deployment settings, `.env` files, private transcripts and target identifiers out of the repository.
+GitHub provides `.github/workflows/`, composite actions or reusable workflows in a shared repository, CODEOWNERS, branch rulesets, required status checks, protected environments, tag rulesets and dependency lock files. To match ALM4Dataverse, a custom workflow would have to define and maintain its repository layout, lock files for Node or tool dependencies, reusable workflows referenced by commit SHA or a protected tag, path-scoped reviewers for workflow, hook and configuration paths, explicit commit checkout for build and deployment, least-privilege token permissions, and pull-request checks that keep credentials, populated deployment settings, `.env` files, private transcripts and target identifiers out of the repository. Because the caller is bespoke rather than generated from shared configuration, the team also owns keeping those pieces consistent as the portfolio grows.
 
 ## References and implementation resources
 
@@ -147,14 +152,13 @@ GitHub provides `.github/workflows/`, composite actions or reusable workflows in
 
 - [Enterprise ALM for Power Platform](overview.md)
 - [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and control problems, and how thin application repositories with one shared implementation scale.
-- [Power Platform source control and repository structure](source-control.md) - source-control approaches, fit and operating cost.
 - [Branches, reviews, and repository hygiene](branches-and-reviews.md) - branch protection, approvals, secrets, provider choice, and a repository checklist.
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - provider fit, free versus paid limits and their impact on ALM4Dataverse.
 - [Power Platform ALM principles and assessment](principles.md) - source of truth, review, ownership, and release control principles.
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md) - environment topology, solution segmentation, and branch models.
-- [Power Platform ALM approaches](approaches.md) - fit, trade-offs, hybrid patterns, and exit paths for ALM4Dataverse and custom alternatives.
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md) - how source becomes an immutable package.
-- [Application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) - the concrete ALM4Dataverse repository files and ownership rules.
+- [Power Platform environment roles and topology](environment-topology.md) - environment topology, tenant boundaries, and managed environment licensing.
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md) - solution segmentation, dependencies, and branch models.
+- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md) - the primary route, custom provider alternatives, and enterprise fit boundaries.
+- [Building and validating a Power Platform release](build-process.md) - how source becomes an immutable package.
 - [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/) and [importing changes](https://alm4dataverse.github.io/stable/usage/importing-changes/) - how ALM4Dataverse synchronises development environments and source.
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/) - pinning shared source, regenerating callers, and upgrading safely.
 - [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) - provider-specific credential and target configuration references.
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) - quick answers on providers, branch policies, repositories, and licensing.

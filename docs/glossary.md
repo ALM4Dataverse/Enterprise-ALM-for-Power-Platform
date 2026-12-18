@@ -1,5 +1,5 @@
 ---
-description: "Definitions of Power Platform and Dataverse ALM terms, including ALM4Dataverse, enterprise routes, adjacent technologies, CMR apps, artefacts and recovery."
+description: "Clear definitions of Power Platform and Dataverse ALM terms, including ALM4Dataverse, delivery lifecycle, components, adjacent technologies and recovery."
 ---
 
 # Enterprise ALM for Power Platform glossary
@@ -8,29 +8,21 @@ Glossaries can be dull, so I've tried to make this one useful. Entries are group
 
 Several words mean different things depending on who's saying them. **Environment** is the worst offender: a Dataverse environment holds apps and data, a GitHub environment holds rules and secrets, and an Azure DevOps environment is a deployment target and approval hook. **Build validation** is similarly overloaded, and so is **artefact**. Where a term is ambiguous, the entry says which sense I mean. Outside literal filenames such as `artifacts.zip`, I use **artefact** for general build output; where a filename, command or product label uses "artifact", I've kept its spelling.
 
-Every chapter uses the same **Implementation with ALM4Dataverse** structure followed by a **Capability and extension comparison** for custom Azure DevOps pipelines and custom GitHub Actions workflows. ALM4Dataverse is the primary enterprise implementation route this book uses and recommends; the custom routes are covered on native provider capability and what you would extend to match. Provider-specific terms and acronyms used in that guidance are defined here alongside the general ALM vocabulary.
+ALM4Dataverse is the primary enterprise route this book uses and recommends; custom Azure DevOps pipelines and custom GitHub Actions workflows are capability-and-extension alternatives, covered on the provider primitives they supply and what you would extend to match. The terms those routes, platforms and configuration files use are defined here alongside the general ALM vocabulary.
 
 ## Delivery lifecycle and operations
 
 - **ALM (application lifecycle management)**: the practices and controls carrying an app from idea to production and through every change after. Here it spans environments, solutions, source control, builds, deployment, testing, approval, recovery and governance.
 - **Approval**: an accountable person or group accepting the risk of a specific change reaching a specific target; human judgement, not technical success, given before deployment.
 - **Build once, deploy many**: building one immutable package from a reviewed commit and promoting it unchanged to every target, applying target-specific settings at deployment.
-- **Capability and extension comparison**: the section that follows **Implementation with ALM4Dataverse** in every chapter, comparing custom Azure DevOps pipelines and custom GitHub Actions workflows on the provider primitives they natively supply and what you would build and maintain to match ALM4Dataverse. It is a capability comparison, not an equal implementation guide.
-- **Copilot Managed Runtime (CMR)**: Microsoft-managed hosting and governance for line-of-business apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK/CLI or third-party tools. Apps inherit Entra authentication and tenant policies and use Git-backed builds, deployment targets, approvals and release history. See [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
-- **CMR project**: the preview CMR container for a repository, project roles, deployment targets, approvers, deployments and release history. A project currently holds one app at its repository root and is managed through the `ms` CLI.
-- **CMR deployment target**: a named endpoint such as `prod` or `test` within the same CMR environment and governance boundary. A testing target has its own play link and can override data-source bindings, but it does not create a separate environment or data copy.
-- **Copilot Studio agent**: an agent authored in Microsoft Copilot Studio, packaged as a solution component and promoted through environments with connection references and environment variables; channels, sharing, authentication and telemetry remain partly environment-specific. Local definition authoring and deployment through the preview `msagent` CLI is distinct from CMR app deployment. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
+- **Capability and extension comparison**: how the book compares custom Azure DevOps pipelines and custom GitHub Actions workflows with ALM4Dataverse: the provider primitives each supplies natively and the delivery layer you would build and maintain to match. It is a comparison of capability and extension work, not an equal implementation guide. See [approaches compared](approach-comparison.md).
 - **Deployment success and technical success**: deployment success is the pipeline record that automation finished; technical success is what automation observed. Neither proves the app works or is approval.
-- **Drift**: a difference between what source or the last deployed build expects and what's in an environment, from manual edits, connections or data. See [security and governance](security-governance.md).
-- **Enterprise route**: an enterprise implementation approach for repository-based delivery. ALM4Dataverse is the primary route this book uses and recommends; custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives compared on native capability and what you would extend to match. See [Power Platform ALM approaches](approaches.md).
-- **Evidence**: records of what was built, approved, deployed where and verified: build identities, approvals, logs, test results and reports. Keep secrets and personal data out.
+- **Drift**: a difference between what source or the last deployed build expects and what's in an environment, from manual edits, connections or data. See [governance and operations](governance-and-operations.md).
+- **Enterprise route**: an enterprise implementation approach for repository-based delivery. ALM4Dataverse is the primary route this book uses and recommends; custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives compared on native capability and what you would extend to match. See [approaches compared](approach-comparison.md).
 - **Feature flag**: a runtime switch that enables or disables behaviour for an environment, audience or rollout ring without rebuilding the artefact; requires ownership, testing of both paths, audit and retirement. Not a substitute for deployment approval or schema rollback.
 - **Gate**: a condition that must pass before a stage runs, such as a passing build, approval or exclusive lock. A useful gate blocks a specific failure and leaves evidence.
-- **Harness (Copilot Studio)**: the runtime layer between the AI model and an agent's configuration that decides what context, tools and steps to use. Current harnesses include Microsoft Copilot, Customer Conversation and standard; the harness affects capabilities, billing and upgrade behaviour. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Hotfix**: a faster controlled path for an urgent fix: branch from released source, build once, run minimum checks, get expedited approval, promote and merge back. Not a bypass.
 - **Idempotency**: repeating an operation without duplicating records or corrupting data; essential once retries and replays happen.
-- **Implementation with ALM4Dataverse**: the section near the end of every chapter that gives concrete guidance for the primary enterprise implementation route this book uses and recommends, naming configuration keys, operations, commands and limits and linking to the ALM4Dataverse baseline. The following **Capability and extension comparison** covers custom routes on capability and extension only.
-- **Microsoft Copilot harness**: Copilot Studio's reasoning-heavy harness, formerly named the GitHub Copilot harness until the October 2026 rename; supports skills, memory, workflows, MCP servers and connected agents, uses usage-based Copilot Credits and is distinct from the GitHub Copilot coding assistant. See [Copilot Studio lifecycle quirks](copilot-harness-quirks.md).
 - **Promotion**: moving one identified build through an ordered sequence of environments without rebuilding it.
 - **Release cadence**: the planned rhythm for putting changes into production; choose it from change volume, risk, testing capacity, support cover and platform timing, and make it predictable.
 - **Release train**: a scheduled batch release with admission criteria, a cutoff, candidate build validation, go/no-go approval and deployment evidence; changes missing the cutoff wait for the next train.
@@ -39,11 +31,10 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 ## Environments, solutions and branching
 
 - **Azure DevOps environment**: a pipeline resource recording deployment history and holding approvals, checks and exclusive locks. Credentials and settings live in a service connection and same-named variable group.
-- **Branch environment**: a development environment belonging to one branch at a time. Parallel branches need separate branch environments, or an explicitly serialised reservation for one stream at a time. See [branching strategies and environments](branching-strategies.md).
+- **Branch environment**: a development environment belonging to one branch at a time. Parallel branches need separate branch environments, or an explicitly serialised reservation for one stream at a time. See [designing solutions and branching](solutions-and-branching.md).
 - **Branch-to-environment mapping**: linking a branch to the development target and credentials automation uses for export and import, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`.
 - **Build validation environment**: an optional non-production Dataverse environment where BUILD runs deployment validation. Imports, hooks and data mutate it in place, so serialise shared use.
-- **Circular dependency**: solutions depending on each other directly or indirectly, so none can be installed or removed first cleanly. Group by real dependencies and deploy in fixed order.
-- **Dataverse for Teams environment**: a deprecated Dataverse environment tied one-to-one to a Microsoft Teams team. Creation ended on 15 November 2026; environments not upgraded are suspended on 15 September 2027 and decommissioned on 30 October 2027. See [Dataverse for Teams environments in ALM](dataverse-for-teams.md).
+- **Circular dependency**: solutions depending on each other directly or indirectly, so none can be installed or removed first cleanly. Group by real dependencies and deploy in fixed order. See [designing solutions and branching](solutions-and-branching.md).
 - **Dataverse environment**: a Power Platform environment with a Dataverse database, identified by its URL such as `https://contoso-test.crm.dynamics.com`; automation exports from, imports into or deploys to it.
 - **Development environment**: where makers and developers work on a branch or feature. Unmanaged solutions live here, and it's never a release target.
 - **Environment**: in Power Platform, the container for apps, data, flows and connections, bound to one tenant and region with one Dataverse database at most. GitHub and Azure DevOps also use it for deployment protection.
@@ -64,12 +55,13 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **Branch policy**: Azure Repos branch controls such as required reviewers, linked work items and build validation; Azure DevOps's counterpart to GitHub rulesets and protected branches.
 - **Dataverse Git integration**: built-in syncing of unmanaged solutions and objects between a developer environment and Azure DevOps or GitHub; source control for makers, not deployment. It is comparison context only, not an enterprise deployment route, so use it alongside ALM4Dataverse rather than relying on it for deployment.
 - **Git**: the version control system behind Azure Repos and GitHub; it records intent and history, but doesn't validate packages, resolve settings or approve deployments.
-- **Merge**: combining commits from one branch into another as source. Git merges the text of unpacked solution files and conflicts need a person to resolve them; a merged commit must still be built and validated, because Dataverse can't merge environments. See [branching strategies and environments](branching-strategies.md).
+- **Merge**: combining commits from one branch into another as source. Git merges the text of unpacked solution files and conflicts need a person to resolve them; a merged commit must still be built and validated, because Dataverse can't merge environments. See [designing solutions and branching](solutions-and-branching.md).
 - **Pull request (PR)**: a reviewed proposal to merge one branch into another; review approves source changes, not a deployment.
+- **Repository structure**: how an application repository separates configuration, unpacked solution source, optional assets, data and hooks, and small generated callers pinned to a shared implementation. See [repository structure](repository-structure.md).
 - **Tag**: a named pointer to a commit used for releases, build identity, content claims, deployment pointers and gates. Treat release and deployment tags as append-only and never move or fabricate them.
 - **Unpacked solution source**: the solution decomposed into Git-tracked files and packed back into a zip for deployment; layouts are classic XML (`Other/Solution.xml`) or YAML (`solution.yml`, canvas app `.pa.yaml`).
 
-## Builds, release artefacts and versions
+## Builds, release artefacts and evidence
 
 - **Artefact (release artefact)**: the complete versioned output of one build: managed and unmanaged solution packages, assets, hooks, configuration, deployment script snapshot, dependency lock, manifest and source metadata; on GitHub also attached to a prerelease Release as `artifacts.zip`.
 - **Baseline**: a previous successful build deployed before the candidate during deployment validation to test the upgrade path; it doesn't restore a snapshot or guarantee a downgrade.
@@ -80,16 +72,17 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **Dependency (pipeline)**: an action, task, CLI, runtime, module, package, container image, runner image, shared template or service the build or deployment relies on. Pin what executes or shapes the build, record resolved versions and review updates; hosted runners and platform services still move outside your control.
 - **Dependency lock**: exact tool and dependency versions a build used (`scriptDependencies.lock.json`); deployment reads it from the artefact, so changes affect the next build, not old ones.
 - **Deployment pointer**: the movable Git tag `deployed/<environment>` recording the last build successfully deployed to a target, used to select validation baselines. Evidence of identity, not a backup.
+- **Evidence**: records of what was built, approved, deployed where and verified: build identities, approvals, logs, test results and reports. Keep secrets and personal data out.
 - **Gate tag**: in GitHub `manual-gate-tag` promotion, a tag recording a build's success in a stage and required by the next; it records order, not independent approval.
 - **Mapping**: a SolutionPackager rule (`Folder`, `FileToFile`, `FileToPath`) injecting built output such as a plug-in assembly or web resource when a solution is packed; ALM4Dataverse component mappings do the same.
 - **Pinning**: locking actions, tasks, CLIs, modules, runtimes and shared automation to exact versions or commit SHAs so what runs can't change silently.
+- **Release evidence**: the retained proof tying an approved build identity to a target environment and its verification result, such as tags, deployment pointers, approvals, logs, reports and smoke-test results; keep secrets and personal data out of it. See [managing release artefacts](artifact-management.md).
 
 ## Deployment settings, connections and identities
 
 - **Application user**: the Dataverse user record for the pipeline's application identity in each environment, with roles to import solutions. Not the service account that owns and runs flows.
 - **Client secret**: a password credential on an Entra app registration, or the certificate credential alternative. Store in CI, scope per environment and rotate before expiry.
 - **Connection and connection reference**: a connection is a target's authenticated connector binding; a connection reference is the solution component pointing to one. Deployment supplies the target connection ID, not the record ID; connections are created and shared outside deployment. See [connections and connection references](connections-and-connection-references.md).
-- **Shared connection (CMR)**: a CMR connection that routes app requests through a connection proxy using one managed connection instead of each user's credentials. The app declares `allowedActions` per table or action; the proxy enforces those actions, not row-level permissions. See [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
 - **Deployment settings**: values bridging one artefact and many targets: connection IDs, variable values, process ownership and identity. The **deployment settings file** is Microsoft's plaintext JSON for connection references and environment variables, generated with `pac solution create-settings` and passed to `pac solution import --settings-file`.
 - **Entra app registration**: the application definition in Microsoft Entra ID; pipelines authenticate as it via workload identity federation, client secret or certificate.
 - **Environment variable (Dataverse)**: a solution component with a schema name, definition and default, whose value is target-specific and supplied at deployment; never put production values or secrets in defaults.
@@ -97,35 +90,45 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **Plug-in managed identity**: a Dataverse runtime identity for signed plug-ins calling Azure resources, with environment-specific application IDs and federated credentials; not the deployment identity.
 - **Process owner (service account)**: a real, licensed Dataverse user, named by a UPN, who owns and activates flows after deployment; needs licences, roles, connection access and group membership; not the application user.
 - **Setup identity**: your own interactive account used only while running setup scripts, never at runtime.
+- **Shared connection (CMR)**: a CMR connection that routes app requests through a connection proxy using one managed connection instead of each user's credentials. The app declares `allowedActions` per table or action; the proxy enforces those actions, not row-level permissions. See [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
 - **Workload identity federation (WIF)**: Entra trusting a short-lived CI token, so no client secret is stored; also called OpenID Connect federation. Exact issuer, subject and audience must match, so renames can break it.
 
 ## Data, assets and hooks
 
-- **Adjacent technologies**: Microsoft cloud services and community tooling that commonly ship with a Power Platform application but sit outside the Dataverse solution model, such as Microsoft Fabric and Power BI workspaces, Azure infrastructure and SharePoint provisioning templates. Managed through the same release contract as solutions. See [Adjacent technologies in enterprise ALM](adjacent-technologies.md).
 - **Asset**: a repository folder copied into the artefact, typically data, hooks, templates or modules. Listing a hook doesn't copy its script: add it under `assets` or `data`; review assets like code.
-- **Canvas app**: a Power Apps app authored in Power Apps Studio and stored as a solution component; source control uses `.pa.yaml` through Power Platform Git integration, and publishing controls when changes can be committed. See [Power Apps canvas apps in ALM](power-apps-canvas.md).
-- **Azure infrastructure (Bicep and Terraform)**: Azure resources delivered as code, not solution components. Validate in BUILD, deploy before solution imports with least privilege, keep Terraform state remote and protected; deployment isn't transactional with import.
-- **Classic Power Pages site**: files and configuration living mostly outside solution metadata. Download and upload with `pac pages download` and `pac pages upload` using per-environment deployment profiles; review deletion manifests and verify afterwards.
-- **Cloud flow**: a Power Automate workflow. Solution-aware cloud flows use connection references and environment variables, support drafts and publishing, and travel in solutions; non-solution flows use direct connections and have ownership limits. See [Power Automate cloud flows in ALM](power-automate-cloud-flows.md).
-- **Code App (Power Apps Code App)**: a front-end code project plus Power Platform metadata. Build in CI from pinned tooling, then either patch into the solution before import or publish with `pac code push` after; pick one.
-- **Code site (Power Pages SPA)**: a single-page-application site built from code, packaged in a solution and uploaded with `pac pages upload-code-site`. No deployment profiles, so keep environment values out of the bundle.
-- **Configuration data (reference data)**: small structured records the app needs, such as categories and templates. Select deliberately, match by natural key and review diffs; never treat an export as a backup or commit customer data. See [configuration and reference data](artifacts/configuration-reference-data.md).
-- **Custom connector**: a Power Platform connector wrapping an API definition, security settings and policies for apps, flows and agents. It belongs in its own solution deployed before consuming solutions, with environment-specific host and auth supplied through environment variables and Key Vault-backed secrets. See [custom connectors and API integrations](artifacts/custom-connectors.md).
+- **Configuration data (reference data)**: small structured records the app needs, such as categories and templates. Select deliberately, match by natural key and review diffs; never treat an export as a backup or commit customer data. See [data, assets and hooks](data-assets-hooks.md).
 - **Data migration**: moving business records, attachments and history from source systems into Dataverse at cutover; separate from configuration data deployment, with mapping, rehearsal, reconciliation and sign-off. See [data migration and reconciliation](data-migration-and-reconciliation.md).
 - **Declarative, imperative and ETL**: declarative data uses matching keys and idempotent upserts for small reference sets; an imperative hook handles transformations or schema transitions; external extract, transform and load (ETL) handles volume, history and scheduling.
 - **Deletion marker**: whether removing a record from source ignores, deactivates or deletes it in the target. Removing rows is a production data change; test repeats and process deletions in reverse order.
 - **Deployment hook (hook)**: a PowerShell script at a fixed point in export, build or deployment, such as `preBuild`, `preDeploy`, `dataMigrations` or `postDeploy`. Runs with pipeline credentials, must be packaged, repeatable and target-aware, and also runs during validation and IMPORT. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md).
+- **FetchXML**: the Dataverse XML query language selecting which records an export reads and which a deployment changes.
+- **Natural key**: a stable business key matching a logical record between environments rather than a primary key GUID; with upserts it updates records. Where lookups form a cycle, omit one on the first pass.
+- **Reconciliation**: comparing source and target counts, control totals, relationships and business assertions to prove migrated data is complete and usable, with an exception register for rejected or corrected records. See [data migration and reconciliation](data-migration-and-reconciliation.md).
+
+## Components, platforms and adjacent technologies
+
+- **Adjacent technologies**: Microsoft cloud services and community tooling that commonly ship with a Power Platform application but sit outside the Dataverse solution model, such as Microsoft Fabric and Power BI workspaces, Azure infrastructure and SharePoint provisioning templates. Managed through the same release contract as solutions. See [adjacent technologies in enterprise ALM](adjacent-technologies.md).
+- **Azure infrastructure (Bicep and Terraform)**: Azure resources delivered as code, not solution components. Validate in BUILD, deploy before solution imports with least privilege, keep Terraform state remote and protected; deployment isn't transactional with import. See [Azure infrastructure in ALM](adjacent/azure-infrastructure.md).
+- **Canvas app**: a Power Apps app authored in Power Apps Studio and stored as a solution component; source control uses `.pa.yaml` through Power Platform Git integration, and publishing controls when changes can be committed. See [Power Apps canvas apps in ALM](power-apps-canvas.md).
+- **Classic Power Pages site**: files and configuration living mostly outside solution metadata. Download and upload with `pac pages download` and `pac pages upload` using per-environment deployment profiles; review deletion manifests and verify afterwards. See [Power Pages sites in ALM](artifacts/power-pages-sites.md).
+- **Cloud flow**: a Power Automate workflow. Solution-aware cloud flows use connection references and environment variables, support drafts and publishing, and travel in solutions; non-solution flows use direct connections and have ownership limits. See [Power Automate cloud flows in ALM](power-automate-cloud-flows.md).
+- **CMR deployment target**: a named endpoint such as `prod` or `test` within the same CMR environment and governance boundary. A testing target has its own play link and can override data-source bindings, but it does not create a separate environment or data copy.
+- **CMR project**: the preview CMR container for a repository, project roles, deployment targets, approvers, deployments and release history. A project currently holds one app at its repository root and is managed through the `ms` CLI.
+- **Code App (Power Apps Code App)**: a front-end code project plus Power Platform metadata. Build in CI from pinned tooling, then either patch into the solution before import or publish with `pac code push` after; pick one. See [Power Apps Code Apps in ALM](artifacts/code-apps.md).
+- **Code site (Power Pages SPA)**: a single-page-application site built from code, packaged in a solution and uploaded with `pac pages upload-code-site`. No deployment profiles, so keep environment values out of the bundle. See [Power Pages sites in ALM](artifacts/power-pages-sites.md).
+- **Copilot Managed Runtime (CMR)**: Microsoft-managed hosting and governance for line-of-business apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK/CLI or third-party tools. Apps inherit Entra authentication and tenant policies and use Git-backed builds, deployment targets, approvals and release history. See [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
+- **Copilot Studio agent**: an agent authored in Microsoft Copilot Studio, packaged as a solution component and promoted through environments with connection references and environment variables; channels, sharing, authentication and telemetry remain partly environment-specific. Local definition authoring and deployment through the preview `msagent` CLI is distinct from CMR app deployment. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
+- **Custom connector**: a Power Platform connector wrapping an API definition, security settings and policies for apps, flows and agents. It belongs in its own solution deployed before consuming solutions, with environment-specific host and auth supplied through environment variables and Key Vault-backed secrets. See [custom connectors and API integrations](artifacts/custom-connectors.md).
 - **Desktop flow (RPA)**: a Power Automate flow that automates Windows applications on a machine or machine group; travels in a solution, while machine runtime, connections, credentials and unattended capacity remain environment dependencies. See [desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md).
 - **Fabric deployment pipelines**: built-in Fabric stage promotion for workspaces; adds stages and deployment history, but may not fit custom gates or multi-asset releases, so evaluate as comparison context. See [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md).
 - **Fabric Git integration**: connecting a Fabric workspace to an Azure DevOps or GitHub repository so item source is committed; it is source capture, not approval, packaging or deployment evidence. See [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md).
 - **Fabric workspace and items**: a Microsoft Fabric workspace is the container for capacity-backed items such as lakehouses, warehouses, notebooks, semantic models, reports and data pipelines. In ALM they are workspace-scoped and deploy from Fabric Git-format folders rather than solution packages, with target workspace IDs and parameter values supplied per environment. See [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md).
-- **FetchXML**: the Dataverse XML query language selecting which records an export reads and which a deployment changes.
-- **Natural key**: a stable business key matching a logical record between environments rather than a primary key GUID; with upserts it updates records. Where lookups form a cycle, omit one on the first pass.
-- **Plug-in and custom control**: compiled Dataverse components such as a plug-in assembly, plug-in package or Power Apps Component Framework control, built from source, signed where required and mapped into the solution; managed identity values come per environment.
-- **PnP template (SharePoint)**: a provisioning template for SharePoint lists, pages, web parts and terms, applied with PnP PowerShell against a target site URL supplied per environment; versioned in source, validated in BUILD and verified on the site.
+- **Harness (Copilot Studio)**: the runtime layer between the AI model and an agent's configuration that decides what context, tools and steps to use. Current harnesses include Microsoft Copilot, Customer Conversation and standard; the harness affects capabilities, billing and upgrade behaviour. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
+- **Microsoft Copilot harness**: Copilot Studio's reasoning-heavy harness, formerly named the GitHub Copilot harness until the October 2026 rename; supports skills, memory, workflows, MCP servers and connected agents, uses usage-based Copilot Credits and is distinct from the GitHub Copilot coding assistant. See [Copilot Studio agents in ALM](copilot-studio-agents.md).
+- **Plug-in and custom control**: compiled Dataverse components such as a plug-in assembly, plug-in package or Power Apps Component Framework control, built from source, signed where required and mapped into the solution; managed identity values come per environment. See [plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md).
+- **PnP template (SharePoint)**: a provisioning template for SharePoint lists, pages, web parts and terms, applied with PnP PowerShell against a target site URL supplied per environment; versioned in source, validated in BUILD and verified on the site. See [SharePoint templates and site artefacts in ALM](adjacent/sharepoint-templates.md).
 - **Power BI project (PBIP)**: Microsoft authoring format storing semantic model and report definitions as reviewable Fabric Git-format source files; environment values still need parameterisation and publishing definitions doesn't refresh data. See [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md).
-- **Reconciliation**: comparing source and target counts, control totals, relationships and business assertions to prove migrated data is complete and usable, with an exception register for rejected or corrected records. See [data migration and reconciliation](data-migration-and-reconciliation.md).
-- **Web resource**: a solution component containing JavaScript, CSS, HTML or images, often built from a front-end project. Build from a lockfile, map only required output into the solution and keep runtime endpoints outside the bundle.
+- **Web resource**: a solution component containing JavaScript, CSS, HTML or images, often built from a front-end project. Build from a lockfile, map only required output into the solution and keep runtime endpoints outside the bundle. See [web resources and bundled front-end assets](artifacts/web-resources-frontend.md).
 
 ## Testing, validation and recovery
 
@@ -142,24 +145,27 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **Unit test**: testing custom code in isolation, such as .NET with a mocked Dataverse context (FakeXrmEasy) or JavaScript and TypeScript runners; fast enough for every commit, paired with integration tests.
 - **Validation**: asking whether the artefact will build, import and upgrade in a compatible environment. Testing asks whether behaviour matches expectations; deployment success only says automation finished.
 
-## Governance and security
+## Governance, security and supply chain
 
 - **Auditing**: Dataverse auditing records changes and access where enabled; Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Combine with provider logs to connect approvals to changes.
 - **Data loss prevention (DLP) policy**: a Power Platform policy defining which connectors can be used together and which endpoints are allowed. Check solutions against target policies; tightening one can break running apps.
 - **Least privilege**: giving people and pipeline identities only the access their role needs; start Dataverse roles from real needs and test narrow roles against every enabled operation.
 - **Protection rules and environment approvals**: GitHub environment protection (required reviewers, wait timers, branch or tag policies) and Azure DevOps approvals and checks; they gate deployment and secret access, and depend on plan.
 - **Runner**: the machine executing pipeline jobs. Hosted runners are short-lived and provider-maintained; self-hosted runners add credential and file-persistence risk, so isolate them by trust level.
-- **Security assignment**: applying roles, column security profiles and owner-team membership to principals after deployment, as `securityAssignments` does; it doesn't create users, teams, roles or connections, and broad rules need care.
+- **Security assignment**: applying roles, column security profiles and owner-team membership to principals after deployment, as `securityAssignments` does; it doesn't create users, teams, roles or connections, and broad rules need care. See [security roles, teams and assignments](artifacts/security-roles-assignments.md).
 - **Security role**: a set of Dataverse privileges defining what a user or application user can do; definitions can ship in a solution, while assignments depend on principals in each environment.
 - **Supply-chain security**: protecting everything that influences what a pipeline runs and deploys: source, review, workflows, hooks, dependencies, secrets, runners and artefacts. The pipeline is part of the security boundary.
 - **System Administrator (and System Customizer)**: broad Dataverse roles standard setup grants a deployment application user; avoid them for makers, approvers or pipelines where narrower roles work, and verify roles per environment.
 - **Trust boundary**: a point where code or authority passes between control contexts, such as a commit entering a pipeline job or the pipeline authenticating to Entra and Dataverse; each needs a control and record.
 
-## Providers and tooling
+## Providers, scaling and tooling
 
-- **ALM4Dataverse**: MIT-licensed open-source implementation of repository-based Power Platform delivery on Azure DevOps or GitHub Actions, configured through `alm-config.psd1` and the `alm4d` CLI. The primary enterprise implementation route this book uses and recommends; your team still owns repositories, identities, provider permissions, tests, hooks, retention, recovery and branch policies. See [Enterprise ALM for Power Platform](overview.md).
 - **ALM Accelerator for Power Platform**: a deprecated Microsoft accelerator with no new features and issues no longer reviewed; existing use is a migration consideration, not a target design for new projects.
+- **ALM4Dataverse**: MIT-licensed open-source implementation of repository-based Power Platform delivery on Azure DevOps or GitHub Actions, configured through `alm-config.psd1` and the `alm4d` CLI. The primary enterprise implementation route this book uses and recommends; your team still owns repositories, identities, provider permissions, tests, hooks, retention, recovery and branch policies. See [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md).
 - **Azure DevOps**: Microsoft's suite of Azure Boards, Azure Repos and Azure Pipelines; a provider ALM4Dataverse runs on and the basis for custom pipeline alternatives, with setup requiring the organisation and Dataverse environments in one Entra tenant. Azure Pipelines supplies environments, approvals, artefacts and retention.
+- **Choosing an approach**: selecting between ALM4Dataverse, a custom provider route and non-enterprise options for a given team and platform boundary. Approach choice is separate from provider choice. See [choosing an approach](choosing-an-approach.md).
+- **Custom Azure DevOps pipeline**: a capability-and-extension alternative to ALM4Dataverse, assembled from Azure Pipelines YAML, Power Platform Build Tools or `pac` and your own shared templates for build identity, ordering, target settings, hooks and evidence. You build and maintain the delivery layer. See [approaches compared](approach-comparison.md).
+- **Custom GitHub Actions workflow**: a capability-and-extension alternative to ALM4Dataverse, assembled from GitHub Actions workflows, `microsoft/powerplatform-actions` or `pac`, and your own reusable workflows for build identity, ordering, target settings, hooks, plan-aware gates and evidence. You build and maintain the delivery layer. See [approaches compared](approach-comparison.md).
 - **Dataverse**: Microsoft's data platform behind Power Platform and Dynamics 365 customer engagement apps; each environment holds at most one Dataverse database.
 - **Dataverse Web API**: the OData endpoint for Dataverse records, solutions and messages from scripts, hooks, tests and pipelines; the Organization service is the .NET SDK alternative.
 - **Fabric CLI (`ms-fabric-cli`, `fab`)**: Microsoft's command-line interface for Fabric workspaces. Runs workspace deployments with `fab deploy`, backed by fabric-cicd; ALM4Dataverse pins it with `fabricCliVersion` and passes the target environment name. Deploys definitions only, not data. See [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md).
@@ -170,7 +176,22 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **GitHub Release**: a tagged release with optional assets; ALM4Dataverse attaches `artifacts.zip` and checker reports to a prerelease Release and prefers that asset when deploying.
 - **PAC CLI (Power Platform CLI, `pac`)**: Microsoft's command-line tool for exporting, importing, packing, unpacking, checking and versioning solutions, plus data, environments, Power Pages and code apps.
 - **Power Platform Build Tools**: Microsoft's Azure DevOps extension and tasks for export, pack, import, checker, environment, data and portal operations; uses service connection authentication and supports client secrets.
+- **Provider choice**: deciding whether ALM4Dataverse runs on Azure DevOps or GitHub Actions, based on plan limits, runners, approval features, storage and cost; distinct from choosing an approach. See [choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md).
+- **Scaling across repositories**: keeping many application repositories thin and pinned to one shared implementation, so platform owners upgrade lifecycle behaviour deliberately while application teams own their configuration, values and hooks. See [scaling ALM across repositories and projects](scaling-across-repositories.md).
 - **SolutionPackager**: Microsoft's tool that unpacks a Dataverse solution zip into source files and packs them back, applying mappings; PAC CLI wraps the same packing model.
+
+## ALM4Dataverse configuration and operations
+
+These are the words ALM4Dataverse's configuration and generated files use; start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+
+- **`alm-config.psd1` and APPLY-CONFIG**: the application repository's non-secret configuration, merged over defaults, declaring solutions, branches, assets, hooks, data, checks and pinned tools. Setup and APPLY-CONFIG generate provider callers; edit configuration and regenerate rather than hand-editing.
+- **BUILD**: packs a source commit into a numbered immutable artefact: managed and unmanaged solution zips, assets and data, a deployment scripts snapshot, a dependency lock and `build-version.json`. It optionally runs Solution Checker and deployment validation; DEPLOY never runs it.
+- **COMPARE and Environment Analysis**: a read-only **PREVIEW** workflow comparing a target with its last deployed and proposed builds for drift and impact. It runs no hooks, changes nothing, marks some areas unassessed and is evidence, not a simulation.
+- **DEPLOY**: installs a successful build into targets in configured order, never rebuilding. It applies target settings, connections, process ownership, security assignments, infrastructure and hooks; managed packages are the default, with `deployUnmanaged` per solution.
+- **EXPORT**: copies configured solutions, and optional data, sites or templates, from development into a branch, increments changed solution versions and commits. It owns `solutions/`, so hand edits are lost on the next export.
+- **Generated caller**: the small workflow or pipeline file in the application repository that starts an operation and passes settings to the shared implementation; setup generates it, so keep it generated.
+- **IMPORT**: builds the current branch and installs it unmanaged into the development environment to seed or synchronise it. Deployment hooks run here too, so they must be repeatable and target-aware.
+- **Shared repository and ref**: the shared automation source named by `repository` and `ref` in configuration; pin a release tag or commit for reviewed adoption. Azure DevOps setup imports a copy; GitHub references it directly.
 
 ## Acronyms and abbreviations
 
@@ -199,32 +220,6 @@ Every chapter uses the same **Implementation with ALM4Dataverse** structure foll
 - **XML**: the markup language of the classic solution layout and FetchXML.
 - **YAML**: the configuration and solution source format used by pipeline definitions and Dataverse Git integration.
 
-## Implementation with ALM4Dataverse
-<span id="how-alm4dataverse-approaches-this"></span>
-
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse is the primary enterprise implementation route this book uses and recommends, and an MIT-licensed open-source implementation of repository-based delivery on Azure DevOps or GitHub Actions. It isn't a prerequisite for these practices. These are the words its configuration and generated files use. It doesn't create environments, approve changes for you, test your application or guarantee recovery.
-
-- **`alm-config.psd1` and APPLY-CONFIG**: the application repository's non-secret configuration, merged over defaults, declaring solutions, branches, assets, hooks, data, checks and pinned tools. Setup and APPLY-CONFIG generate provider callers; edit configuration and regenerate rather than hand-editing.
-- **BUILD**: packs a source commit into a numbered immutable artefact: managed and unmanaged solution zips, assets and data, a deployment scripts snapshot, a dependency lock and `build-version.json`. It optionally runs Solution Checker and deployment validation; DEPLOY never runs it.
-- **COMPARE and Environment Analysis**: a read-only **PREVIEW** workflow comparing a target with its last deployed and proposed builds for drift and impact. It runs no hooks, changes nothing, marks some areas unassessed and is evidence, not a simulation.
-- **DEPLOY**: installs a successful build into targets in configured order, never rebuilding. It applies target settings, connections, process ownership, security assignments, infrastructure and hooks; managed packages are the default, with `deployUnmanaged` per solution.
-- **EXPORT**: copies configured solutions, and optional data, sites or templates, from development into a branch, increments changed solution versions and commits. It owns `solutions/`, so hand edits are lost on the next export.
-- **Generated caller**: the small workflow or pipeline file in the application repository that starts an operation and passes settings to the shared implementation; setup generates it, so keep it generated.
-- **IMPORT**: builds the current branch and installs it unmanaged into the development environment to seed or synchronise it. Deployment hooks run here too, so they must be repeatable and target-aware.
-- **Shared repository and ref**: the shared automation source named by `repository` and `ref` in configuration; pin a release tag or commit for reviewed adoption. Azure DevOps setup imports a copy; GitHub references it directly.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route this book uses and recommends. The two subsections below compare custom Azure DevOps pipelines and custom GitHub Actions workflows on the provider primitives they natively supply and what you would have to build and maintain to match ALM4Dataverse's packaging, ordering, security, evidence and validation.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively supplies Azure Repos, Azure Boards, Azure Pipelines YAML, numbered build artefacts, pipeline artefacts connecting build and deployment runs, environments as deployment targets with checks, approvals and exclusive locks, service connections for deployment identities, variable groups and libraries for non-sensitive configuration and Key Vault-linked secrets, branch policies for source review, and a Power Platform service connection that binds a pipeline job to an environment with an Entra application. To match ALM4Dataverse, you would build and maintain the shared templates, generated caller pattern, configuration validation, build-once artefact layout, dependency-ordered deployment sequence, data and hook packaging, target value mapping and evidence retention around those primitives, owning the maintenance of service connections, variable groups, environments, pipeline artefacts and branch policies yourself.
-
-### Custom GitHub Actions workflow
-
-GitHub natively supplies repositories, rulesets and protected branches for review and merge, workflows and jobs running on runners, reusable actions that receive only explicitly mapped secrets, environments as deployment targets with protection rules, reviewers and scoped secrets or variables, OIDC federation for short-lived identity tokens, and workflow artefacts and GitHub Releases for retaining built packages. To match ALM4Dataverse, you would build and maintain workflow and action templates, generated callers, configuration validation, build-once artefact retention, dependency-ordered deployment, data and hook packaging, target value mapping, evidence and verification around those primitives, owning the maintenance of jobs, runners, environments, secrets, variables, artefacts and Releases yourself.
-
 ## References and implementation resources
 
 - [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm), [ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) — Microsoft's lifecycle and solution model.
@@ -238,24 +233,40 @@ GitHub natively supplies repositories, rulesets and protected branches for revie
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Power Platform ALM principles and best practices](principles.md)
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
-- [Branching strategies and environments](branching-strategies.md)
+- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Foundations](foundations.md)
+- [Power Platform ALM principles and assessment](principles.md)
+- [Power Platform environment roles and topology](environment-topology.md)
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Source control and repository structure](repository-structure.md)
+- [Branches, reviews and repository hygiene](branches-and-reviews.md)
+- [Power Platform ALM approaches compared](approach-comparison.md)
+- [Choosing an approach](choosing-an-approach.md)
+- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Delivery pipeline](delivery-pipeline.md)
+- [Building releases reproducibly](build-process.md)
+- [Managing release artefacts](artifact-management.md)
+- [Settings, values and secrets](settings-and-secrets.md)
+- [Deployment identities and authentication](deployment-identities.md)
+- [Connections and connection references in ALM](connections-and-connection-references.md)
+- [Data, assets and hooks](data-assets-hooks.md)
+- [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
+- [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
+- [Testing and validation](testing-validation.md)
+- [Approvals and promotion](approvals-and-promotion.md)
+- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
+- [Recovery](recovery.md)
+- [Components and platforms](components-and-platforms.md)
 - [Custom connectors and API integrations](artifacts/custom-connectors.md)
+- [Security roles, teams and assignments](artifacts/security-roles-assignments.md)
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
-- [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
 - [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Power Apps canvas apps in ALM](power-apps-canvas.md)
 - [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
-- [Dataverse for Teams environments in ALM](dataverse-for-teams.md)
-- [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md)
-- [Dataverse data migration and reconciliation](data-migration-and-reconciliation.md)
-- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)
+- [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md)
+- [Power Platform ALM operations and security](operations.md)
+- [Release supply chain security](release-supply-chain.md)
+- [Governance and operations](governance-and-operations.md)
+- [Anti-patterns](anti-patterns.md)
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)

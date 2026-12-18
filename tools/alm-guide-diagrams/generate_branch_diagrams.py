@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the field-notebook Git branch strategy diagrams for the ALM guide.
+"""Generate the Modern Technical Press Git branch strategy diagrams for the ALM guide.
 
 Each branch row pairs a branch line with the development environment assigned
 to it. Protected branches show release tags rather than ordinary commits.
@@ -32,19 +32,20 @@ TEST_CHIP_TOP_OFFSET = 152
 TEST_CHIP_HEIGHT = 26
 RELEASE_HEIGHT = 30
 
-INK = "#1c2f54"
-PEN = "#46658f"
-PAPER = "#fbf8ea"
-NOTE = "#fffdf4"
-MUTED = "#5f6776"
-TEXT_SOFT = "#364563"
-RED = "#c8493c"
-RED_DEEP = "#a63a2f"
-HILITE = "#f0d95a"
-HILITE_SOFT = "#fff3b8"
-HILITE_BORDER = "#cbb55a"
-HILITE_TEXT = "#4d421a"
-LANE_BORDER = "#9fb0c7"
+INK = "#10233f"
+PEN = "#0d7668"
+PAPER = "#f7f9f8"
+NOTE = "#ffffff"
+MUTED = "#60707e"
+TEXT_SOFT = "#2d3f56"
+RED = "#c47a1a"
+RED_DEEP = "#9a5b0e"
+HILITE = "#0d7668"
+HILITE_SOFT = "#e3f2ef"
+HILITE_BORDER = "#b7d9d2"
+HILITE_TEXT = "#085c51"
+LANE_BORDER = "#b8c7cd"
+SERIF = "Georgia, 'Times New Roman', serif"
 MONO = "'Cascadia Mono', Consolas, 'Courier New', monospace"
 BODY = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 
@@ -88,7 +89,7 @@ def env_badge(
 ) -> str:
     palettes = {
         "gold": (HILITE_SOFT, HILITE_BORDER, HILITE_TEXT, "#6b5a26"),
-        "warn": ("#fff0ed", RED, "#5a1f18", RED_DEEP),
+        "warn": ("#fbf2e2", RED, "#7a4d0c", RED_DEEP),
         "soft": (NOTE, LANE_BORDER, INK, TEXT_SOFT),
     }
     fill, border, title_color, body_color = palettes[kind]
@@ -202,17 +203,6 @@ def render(spec: dict) -> str:
         f'<rect width="{WIDTH}" height="{height}" fill="{PAPER}"/>',
     ]
 
-    hole_y = 70
-    while hole_y < height - 36:
-        out.append(
-            f'<circle cx="28" cy="{hole_y}" r="7.5" fill="#e9e1cb" '
-            'stroke="#9aa8bb" stroke-width="1.2"/>'
-        )
-        hole_y += 160
-    out.append(
-        f'<line x1="64" y1="0" x2="64" y2="{height}" stroke="{RED}" '
-        'stroke-width="1.5" opacity="0.9"/>'
-    )
 
     title = spec["title"]
     title_x = WIDTH / 2
@@ -220,13 +210,12 @@ def render(spec: dict) -> str:
     while title_size > 22 and text_width_estimate(title, title_size) > WIDTH - 110:
         title_size -= 1
     out.append(
-        f'<text x="{title_x:g}" y="49" font-family="{BODY}" font-size="{title_size:g}" '
-        f'font-weight="800" fill="{INK}" text-anchor="middle">{escape(title)}</text>'
+        f'<text x="{title_x:g}" y="49" font-family="{SERIF}" font-size="{title_size:g}" '
+        f'font-weight="700" fill="{INK}" text-anchor="middle">{escape(title)}</text>'
     )
-    underline_w = max(150, min(WIDTH - 180, text_width_estimate(title, title_size)))
     out.append(
-        f'<rect x="{title_x - underline_w / 2:g}" y="58" width="{underline_w:g}" '
-        f'height="7" fill="{HILITE}" opacity="0.92"/>'
+        f'<line x1="{title_x - 34:g}" y1="61" x2="{title_x + 34:g}" y2="61" '
+        f'stroke="{HILITE}" stroke-width="3"/>'
     )
     out.append(
         f'<text x="{title_x:g}" y="86" font-family="{BODY}" font-size="13" '
@@ -287,7 +276,7 @@ def render(spec: dict) -> str:
                 out.append(
                     f'<rect x="{x - size:g}" y="{line_y - size:g}" width="{size * 2:g}" '
                     f'height="{size * 2:g}" transform="rotate(45 {x:g} {line_y:g})" '
-                    f'fill="{HILITE}" stroke="{INK}" stroke-width="1.4"/>'
+                    f'fill="{RED}" stroke="{INK}" stroke-width="1.4"/>'
                 )
                 continue
             caption = node.get("caption")
@@ -308,7 +297,7 @@ def render(spec: dict) -> str:
             )
             out.append(
                 f'<text x="{x:g}" y="{line_y + 3.8:g}" font-family="{MONO}" '
-                f'font-size="10.5" font-weight="700" fill="#fffdf4" '
+                f'font-size="10.5" font-weight="700" fill="{NOTE}" '
                 f'text-anchor="middle">{escape(node["label"])}</text>'
             )
 
@@ -399,7 +388,7 @@ def render(spec: dict) -> str:
         elif kind == "test":
             fill, stroke, text_color, dash = HILITE_SOFT, HILITE_BORDER, HILITE_TEXT, ""
         else:
-            fill, stroke, text_color, dash = INK, INK, "#fffdf4", ""
+            fill, stroke, text_color, dash = INK, INK, "#ffffff", ""
         if index == 0:
             first_card_center = cursor_x + card_w / 2
         out.append(

@@ -124,10 +124,14 @@ artefacts.
 ## Related reading
 
 - [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
+- [Components and platforms](../components-and-platforms.md)
+- [Delivery pipeline](../delivery-pipeline.md)
+- [Data, assets and hooks](../data-assets-hooks.md)
 - [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
 - [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
-- [Environment settings, connections and secrets](../artifacts/environment-settings-secrets.md)
+- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
 - [Deployment hooks and scripts](../artifacts/deployment-hooks-scripts.md)
-- [Approvals, promotion and recovery](../approvals-recovery.md)
-- [Security, governance and operations](../security-governance.md)
+- [Approvals and promotion](../approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](../recovery.md)
+- [Securing the release supply chain](../release-supply-chain.md)
+- [Operations and security](../operations.md)

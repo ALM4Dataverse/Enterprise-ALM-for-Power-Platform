@@ -1,14 +1,20 @@
 ---
-description: "How Power Platform builds resolve inputs, validate solutions and pin dependencies, with concrete ALM4Dataverse build steps and capability comparisons."
+description: "How Power Platform builds turn reviewed source into a reproducible release, covering triggers, identities, validation, dependency pinning and ALM4Dataverse."
 ---
 
-# Building and validating a Power Platform release
+# Building releases reproducibly
 
-A build isn't just a YAML job that zips up a solution. It's the point where reviewed source, configuration, data, assets and tooling become one versioned artefact, and the point where you get to prove that the package can be produced consistently and installed cleanly before anything reaches a real environment.
+A build turns reviewed source, configuration, data, assets and pinned tooling into one versioned artefact. It is also the point where you prove the package can be produced consistently and installed cleanly before anything reaches a real environment. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk and keeps every later stage predictable.
 
-This page covers what goes into a build, what triggers it, which identity runs it, the sequence of steps you'll see in any Power Platform build, how static and deployment validation fit, and how to pin dependencies for repeatable builds. For what ends up inside the artefact and how to store and promote it, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md). For the hub overview, see [Power Platform builds, packages, and release artefacts](build-and-artifacts.md); the implementation guidance below covers ALM4Dataverse and compares what custom Azure DevOps pipelines and GitHub Actions workflows would need to build.
+This chapter covers build inputs, triggers and identities, the stages of any Power Platform build, static and deployment validation, reproducible builds and dependency pinning, and the pitfalls to control. For what ends up inside the artefact and how to store, retain and promote it, see [Release artefacts, versions and evidence](artifact-management.md). For the wider supply-chain view of tools, packages and repeatability, see [Dependencies and pinning](dependencies-and-pinning.md).
 
-## Build inputs, triggers, and identities
+## What every build must guarantee
+
+The package you validated in test has to be the package you deploy to production. It isn't exported, compiled or repacked on the way. That single rule is what makes approvals meaningful and rollback discussions honest. A healthy build also carries everything a release needs: packed solutions, configuration, data, hooks, scripts, assets and pinned tooling. If a hook reads a file that wasn't packaged, the deployment fails in a target environment, not in the build where you could still fix it cheaply.
+
+Build design therefore answers four questions before any YAML is written: what inputs the build resolves, which identity runs it and what that identity can reach, which checks block publication, and how the result is recorded so a later job can select it by exact identity. Custom Azure DevOps pipelines and custom GitHub Actions workflows can answer those questions too, but they assemble the answers themselves.
+
+## Build inputs, triggers and identities
 
 A build only works as well as the inputs it resolves. These are the four that matter:
 
@@ -21,7 +27,7 @@ A build only works as well as the inputs it resolves. These are the four that ma
 
 Builds run on branch pushes, manual runs, or an export dispatch on GitHub Actions. A failed build only blocks merges if you've configured a build validation branch policy on Azure DevOps or a required status check on GitHub. Watch out for the generated GitHub workflow: it triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or a merge queue. See [BUILD as a merge gate](https://alm4dataverse.github.io/stable/usage/building-releases/#use-build-as-a-merge-gate).
 
-The **build identity** is the CI platform identity running the build, not the developer's account. It needs permission to read the repository, publish artefacts or Releases, and create the tags used for build identity and version claims. Solution Checker and deployment validation each need an identity for their service or environment; a package-only build needs no Dataverse target. Keep the build identity separate from setup and deployment identities, grant job-specific permissions, and protect branches, hooks and shared refs that execute under it. [Security, governance, and operations](security-governance.md) covers supply-chain controls.
+The **build identity** is the CI platform identity running the build, not the developer's account. It needs permission to read the repository, publish artefacts or Releases, and create the tags used for build identity and version claims. Solution Checker and deployment validation each need an identity for their service or environment; a package-only build needs no Dataverse target. Keep the build identity separate from setup and deployment identities, grant job-specific permissions, and protect branches, hooks and shared refs that execute under it. [Release supply chain security](release-supply-chain.md) covers those controls in depth.
 
 ## The build sequence step by step
 
@@ -74,6 +80,25 @@ Pin exact versions where audit or reproducibility needs justify the maintenance,
 
 Build commands need similar discipline: use lockfiles, avoid unpinned downloads, and avoid timestamps or machine paths in generated output. Job containers give consistent tools but don't replace the host runner. Self-hosted runners can be pinned and patched, but they add patching, trust, cleanup and credential-isolation duties. Because checker behaviour and feeds can't be frozen, retain and deploy the artefact, not a future rebuild.
 
+## Pitfalls and controls
+
+Most build failures are design problems that show up late. The table pairs the common ones with the control that prevents them.
+
+| Pitfall | Why it hurts | Control |
+| --- | --- | --- |
+| Baking target-specific values into the build | Builds behave differently and secrets may leak | Keep connection IDs, variable values and secrets in provider configuration; store only keys and defaults in source |
+| Storing secrets, state, or accidental data in artefacts | Artefacts are widely readable and long-lived | Use CI secret stores, review hook outputs, exclude state and generated output, archive only deliberate data |
+| Moving or deleting tags, or reusing a version | Destroys the audit trail and version semantics | Keep release tags and claims append-only; keep the collision guard enabled |
+| Rebuilding instead of promoting, or trusting old builds for rollback | Tools drift and downgrades may not reverse | Retain artefacts, pin tools, and use tested forward-fix or restore recovery |
+| Letting retention lapse | The build needed for audit, baseline or recovery disappears | Align retention and cleanup with recovery windows; retain fixed baselines |
+| Sharing one validation environment without coordination | Concurrent builds interfere and results mislead | Serialise builds or use separate validation targets; reset deliberately |
+| Treating checker success or a clean import as proof of behaviour | Static rules and deployment mechanics don't exercise user scenarios | Add smoke tests and functional testing proportional to release risk |
+
+> [!TIP]
+> **Retention is a recovery control.** Keep artefacts and tags long enough for approval,
+> audit and recovery windows, and retain named baseline builds needed for validation or
+> forward-fix work.
+
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -107,19 +132,24 @@ Microsoft's GitHub Actions provide `microsoft/powerplatform-actions/actions-inst
 - [Microsoft Power Platform CLI overview](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) — installation, authentication profiles, and command-line basics for build jobs.
 - [pac solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) — `pack`, `unpack`, `import`, `export`, `create-settings`, and `check` with their parameters.
 
-### Build tools, tasks, and GitHub Actions
+### Build tools, tasks and GitHub Actions
 
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) — Azure DevOps extension overview and service connection setup.
 - [Power Platform Build Tools tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) — exact task inputs for packing, checking, importing, and deployment settings.
 - [Power Platform GitHub Actions](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — Microsoft's GitHub Actions for Power Platform operations.
 - [Azure Pipelines YAML schema](https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/) and [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) — triggers, jobs, permissions, and expressions.
+- [GitHub-hosted runner images](https://github.com/actions/runner-images) — image contents and update cadence behind hosted-runner drift.
 
 ### Solution validation
 
 - [Use Power Apps checker in the maker portal](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) — rule categories, severity levels, and reading checker results.
+- [Power Apps checker API overview](https://learn.microsoft.com/en-us/power-platform/alm/checker-api/overview) — programmatic checker integration for custom pipelines.
+- [Import, update, and export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions) — solution import behaviour for comparison and troubleshooting.
 
 ### ALM4Dataverse build documentation
 
 - [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) — ALM4Dataverse BUILD workflow, outputs, validation, collision guard, and cleanup.
+- [Artefact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout) — exact packaging tree produced by BUILD.
 - [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver) and [build processing](https://alm4dataverse.github.io/stable/config/alm-config/#build-processing) — version derivation and build behaviour.
 - [Solution Check configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solution-check-pac-solution-check) — checker settings, authentication, and reports.
 - [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/) — source tags, content claims, pointers, gates, and cleanup metadata.
@@ -128,11 +158,11 @@ Microsoft's GitHub Actions provide `microsoft/powerplatform-actions/actions-inst
 
 ## Related reading
 
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM approaches compared](approaches.md)
+- [Release artefacts, versions and evidence](artifact-management.md)
+- [Dependencies and pinning](dependencies-and-pinning.md)
+- [Environment topology](environment-topology.md)
+- [Repository structure](repository-structure.md)
+- [Testing and validation](testing-validation.md)
+- [Release supply chain security](release-supply-chain.md)
+- [Approaches compared](approach-comparison.md)
+- [Delivery pipeline](delivery-pipeline.md)

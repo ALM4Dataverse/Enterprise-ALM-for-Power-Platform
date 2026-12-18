@@ -1,24 +1,12 @@
 ---
-description: "A catalogue of Microsoft and community tools that can serve as building blocks for enterprise Power Platform ALM, with ownership, boundaries and limits."
+description: "A catalogue of Microsoft and community tools that serve as building blocks for enterprise Power Platform ALM, with ownership, boundaries and licence limits."
 ---
 
 # Tools and building blocks for Power Platform enterprise ALM
 
-Enterprise ALM is assembled from building blocks. Some are provider features, some are
-Microsoft CLIs, extensions or actions, some are platform services, and some are community
-or open-source tools that fill a specific gap. This page catalogues the main Microsoft and
-community tools that can be building blocks in an enterprise Power Platform delivery
-process. It gives each one a job and a boundary, so you can choose a small set, pin it and
-avoid two tools trying to own the same state.
+Enterprise ALM is assembled from building blocks: provider features, Microsoft CLIs, extensions or actions, platform services, and community or open-source tools that fill a specific gap. This catalogue gives each one a job and a boundary, so you can choose a small set, pin it and avoid two tools owning the same state.
 
-This is a catalogue, not a ranking or an endorsement. Support, licensing, maintenance and
-security differ between Microsoft products, open-source projects and community tools.
-Check each project's current status before adopting it. ALM4Dataverse is the primary
-implementation route this book uses and recommends. Custom Azure DevOps pipelines and
-custom GitHub Actions workflows remain as alternatives, covered on native provider
-capability and what you would extend to match ALM4Dataverse. Every tool here is a building
-block that ALM4Dataverse composes or that you would assemble and maintain in a custom
-route.
+It is not a ranking or endorsement. Support, licensing, maintenance and security differ between products, projects and community tools, so check current status before adopting any of them. ALM4Dataverse is the primary enterprise implementation route this book recommends: a shared implementation that composes many of these building blocks on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows remain capability-and-extension alternatives where you need a control ALM4Dataverse doesn't provide, but you assemble and maintain the building blocks yourself.
 
 ## Delivery orchestration and provider automation
 
@@ -76,88 +64,28 @@ route.
 | Tool | Owner or type | What it contributes | Boundaries to plan for |
 | --- | --- | --- | --- |
 | [XrmToolBox](https://www.xrmtoolbox.com/) | Community open-source desktop toolbox | Interactive plugins for Dataverse metadata, solutions, deployment, data and diagnostics | Plugins vary in support, licence and maintenance; interactive use isn't a repeatable CI step |
-| [spkl](https://github.com/scottdurow/SparkleXrm/wiki/spkl) | Community .NET task runner | Deploys plug-ins, steps, web resources and other Dataverse components from project configuration | Not a Microsoft-supported product; pin the version and keep it within reviewed pipeline steps |
+| [spkl](https://github.com/scottdurow/SparkleXRM/wiki/spkl) | Community .NET task runner | Deploys plug-ins, steps, web resources and other Dataverse components from project configuration | Not a Microsoft-supported product; pin the version and keep it within reviewed pipeline steps |
 | [Power Platform Tools for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=microsoft-IsvExpTools.powerplatform-vscode) | Microsoft developer tooling | Authoring, packaging and environment operations from the editor | Convenience tooling for developers; not a substitute for controlled pipeline identities and approvals |
+
+## How ALM4Dataverse composes these building blocks
+
+ALM4Dataverse composes Microsoft and community building blocks into one shared implementation rather than asking every application repository to assemble them again. It runs on Azure DevOps or GitHub Actions, uses `pac` and provider tasks or actions, and pins `pac`, Node, Azure CLI, Bicep, Terraform, Fabric CLI and PowerShell modules through `alm-config.psd1` runtime settings. Hooks declare extra PowerShell modules in `scriptDependencies`, resolved into the build's dependency lock. Guided setup edits data, assets, modules, Fabric workspaces, PnP templates, security assignments and identities; use `alm4d` commands for plans, validation and automation. Don't duplicate lifecycle steps ALM4Dataverse already owns.
+
+Fabric and Power BI workspaces deploy through pinned Fabric CLI or fabric-cicd, Azure infrastructure through Bicep or Terraform, and SharePoint through PnP PowerShell, all inside the same numbered build and ordered deployment sequence as solutions. Each application repository stays thin: configuration, unpacked solutions, optional assets, data and hooks, and small generated callers pinned to a shared repository and `ref`. [Scaling ALM across repositories and projects](scaling-across-repositories.md) explains why that split matters once several applications share delivery rules.
+
+In a custom Azure DevOps pipeline or custom GitHub Actions workflow you assemble the same tools yourself around Power Platform Build Tools or `microsoft/powerplatform-actions` and `pac`: packaging, data, Solution Checker, Azure login with OIDC or a federated service connection, Bicep or Terraform, PnP PowerShell, Fabric CLI or fabric-cicd, and tests using Pester, Playwright or Playwright samples. You also own target values in variable groups, Key Vault or environment variables and secrets, pinning, step ordering, report retention and drift comparison. [Approaches compared](approach-comparison.md) sets out that capability-and-extension split, and [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md) covers provider plan, runner, approval and storage differences.
 
 ## Choosing and pinning building blocks
 
-**Building blocks are not a pipeline by themselves.** Provider tasks and actions and
-community tools are reusable pieces, but assembling them into a separate bespoke pipeline
-in every application repository creates many large, drifting pipelines to maintain.
-ALM4Dataverse's shared implementation and pinned `ref` model is what keeps lifecycle
-behaviour consistent across many repositories;
-[Scaling across repositories](scaling-across-repositories.md) covers that challenge in
-depth.
+**Building blocks are not a pipeline by themselves.** Assembling them into a separate bespoke pipeline in every application repository creates many large, drifting pipelines to maintain. ALM4Dataverse's shared implementation and pinned `ref` model keeps lifecycle behaviour consistent across many repositories; [Scaling across repositories](scaling-across-repositories.md) covers that challenge in depth.
 
-**Pick one owner for each state.** Decide which tool owns source capture, which owns
-packaging, which owns deployment and which owns evidence. Two overlapping tools that both
-write solution versions or deployment pointers will disagree eventually. ALM4Dataverse is
-the primary route this book implements; [Approaches compared](approach-comparison.md)
-explains how custom Azure DevOps and GitHub routes differ on capability and extension.
+**Pick one owner for each state.** Decide which tool owns source capture, which owns packaging, which owns deployment and which owns evidence. Two overlapping tools that both write solution versions or deployment pointers will disagree eventually. ALM4Dataverse is the primary route this book implements; [Approaches compared](approach-comparison.md) explains the custom alternatives.
 
-**Match Microsoft first-party tools to the provider.** Power Platform Build Tools belong
-to Azure DevOps and `microsoft/powerplatform-actions` belongs to GitHub. `pac` and the
-Power Platform CLI work in both, and community tools such as Pester, Playwright, FakeXrmEasy
-or XrmToolBox can complement either route if you pin and review them.
+**Match Microsoft first-party tools to the provider.** Power Platform Build Tools belong to Azure DevOps and `microsoft/powerplatform-actions` belongs to GitHub. `pac` works in both, and community tools such as Pester, Playwright, FakeXrmEasy or XrmToolBox can complement either route if you pin and review them.
 
-**Pin every executable dependency.** Pin `pac`, PowerShell modules, Python packages, Fabric
-CLI, Node, NuGet packages, provider tasks and actions to reviewed versions or full commit
-SHAs. Record resolved versions in the build manifest and dependency lock, and treat
-upgrades as reviewed dependency changes. [Dependencies and pinning](dependencies-and-pinning.md)
-covers the supply-chain detail.
+**Pin every executable dependency.** Pin `pac`, PowerShell modules, Python packages, Fabric CLI, Node, NuGet packages, provider tasks and actions to reviewed versions or full commit SHAs. Record resolved versions in the build manifest and dependency lock, and treat upgrades as reviewed dependency changes. [Dependencies and pinning](dependencies-and-pinning.md) covers the supply-chain detail.
 
-**Test a community tool before it becomes load-bearing.** Check its licence, release
-cadence, issue activity, security posture and whether a Microsoft-supported path exists.
-Never let a community tool hold the only copy of source, state or evidence, and don't pass
-it credentials broader than its job needs.
-
-## Implementation with ALM4Dataverse
-<span id="how-alm4dataverse-approaches-this"></span>
-
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
-ALM4Dataverse composes Microsoft and community building blocks for you. It runs on
-Azure DevOps or GitHub Actions, uses `pac` and the provider tasks or actions, pins
-`pac`, Node, Azure CLI, Bicep, Terraform, Fabric CLI and PowerShell modules through
-`alm-config.psd1` runtime settings, and lets hooks declare extra PowerShell modules in
-`scriptDependencies`. Guided setup edits data, assets, modules, Fabric workspaces,
-PnP templates, security assignments and identities; use `alm4d` commands for plans,
-validation and automation. Don't add another tool to duplicate lifecycle steps
-ALM4Dataverse already owns.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route this book uses and
-recommends. The tables above catalogue building blocks rather than separate routes. The
-custom routes are compared here by the provider primitives they supply natively and the
-tool composition, packaging, security, ordering, evidence and test automation you would
-build and maintain to match ALM4Dataverse.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines natively supplies YAML pipelines, numbered artefacts, environments with
-approvals and checks, variable groups, service connections and a task marketplace. To
-match ALM4Dataverse, you would assemble and maintain templates around Power Platform Build
-Tools and `pac`, SolutionPackager or `pac solution` packaging, Configuration Migration
-Tool or `pac data`, `PowerPlatformChecker@2`, Azure CLI, Bicep and Terraform tasks, PnP
-PowerShell, pinned `ms-fabric-cli` or `fabric-cicd`, and test steps using Pester,
-Playwright, Power Platform Playwright samples or API scripts. You would also own keeping
-target values in variable groups or Key Vault, using federated service connections where
-supported, pinning tasks, modules, CLIs and container images, ordering steps and retaining
-tool versions and reports in the artefact.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively supplies workflows, composite actions, rulesets, protected
-environments, environment-scoped variables and secrets, OIDC federation and run artefacts
-or Releases. To match ALM4Dataverse, you would assemble and maintain workflows around
-`microsoft/powerplatform-actions` or `pac`, solution packaging, data steps, the solution
-check action, the Azure login action with OIDC and Azure CLI, Bicep and Terraform, PnP
-PowerShell, pinned `ms-fabric-cli` or `fabric-cicd`, and test steps using Pester,
-Playwright, Power Platform Playwright samples or API scripts. You would also own pinning
-every action to a full commit SHA, using environment-scoped variables and secrets, putting
-deployment jobs behind protected environments, ordering steps and uploading reports and
-evidence as workflow artefacts.
+**Test a community tool before it becomes load-bearing.** Check its licence, release cadence, issue activity, security posture and whether a Microsoft-supported path exists. Never let a community tool hold the only copy of source, state or evidence, and don't pass it credentials broader than its job needs. An existing implementation of a deprecated tool is a transition to plan, not a foundation for a new project.
 
 ## References and implementation resources
 
@@ -168,17 +96,22 @@ evidence as workflow artefacts.
 - [Power Platform Playwright samples](https://learn.microsoft.com/en-us/power-platform/developer/playwright-samples/overview), [Playwright](https://playwright.dev/), [Pester](https://pester.dev/) and [FakeXrmEasy](https://github.com/DynamicsValue/fake-xrm-easy) - test automation building blocks. Power Apps Test Engine is deprecated in favour of Power Platform Playwright.
 - [Fabric CLI](https://microsoft.github.io/fabric-cli/), [fabric-cicd](https://microsoft.github.io/fabric-cicd/latest/), [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration) and [Power BI projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview) - Fabric and Power BI deployment building blocks.
 - [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview), [Terraform](https://developer.hashicorp.com/terraform), [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/) and [PnP PowerShell](https://pnp.github.io/powershell/) - adjacent technology tooling.
-- [XrmToolBox](https://www.xrmtoolbox.com/), [spkl](https://github.com/scottdurow/SparkleXrm/wiki/spkl) and [Rnwood.Dataverse.Data.PowerShell](https://github.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell) - community and open-source developer tools.
+- [XrmToolBox](https://www.xrmtoolbox.com/), [spkl](https://github.com/scottdurow/SparkleXRM/wiki/spkl) and [Rnwood.Dataverse.Data.PowerShell](https://github.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell) - community and open-source developer tools.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation), [Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/overview) and [Power Platform admin centre](https://learn.microsoft.com/en-us/power-platform/admin/admin-documentation) - identity, secrets and environment administration.
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
+- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
 - [Approaches compared](approach-comparison.md)
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
+- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
 - [ALM4Dataverse implementation setup](implementation-setup.md)
 - [Dependencies and pinning](dependencies-and-pinning.md)
-- [Builds, packages and release artefacts](build-and-artifacts.md)
+- [Building releases reproducibly](build-process.md)
+- [Managing release artefacts](artifact-management.md)
 - [Testing and validation](testing-validation.md)
-- [Security, governance and operations](security-governance.md)
+- [Release supply chain security](release-supply-chain.md)
 - [Adjacent technologies in enterprise ALM](adjacent-technologies.md)
 - [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md)
+- [Anti-patterns](anti-patterns.md)
+- [Glossary](glossary.md)

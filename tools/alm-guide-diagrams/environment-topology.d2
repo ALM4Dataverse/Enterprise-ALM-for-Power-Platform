@@ -6,11 +6,11 @@ title: |md
 | { near: top-center }
 
 classes: {
-  card: { style: { fill: "#ffffff"; stroke: "#1c2f54"; stroke-width: 2; border-radius: 0; font-color: "#1c2f54"; bold: true; shadow: true } }
-  accent: { style: { fill: "#1c2f54"; stroke: "#1c2f54"; border-radius: 0; font-color: "#ffffff"; bold: true; shadow: true } }
-  gold: { style: { fill: "#fff3b8"; stroke: "#cbb55a"; stroke-width: 2; border-radius: 0; font-color: "#4d421a"; bold: true; shadow: true } }
-  note: { style: { fill: "#f7f2e2"; stroke: "#7b8495"; stroke-width: 1.5; stroke-dash: 4; border-radius: 0; font-color: "#5f6776" } }
-  flow: { style: { stroke: "#1c2f54"; stroke-width: 2.5; font-color: "#5f6776"; font-size: 14 } }
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  note: { style: { fill: "#f1f5f4"; stroke: "#8a9aa8"; stroke-width: 1.5; stroke-dash: 4; border-radius: 6; font-color: "#60707e" } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 14 } }
 }
 
 dev: "Development\nMake and review source changes" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
@@ -23,4 +23,4 @@ validate -> uat: "promote the same build identity" { class: flow }
 uat -> prod: "approval + target settings" { class: flow }
 
 note: "Shared platform controls\nHost/admin environment · Managed Environments\nEnvironment groups · backup and restore policy\nRegion and tenant boundaries" { class: note }
-prod -> note: "operate and protect" { style: { stroke: "#7b8495"; stroke-dash: 4; font-color: "#5f6776"; font-size: 13 } }
+prod -> note: "operate and protect" { style: { stroke: "#8a9aa8"; stroke-dash: 4; font-color: "#60707e"; font-size: 13 } }

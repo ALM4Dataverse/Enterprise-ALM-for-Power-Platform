@@ -16,7 +16,8 @@ alternatives on capability and extension terms. Provider primitives such as YAML
 pipelines, environments and actions are real building blocks, but they aren't a complete
 Power Platform ALM implementation. The comparison at the bottom of this page summarises
 what each provider offers and what you would have to build or extend to match the
-ALM4Dataverse baseline. For the wider choice, see [Approaches compared](approach-comparison.md).
+ALM4Dataverse baseline. For the wider choice, see [Approaches compared](approach-comparison.md) and, under
+[Foundations](foundations.md), [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md).
 
 Use this page when you are starting an ALM4Dataverse application repository, reviewing a
 repository someone else built or deciding where a provider control still belongs. It does
@@ -46,11 +47,12 @@ ALM4Dataverse implements the same release contract in every application reposito
   Fabric and Power BI workspaces, Azure modules, SharePoint templates and hooks, travels
   through the same build identity and ordered deployment path.
 
-The rest of the book expands those rules for each topic: [source control](source-control.md),
-[builds and artefacts](build-and-artifacts.md), [deployment settings](deployment-settings.md),
+The rest of the book expands those rules for each topic: [repository structure](repository-structure.md),
+[build process](build-process.md), [release artefact management](artifact-management.md),
+[settings and secrets](settings-and-secrets.md),
 [connections and connection references](connections-and-connection-references.md),
-[deployment identities](deployment-identities.md), [testing and validation](testing-validation.md)
-and [approvals and recovery](approvals-recovery.md).
+[deployment identities](deployment-identities.md), [testing and validation](testing-validation.md),
+[approvals and promotion](approvals-and-promotion.md) and [recovery](recovery.md).
 
 ## ALM4Dataverse baseline
 
@@ -199,12 +201,14 @@ Power Platform ALM implementation.
 - [Approaches compared](approach-comparison.md)
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)
 - [Tools and building blocks](tools-and-building-blocks.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Builds, packages and release artefacts](build-and-artifacts.md)
-- [Deployment settings, connections and identities](deployment-settings.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)
 - [Deployment identities, authentication and credential lifecycle](deployment-identities.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform deployment approvals, promotion and recovery](approvals-recovery.md)
-- [Power Platform ALM security, governance and operations](security-governance.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)
+- [Power Platform release supply chain security](release-supply-chain.md)
 - [Glossary](glossary.md)

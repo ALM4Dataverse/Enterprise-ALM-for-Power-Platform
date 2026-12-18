@@ -221,11 +221,10 @@ implementation each repository still carries its own large, different lifecycle 
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
-- [Approaches compared](approach-comparison.md)
+- [Power Platform ALM approaches compared](approach-comparison.md)
 - [Standard ALM4Dataverse implementation setup](implementation-setup.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Repository structure and layout](repository-structure.md)
-- [Branches, reviews and governance](branches-and-reviews.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Branches, reviews and repository hygiene](branches-and-reviews.md)
 - [Dependencies and pinning](dependencies-and-pinning.md)
-- [Builds, packages and release artefacts](build-and-artifacts.md)
+- [Building and validating a Power Platform release](build-process.md)
 - [Tools and building blocks](tools-and-building-blocks.md)

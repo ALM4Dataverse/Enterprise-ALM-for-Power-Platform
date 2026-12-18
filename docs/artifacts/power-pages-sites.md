@@ -165,5 +165,5 @@ action pinning, plan-aware approvals and workflow maintenance.
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
 - [Power Apps Code Apps in ALM](code-apps.md)
 - [SharePoint templates and site artefacts in ALM](../adjacent/sharepoint-templates.md)
-- [Environment settings, connections and secrets](environment-settings-secrets.md)
+- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
 - [Security roles, teams and assignments](security-roles-assignments.md)

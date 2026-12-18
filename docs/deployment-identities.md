@@ -6,7 +6,7 @@ description: "How to separate Power Platform deployment, process-owner and runti
 
 Getting your artefact and its settings right isn't much use if the wrong identity deploys it or owns the flows afterwards. In Power Platform ALM you're dealing with several identities at once: the person or pipeline doing the deployment, the application identity the pipeline authenticates as, the licensed user that owns and activates cloud flows, and sometimes a managed identity that plug-ins use at runtime. Mix them up and you get flows owned by a service principal, environments nobody can confidently rebuild, or an expiring secret that takes a pipeline down without a single source change.
 
-This page explains the identities involved, the authentication methods available to pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation. For target settings and secret resolution, see [Environment-specific settings, connections, and secrets](settings-and-secrets.md). For the hub, comparison and pitfalls, see [Dataverse deployment settings, connections, and identities](deployment-settings.md).
+This page explains the identities involved, the authentication methods available to pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation. For target settings and secret resolution, see [Environment-specific settings, connections, and secrets](settings-and-secrets.md). For how each target's connections are created, shared and mapped, see [Connections and connection references in ALM](connections-and-connection-references.md).
 
 ## Identities for deployment, ownership, and runtime
 
@@ -50,7 +50,7 @@ Use a distinct application identity and process owner per environment to limit b
 
 Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
 
-Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only needed secrets through `secrets-json`, because its shared actions never enumerate all repository secrets. Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Security, governance, and operations](security-governance.md).
+Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only needed secrets through `secrets-json`, because its shared actions never enumerate all repository secrets. Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
 
 ## Rotation, revocation, and lifecycle
 
@@ -124,12 +124,14 @@ GitHub Actions and Microsoft's Power Platform Actions provide one Entra applicat
 
 ## Related reading
 
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
 - [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
+- [Connections and connection references in ALM](connections-and-connection-references.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform ALM principles and best practices](principles.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)
+- [Power Platform release supply chain security](release-supply-chain.md)
+- [Power Platform ALM principles and assessment](principles.md)
 - [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/)
 - [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/)

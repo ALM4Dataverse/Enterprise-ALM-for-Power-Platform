@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the hand-composed notebook-style sequence diagrams for the ALM guide."""
+"""Generate the hand-composed Modern Technical Press sequence diagrams for the ALM guide."""
 
 from __future__ import annotations
 
@@ -38,18 +38,19 @@ PARTICIPANT_ICONS = {
     "val": "test",
 }
 
-INK = "#1c2f54"
-PEN = "#46658f"
-PAPER = "#fbf8ea"
-NOTE = "#fffdf4"
-MUTED = "#5f6776"
-TEXT_SOFT = "#364563"
-RED = "#c8493c"
-HILITE = "#f0d95a"
-HILITE_SOFT = "#fff3b8"
-HILITE_BORDER = "#cbb55a"
-HILITE_TEXT = "#4d421a"
-LANE_BORDER = "#9fb0c7"
+INK = "#10233f"
+PEN = "#0d7668"
+PAPER = "#f7f9f8"
+NOTE = "#ffffff"
+MUTED = "#60707e"
+TEXT_SOFT = "#2d3f56"
+RED = "#c47a1a"
+HILITE = "#0d7668"
+HILITE_SOFT = "#e3f2ef"
+HILITE_BORDER = "#b7d9d2"
+HILITE_TEXT = "#085c51"
+LANE_BORDER = "#b8c7cd"
+SERIF = "Georgia, 'Times New Roman', serif"
 MONO = "'Cascadia Mono', Consolas, 'Courier New', monospace"
 BODY = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 
@@ -187,25 +188,17 @@ def render_sequence(spec: dict) -> str:
                f'<marker id="arrow-return" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4.5 L0 9 z" fill="{PEN}"/></marker>'
                f'</defs>')
     out.append(f'<rect width="{width}" height="{height}" fill="{PAPER}"/>')
-    # Binder holes down the left edge.
-    for i in range(1, max(4, int(height // 185))):
-        hy = 56 + i * 165
-        if hy < height - 40:
-            out.append(f'<circle cx="30" cy="{hy}" r="7.5" fill="#e9e1cb" stroke="#9aa8bb" stroke-width="1.2"/>')
-    out.append(f'<line x1="64" y1="0" x2="64" y2="{height}" stroke="{RED}" stroke-width="1.5" opacity="0.9"/>')
 
-    # Title with highlighter underline.
     title_x = width / 2
-    out.append(f'<text x="{title_x:g}" y="53" font-family="{BODY}" font-size="30" font-weight="800" fill="{INK}" text-anchor="middle">{escape(title)}</text>')
-    underline_w = max(150, min(width - 180, text_width_estimate(title, 30)))
-    out.append(f'<rect x="{title_x - underline_w / 2:g}" y="63" width="{underline_w:g}" height="7" fill="{HILITE}" opacity="0.92"/>')
+    out.append(f'<text x="{title_x:g}" y="53" font-family="{SERIF}" font-size="30" font-weight="700" fill="{INK}" text-anchor="middle">{escape(title)}</text>')
+    out.append(f'<line x1="{title_x - 34:g}" y1="64" x2="{title_x + 34:g}" y2="64" stroke="{HILITE}" stroke-width="3"/>')
     out.append(f'<text x="{title_x:g}" y="92" font-family="{BODY}" font-size="13.5" fill="{TEXT_SOFT}" text-anchor="middle">{escape(subtitle)}</text>')
 
     # Participant cards and lifelines.
     for (pid, label), x in zip(participants, xs):
         out.append(participant_box(x, card_top, card_w, label, font_size, PARTICIPANT_ICONS.get(pid, "compass")))
     for x in xs:
-        out.append(f'<line x1="{x:g}" y1="{lifeline_top:g}" x2="{x:g}" y2="{footer_y:g}" stroke="#8392a8" stroke-width="1.5" stroke-dasharray="5 5"/>')
+        out.append(f'<line x1="{x:g}" y1="{lifeline_top:g}" x2="{x:g}" y2="{footer_y:g}" stroke="#b8c7cd" stroke-width="1.5" stroke-dasharray="5 5"/>')
 
     # Optional group frames.
     for start_y, end_y, label in group_boxes:
@@ -228,7 +221,6 @@ def render_sequence(spec: dict) -> str:
             continue
 
         y0 = item["y"]
-        # Notebook margin step number.
         out.append(f'<text x="96" y="{y0 + 4:g}" font-family="{MONO}" font-size="10" font-weight="700" fill="{MUTED}" text-anchor="end">{item["no"]:02d}</text>')
         if item["is_self"]:
             x = xs[item["si"]]

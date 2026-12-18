@@ -126,15 +126,14 @@ non-sensitive evidence of what was assigned.
 - [Microsoft Entra groups and group membership](https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups) and [Group teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - stable membership managed outside Dataverse.
 - [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) - programmatic assignment operations.
 - [Rnwood.Dataverse.Data.PowerShell](https://github.com/rnwood/Dataverse.Data.PowerShell) - PowerShell record and association operations.
-- [Security, governance and operations](../security-governance.md) - supply-chain and permission review practices.
+- [Power Platform release supply chain security](../release-supply-chain.md) - supply-chain and permission review practices.
 
 ## Related reading
 
 - [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
-- [Environment settings, connections and secrets](environment-settings-secrets.md)
-- [Configuration and reference data](configuration-reference-data.md)
+- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
 - [Deployment hooks and scripts](deployment-hooks-scripts.md)
-- [Security, governance and operations](../security-governance.md)
-- [Deployment settings, connections and identities](../deployment-settings.md)
+- [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
+- [Power Platform ALM governance and operations](../governance-and-operations.md)

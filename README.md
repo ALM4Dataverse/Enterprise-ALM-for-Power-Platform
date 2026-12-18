@@ -7,28 +7,33 @@ management reference for **Power Platform**, **Dynamics 365** and Copilot apps b
 Read the book at
 **[alm4dataverse.github.io/enterprise-alm-for-power-platform](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/)**.
 
-The book follows the whole lifecycle: principles, environments and solutions, source
-control, delivery approaches, builds, deployment settings and identities, configuration
-data and assets, testing, approvals and recovery, security and operations. Platform guides
-cover canvas apps, cloud flows, Copilot Studio agents, Copilot Managed Runtime and
-Dataverse for Teams. An adjacent technologies section covers Microsoft Fabric and Power BI
-workspaces, Azure infrastructure and SharePoint templates, and a tools catalogue records
-the Microsoft and community building blocks used across the three routes.
+The book has six sections, plus a single start-here overview:
+
+- **Foundations** — the decisions to make before configuring tooling: principles and
+  ownership, environments and topology, solutions and branching, source control and
+  repository structure, reviews, choosing Azure DevOps or GitHub, why ALM4Dataverse and
+  how alternatives compare, alternatives and migration, and scaling across repositories.
+- **Delivery lifecycle** — the ALM4Dataverse stage-by-stage path from setup through
+  reproducible builds, release artefacts and pinning, target settings and identities,
+  data and hooks, testing, approvals, release cadence and recovery.
+- **Components and platforms** — playbooks for how each component or platform surface
+  changes the release contract: solutions, connectors, plug-ins, web resources, Code
+  Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot Studio agents and
+  Copilot Managed Runtime.
+- **Adjacent technologies** — Microsoft Fabric and Power BI workspaces, Azure
+  infrastructure and SharePoint templates managed alongside Dataverse solutions.
+- **Operations and security** — release supply-chain security, trust boundaries,
+  governance and day-to-day operations.
+- **Reference** — the consolidated anti-patterns guide, the Microsoft and community tools
+  catalogue, and the glossary.
 
 ALM4Dataverse is the primary enterprise implementation route this book uses and
-recommends. Every chapter starts with the general explanation and trade-offs, then sets out
+recommends. Chapters start with the general explanation and trade-offs, then set out
 **Implementation with ALM4Dataverse** guidance linked to the shared
-[ALM4Dataverse implementation setup](docs/implementation-setup.md) baseline. A
-**Capability and extension comparison** follows for custom Azure DevOps pipelines and
-custom GitHub Actions workflows, describing their native provider capabilities and what a
-team would have to build or maintain to match ALM4Dataverse. Those alternatives are not
-parallel implementation manuals. A dedicated chapter on
-[scaling across repositories](docs/scaling-across-repositories.md) explains why keeping
-each application repository thin and pinning one shared implementation scales better than
-copying a large bespoke pipeline into every repository. [Choosing Azure DevOps or GitHub
-for ALM4Dataverse](docs/choosing-azure-devops-or-github.md) covers provider fit, free
-versus paid job, runner, approval and storage limits, and the tenant boundaries that
-affect an enterprise setup.
+[ALM4Dataverse implementation setup](docs/implementation-setup.md) baseline, followed by
+a **Capability and extension comparison** for custom Azure DevOps pipelines and custom
+GitHub Actions workflows. Section landings explain the intent and reading order of each
+part; reference pages are lookup material.
 
 Power Platform Pipelines and manual export/import don't fit enterprise ALM. Manual
 export/import depends on a person, is non-repeatable, gives weak review, audit and evidence
@@ -38,8 +43,7 @@ constraints, one development environment per solution, no multi-solution depende
 no arbitrary data, assets or hooks, no custom build logic, limited repository review and no
 cross-tenant delivery. It suits simple single-solution cases, not enterprise delivery. Read
 the [comparison of approaches](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/stable/approach-comparison/)
-for the detail. The book is an early public preview, and content, comparisons and examples
-are still being reviewed.
+for the detail.
 
 ## Repository layout
 
@@ -48,13 +52,14 @@ are still being reviewed.
 | `docs/` | Book pages and generated diagram assets |
 | `brand/` | Logo, favicon and social card sources and generated images |
 | `tools/alm-guide-diagrams/` | D2 sources, sequence and lifecycle SVG generators, icons and regeneration instructions |
-| `scripts/check-docs.py` | Local documentation link, anchor, page-contract and asset checks |
+| `scripts/check-docs.py` | Local documentation link, anchor, description and page-type contract checks |
 
 ## Diagrams and icons
 
 All diagrams are generated as SVG into `docs/assets/diagrams/` and follow the same
-field-notebook language: warm paper, navy ink, red margin rule, binder holes, highlighter
-accents and line icons. Flow diagrams live as D2 sources, sequence diagrams are built by
+Modern Technical Press visual identity and Systems Blueprint diagram language: a light
+canvas, deep navy and teal stage shapes with amber gate accents, thin connectors, mono
+labels and serif titles. Flow diagrams live as D2 sources, sequence diagrams are built by
 `generate_sequences.py`, the lifecycle overview is built by `generate_svg.py`, and the
 Git branch strategy diagrams are built by `generate_branch_diagrams.py`.
 
@@ -71,18 +76,16 @@ The documentation site build also runs from
 [ALM4Dataverse/alm4dataverse.github.io](https://github.com/ALM4Dataverse/alm4dataverse.github.io).
 It publishes only the latest stable tag and `main`: `/stable/` is the default entry point,
 `/latest/` remains reachable by URL, older tags are not built and the version switcher is
-hidden for this project. Old `/power-platform-alm/` URLs and old ebook filenames redirect
-to the new project path.
+hidden for this project. Old `/power-platform-alm/` URLs, retired page URLs and old ebook
+filenames redirect to the new project path.
 
 ## Contributing and style
 
 Read [AGENTS.md](AGENTS.md) before editing. The book is written in the author's British
 English voice: direct, practical, opinionated and clear about ALM4Dataverse as the primary
-route, with contractions allowed and reasons explained in practice. Every chapter has
-general techniques and trade-offs first, then **Implementation with ALM4Dataverse** and a
-**Capability and extension comparison**. Summarise the voice, page-contract format,
-page-size limits, glossary, anti-pattern, landing-page, diagram and ebook rules in
-`AGENTS.md` before changing structure or adding pages.
+route, with contractions allowed and reasons explained in practice. Keep section landings
+focused on orientation and link lists, reference pages focused on lookup, and chapters on
+implementation guidance with capability and extension comparisons.
 
 ## License
 

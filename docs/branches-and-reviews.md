@@ -6,11 +6,11 @@ description: "How to protect Power Platform release branches with reviews, appro
 
 In my experience, a repository only protects your releases if the path into production is guarded. That means deciding which branches can deploy, who can merge into them, who can approve a release, and where credentials live. Get those right and review becomes a routine part of delivery. Leave them to good intentions and someone will eventually push straight to the branch that feeds production.
 
-This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the book's primary enterprise implementation route, and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git and how to lay out unpacked solution source, see [structuring a Power Platform source repository](repository-structure.md); for the overview of approaches, see [source control and repository structure](source-control.md).
+This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the book's primary enterprise implementation route, and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
 
 ## Branches, reviews, and protecting the release path
 
-Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built. Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [branching strategies and environments](branching-strategies.md) page explains how each model pairs branches with development environments and how changes merge; the [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the models supported by ALM4Dataverse.
+Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built. Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [solutions and branching](solutions-and-branching.md) page explains how each model pairs branches with development environments and how changes merge; the [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the models supported by ALM4Dataverse.
 
 | Control | GitHub | Azure DevOps |
 | --- | --- | --- |
@@ -38,16 +38,14 @@ Treat secrets hygiene as a design property: credentials should never enter Git h
 - **Use provider safeguards.** Enable secret scanning and push protection, restrict who can change workflows, pipelines and tags, and pin third-party actions or tasks to reviewed versions.
 - **Inspect exported content and plan for leaks.** Exported data, logs, hook output and Terraform plans can contain sensitive values. If a secret is committed, revoke or rotate it, remove it from use, and assess whether history rewriting is needed.
 
-The [security and governance page](security-governance.md) covers pipeline supply-chain security and access governance, and [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) covers deployment-time role and team changes.
+The [release supply chain page](release-supply-chain.md) covers pipeline supply-chain security, the [governance and operations page](governance-and-operations.md) covers identities, environments, data and access governance, and [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) covers deployment-time role and team changes.
 
 ## Choosing Azure DevOps or GitHub
 
 Both providers offer mature Git workflows, pull requests, branch protections, CI runners,
-environments with plan differences, and ALM4Dataverse support. The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compare details. The full comparison of free and paid runner limits, approval behaviour, storage, self-hosted runners and tenant constraints is in [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md).
+environments with plan differences, and ALM4Dataverse support. The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compare details, and [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) covers the full comparison of runner limits, approval behaviour, storage, self-hosted runners and tenant constraints.
 
-- Choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor for boards, repos and pipelines. ALM4Dataverse setup expects the organisation and Dataverse environments to share an Entra tenant, and free private hosted jobs have a 60-minute limit.
-- Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments; independent required-reviewer approvals generally need GitHub Enterprise Cloud, and minutes and storage differ by plan.
-- My advice: don't migrate source control just to adopt a framework. Both providers are supported by ALM4Dataverse; migration carries cost in history, policies, integrations and identities. Prices change, so check the official [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing).
+In short, choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor; ALM4Dataverse setup expects a shared Entra tenant, and free hosted jobs have a 60-minute limit. Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation; private repositories need a plan with environments, and independent required-reviewer approvals generally need GitHub Enterprise Cloud. Don't migrate source control just to adopt a framework: both providers are supported by ALM4Dataverse, and migration carries cost in history, policies, integrations and identities.
 
 ## A repository decision checklist
 
@@ -61,7 +59,7 @@ Before creating or restructuring a repository, answer these questions with its o
 6. **Which platform controls exist on the current plan?** Check branch protection, required reviewers, environments, runner minutes, storage retention and private repository limits.
 7. **How will the repository survive a tooling change?** Keep standard Git history, documented identities and exportable packages so the team can change providers or approaches without losing source.
 
-The [environment and solutions page](environments-and-solutions.md) covers topology and solution segmentation, the [build and artefacts page](build-and-artifacts.md) explains packaging and lineage, and the [build chapter](build-process.md) shows how ALM4Dataverse builds and promotes releases.
+The [environment topology page](environment-topology.md) covers environment layout and solution segmentation, and the [build process page](build-process.md) explains how ALM4Dataverse packages, tracks lineage and promotes releases.
 
 > [!TIP]
 > **Keep the exit path open.** Document the unpacked format, identities and artefact retention
@@ -121,15 +119,14 @@ GitHub provides rulesets or protected branches with required pull requests, appr
 - [Enterprise ALM for Power Platform](overview.md)
 - [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - provider fit, free versus paid limits and their impact on ALM4Dataverse.
 - [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and control problems, and how thin application repositories with one shared implementation scale.
-- [Power Platform source control and repository structure](source-control.md) - source-control approaches, fit and operating cost.
-- [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git, solution source formats, and repository structures.
+- [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git, solution source formats, source-control choices, and repository structures.
 - [Power Platform ALM principles and assessment](principles.md) - source of truth, review, ownership, and release control principles.
-- [Core principles for trustworthy delivery](core-principles.md) - the eleven principles, anti-patterns and ownership.
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md) - environment topology, solution segmentation, and branch models.
-- [Branching strategies and environments](branching-strategies.md) - one branch per environment, branch models and merging changes.
-- [Power Platform ALM approaches](approaches.md) - fit, trade-offs, hybrid patterns, and exit paths for ALM4Dataverse and custom alternatives.
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md) - how source becomes an immutable package.
-- [Power Platform ALM security, governance, and operations](security-governance.md) - trust boundaries, supply-chain security and access governance.
+- [Power Platform environment roles and topology](environment-topology.md) - environment layout, solution segmentation, and separation of duties.
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md) - solution design, one branch per environment, branch models and merging changes.
+- [Power Platform ALM approaches compared](approach-comparison.md) - fit, trade-offs, hybrid patterns, and exit paths for ALM4Dataverse and custom alternatives.
+- [Building and validating a Power Platform release](build-process.md) - how source becomes an immutable package and how ALM4Dataverse builds and promotes releases.
+- [Power Platform release supply chain security](release-supply-chain.md) - trust boundaries, supply-chain security and least-privilege deployment identities.
+- [Power Platform ALM governance and operations](governance-and-operations.md) - identities, environments, data governance and operating models.
 - [Application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) - the concrete ALM4Dataverse repository files and ownership rules.
 - [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) - supported branch and environment patterns in ALM4Dataverse.
 - [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) - provider-specific credential and target configuration references.

@@ -1,29 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
-  <title id="title">Enterprise ALM for Power Platform: Using ALM4Dataverse (Preview)</title>
-  <desc id="desc">A preview field notebook cover for enterprise application lifecycle management using ALM4Dataverse</desc>
-  <defs>
-    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#4e6f9b" stroke-opacity="0.16" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="1200" height="630" fill="#e4dcc6"/>
-  <rect x="36" y="30" width="1128" height="570" fill="#fbf8ea" stroke="#1c2f54" stroke-width="2"/>
-  <rect x="38" y="32" width="1124" height="566" fill="url(#grid)"/>
-  <line x1="104" y1="30" x2="104" y2="600" stroke="#c8493c" stroke-width="2"/>
-  <g fill="#e6dfc9" stroke="#9aa4a0" stroke-width="2">
-    <circle cx="68" cy="120" r="10"/><circle cx="68" cy="250" r="10"/><circle cx="68" cy="380" r="10"/><circle cx="68" cy="510" r="10"/>
+  <title id="title">Enterprise ALM for Power Platform: Using ALM4Dataverse</title>
+  <desc id="desc">A deep navy modern technical cover with serif typography, teal accents and a release-flow blueprint</desc>
+  <rect width="1200" height="630" fill="#10233f"/>
+  <rect x="0" y="0" width="10" height="630" fill="#0d7668"/>
+  <text x="78" y="74" font-family="Consolas, monospace" font-size="16" font-weight="700" fill="#7fd3c4" letter-spacing="2">ENTERPRISE ALM FOR POWER PLATFORM</text>
+  <text x="630" y="74" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#7fd3c4" letter-spacing="2">RELEASE FLOW</text>
+  <line x1="78" y1="92" x2="1122" y2="92" stroke="#3a526c" stroke-width="2"/>
+  <text x="78" y="232" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700" fill="#f7f9f8">Enterprise ALM</text>
+  <text x="78" y="310" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="700" fill="#f7f9f8">for Power Platform</text>
+  <rect x="78" y="346" width="132" height="8" fill="#0d7668"/>
+  <text x="78" y="406" font-family="'Segoe UI', sans-serif" font-size="30" font-weight="700" fill="#7fd3c4">Using ALM4Dataverse</text>
+  <text x="78" y="448" font-family="'Segoe UI', sans-serif" font-size="19" fill="#cbd6df">A practical enterprise reference for Power Apps,</text>
+  <text x="78" y="476" font-family="'Segoe UI', sans-serif" font-size="19" fill="#cbd6df">Dynamics 365 and Copilot apps on Dataverse</text>
+  <g stroke="#6f93a8" stroke-width="4" fill="none">
+    <line x1="717" y1="260" x2="816" y2="260"/>
+    <line x1="880" y1="260" x2="966" y2="260"/>
+    <line x1="1030" y1="260" x2="1096" y2="260"/>
   </g>
-  <rect x="890" y="72" width="196" height="34" fill="#f0d95a" stroke="#cbb55a" stroke-width="1.5"/>
-  <text x="988" y="94" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" fill="#4d421a" text-anchor="middle" letter-spacing="1">PREVIEW EDITION 1.0</text>
-  <text x="138" y="86" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">ENTERPRISE ALM FOR POWER PLATFORM / USING ALM4DATAVERSE</text>
-  <rect x="132" y="128" width="700" height="48" fill="#f0d95a"/>
-  <text x="138" y="172" font-family="'Cascadia Mono', Consolas, monospace" font-size="58" font-weight="700" fill="#1c2f54" letter-spacing="-2">Enterprise ALM</text>
-  <text x="138" y="242" font-family="'Cascadia Mono', Consolas, monospace" font-size="52" font-weight="700" fill="#1c2f54" letter-spacing="-2">for Power Platform</text>
-  <text x="140" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#a63a2f">Using ALM4Dataverse</text>
-  <text x="140" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#364563">A practical enterprise ALM reference for Power Apps, Dynamics 365 and Copilot apps</text>
-  <rect x="138" y="400" width="600" height="58" fill="#fff3b8" stroke="#cbb55a" stroke-width="1.5"/>
-  <text x="158" y="435" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#4d421a">BUILD ONCE. PROMOTE THE SAME ARTEFACT.</text>
-  <line x1="138" y1="506" x2="1088" y2="506" stroke="#1c2f54" stroke-width="2"/>
-  <text x="138" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">PRINCIPLES · ENVIRONMENTS · DELIVERY · RECOVERY</text>
-  <text x="1088" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" text-anchor="end">ALM4DATAVERSE</text>
+  <g fill="#6f93a8">
+    <polygon points="816,260 806,254 806,266"/>
+    <polygon points="966,260 956,254 956,266"/>
+    <polygon points="1096,260 1086,254 1086,266"/>
+  </g>
+  <circle cx="700" cy="260" r="17" fill="#0d7668"/>
+  <rect x="821" y="237" width="58" height="46" rx="7" fill="#18314f" stroke="#6f93a8" stroke-width="3"/>
+  <polygon points="1000,233 1030,260 1000,287 970,260" fill="#2a394e" stroke="#e3c18a" stroke-width="3"/>
+  <rect x="1101" y="237" width="58" height="46" rx="7" fill="#0d7668" stroke="#7fd3c4" stroke-width="3"/>
+  <g font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#a8b8c8" text-anchor="middle">
+    <text x="700" y="310">PLAN</text>
+    <text x="850" y="310">BUILD</text>
+    <text x="1000" y="310">PROMOTE</text>
+    <text x="1130" y="310">OPERATE</text>
+  </g>
+  <line x1="78" y1="538" x2="1122" y2="538" stroke="#3a526c" stroke-width="2"/>
+  <text x="78" y="580" font-family="'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#f7f9f8">Rob Wood</text>
+  <text x="78" y="606" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#7fd3c4">ALM4DATAVERSE</text>
+  <text x="1122" y="576" font-family="'Segoe UI', sans-serif" font-size="15" fill="#a8b8c8" text-anchor="end">EDITION 1.0 · 2026</text>
 </svg>

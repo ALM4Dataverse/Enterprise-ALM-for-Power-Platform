@@ -24,39 +24,39 @@ SOURCE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SOURCE_DIR.parents[1] / "docs/assets/diagrams"
 D2_ARGS = ["--layout", "dagre", "--pad", "36", "--theme", "104", "--omit-version"]
 
-# D2 theme 104 is a close structural base, but the guide uses its own navy and
-# brass palette. Node classes set these colors directly; this map also replaces
-# the theme defaults that remain in D2's generated SVG styles and arrowheads.
+# D2 theme 104 is a close structural base, but the guide uses the Modern Technical
+# Press navy, teal and amber palette. Node classes set these colors directly; this map
+# also replaces the theme defaults that remain in D2's generated SVG styles and arrowheads.
 SVG_COLOR_MAP = {
-    "#FFFFFF": "#fbf8ea",
-    "#048E63": "#f0d95a",
-    "#170206": "#1c2f54",
-    "#0A0F25": "#1c2f54",
-    "#535152": "#5f6776",
-    "#ECEBEB": "#ddd7c4",
-    "#787777": "#7b8495",
-    "#3d4574": "#1c2f54",
-    "#023324": "#15223e",
-    "#0f7252": "#1c2f54",
-    "#147a58": "#1c2f54",
-    "#0a3d2e": "#1c2f54",
-    "#8be5c0": "#aeb9c9",
-    "#102a23": "#1c2f54",
-    "#3e5b52": "#364563",
-    "#556d65": "#5f6776",
-    "#78918a": "#7b8495",
-    "#b7791f": "#cbb55a",
-    "#fff7e8": "#fff3b8",
-    "#3d2a0b": "#4d421a",
-    "#fdecea": "#fff0ed",
-    "#b42318": "#c8493c",
-    "#4a1511": "#5a1f18",
-    "#6b4414": "#8a5b1b",
-    "#f4f7f6": "#f7f2e2",
-    "#1c2324": "#1c2f54",
-    "#233136": "#1c2f54",
-    "#c9472b": "#cbb55a",
-    "#fbf8f0": "#fbf8ea",
+    "#FFFFFF": "#ffffff",
+    "#048E63": "#0d7668",
+    "#170206": "#10233f",
+    "#0A0F25": "#10233f",
+    "#535152": "#60707e",
+    "#ECEBEB": "#d7e0e3",
+    "#787777": "#8a9aa8",
+    "#3d4574": "#10233f",
+    "#023324": "#0a1b31",
+    "#0f7252": "#10233f",
+    "#147a58": "#0d7668",
+    "#0a3d2e": "#10233f",
+    "#8be5c0": "#a7d9d0",
+    "#102a23": "#10233f",
+    "#3e5b52": "#2d3f56",
+    "#556d65": "#60707e",
+    "#78918a": "#8a9aa8",
+    "#b7791f": "#e3c18a",
+    "#fff7e8": "#e3f2ef",
+    "#3d2a0b": "#085c51",
+    "#fdecea": "#fbf2e2",
+    "#b42318": "#c47a1a",
+    "#4a1511": "#7a4d0c",
+    "#6b4414": "#8a5410",
+    "#f4f7f6": "#f1f5f4",
+    "#1c2324": "#10233f",
+    "#233136": "#10233f",
+    "#c9472b": "#e3c18a",
+    "#fbf8f0": "#ffffff",
 }
 
 
@@ -106,47 +106,6 @@ def center_d2_title(svg: str) -> str:
     return pattern.sub(callback, svg)
 
 
-def apply_notebook_style(svg: str) -> str:
-    """Add the field-notebook margin line, binder holes and title marker."""
-
-    view = re.search(
-        r'<svg class="d2-[^"]+" width="(?P<w>\d+)" height="(?P<h>\d+)" '
-        r'viewBox="(?P<vx>[^ ]+) (?P<vy>[^ ]+) (?P<vw>[^ ]+) (?P<vh>[^"]+)">',
-        svg,
-    )
-    if not view:
-        return svg
-    x = float(view.group("vx"))
-    y = float(view.group("vy"))
-    w = float(view.group("vw"))
-    h = float(view.group("vh"))
-
-    bg = re.search(
-        r'<rect x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" fill="#fbf8ea"[^>]*/>',
-        svg,
-    )
-    if bg:
-        notebook = (
-            '<g opacity="0.9">'
-            f'<line x1="{x + 17:g}" y1="{y + 14:g}" x2="{x + 17:g}" y2="{y + h - 14:g}" '
-            'stroke="#c8493c" stroke-width="1.2"/>'
-        )
-        for percent in (0.25, 0.5, 0.75):
-            notebook += (
-                f'<circle cx="{x + 8:g}" cy="{y + h * percent:g}" r="3.8" '
-                'fill="#e9e1cb" stroke="#9aa8bb"/>'
-            )
-        notebook += "</g>"
-        svg = svg[: bg.end()] + notebook + svg[bg.end() :]
-
-    svg = re.sub(
-        r'<rect x="0" y="50" width="(\d+)" height="1" rx="0" class="fill-B2" fill="#f0d95a"/>',
-        r'<rect x="0" y="44" width="\1" height="8" rx="0" class="fill-B2" fill="#f0d95a" opacity="0.9"/>',
-        svg,
-    )
-    return svg
-
-
 def find_d2() -> str:
     configured = os.environ.get("D2_BIN", "").strip()
     if configured:
@@ -178,7 +137,6 @@ def main() -> int:
             return result.returncode
         svg = apply_color_map(output.read_text(encoding="utf-8"))
         svg = center_d2_title(svg)
-        svg = apply_notebook_style(svg)
         output.write_text(svg, encoding="utf-8", newline="\n")
         print(f"Rendered {output.relative_to(OUTPUT_DIR.parents[1])}")
     return 0

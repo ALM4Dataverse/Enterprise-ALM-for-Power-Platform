@@ -1,9 +1,9 @@
 # Enterprise ALM for Power Platform diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
-directory. The diagrams share one visual identity: field-notebook style: warm paper
-canvas, sharp navy-line cards, red margin rule and binder holes, yellow highlighter
-accents, line icons and centred titles.
+directory. The diagrams share the Modern Technical Press visual identity and Systems
+Blueprint language: a light canvas, deep navy and teal stage shapes with amber gate
+accents, thin connectors, mono labels and serif titles.
 
 ## Requirements
 

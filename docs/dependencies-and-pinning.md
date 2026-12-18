@@ -168,11 +168,10 @@ GitHub Actions permits pinning every action, including Microsoft's and GitHub's,
 
 ## Related reading
 
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
 - [Building and validating a Power Platform release](build-process.md)
 - [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
 - [Power Platform release supply chain security](release-supply-chain.md)
-- [Core principles for trustworthy Power Platform delivery](core-principles.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)
+- [Power Platform ALM principles and assessment](principles.md)
 - [Microsoft Power Platform CLI reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

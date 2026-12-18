@@ -79,7 +79,7 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment order. Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
 
-ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [deployment settings](deployment-settings.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [environment-specific settings, connections, and secrets](settings-and-secrets.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
 
@@ -152,11 +152,8 @@ environment prerequisites or release and operations work in every route.
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
 - [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
-- [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md)
-- [Settings, values and secrets](settings-and-secrets.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [A Power Platform testing strategy for ALM](testing-strategy.md)
 - [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
 - [Glossary](glossary.md)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

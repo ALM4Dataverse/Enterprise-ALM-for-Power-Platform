@@ -127,5 +127,5 @@ maintenance of your reusable workflows and scripts.
 - [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
 - [Power Apps Code Apps in ALM](code-apps.md)
 - [Power Pages sites in ALM](power-pages-sites.md)
-- [Environment settings, connections and secrets](environment-settings-secrets.md)
-- [Source control and repository structure](../source-control.md)
+- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
+- [Structuring a Power Platform source repository](../repository-structure.md)

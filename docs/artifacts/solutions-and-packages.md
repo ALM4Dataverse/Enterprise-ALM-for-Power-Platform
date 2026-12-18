@@ -61,8 +61,9 @@ lot easier to reason about an upgrade that only adds things.
 **Keep recovery separate from deployment.** Retained older packages help with baselines
 and investigation, but an older solution package isn't a guaranteed downgrade. Use a
 forward fix, a tested restore or a recreation plan for recovery; see
-[Approvals, promotion and recovery](../approvals-recovery.md). Testing that restore path
-before you need it is time well spent.
+[Approvals and promotion](../approvals-and-promotion.md) and
+[Recovering from a failed Power Platform deployment](../recovery.md). Testing that restore
+path before you need it is time well spent.
 
 ## Implementation with ALM4Dataverse
 
@@ -152,13 +153,12 @@ rather than assuming required reviewers are always available.
 ## Related reading
 
 - [Enterprise ALM for Power Platform](../overview.md)
-- [Power Platform environments, solutions, and branching models](../environments-and-solutions.md)
+- [Power Platform environment roles and topology](../environment-topology.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Builds, packages, and release artefacts](../build-and-artifacts.md)
+- [Building and validating a Power Platform release](../build-process.md)
 - [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
 - [Custom connectors and API integrations](custom-connectors.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
-- [Configuration and reference data](configuration-reference-data.md)
 - [Deployment hooks and scripts](deployment-hooks-scripts.md)
 - [Security roles, teams and assignments](security-roles-assignments.md)
-- [Release artefacts, manifests and evidence](release-artifacts-evidence.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](../artifact-management.md)

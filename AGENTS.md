@@ -9,8 +9,8 @@ integration, ebook builder and publishing workflows live in
 
 ## Audience and voice
 
-- Write as Rob Wood (`rnwood.co.uk`): a practical, well-informed technical book, not
-  marketing copy, a neutral corporate manual or a list of notes.
+- Write as Rob Wood (`rnwood.co.uk`): a practical, well-informed, opinionated technical
+  book, not marketing copy, a neutral corporate manual or a list of notes.
 - Use British English throughout prose and headings. Examples: behaviour, customisation,
   organisation, prioritise, recognise, analyse, licence (noun) / license (verb), centre,
   whilst, labelled, modelling, travelling, cancelled, judgement, defence, optimise,
@@ -49,15 +49,8 @@ integration, ebook builder and publishing workflows live in
 - Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives
   compared on capability and extension effort only. Explain what provider primitives they
   give natively for a topic and what a team would have to build or maintain to reach the
-  ALM4Dataverse baseline. They are not parallel implementation manuals and must not be
-  treated as full peer ALM implementations.
-- Power Platform Pipelines and manual export/import do not fit enterprise ALM: manual
-  export/import depends on a person, is non-repeatable and gives weak review, audit and
-  evidence; Power Platform Pipelines is an in-product, maker-led, single-solution
-  deployment tool with managed-target and licensing constraints, one development
-  environment per solution, no multi-solution dependency builds, no arbitrary data, assets
-  or hooks, no custom build logic, limited repository review and no cross-tenant delivery,
-  so it suits simple single-solution cases rather than enterprise delivery. Keep them
+  ALM4Dataverse baseline. They are not parallel implementation manuals.
+- Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
   comparison and context only, never implementation sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison
   instead of repeating the argument throughout the book. Dataverse Git integration is
@@ -67,11 +60,6 @@ integration, ebook builder and publishing workflows live in
   upgrades, inconsistent evidence and duplicated expertise. ALM4Dataverse keeps application
   repositories thin and pins one shared implementation by `repository` and `ref`.
   `docs/scaling-across-repositories.md` owns the detailed treatment.
-- Explain the general techniques, tools and trade-offs as the main content. Concrete
-  implementation belongs in the single ALM4Dataverse implementation section under
-  `## Implementation with ALM4Dataverse`. Keep alternatives in the capability and
-  extension comparison; do not turn those subsections into step-by-step custom pipeline
-  tutorials, YAML recipes or task/action implementation instructions.
 - State limitations, licensing or plan requirements, preview status and deprecated tools
   explicitly. Do not invent capabilities, dates, limits or links, and do not claim any
   model is universally best.
@@ -81,18 +69,44 @@ integration, ebook builder and publishing workflows live in
 - Never put credentials, tokens, real tenant, environment or user identifiers in source,
   docs, diagrams, examples or ebooks. Use reserved or synthetic values only.
 
+## Book architecture and section intent
+
+The book has six sections plus a start-here overview. Keep each section's
+intent distinct:
+
+- `overview.md` — start here. The book's purpose, opinionated position, reading paths, a
+  complete map of every page and scope/exclusions. No separate quick-answers or
+  choose-a-route pages.
+- **Foundations** — `foundations.md` landing. Decisions before tooling: principles and
+  ownership, environments and topology, solutions and branching, source control and
+  repository structure, branches and reviews, provider choice, why ALM4Dataverse and how
+  alternatives compare, alternatives/coexistence/migration, and scaling across
+  repositories.
+- **Delivery lifecycle** — `delivery-pipeline.md` landing. The ALM4Dataverse path from
+  setup through reproducible builds, artefacts and evidence, target settings and
+  identities, data and hooks, testing, approvals, release cadence and recovery.
+- **Components and platforms** — `components-and-platforms.md` landing. Playbooks for how
+  a component or platform surface changes the release contract: solutions, connectors,
+  plug-ins/controls, web resources, Code Apps, Power Pages, desktop flows, canvas apps,
+  cloud flows, Copilot Studio agents (including harness quirks) and Copilot Managed
+  Runtime.
+- **Adjacent technologies** — `adjacent-technologies.md` landing. Fabric and Power BI,
+  Azure infrastructure and SharePoint templates managed alongside solutions.
+- **Operations and security** — `operations.md` landing. Release supply-chain security,
+  trust boundaries, governance and operations after go-live.
+- **Reference** — `reference.md` landing. Consolidated anti-patterns, tools and building
+  blocks catalogue, and glossary.
+
 ## Page contract
 
 - One H1 per page and a unique 140-160 character frontmatter `description`.
 - Sentence-case H2/H3 headings and no skipped heading levels.
 - Keep pages focused: aim for roughly 1,200-2,200 words. Split narrative pages that grow
-  beyond about 2,500 words into a hub page plus focused sibling pages. Reference lists and
-  the glossary may be longer because they are lookup material.
-- A hub page explains the topic and links its child pages rather than duplicating their
-  detail. Every child page must be readable on its own and follow this page contract.
-- Start with the general explanation of the techniques and tools, then any relevant
-  comparison or trade-offs. Then include one implementation section and one capability and
-  extension comparison using these exact headings:
+  beyond about 2,500 words into focused sibling pages. Reference lists, the consolidated
+  anti-patterns guide and the glossary may be longer because they are lookup material.
+- **Chapter pages** start with the general explanation of techniques and trade-offs,
+  then include exactly one implementation section and one capability and extension
+  comparison using these headings:
 
 ```markdown
 ## Implementation with ALM4Dataverse
@@ -117,26 +131,28 @@ then the specific things a team would have to build and maintain to match ALM4Da
 ```
 
   - Do not use `=== "..."` approach blocks or old three-way implementation sections.
-  - Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse section
-    so existing links still work.
+  - Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse section.
   - The two custom provider subsections describe capability and extension only. Do not put
     custom task/action YAML, CLI commands or step-by-step implementation recipes there.
   - Keep the ALM4Dataverse implementation section proportional; if it becomes longer than
-    the general explanation, cut it back and link to the relevant ALM4Dataverse reference
-    instead.
-  - Do not leave a `fieldbook-footnote` aside on any page.
+    the general explanation, cut it back and link to the relevant ALM4Dataverse reference.
+- **Section landings and reference pages** (`overview.md`, `foundations.md`,
+  `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
+  `operations.md`, `reference.md`, `anti-patterns.md`, `tools-and-building-blocks.md`,
+  `glossary.md`) are exempt from the implementation/comparison contract. Keep them focused
+  on orientation, signposting, lookup or catalogue material with no repeated chapter
+  boilerplate. `scripts/check-docs.py` enforces this distinction.
 - Repeated ALM4Dataverse setup belongs in the shared
   [ALM4Dataverse implementation setup](docs/implementation-setup.md) chapter. Chapter
   implementation sections link to that baseline and add only the notes, commands,
   configuration and quirks specific to the page's topic.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
-- Use callouts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`)
-  sparingly for key controls and practical warnings; they render as field-notebook sticky
-  notes. Do not use them for ordinary paragraphs.
-- Internal page links are relative paths such as `principles.md`,
-  `artifacts/solutions-and-packages.md`, `adjacent/fabric-and-power-bi.md` or
-  `../overview.md` from nested folders. Links to ALM4Dataverse documentation use the
+- Use callouts sparingly for key controls and practical warnings; do not use them for
+  ordinary paragraphs.
+- Internal page links are relative paths from the link source (for example
+  `principles.md`, `artifacts/custom-connectors.md`, `adjacent/fabric-and-power-bi.md`,
+  or `../principles.md` from a subfolder). Links to ALM4Dataverse documentation use the
   published versioned site URL (`https://alm4dataverse.github.io/stable/.../`) rather than
   a source-repo path; where a newly merged feature is not yet on the published site, use
   the official ALM4Dataverse repository source document and say so if needed. Verify
@@ -148,8 +164,8 @@ then the specific things a team would have to build and maintain to match ALM4Da
 
 ## Glossary
 
-- `docs/glossary.md` is the in-site glossary. Do not link readers to the external
-  ALM4Dataverse glossary.
+- `docs/glossary.md` is the in-site reference glossary. Do not link readers to the
+  external ALM4Dataverse glossary.
 - Add every new term, acronym or overloaded word introduced in the book to the glossary,
   in the appropriate category and with a concise British-English definition.
 - Include confusion-busting entries where useful (for example Dataverse versus GitHub
@@ -159,39 +175,36 @@ then the specific things a team would have to build and maintain to match ALM4Da
 
 ## Anti-patterns
 
-- Anti-patterns have a dedicated section: `docs/anti-patterns.md` is the hub and
-  `docs/anti-patterns/` contains one page per anti-pattern.
-- Add a new anti-pattern as its own page, linked from the hub scan table and from
-  `docs/core-principles.md`; never bury a new anti-pattern only in a table.
-- Each anti-pattern page covers: what it looks like, why teams fall into it, what it costs,
-  how to spot it, how to fix it, how ALM4Dataverse handles it and how the custom routes
-  compare on capability and extension, the implementation and comparison sections,
-  references and related reading.
-- Use consistent names and links from the hub; include the new page in the overview map
-  and related reading where relevant.
+- Anti-patterns live on one consolidated reference page, `docs/anti-patterns.md`, not in
+  a folder of repeated pages. Keep it a concise diagnostic guide: quick-scan table,
+  profiles with symptom/cost/fix/ALM4Dataverse control, assessment use, references and
+  related reading.
+- Keep the ten topics covered (editing production directly, desktop zip releases,
+  rebuilding for every environment, target values and secrets in Git, giant/uncontrolled
+  solutions, unmanaged customisations downstream, broad/long-lived credentials, approval
+  after deployment, successful import as working release, solutions-only thinking). Update
+  the hub, principles and glossary when adding or removing one.
 
 ## Navigation, section landings and overview map
 
-- The book has five section landing pages: `foundations.md`, `delivery-pipeline.md`,
-  `adjacent-technologies.md`, `operations-and-reference.md` and `choose-a-route.md`. Each
-  explains its section and links every page in it. `adjacent-technologies.md` explains why
-  real-world Power Platform systems commonly include technologies outside the Dataverse
-  solution model (Microsoft Fabric and Power BI, Azure infrastructure, SharePoint
-  templates) and why they are managed in the same release lifecycle. `tools-and-building-blocks.md`
-  catalogues the Microsoft and community building blocks used across the book.
-- `overview.md` must name every destination page in its grouped guide map. When adding,
-  moving, renaming or removing a page, update:
-  1. the relevant hub and section landing pages;
-  2. `overview.md` and its grouped map (and quick answers if needed);
+- The book has six section landing pages: `foundations.md`, `delivery-pipeline.md`,
+  `components-and-platforms.md`, `adjacent-technologies.md`, `operations.md` and
+  `reference.md`. Each explains its section and links every page in it.
+- `overview.md` is the start-here page and must name every destination page in its grouped
+  guide map. When adding, moving, renaming or removing a page, update:
+  1. the relevant section landing;
+  2. `overview.md` and its grouped map;
   3. the docs-site navigation in `scripts/build.py` (`build_enterprise_alm_nav`);
   4. the book landing page (`projects/enterprise-alm-for-power-platform/templates/index.md`)
-     if chapter counts, section cards or links change;
-  5. the docs-site validation smoke checks and assertions when structure changes;
+     if page counts, section cards or links change;
+  5. retired-page redirects in `LEGACY_PAGE_REDIRECTS` in the docs-site `scripts/build.py`
+     and validation smoke checks/assertions when URLs move or are removed;
   6. `README.md` if the repository layout or coverage summary changes.
 - Chapter/section links on the landing page must be real links to the section landing
-  pages. The landing page keeps the `Preview - We're working on it!` note and the
-  perspective note explaining that the book uses ALM4Dataverse as the primary route; do not
-  remove or duplicate those notes elsewhere.
+  pages. The landing page keeps the perspective note explaining that the book uses
+  ALM4Dataverse as the primary route; do not duplicate that note elsewhere. The book carries
+  no preview-status notice: keep genuine product preview warnings (such as Environment
+  Analysis **PREVIEW**), but do not describe the book or edition as a preview.
 
 ## Diagrams
 
@@ -199,9 +212,10 @@ then the specific things a team would have to build and maintain to match ALM4Da
   sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
   `generate_sequences.py` for sequence flows.
 - Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
-- All diagrams share the book's visual identity: warm paper canvas, sharp navy-line
-  cards, red margin rule and binder holes, yellow highlighter accents, line icons and
-  centred titles. Diagram backgrounds do not use the landing page's grid pattern.
+- All diagrams share the Modern Technical Press visual identity and Systems Blueprint
+  language: light canvas, deep navy ink, teal stage shapes, amber gate accents, thin
+  connectors, mono labels and serif titles. No notebook grids, margin rules, binder holes,
+  highlighter bars or sticky notes.
 - Regenerate after changing diagram sources or icons:
 
 ```powershell
@@ -219,22 +233,23 @@ python generate_branch_diagrams.py
 
 ## Website, landing page, brand and ebooks
 
-- The book website uses the field-notebook look defined in
-  `theme/assets/stylesheets/brand-enterprise-alm.css` in the docs-site repository: warm
-  cream paper, navy ink, red margin rule, yellow highlighter accents, mono labels and
-  field-note callouts. Keep new UI and content styles within that palette and visual
-  language. Do not introduce generic corporate styling or a second theme.
+- The book website uses the Modern Technical Press look defined in
+  `theme/assets/stylesheets/brand-enterprise-alm.css` in the docs-site repository: white and
+  soft-grey surfaces, deep navy ink, teal accents, amber warnings, Georgia serif headings,
+  Segoe UI body text and clean technical callouts. Diagrams use the Systems Blueprint
+  language. Keep new UI and content styles within that palette and visual language. Do not
+  reintroduce notebook paper, grids, holes, margin rules, highlighter bars or sticky notes.
 - Brand assets live in `brand/`: `logo.svg`/`logo.png`, `favicon.svg` and
-  `social-card.svg`/`social-card.png`, using the lifecycle path and check mark motif.
-  Keep the SVG sources and generated PNGs in step; the docs-site build copies logo,
-  favicon and social card from this folder.
+  `social-card.svg`/`social-card.png`, using the deep navy cover style, teal lifecycle path
+  and check mark. Keep the SVG sources and generated PNGs in step; the docs-site build
+  copies logo, favicon and social card from this folder.
 - The landing page lives in the docs-site repository at
   `projects/enterprise-alm-for-power-platform/templates/index.md` and is only the entry
   point. Keep it short, voice-consistent and focused on helping readers choose where to
   start.
 - The book builds a fixed-layout PDF and a reflowable EPUB 3 through
   `scripts/enterprise_alm_ebook.py` in the docs-site repository. Content changes must
-  render cleanly in both: the PDF uses the notebook palette, cover, bookmark/contents
+  render cleanly in both: the PDF uses the Modern Technical Press palette, cover, bookmark/contents
   navigability and styled callouts and implementation sections; the EPUB uses matching CSS
   within e-reader limits. Do not add raw HTML beyond the anchor span pattern unless the
   ebook and site renderers both support it; ordinary Markdown, tables, lists, callouts,
@@ -245,11 +260,11 @@ python generate_branch_diagrams.py
 - The book publishes at `/enterprise-alm-for-power-platform/` under only the latest stable
   tag and `main`: `/stable/` is the default entry point, `/latest/` remains reachable by
   URL, older tags are not built and the docs version selector is hidden for this project.
-  Retired `/power-platform-alm/` URLs redirect to the new path.
-- If you change page counts or the book landing template, update the chapter count
-  shown on the landing page, the ebook cover default count, the docs-site validation
-  assertions and release a new book tag (`vX.Y.Z`) before merging docs-site changes
-  that need the published stable version.
+  Retired `/power-platform-alm/` URLs and retired page URLs redirect to the new paths.
+- If you change page counts or the book landing template, update the chapter count shown
+  on the landing page, the ebook cover default count, the docs-site validation assertions
+  and release a new book tag (`vX.Y.Z`) before merging docs-site changes that need the
+  published stable version.
 - The author's voice and British English apply to landing copy, ebook front matter,
   metadata, validation messages that readers see and redirect/404 copy where relevant.
   Address the reader directly and keep operational messages plain.
@@ -263,11 +278,11 @@ python scripts/check-docs.py
 git diff --check
 ```
 
-`scripts/check-docs.py` enforces the page contract headings, the ALM4Dataverse anchor, one
-H1, frontmatter descriptions, balanced fences, local links and anchors, and absence of
-legacy approach blocks. Also check that every new or edited page has a 140-160 character
-description, no leftover American spellings in prose, no broken anchors, and that any new
-page is linked from its section landing and `overview.md` map. For navigation, landing-page,
+`scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
+ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
+fences, local links and anchors. Also check that every new or edited page keeps its
+section's intent, has no leftover American spellings in prose, no broken anchors, and is
+linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local book build from the docs-site repository using
 `scripts/build.py build --project enterprise-alm-for-power-platform` and verify the
 generated HTML, PDF and EPUB.

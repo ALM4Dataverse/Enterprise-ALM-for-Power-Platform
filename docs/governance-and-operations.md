@@ -6,7 +6,7 @@ description: "Govern Power Platform identities, environments and data, run multi
 
 Securing the release pipeline answers who can deploy. It doesn't answer what exists in each environment, who can reach it, or what happens when something drifts. That's the job of governance and operations, and the two have to agree: a tightly locked pipeline deploying into an open environment still leaves the business exposed.
 
-This chapter covers the platform side of ALM security. It looks at identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. The Implementation with ALM4Dataverse section shows how to apply these controls with ALM4Dataverse, the primary enterprise route this book uses, and the capability comparison sets out what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [release supply chain security](release-supply-chain.md). The [security and governance overview](security-governance.md) connects the two.
+This chapter covers the platform side of ALM security. It looks at identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. The Implementation with ALM4Dataverse section shows how to apply these controls with ALM4Dataverse, the primary enterprise route this book uses, and the capability comparison sets out what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
 
 ## Govern identities, environments and data
 
@@ -82,7 +82,7 @@ What you would have to build and maintain to match ALM4Dataverse is the Power Pl
 
 ## References and implementation resources
 
-These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Provider-side supply-chain and identity references live in [release supply chain security](release-supply-chain.md#references-and-implementation-resources).
+These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Provider-side supply-chain and identity references live in [securing the release supply chain](release-supply-chain.md#references-and-implementation-resources).
 
 ### Power Platform identity, environment governance and data policy
 
@@ -127,15 +127,18 @@ These official references cover platform governance, data policy, audit, monitor
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
-- [Power Platform ALM security, governance, and operations](security-governance.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
-- [Power Platform source control and repository structure](source-control.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
-- [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md)
-- [Power Platform ALM approaches](approaches.md)
+- [Operations and security](operations.md)
+- [Securing the release supply chain](release-supply-chain.md)
+- [Power Platform environment roles and topology](environment-topology.md)
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Structuring a Power Platform source repository](repository-structure.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Approvals, promotion and recovery](approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)
-- [Power Platform ALM principles and best practices](principles.md)
+- [Choosing a Power Platform ALM approach](choosing-an-approach.md)
+- [Power Platform ALM principles and assessment](principles.md)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)

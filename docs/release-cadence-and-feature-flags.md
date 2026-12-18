@@ -83,7 +83,7 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records 
 
 Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the release, identity and evidence setup. ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Environment variables and configuration data can carry flag settings per environment; treat a production flag change as its own controlled deployment so the approval and deployment report show who changed what.
 
-It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
+It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) and [Environment-specific settings, connections, and secrets](settings-and-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 
 ## Capability and extension comparison
 
@@ -108,17 +108,15 @@ GitHub Actions provides scheduled, branch and tag triggers, deployment branch po
 
 - [Enterprise ALM for Power Platform](overview.md)
 - [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
-- [Approvals, promotion and recovery](approvals-recovery.md)
-- [Approvals and promotion](approvals-and-promotion.md)
+- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Power Platform branching strategies and environments](branching-strategies.md)
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Configuration and reference data in ALM](artifacts/configuration-reference-data.md)
-- [Environment settings, connections and secrets in ALM](artifacts/environment-settings-secrets.md)
-- [Dataverse deployment settings, connections, and identities](deployment-settings.md)
-- [Power Platform builds, packages, and release artefacts](build-and-artifacts.md)
+- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
+- [Building and validating a Power Platform release](build-process.md)
+- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [A Power Platform testing strategy for ALM](testing-strategy.md)
 - [Power Automate desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md)
 - [Glossary](glossary.md)
 - [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)

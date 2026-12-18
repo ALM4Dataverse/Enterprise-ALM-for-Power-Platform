@@ -13,6 +13,21 @@ DOCS = ROOT / "docs"
 LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
+# Section landings and reference pages orient or catalogue rather than implement a
+# lifecycle stage, so they do not carry the chapter implementation/comparison contract.
+NON_CHAPTER_PAGES = {
+    "overview.md",
+    "foundations.md",
+    "delivery-pipeline.md",
+    "components-and-platforms.md",
+    "adjacent-technologies.md",
+    "operations.md",
+    "reference.md",
+    "anti-patterns.md",
+    "tools-and-building-blocks.md",
+    "glossary.md",
+}
+
 
 def slugify(value: str) -> str:
     value = re.sub(r"`([^`]+)`", r"\1", value)
@@ -72,8 +87,8 @@ def main() -> int:
             errors.append(f"{rel}: missing frontmatter description")
         else:
             value = description.group(1).strip().strip('"\'')
-            if not 100 <= len(value) <= 190:
-                errors.append(f"{rel}: description length {len(value)} (expected 100-190)")
+            if not 140 <= len(value) <= 160:
+                errors.append(f"{rel}: description length {len(value)} (expected 140-160)")
         h1_count = sum(1 for line in body.splitlines() if re.match(r"^#\s+", line))
         if h1_count != 1:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
@@ -81,18 +96,23 @@ def main() -> int:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
         if "fieldbook-footnote" in text:
             errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
-        if "## Implementation with ALM4Dataverse" not in text:
-            errors.append(f"{rel}: missing Implementation with ALM4Dataverse heading")
-        if "## Capability and extension comparison" not in text:
-            errors.append(f"{rel}: missing Capability and extension comparison heading")
-        if "### Custom Azure DevOps pipeline" not in text:
-            errors.append(f"{rel}: missing Custom Azure DevOps pipeline comparison heading")
-        if "### Custom GitHub Actions workflow" not in text:
-            errors.append(f"{rel}: missing Custom GitHub Actions workflow comparison heading")
         if re.search(r'(?m)^===\s+"', text):
             errors.append(f"{rel}: contains legacy approach tab blocks")
-        if 'id="how-alm4dataverse-approaches-this"' not in text:
-            errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
+        if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
+            if "## Implementation with ALM4Dataverse" not in text:
+                errors.append(f"{rel}: missing Implementation with ALM4Dataverse heading")
+            if "## Capability and extension comparison" not in text:
+                errors.append(f"{rel}: missing Capability and extension comparison heading")
+            if "### Custom Azure DevOps pipeline" not in text:
+                errors.append(f"{rel}: missing Custom Azure DevOps pipeline comparison heading")
+            if "### Custom GitHub Actions workflow" not in text:
+                errors.append(f"{rel}: missing Custom GitHub Actions workflow comparison heading")
+            if 'id="how-alm4dataverse-approaches-this"' not in text:
+                errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
+        if "## References and implementation resources" not in text:
+            errors.append(f"{rel}: missing References and implementation resources heading")
+        if "## Related reading" not in text:
+            errors.append(f"{rel}: missing Related reading heading")
         if re.search(r"(?m)^```", text):
             fence_count = sum(1 for line in text.splitlines() if re.match(r"^\s*```", line))
             if fence_count % 2:
