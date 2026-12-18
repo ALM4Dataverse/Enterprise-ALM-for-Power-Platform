@@ -81,13 +81,16 @@ def main() -> int:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
         if "fieldbook-footnote" in text:
             errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
-        for label in (
-            '=== "ALM4Dataverse"',
-            '=== "Custom Azure DevOps pipeline"',
-            '=== "Custom GitHub Actions workflow"',
-        ):
-            if label not in text:
-                errors.append(f"{rel}: missing implementation tab {label}")
+        if "## Implementation with ALM4Dataverse" not in text:
+            errors.append(f"{rel}: missing Implementation with ALM4Dataverse heading")
+        if "## Capability and extension comparison" not in text:
+            errors.append(f"{rel}: missing Capability and extension comparison heading")
+        if "### Custom Azure DevOps pipeline" not in text:
+            errors.append(f"{rel}: missing Custom Azure DevOps pipeline comparison heading")
+        if "### Custom GitHub Actions workflow" not in text:
+            errors.append(f"{rel}: missing Custom GitHub Actions workflow comparison heading")
+        if re.search(r'(?m)^===\s+"', text):
+            errors.append(f"{rel}: contains legacy approach tab blocks")
         if 'id="how-alm4dataverse-approaches-this"' not in text:
             errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
         if re.search(r"(?m)^```", text):

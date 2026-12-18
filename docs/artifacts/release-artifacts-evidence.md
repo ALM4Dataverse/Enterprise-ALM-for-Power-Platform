@@ -47,43 +47,76 @@ unnecessary personal data from anything retained.
 investigation, but an older package isn't a guaranteed rollback. Keep a tested restore,
 forward-fix or recreation plan and know which artefacts and logs recovery needs.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse builds numbered immutable artefacts from reviewed source and records the
-    source commit, build identity, pinned tool and dependency versions, included solutions,
-    data, assets and scripts. Deployment selects a specific artefact rather than rebuilding in
-    the target environment, applies target settings and records what reached each environment.
-    Artefact and manifest metadata support comparison between the deployed baseline and the
-    proposed build.
+ALM4Dataverse builds numbered immutable artefacts from reviewed source and records the
+source commit, build identity, pinned tool and dependency versions, included solutions,
+data, assets and scripts. Deployment selects a specific artefact rather than rebuilding in
+the target environment, applies target settings and records what reached each environment.
+Artefact and manifest metadata support comparison between the deployed baseline and the
+proposed build.
 
-    Environment Analysis adds a read-only comparison report for solutions, configured data,
-    infrastructure, SharePoint templates and other configured areas, explicitly labelling
-    unassessed effects such as hooks. It's evidence to review, not a substitute for smoke or
-    functional tests. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/),
-    [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/),
-    [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and
-    [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+Environment Analysis adds a read-only comparison report for solutions, configured data,
+infrastructure, SharePoint templates and other configured areas, explicitly labelling
+unassessed effects such as hooks. It's evidence to review, not a substitute for smoke or
+functional tests. See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/),
+[Deploying](https://alm4dataverse.github.io/stable/usage/deploying/),
+[Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and
+[Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native artefact, manifest and
+evidence capability and on what you would have to extend or build to match ALM4Dataverse's
+release contract. Both providers store build outputs and deployment history, but neither
+defines an immutable Power Platform release package, its manifest fields, its checksum
+process or a comparison against the deployed baseline. See
+[Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,
+actions and community tools involved.
 
-    Publish each release artefact with `PublishPipelineArtifact` and retain it long enough to cover approval, audit and recovery. Create a build manifest containing commit SHA, build ID, solution versions, tool versions, checksums, settings template version and test results. Use tags or build metadata for source traceability, and link the deployment run to the artefact it downloaded.
+### Custom Azure DevOps pipeline
 
-    Capture approvals, environment deployment history, smoke-test output, backup labels and reconciliation counts as pipeline artefacts or work item attachments. Don't retain secrets or raw connection IDs; record settings identifiers and hashes instead. Protect artefacts from being overwritten and make retention a named owner's responsibility.
+Azure Pipelines provides pipeline artefacts, retention policies, YAML pipelines and
+templates, environments with approvals and checks, variable groups, service connections,
+deployment history, Azure Artifacts feeds and build tags, while Power Platform Build Tools
+tasks and the Power Platform CLI provide solution export, pack and import operations. Those primitives can store an
+output and link a deployment run to it, but they don't enforce a build-once promotion model
+or know which solutions, data, assets and scripts belong to a Power Platform release.
+Matching ALM4Dataverse would mean building and maintaining numbered immutable build
+artefacts with checksums and a manifest covering source commit, build identity, pinned tool
+and dependency versions, included content, settings template version and test results;
+preventing deployment jobs from rebuilding or overwriting artefacts; aligning artefact, log
+and evidence retention with approval, audit and recovery windows; protecting release tags
+from being moved; capturing approvals, smoke-test output, backup labels and reconciliation
+counts as redacted evidence; recording settings identifiers and hashes rather than secrets
+or raw connection IDs; and producing a drift comparison equivalent to Environment Analysis.
+You would also own the separation between deployment evidence and functional acceptance
+evidence, and a named owner for retention and recovery planning.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Upload artefacts with `actions/upload-artifact` for short-lived runs and attach long-lived releases to GitHub Releases. Include a manifest with commit SHA, run ID, solution and tool versions, checksums and test results. Use workflow summaries and environment deployment records for approvals, verification and backup labels.
-
-    Protect release tags, restrict who can edit Releases and store compliance evidence with an explicit retention period. Record settings identifiers rather than secrets or raw connection IDs. Use GitHub's artifact attestations or an equivalent checksum or signature process where your supply-chain policy requires provenance beyond the workflow run.
+GitHub Actions provides workflows and reusable workflows, environments with protection
+rules and reviewers depending on plan, secrets and variables, OpenID Connect federation,
+workflow artifacts, GitHub Releases, run history and deployment records, rulesets, tag
+protection and artifact attestations, while Microsoft's Power Platform Actions and the Power
+Platform CLI provide solution export, pack and import operations. Those controls can store
+build outputs and provenance signals, but they don't supply an immutable numbered Power
+Platform release package, its manifest or an environment comparison report. Matching
+ALM4Dataverse would mean building and maintaining the same numbered build-once artefacts and
+manifest with commit, run, build, solution, tool, checksum and test metadata; retaining
+short-lived workflow artifacts separately from long-lived releases with an explicit
+retention period; linking environment deployment records, approvals, smoke-test output and
+backup labels to the exact artefact deployed; restricting who can edit releases and keeping
+release tags append-only; redacting secrets and raw connection IDs so only settings
+identifiers are stored; adding attestations or an equivalent checksum or signature process
+where supply-chain policy requires provenance beyond the workflow run; and building a
+read-only comparison report for the deployed baseline. You would also own plan-aware
+approval gates and a named owner for evidence retention and recovery.
 
 ## References and implementation resources
 
@@ -96,7 +129,7 @@ forward-fix or recreation plan and know which artefacts and logs recovery needs.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Builds, packages, and release artefacts](../build-and-artifacts.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)

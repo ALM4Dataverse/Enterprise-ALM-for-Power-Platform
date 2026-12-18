@@ -8,7 +8,7 @@ I've lost count of the Power Platform projects I've walked into and found the sa
 
 That's what makes an anti-pattern sticky. It isn't a silly mistake; it's a reasonable-looking shortcut whose cost lands later, in a failed upgrade, an awkward audit question or a Friday night incident. By then it's a habit.
 
-These pages describe the ten anti-patterns I see most often in Power Platform and Dynamics 365 application lifecycle management (ALM). Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and opens implementation tabs for the three enterprise routes: ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows. Use them as a diagnostic, not a lecture.
+These pages describe the ten anti-patterns I see most often in Power Platform and Dynamics 365 application lifecycle management (ALM). Each explains what it looks like, why it's tempting, what it costs, how to spot and fix it, and links to ALM4Dataverse implementation guidance — the primary enterprise route this book uses, which encodes several of the fixes in its export, build, deployment and import flow. Where a custom Azure DevOps pipeline or custom GitHub Actions workflow is an alternative, the pages compare its native capability and what you would have to extend to match. Use them as a diagnostic, not a lecture.
 
 ## The ten anti-patterns at a glance
 
@@ -45,22 +45,29 @@ The scan table is a starting point, not a scorecard. Be honest, then focus your 
 
 For the detail behind each fix, start with [environments and solutions](environments-and-solutions.md), [source control](source-control.md), [builds and artefacts](build-and-artifacts.md), [deployment settings](deployment-settings.md), [testing and validation](testing-validation.md), [approvals and recovery](approvals-recovery.md) and [security and governance](security-governance.md).
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [standard ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: ALM4Dataverse encodes several of the fixes above in its export, build, deployment and import flow. EXPORT writes reviewed source to an application branch, BUILD creates one numbered immutable package, DEPLOY promotes that build with target-specific settings and installs managed solutions by default, and IMPORT synchronises development from source. Optional Solution Checker, deployment validation and **PREVIEW** Environment Analysis add checks around promotion, and tags and release records preserve deployment history.
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline); for this page: ALM4Dataverse encodes several of the fixes above in its export, build, deployment and import flow. EXPORT writes reviewed source to an application branch, BUILD creates one numbered immutable package, DEPLOY promotes that build with target-specific settings and installs managed solutions by default, and IMPORT synchronises development from source. Optional Solution Checker, deployment validation and **PREVIEW** Environment Analysis add checks around promotion, and tags and release records preserve deployment history.
 
-    It's a framework, not a cure. It doesn't remove anyone's production access, design solution boundaries, clean up unmanaged layers, choose approvers, write your tests or guarantee recovery. Branch policies, backups, identity scoping, secret rotation, retention and hook safety remain the team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Anti-patterns are mostly operating decisions, and no tool can make those for you.
+It's a framework, not a cure. It doesn't remove anyone's production access, design solution boundaries, clean up unmanaged layers, choose approvers, write your tests or guarantee recovery. Branch policies, backups, identity scoping, secret rotation, retention and hook safety remain the team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Anti-patterns are mostly operating decisions, and no tool can make those for you.
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [standard custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline); for this page: make the pipeline produce the evidence that the shortcuts above leave behind. Restrict **Bypass policies** to a small, audited group, require linked work items and a **Build validation** pipeline on the main branch, and make an Azure Pipelines check or a script step fail when the approved build identity, artefact version or required manual evidence is missing. Record who approved what in the run and environment histories.
+ALM4Dataverse is the primary enterprise route in this book and encodes several of the fixes above in its configuration-driven delivery flow. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for preventing or exposing these anti-patterns, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but the pipeline mechanics and evidence become your team's engineering product.
 
-=== "Custom GitHub Actions workflow"
+### Custom Azure DevOps pipeline
 
-    Start with the [standard custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline); for this page: make reviewers approve a specific commit or workflow run rather than the latest push, and do not give automation a bypass on the protected default branch. Where a GitHub plan cannot enforce required reviewers, use an explicit approval gate or recorded deployment tag and be honest that it records order rather than independent approval.
+Azure DevOps natively provides branch policies with build validation, linked work item requirements, restrictions on bypassing policies, environment approvals and checks, deployment history and run logs, service connections, variable groups, pipeline permissions, retention policies and audit logs. Power Platform Build Tools and the Power Platform CLI provide export, pack, check, import, upgrade, data and environment operations, so the building blocks for a controlled path to production exist in the provider.
+
+What you would have to build and maintain to match ALM4Dataverse is the Power Platform delivery layer that encodes the fixes: configuration-driven export, build and deployment workflows that make reviewed source the path to production; one numbered immutable package built once and promoted with target-specific settings; managed-solution deployment by default and a separate development synchronisation path; optional checker, deployment validation and drift comparison with honest limits; tags, pointers and release records that preserve deployment history; and checks that fail when the approved build identity, artefact version or required manual evidence is missing. To close the remaining anti-patterns you would also need a policy setup that keeps **Bypass policies** restricted to a small audited group, records who approved what in run and environment histories, keeps production access and approver choices out of automation's hands, and documents recovery, secret rotation and retention ownership.
+
+### Custom GitHub Actions workflow
+
+GitHub Actions natively provides rulesets, protected branches and required status checks, environment protection rules with required reviewers where the plan allows, CODEOWNERS, OIDC federation, scoped secrets, full-SHA action pinning, workflow run history, environment deployment history, audit logs, Releases and artefacts with retention controls. Power Platform Actions and the Power Platform CLI provide export, pack, check, import, upgrade, data and environment operations, so the building blocks for a controlled path to production exist on GitHub.
+
+What you would have to build and maintain to match ALM4Dataverse is the Power Platform delivery layer that encodes the fixes: configuration-driven generated workflows where reviewed source is the path to production; one numbered immutable package built once and promoted with target-specific settings; managed-solution deployment by default and a separate development synchronisation path; optional checker, deployment validation and drift comparison with honest limits; and tags, release records and run evidence that preserve deployment history. To close the remaining anti-patterns you would also need approval gates that tie reviewers to a specific commit or workflow run rather than the latest push, no automation bypass on the protected default branch, honest handling where a GitHub plan cannot enforce required reviewers (recording stage order rather than claiming independent approval), separation of production access and approver choices from automation, and documented recovery, secret rotation and retention ownership.
 
 ## References and implementation resources
 
@@ -71,9 +78,9 @@ For the detail behind each fix, start with [environments and solutions](environm
 - [Organise your solutions](https://learn.microsoft.com/en-us/power-platform/alm/organize-solutions) and [use segmented solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) — solution boundaries and layering.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery planning.
 
-### Git integration, Power Platform Pipelines and provider automation
+### Git integration and provider automation
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) and [overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product deployment and source control options.
+- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — in-product source control and repository context.
 - [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider automation building blocks.
 
 ### Security, approvals and source protection

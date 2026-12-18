@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="title desc">
-  <title id="title">Power Platform ALM Fieldbook (Preview)</title>
-  <desc id="desc">A preview field notebook for application lifecycle management for Power Apps and Dynamics 365</desc>
+  <title id="title">Enterprise ALM for Power Platform: Using ALM4Dataverse (Preview)</title>
+  <desc id="desc">A preview field notebook cover for enterprise application lifecycle management using ALM4Dataverse</desc>
   <defs>
     <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
       <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#4e6f9b" stroke-opacity="0.16" stroke-width="1"/>
@@ -13,17 +13,17 @@
   <g fill="#e6dfc9" stroke="#9aa4a0" stroke-width="2">
     <circle cx="68" cy="120" r="10"/><circle cx="68" cy="250" r="10"/><circle cx="68" cy="380" r="10"/><circle cx="68" cy="510" r="10"/>
   </g>
-  <rect x="724" y="102" width="130" height="34" fill="#f0d95a" stroke="#cbb55a" stroke-width="1.5"/>
-  <text x="789" y="124" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" fill="#4d421a" text-anchor="middle" letter-spacing="1">FIELD NOTE 01</text>
-  <text x="138" y="86" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">POWER PLATFORM ALM FIELDBOOK (PREVIEW) / FIELD NOTEBOOK</text>
-  <rect x="132" y="128" width="760" height="48" fill="#f0d95a"/>
-  <text x="138" y="174" font-family="'Cascadia Mono', Consolas, monospace" font-size="62" font-weight="700" fill="#1c2f54" letter-spacing="-2">Power Platform ALM</text>
-  <text x="138" y="250" font-family="'Cascadia Mono', Consolas, monospace" font-size="56" font-weight="700" fill="#1c2f54" letter-spacing="-2">Fieldbook (Preview)</text>
-  <text x="140" y="312" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#364563">A working manual for application lifecycle management</text>
-  <text x="140" y="346" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#364563">on Power Apps and Dynamics 365</text>
-  <rect x="138" y="392" width="560" height="58" fill="#fff3b8" stroke="#cbb55a" stroke-width="1.5"/>
-  <text x="158" y="427" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#4d421a">CHECK FIRST: A COMMIT IS NOT A RELEASE.</text>
+  <rect x="890" y="72" width="196" height="34" fill="#f0d95a" stroke="#cbb55a" stroke-width="1.5"/>
+  <text x="988" y="94" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700" fill="#4d421a" text-anchor="middle" letter-spacing="1">PREVIEW EDITION 1.0</text>
+  <text x="138" y="86" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">ENTERPRISE ALM FOR POWER PLATFORM / USING ALM4DATAVERSE</text>
+  <rect x="132" y="128" width="700" height="48" fill="#f0d95a"/>
+  <text x="138" y="172" font-family="'Cascadia Mono', Consolas, monospace" font-size="58" font-weight="700" fill="#1c2f54" letter-spacing="-2">Enterprise ALM</text>
+  <text x="138" y="242" font-family="'Cascadia Mono', Consolas, monospace" font-size="52" font-weight="700" fill="#1c2f54" letter-spacing="-2">for Power Platform</text>
+  <text x="140" y="306" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#a63a2f">Using ALM4Dataverse</text>
+  <text x="140" y="350" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#364563">A practical enterprise ALM reference for Power Apps, Dynamics 365 and Copilot apps</text>
+  <rect x="138" y="400" width="600" height="58" fill="#fff3b8" stroke="#cbb55a" stroke-width="1.5"/>
+  <text x="158" y="435" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#4d421a">BUILD ONCE. PROMOTE THE SAME ARTEFACT.</text>
   <line x1="138" y1="506" x2="1088" y2="506" stroke="#1c2f54" stroke-width="2"/>
-  <text x="138" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">PRINCIPLES · APPROACHES · DELIVERY · RECOVERY</text>
-  <text x="1088" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" text-anchor="end">EDITION 1.0</text>
+  <text x="138" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" letter-spacing="2">PRINCIPLES · ENVIRONMENTS · DELIVERY · RECOVERY</text>
+  <text x="1088" y="548" font-family="'Cascadia Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#46658f" text-anchor="end">ALM4DATAVERSE</text>
 </svg>

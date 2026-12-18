@@ -32,34 +32,29 @@ Weak gates corrode too. When approvers see no build identity, change summary, te
 
 Put the gate before deployment, on a protected environment or stage that holds the deployment credentials. Approvers should be separate from deployers and from anyone who can edit workflows, hooks, configuration or promotion records. Small teams can combine roles, but the control should be explicit.
 
-Give approvers the exact build identity, target, changes since the last deployment, test results, known limitations and how recovery would work. Ask for a reason or linked change item with each decision. Restrict bypass paths through permissions, branch protection and environment rules, and review approval records periodically. For freezes and urgent fixes, define a compressed hotfix path in advance. [Approvals and recovery](../approvals-recovery.md) and [core principles](../core-principles.md) set out the controls.
+Give approvers the exact build identity, target, changes since the last deployment, test results, known limitations and how recovery would work. Ask for a reason or linked change item with each decision. Restrict bypass paths through permissions, branch protection and environment rules, and review approval records periodically. For freezes and urgent fixes, define a compressed hotfix path in advance. The [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) is this book's primary enterprise route and uses the provider's native gates; [approvals and recovery](../approvals-recovery.md) and [core principles](../core-principles.md) set out the controls.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse uses the provider's native gates. On Azure DevOps, stages wait for configured approvals and checks, and setup creates an approvers team per target that you populate. On GitHub it uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode: each stage is dispatched with the same build identity and checks the previous gate passed. That enforces recorded order, not independent approval, and depends on restricting who can edit workflows and move tags. Name the exact build, because a blank selector chooses the latest successful build.
+ALM4Dataverse uses the provider's native gates. On Azure DevOps, stages wait for configured approvals and checks, and setup creates an approvers team per target that you populate. On GitHub it uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode: each stage is dispatched with the same build identity and checks the previous gate passed. That enforces recorded order, not independent approval, and depends on restricting who can edit workflows and move tags. Name the exact build, because a blank selector chooses the latest successful build.
 
-    ALM4Dataverse doesn't choose approvers, write approval reasons or create reviewers. Optional Environment Analysis (preview) gives a read-only comparison before deployment but doesn't gate DEPLOY. Your team still owns approver groups, branch protection, bypass prevention, change windows and the hotfix process; see [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't choose approvers, write approval reasons or create reviewers. Optional Environment Analysis (preview) gives a read-only comparison before deployment but doesn't gate DEPLOY. Your team still owns approver groups, branch protection, bypass prevention, change windows and the hotfix process; see [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route in this book. The custom routes below are compared on their providers' native capabilities and on what you would have to build and maintain to match ALM4Dataverse, not as full peer implementations; the [tools and building blocks catalogue](../tools-and-building-blocks.md) lists the provider primitives involved.
 
-    Attach the approval check to the target deployment **environment** (or a pre-deployment gate) so the job doesn't start until approval is recorded, and bind the approval to the exact build or run ID whose artefact the job downloads. Don't add an approval step after import or ask for sign-off in chat.
+### Custom Azure DevOps pipeline
 
-    If a post-change verification is required, keep it as a separate verification step after the approved deployment and record the result; don't confuse verification with authorisation. Give approval permissions to an independent group, and restrict bypass and self-approval.
+Azure Pipelines environments provide pre-deployment approvals and checks, and Azure Repos branch policies protect the path changes take. Microsoft Power Platform Build Tools tasks perform the deployment once the gate is satisfied. To match ALM4Dataverse, you would have to build and maintain the generated stage topology and per-target approver groups, bind each approval gate to the exact build identity and artefact the deployment consumes, prevent self-approval and permission bypass, and keep records that show who approved which build for which target. The native gate only enforces what your pipeline structure and permissions ask of it.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Put required reviewers on the deployment job's **environment** so the job waits before it downloads secrets or imports anything. The reviewer sees the run and commit; the deployment must use that run's artefact. Don't put approval in a comment, issue or later workflow step that runs after production has changed.
-
-    If your GitHub plan doesn't enforce environment reviewers, put a separate approval gate before the deploy job or use an external approval system, and record the approver against the run. Keep post-deployment smoke checks as verification evidence, not as the approval decision.
+GitHub environments provide required reviewers and protection rules on plans that support them, and branch protection or rulesets control who can change workflows and deployment branches. GitHub Actions for Microsoft Power Platform supplies the deployment actions. To match ALM4Dataverse, you would have to build and maintain generated workflow wiring and environment protection configuration, ensure the gate runs before secrets are available or anything is imported, bind approval to the exact run and artefact, and restrict bypass and workflow editing. Where the plan lacks private-repository environment approvals, you would also need to build and maintain a separate gate or manual tag-based ordering scheme that records who authorised the run, or integrate an external approval system; ALM4Dataverse generates a manual gate-tag mode for this case that enforces recorded order only.
 
 ## References and implementation resources
 

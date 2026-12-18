@@ -1,5 +1,5 @@
 ---
-description: "How to package, version and promote Dataverse solutions through managed layers, dependencies, upgrade decisions, rollback limits and recovery."
+description: "How to package, version and promote Dataverse solutions through managed layers, dependency order, upgrade decisions, rollback limits and recovery paths."
 ---
 
 # Solutions and packages in ALM
@@ -10,6 +10,10 @@ its managed or unmanaged state, version and installed layers decide what an impo
 actually change. So don't treat the solution package as the whole release. ALM has to
 treat it as one artefact among several, with its own version, build identity, dependency
 order and verification step.
+
+ALM4Dataverse is the primary enterprise route this book uses for that contract. Custom
+Azure DevOps pipelines and custom GitHub Actions workflows are compared later on native
+capability and what you would extend to match.
 
 ## What travels inside a solution
 
@@ -60,48 +64,81 @@ forward fix, a tested restore or a recreation plan for recovery; see
 [Approvals, promotion and recovery](../approvals-recovery.md). Testing that restore path
 before you need it is time well spent.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse keeps each configured solution in `solutions` in dependency order and
-    treats the build as one immutable artefact. EXPORT copies configured solutions from the
-    development environment, detects changes and updates solution versions through a reserved
-    version scheme. BUILD packs both managed and unmanaged packages and records the build
-    identity. DEPLOY selects the managed or unmanaged package through the solution's
-    `deployUnmanaged` setting (default `$false`) and reports what was deployed, while IMPORT
-    always selects unmanaged packages. A same-version package is skipped unless the version
-    changes, so a retry leaves the target alone.
+ALM4Dataverse keeps each configured solution in `solutions` in dependency order and treats
+the build as one immutable artefact. EXPORT copies configured solutions from the development
+environment, detects changes and updates solution versions through a reserved version
+scheme. BUILD packs both managed and unmanaged packages and records the build identity.
+DEPLOY selects the managed or unmanaged package through the solution's `deployUnmanaged`
+setting (default `$false`) and reports what was deployed, while IMPORT always selects
+unmanaged packages. A same-version package is skipped unless the version changes, so a retry
+leaves the target alone.
 
-    Unpacked source stays reviewable by default, with mapped build output supplied during
-    BUILD. Solution Checker can run from the build workflow and its report can accompany the
-    artefact. See [Solutions and Solution Checker in guided setup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/),
-    [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/),
-    [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/),
-    [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) and the
-    [`solutions` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
-    Environment Analysis previews installed solution versions, component differences and
-    unassessed areas before deployment, so you can see what's about to change before you pull
-    the trigger.
+Unpacked source stays reviewable by default, with mapped build output supplied during BUILD.
+Solution Checker can run from the build workflow and its report can accompany the artefact.
+See [Solutions and Solution Checker in guided setup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/),
+[Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/),
+[Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/),
+[Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) and the
+[`solutions` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
+Environment Analysis previews installed solution versions, component differences and
+unassessed areas before deployment, so you can see what's about to change before you pull
+the trigger.
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    Pack managed and unmanaged packages with `PowerPlatformPackSolution@2` (or `pac solution pack`) from the reviewed source, and run `PowerPlatformChecker@2` where you gate on Solution Checker. After import, run `PowerPlatformPublishCustomizations@2`; use `PowerPlatformApplySolutionUpgrade@2` for staged upgrades and `PowerPlatformDeleteSolution@2` only through a reviewed retirement change.
+### Custom Azure DevOps pipeline
 
-    Keep one publisher and prefix, maintain dependency order in the manifest and record installed solution versions after import. Don't promote unmanaged packages to production, and never pack a new zip in a deployment job.
+Azure DevOps provides the orchestration primitives: Azure Repos and branch policies, YAML
+pipelines and templates, environments with approvals and checks, variable groups, service
+connections, pipeline artefacts and deployment history. Microsoft's Power Platform Build
+Tools and the Power Platform CLI add tasks for the solution lifecycle, including
+`PowerPlatformPackSolution@2` for packing from reviewed source, `PowerPlatformChecker@2`
+for Solution Checker, `PowerPlatformImportSolution@2` for import,
+`PowerPlatformPublishCustomizations@2` for publishing customisations,
+`PowerPlatformApplySolutionUpgrade@2` for staged upgrades and
+`PowerPlatformDeleteSolution@2` for reviewed retirement.
 
-=== "Custom GitHub Actions workflow"
+Those tasks execute individual operations; they don't impose a complete solution delivery
+contract. To match the ALM4Dataverse baseline you would have to build and maintain
+dependency ordering across multiple solutions, one publisher and prefix convention,
+immutable build numbering with a recorded build identity, a rule that deployment promotes an
+existing package and never repacks, same-version skip logic so retries leave the target
+unchanged, Solution Checker gating with report retention, post-import verification of
+installed solution versions, separation of unmanaged packages from production promotion, and
+a drift comparison equivalent to Environment Analysis. You would also own recovery retention
+for packages and manifests and the review process for your own scripts and templates.
 
-    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+### Custom GitHub Actions workflow
 
-    Pack managed and unmanaged packages with `pack-solution@v1` (or `pac solution pack`) from the reviewed commit, and run `check-solution@v1` where you gate on Solution Checker. Deploy with `import-solution@v1` and `publish-changes: true`; use `upgrade-solution@v1` for staged upgrades and `delete-solution@v1` only in a reviewed retirement workflow.
+GitHub Actions provides workflows, reusable workflows, composite actions, rulesets,
+environments with protection rules and reviewers (depending on plan), variables and
+secrets, OpenID Connect federation, artefacts and run history. Microsoft's Power Platform
+Actions and the Power Platform CLI provide the matching solution operations, including
+`pack-solution@v1` for packing from the reviewed commit, `check-solution@v1` for Solution
+Checker, `import-solution@v1` for import and publishing, `upgrade-solution@v1` for staged
+upgrades and `delete-solution@v1` for reviewed retirement.
 
-    Keep one publisher and prefix, maintain dependency order and verify installed solution versions after import. Never promote an unmanaged package to production and never pack a new zip in deployment jobs. Retain packages and manifests for the recovery window.
+Those are building blocks rather than a complete solution release contract. To match the
+ALM4Dataverse baseline you would have to build and maintain reusable workflow layers for
+export, build, deployment and validation; dependency ordering and one publisher and prefix
+convention; immutable package numbering, manifests and proof that deployment jobs never
+repack source; same-version retry behaviour; Solution Checker gating and evidence retention;
+installed-version verification after import; separation of unmanaged packages from production
+promotion; a drift comparison equivalent to Environment Analysis; and package and manifest
+retention for the recovery window. Approvals also need to respect GitHub plan capabilities
+rather than assuming required reviewers are always available.
 
 ## References and implementation resources
 
@@ -114,7 +151,7 @@ before you need it is time well spent.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Power Platform environments, solutions, and branching models](../environments-and-solutions.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Builds, packages, and release artefacts](../build-and-artifacts.md)

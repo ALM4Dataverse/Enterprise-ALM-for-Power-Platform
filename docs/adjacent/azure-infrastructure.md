@@ -1,5 +1,5 @@
 ---
-description: "How to version, validate, deploy and recover Azure infrastructure with Bicep or Terraform safely alongside Dataverse solution releases in ALM."
+description: "How to version, validate, deploy and recover Azure infrastructure with Bicep or Terraform safely alongside Dataverse solution releases in enterprise ALM."
 ---
 
 # Azure infrastructure in ALM
@@ -52,70 +52,65 @@ import; run dependent Azure or DNS changes after as appropriate. Test reruns and
 failures, because Azure changes may already have applied when a later step fails. A failed
 pipeline doesn't mean Azure quietly undid everything for you.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
+<span id="how-alm4dataverse-approaches-this"></span>
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Declare infrastructure in top-level `modules` entries with explicit type, path, scope and
+parameters. Parameters name CI environment variables rather than storing values in
+`alm-config.psd1`; optional parameters with declared defaults can be omitted when the
+variable is absent. Supply subscription, resource group and location values from the target
+environment, and list local module dependencies in `assets` so they are staged into the
+artefact.
 
-    Declare infrastructure in top-level `modules` entries with explicit type, path, scope and
-    parameters. Parameters name CI environment variables rather than storing values in
-    `alm-config.psd1`; optional parameters with declared defaults can be omitted when the
-    variable is absent. Supply subscription, resource group and location values from the target
-    environment, and list local module dependencies in `assets` so they are staged into the
-    artefact.
+BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
+versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
+imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
+leave partial resource changes that need review before retrying. Environment Analysis
+performs plan-only infrastructure assessment, and files such as Terraform state, variable
+files and credential patterns are filtered from assets.
 
-    BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
-    versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
-    imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
-    leave partial resource changes that need review before retrying. Environment Analysis
-    performs plan-only infrastructure assessment, and files such as Terraform state, variable
-    files and credential patterns are filtered from assets.
+See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
+[Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
+[Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
+[Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
 
-    See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
-    [Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
-    [Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
-    [Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
+## Capability and extension comparison
 
-=== "Custom Azure DevOps pipeline"
+ALM4Dataverse is the primary route this book implements for Azure infrastructure releases.
+The custom routes are compared here on the provider primitives they already provide and
+what you would have to build and maintain to match ALM4Dataverse's configuration-driven
+module validation, build-once packaging, pinned tool records, target value mapping,
+ordering relative to solution import, plan-only assessment, approvals, evidence and
+verification.
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+### Custom Azure DevOps pipeline
 
-    Deploy prerequisite infrastructure before the solution import and dependent changes after it, using ordered stages in the deployment pipeline or a separate dependent pipeline. Run `az deployment group create` or Bicep/Terraform tasks with the reviewed module from the release artefact, store Terraform state in an Azure Storage backend with locked access, and record the deployment outputs. Don't run infrastructure changes from a developer workstation against production.
+Azure Pipelines provides numbered artefacts, ordered stages, environments with approvals
+and checks, exclusive locks, variable groups, Key Vault-backed secret groups, federated
+service connections and task pinning. Matching ALM4Dataverse requires building and
+maintaining shared templates that validate Bicep and Terraform modules during BUILD and
+record resolved tool versions in the artefact, package local module dependencies, deploy
+prerequisite infrastructure before the solution import and dependent changes after it
+using the reviewed module from the release artefact, keep Terraform state in a protected
+Azure Storage backend with locked access, map subscription, resource group, location and
+other target values from environment-scoped configuration, provide plan-only assessment
+and review steps where required, and record deployment outputs and evidence so
+infrastructure changes never run from a developer workstation against production.
 
-    ```yaml
-    - task: AzureCLI@2
-      inputs:
-        azureSubscription: contoso-test-azure
-        scriptType: bash
-        scriptLocation: inlineScript
-        inlineScript: az deployment group create --resource-group $(RESOURCE_GROUP) --template-file release/infra/main.bicep --parameters environment=$(ENVIRONMENT)
-    ```
+### Custom GitHub Actions workflow
 
-=== "Custom GitHub Actions workflow"
-
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Deploy prerequisite infrastructure in a dedicated job before solution import and dependent changes after it, or in a separate workflow. Sign in to Azure with short-lived OIDC credentials and run `az deployment group create`, Bicep or Terraform from the reviewed release artefact:
-
-    ```yaml
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - uses: actions/download-artifact@<commit-sha>
-        with:
-          name: release-${{ github.sha }}
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - run: az deployment group create --resource-group "${{ vars.RESOURCE_GROUP }}" --template-file release/infra/main.bicep --parameters environment="${{ vars.ENVIRONMENT }}"
-    ```
-
-    Use a remote Terraform backend with state locking, and put `plan` and `apply` in separate jobs so the reviewed plan is the one applied.
+GitHub Actions provides workflows, composite actions, protected environments with required
+reviewers, environment-scoped variables and secrets, OIDC federation, rulesets and run
+artefacts or Releases. Matching ALM4Dataverse requires building and maintaining reusable
+workflows that validate and package modules in the release artefact, sign in to Azure with
+short-lived OIDC credentials, deploy prerequisite infrastructure in a dedicated job before
+solution import and dependent changes after it using the reviewed artefact, keep Terraform
+state in a remote backend with locking and separate plan and apply jobs so the reviewed
+plan is the one applied, map target values from environment variables, pin every action to
+a full commit SHA, and retain deployment outputs, assessment and evidence as run
+artefacts.
 
 ## References and implementation resources
 
@@ -128,11 +123,11 @@ pipeline doesn't mean Azure quietly undid everything for you.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
+- [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
 - [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
-- [Environment settings, connections and secrets](environment-settings-secrets.md)
-- [Deployment hooks and scripts](deployment-hooks-scripts.md)
+- [Environment settings, connections and secrets](../artifacts/environment-settings-secrets.md)
+- [Deployment hooks and scripts](../artifacts/deployment-hooks-scripts.md)
 - [Approvals, promotion and recovery](../approvals-recovery.md)
 - [Security, governance and operations](../security-governance.md)

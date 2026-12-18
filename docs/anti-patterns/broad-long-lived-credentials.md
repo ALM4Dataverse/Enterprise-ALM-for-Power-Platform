@@ -40,30 +40,29 @@ Then accountability. A shared identity leaves audit logs unable to say which per
 
 Use a separate identity per environment: an Entra app registration and service principal, a Dataverse application user with only the roles it needs, and a licensed process-owner service account. Test narrower roles against every enabled operation. Prefer workload identity federation, with one credential per environment bound to an exact subject.
 
-Where a client secret or certificate is unavoidable, give each environment its own, record an owner and expiry, and rotate with an overlap: create the new credential, update the secret, verify, remove the old one. Scope secrets to protected environments and the jobs that need them, and protect the workflows, hooks and configuration that run with them. If a credential leaks, revoke it immediately and review audit logs. Keep break-glass admin access separate. All three implementation routes in this book depend on the same separation of identities and owners. See [security and governance](../security-governance.md) and [deployment settings](../deployment-settings.md).
+Where a client secret or certificate is unavoidable, give each environment its own, record an owner and expiry, and rotate with an overlap: create the new credential, update the secret, verify, remove the old one. Scope secrets to protected environments and the jobs that need them, and protect the workflows, hooks and configuration that run with them. If a credential leaks, revoke it immediately and review audit logs. Keep break-glass admin access separate. The [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) is this book's primary enterprise route and creates separate identities per environment; any custom route must preserve the same separation of identities and owners. See [security and governance](../security-governance.md) and [deployment settings](../deployment-settings.md).
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse recommends workload identity federation over client secrets, creates per-environment application identities during setup, and warns when identities or service accounts are reused. It validates federated credential subjects, supports rotating credentials, and declares job-level token permissions in generated GitHub workflows. GitHub secrets are mapped per environment and only selected secrets reach composite actions.
+ALM4Dataverse recommends workload identity federation over client secrets, creates per-environment application identities during setup, and warns when identities or service accounts are reused. It validates federated credential subjects, supports rotating credentials, and declares job-level token permissions in generated GitHub workflows. GitHub secrets are mapped per environment and only selected secrets reach composite actions.
 
-    Standard setup grants the application user System Administrator and System Customizer because imports need broad rights; narrower roles must be tested. It doesn't configure Conditional Access, DLP, tenant admin roles or access reviews, and can't stop a team reusing one identity everywhere. Those choices stay with you; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Standard setup grants the application user System Administrator and System Customizer because imports need broad rights; narrower roles must be tested. It doesn't configure Conditional Access, DLP, tenant admin roles or access reviews, and can't stop a team reusing one identity everywhere. Those choices stay with you; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route in this book. The custom routes below are compared on their providers' native capabilities and on what you would have to build and maintain to match ALM4Dataverse, not as full peer implementations; the [tools and building blocks catalogue](../tools-and-building-blocks.md) lists the provider primitives involved.
 
-    Never sign in with a personal account, a tenant-wide administrator or one shared application across environments. Keep tenant admin operations on a separate identity, audit service connection usage, and remove credentials when a pipeline or environment is retired.
+### Custom Azure DevOps pipeline
 
-=== "Custom GitHub Actions workflow"
+Azure DevOps service connections support workload identity federation, and variable groups and pipeline permissions scope which jobs can reach credentials; Microsoft Power Platform Build Tools tasks deploy using the connection you authorise. To match ALM4Dataverse, you would have to design and maintain per-environment app registrations, service connections and Dataverse application users, check that federated credential subjects are correct, detect and warn about reused identities or service accounts, build credential rotation and retirement procedures, keep tenant administrator operations on a separate identity, and audit service connection use. The pipeline primitives provide the mechanism, but identity lifecycle and separation of duties remain work you own.
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
+### Custom GitHub Actions workflow
 
-    Never use personal access tokens or a personal account for deployment. Set an expiry and named owner for every application secret, audit environment secret access, and remove unused applications and environments.
+GitHub Actions supports OpenID Connect workload identity federation, environment-scoped secrets and variables, and job-level token permissions; GitHub Actions for Microsoft Power Platform supplies deployment actions that run with those credentials. To match ALM4Dataverse, you would have to generate and maintain per-environment application identities and federated credentials, map secrets per environment so only selected secrets reach reusable actions, restrict and audit environment secret access, validate credential subjects, detect reused identities, and support rotation and cleanup of unused applications and environments. You would also need to keep job permissions least-privilege in every generated workflow rather than relying on repository defaults.
 
 ## References and implementation resources
 

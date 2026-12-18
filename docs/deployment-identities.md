@@ -1,5 +1,5 @@
 ---
-description: "How to separate Power Platform deployment, process-owner and runtime identities, authenticate pipelines and apply least privilege across enterprise routes."
+description: "How to separate Power Platform deployment, process-owner and runtime identities, authenticate pipelines and apply least privilege with ALM4Dataverse."
 ---
 
 # Deployment identities, authentication, and credential lifecycle
@@ -76,34 +76,29 @@ Also review certificate renewal for plug-in managed identities, Azure RBAC and P
 | Security principals, roles, teams, profiles | Must exist before assignment rules run; names must match targets | Create via provisioning, solutions, data, or hooks; prefer Entra group teams |
 | Key Vault access, backups, change windows | Azure administration, retention, cost, human accountability | Provision separately, confirm backups, configure provider approvals |
 
-ALM4Dataverse guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings. It doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing. The other two enterprise routes leave all of that preparation to your own provisioning and setup steps.
+ALM4Dataverse guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings. It doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing. Custom pipelines leave all of that preparation to your own provisioning and setup steps.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse's pattern is one application identity and one process owner per environment. Guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings; it warns when identities are reused until you separate them. A solution can override the process owner with `serviceAccountUpnConfigKey`, and plug-in managed identities are configured with `managedIdentities`, with their application ID replaced per environment and federated credential values reported for Entra ID. Deployment reads only the process owner's UPN and assigns and activates processes for that user.
+ALM4Dataverse's pattern is one application identity and one process owner per environment. Guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings; it warns when identities are reused until you separate them. A solution can override the process owner with `serviceAccountUpnConfigKey`, and plug-in managed identities are configured with `managedIdentities`, with their application ID replaced per environment and federated credential values reported for Entra ID. Deployment reads only the process owner's UPN and assigns and activates processes for that user.
 
-    Setup doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing; those remain provisioning tasks for your team.
+Setup doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing; those remain provisioning tasks for your team.
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route and provides guided app registration and service connection creation or reuse, application-user creation where permitted, stored values, hooks and settings configuration, identity-reuse warnings, WIF or client secret support, and per-environment plug-in managed identity handling. Custom Azure DevOps pipelines and custom GitHub Actions workflows can use provider authentication primitives and Entra identities, but you must build and maintain the identity provisioning, credential lifecycle and isolation around them.
 
-    Create a separate Entra application, Dataverse application user and Power Platform service connection for each target environment, with only the roles that target needs. Use workload identity federation where the service connection type and tenant support it; otherwise store the client secret in a Key Vault-backed variable group, and record who owns rotation for any client secret or certificate.
+### Custom Azure DevOps pipeline
 
-    Keep build, export, deployment and tenant-admin identities separate. Verify the identity with `PowerPlatformWhoAmi@2` before deployment, and use Azure Pipelines environment approvals so the deploying service connection cannot approve its own production release.
+Azure DevOps and Power Platform Build Tools provide service connections, workload identity federation where the service connection type and tenant support it, Key Vault-backed variable groups for client secrets, `PowerPlatformWhoAmi@2` for identity verification, and pipeline environment approvals. To match ALM4Dataverse you would have to build and maintain a separate Entra application, Dataverse application user and Power Platform service connection for each target environment with only the roles that target needs; choose between federation and Key Vault-stored client secrets and record who owns rotation for any client secret or certificate; keep build, export, deployment and tenant-admin identities separate; add verification with `PowerPlatformWhoAmi@2` before deployment; and arrange Azure Pipelines environment approvals so the deploying service connection cannot approve its own production release.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Create one Entra application and Dataverse application user per target, stored in that GitHub environment's secrets or federated with an Entra credential scoped to the repository, branch and environment. Microsoft's Power Platform Actions currently authenticate with `app-id`, `client-secret` and `tenant-id`; for secretless federation, run `pac` CLI steps authenticated with GitHub's OIDC token.
-
-    Grant `id-token: write` only to jobs that need federation. Use a GitHub environment per target so secrets and reviewers are scoped correctly, keep tenant-admin or environment-creation identities separate from deployment identities, record secret expiry and rotation ownership, and never share one application user across development, test and production.
+GitHub Actions and Microsoft's Power Platform Actions provide one Entra application and Dataverse application user per target stored in that GitHub environment's secrets or federated with an Entra credential scoped to the repository, branch and environment; the actions currently authenticate with `app-id`, `client-secret` and `tenant-id`, while GitHub's OIDC token can authenticate `pac` CLI steps for secretless federation. To match ALM4Dataverse you would have to build and maintain the per-target identity and secret setup or federation configuration, grant `id-token: write` only to jobs that need federation, use a GitHub environment per target so secrets and reviewers are scoped correctly, keep tenant-admin or environment-creation identities separate from deployment identities, record secret expiry and rotation ownership, and never share one application user across development, test and production.
 
 ## References and implementation resources
 
@@ -118,10 +113,6 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 - [Configuring OpenID Connect in Azure](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) — GitHub Actions OIDC setup, `id-token: write`, and Azure login.
 - [Create and use a service connection](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) — Azure DevOps service connection types, authorisation, and pipeline permissions.
-
-### Power Platform Pipelines context
-
-- [Deploy pipelines as a service principal or pipeline owner](https://learn.microsoft.com/en-us/power-platform/alm/delegated-deployments-setup) — delegated deployments, service principal roles, approval flows, and settings limitations.
 
 ### ALM4Dataverse settings and identity documentation
 

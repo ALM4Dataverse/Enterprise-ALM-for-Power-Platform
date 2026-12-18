@@ -1,12 +1,12 @@
 ---
-description: "Plan Power Platform deployment approvals and promotion, compare built-in and custom pipelines, and choose honest recovery options when a release fails."
+description: "Plan Power Platform deployment approvals, promotion and recovery with ALM4Dataverse, and compare what custom Azure DevOps and GitHub routes must build."
 ---
 
 # Power Platform deployment approvals, promotion, and recovery
 
 A deployment changes an environment people depend on. Three questions shape its control: *Should this change reach this environment?* *Is the package that arrives the same package that was reviewed?* *If the result is wrong, what state can we restore, and how quickly?* Approval answers the first, promotion the second, and recovery planning the third.
 
-Those questions often get bundled into one workflow, which hides how differently they fail. An approved version can be rebuilt after review, a pipeline can report success while the application is unusable, and an approval record can outlive the package and backup needed to recover. This hub page connects promotion, gates, execution and recovery, opens implementation tabs for the three enterprise routes — ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows — and points to dedicated pages for [promoting one build through ordered environments](approvals-and-promotion.md) and [recovering from a failed deployment](recovery.md).
+Those questions often get bundled into one workflow, which hides how differently they fail. An approved version can be rebuilt after review, a pipeline can report success while the application is unusable, and an approval record can outlive the package and backup needed to recover. This hub page connects promotion, gates, execution and recovery, opens ALM4Dataverse implementation guidance as the primary enterprise route this book uses, compares the native capability of custom Azure DevOps pipelines and custom GitHub Actions workflows with what you would have to extend to match, and points to dedicated pages for [promoting one build through ordered environments](approvals-and-promotion.md) and [recovering from a failed deployment](recovery.md).
 
 ## Why promotion and recovery belong together
 
@@ -22,42 +22,43 @@ Design promotion and recovery together. Each gate should either keep the next st
 
 Promotion mechanics — build identity, ordered environments, gates, hotfixes and retry safety — are covered in [promoting one build through ordered environments](approvals-and-promotion.md). The practical options for backups, restoration, retention and communication live in [recovering from a failed deployment](recovery.md).
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse is a Git-based implementation of build-once, promote-many that doesn't create environments, test the application or guarantee recovery. BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag; DEPLOY deploys it without rebuilding and promotes the package through the environments listed in promotion order. Azure DevOps stages use configured approvals and checks; GitHub uses `environment-approval` protection, or `manual-gate-tag` mode for plans without private-repository approvals, which records stage order rather than independent approval. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature; it changes nothing and doesn't gate DEPLOY. Recovery is a forward-fix and restore decision, not automated undo: the deployment pointers, tags, run logs and reports ALM4Dataverse leaves are not backups.
+ALM4Dataverse is a Git-based implementation of build-once, promote-many that doesn't create environments, test the application or guarantee recovery. BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag; DEPLOY deploys it without rebuilding and promotes the package through the environments listed in promotion order. Azure DevOps stages use configured approvals and checks; GitHub uses `environment-approval` protection, or `manual-gate-tag` mode for plans without private-repository approvals, which records stage order rather than independent approval. Optional COMPARE runs read-only Environment Analysis as a **PREVIEW** feature; it changes nothing and doesn't gate DEPLOY. Recovery is a forward-fix and restore decision, not automated undo: the deployment pointers, tags, run logs and reports ALM4Dataverse leaves are not backups.
 
-    For the exact behaviour, configuration details and links, see [promoting one build through ordered environments](approvals-and-promotion.md#how-alm4dataverse-approaches-this) and [recovering from a failed deployment](recovery.md#how-alm4dataverse-approaches-this).
+For the exact behaviour, configuration details and links, see [promoting one build through ordered environments](approvals-and-promotion.md#how-alm4dataverse-approaches-this) and [recovering from a failed deployment](recovery.md#how-alm4dataverse-approaches-this).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for promotion, approvals, backups and recovery, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a gate or recovery control ALM4Dataverse doesn't provide, but the release mechanics and their evidence become your team's engineering product.
 
-    Bind approval to the exact build: the deployment job should verify that the artefact it downloads belongs to the approved build ID before importing. Configure retention of run logs and environment deployment history longer than your audit and recovery window, and record the backup label in the deployment job summary. Before a destructive production change, run `PowerPlatformBackupEnvironment@2` or `pac admin backup --environment <target> --label <label>`; for recovery, restore through the provider's restore workflow or `PowerPlatformRestoreEnvironment@2`, preferably to a non-production target for diagnosis after review. Restoring a backup is not the same as redeploying an older package.
+### Custom Azure DevOps pipeline
 
-=== "Custom GitHub Actions workflow"
+Azure Pipelines natively provides environments, deployment jobs, approvals and checks, branch policies, deployment history, service connections with workload identity federation, pipeline artefacts, retention policies and run logs. Power Platform Build Tools adds `PowerPlatformBackupEnvironment@2` and `PowerPlatformRestoreEnvironment@2` alongside solution import, upgrade and publish tasks, and the Power Platform CLI's `pac admin backup` and `pac admin restore` commands cover the same backup and restore operations, so the provider primitives for promotion, gating and recovery exist.
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
+What you would have to build and maintain to match ALM4Dataverse is the Power Platform promotion and recovery layer: a consistent way to bind approval to the exact build identity and verify the downloaded artefact belongs to the approved build before importing; build-once packaging, dependency order and idempotent deployment behaviour; retention of run logs, deployment history and artefacts longer than the audit and recovery window; recording backup labels and recovery evidence in deployment summaries; and a rehearsed runbook for restoring backups, preferring a non-production target for diagnosis after review, while being clear that restoring a backup is not the same as redeploying an older package. You would also need a drift-comparison equivalent to Environment Analysis and honest approval behaviour where provider controls fall short.
 
-    The deployment should download the exact artefact or Release attached to the approved commit, verify checksums and run a pre-deployment verification step before importing. Keep run logs, deployment history and release assets long enough to investigate and redeploy, and record the backup label, commit and run ID in the workflow summary. Before destructive production work, run `backup-environment@v1` or `pac admin backup`; restore through `restore-environment@v1` only after review and, preferably, to a non-production target for diagnosis.
+### Custom GitHub Actions workflow
+
+GitHub Actions natively provides workflows, reusable workflows and composite actions, environments with protection rules and required reviewers where the plan allows, OIDC federation, Releases, workflow artefacts with retention controls, deployment history and run logs. Power Platform Actions such as `backup-environment@v1`, `restore-environment@v1`, `import-solution@v1` and `upgrade-solution@v1`, plus the Power Platform CLI's `pac admin backup` and `pac admin restore` commands, cover the underlying deployment, backup and restore operations.
+
+What you would have to build and maintain to match ALM4Dataverse is the Power Platform promotion and recovery layer: downloading the exact artefact or Release attached to the approved commit, verifying checksums and running a pre-deployment verification step before importing; build-once packaging and retry-safe ordering; retaining run logs, deployment history and release assets long enough to investigate and redeploy; recording the backup label, commit and run ID as evidence; and a rehearsed restore runbook that prefers a non-production target for diagnosis after review and treats backup restore as distinct from redeploying an older package. You would also need a drift-comparison equivalent to Environment Analysis and plan-aware approval gates that record stage order honestly where independent approval cannot be enforced.
 
 ## Fit boundaries and trade-offs
 
-No approach removes the need for a release owner, backups, or a recovery runbook. The question is where to spend engineering effort and which platform controls you license. The table compares the three enterprise implementation routes — ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub Actions workflows — with manual delivery, Git integration and Power Platform Pipelines as context where they affect a decision.
+No approach removes the need for a release owner, backups, or a recovery runbook. The question is where to spend engineering effort and which platform controls you license. ALM4Dataverse is the primary enterprise implementation route this book uses; the table sets out what it supplies and compares the native capability of custom Azure DevOps pipelines and custom GitHub Actions workflows with what you would extend to match. See [approaches compared](approach-comparison.md) for the wider landscape.
 
-| Approach | Strengths | Limitations and poor fit |
+| Route | What it supplies | Limits and what you extend or own |
 | --- | --- | --- |
-| Manual export and import | Direct import wizard access; works when automation is down | Weak identity and audit trail; easy to bypass order; manual recovery; poor for repeatable delivery |
-| Built-in Git integration | Good source review and history | Not a deployment mechanism or approval gate; needs a separate release path |
-| Power Platform Pipelines | Low-friction in-product staged deployment with stored artefact, run history, delegated approvals, and managed environment controls | Managed targets; one solution per deployment; no unmanaged target deployment; fixed import behaviour; extension logic uses Power Automate flows; no table data or custom hooks |
-| Custom Azure DevOps or GitHub pipelines | Flexible gates, environments, identity integration, and policy controls | You implement and maintain build identity, idempotency, retention, and runbooks; provider plan limits apply |
-| ALM4Dataverse | Configuration-driven build-once deployment with provider-native gates, numbered packages, dependency order, hooks, data, and security assignments | Does not create environments, approve for you, test behaviour, or guarantee recovery; requires operating a provider, identities, retention, and hooks |
+| ALM4Dataverse (primary) | Configuration-driven build-once deployment with provider-native gates, numbered packages, dependency order, hooks, data, and security assignments | Does not create environments, approve for you, test behaviour, or guarantee recovery; requires operating a provider, identities, retention, and hooks. Backups, runbooks and recovery rehearsals remain yours |
+| Custom Azure DevOps pipeline (alternative) | Azure Pipelines environments, approvals and checks, branch policies, deployment history, identity integration; Build Tools backup, restore and solution tasks; PAC CLI admin commands | You build and maintain build identity verification, idempotency, artefact retention, promotion gates, recovery runbooks and evidence; provider plan limits apply |
+| Custom GitHub Actions workflow (alternative) | Workflows, environments with protection rules where the plan allows, OIDC, Releases, rulesets, deployment history; Power Platform Actions and PAC CLI backup, restore and solution commands | You build and maintain approval-to-artefact binding, plan-aware gates, retention, retry safety, recovery runbooks and evidence; provider plan limits apply |
 
-Hybrid models can work when each solution follows one primary path: a composite enterprise release can use ALM4Dataverse, a custom Azure DevOps pipeline or a custom GitHub Actions workflow, while Power Platform Pipelines or manual delivery remains a contextual option for simple, low-risk, solution-only releases. The controls and evidence above still apply, whichever path a solution takes.
+Hybrid models can work when each solution follows one primary path: for most Dataverse solutions that means ALM4Dataverse, while a custom Azure DevOps pipeline or custom GitHub Actions workflow can own assets with an independent lifecycle or a control ALM4Dataverse doesn't provide. The controls and evidence above still apply, whichever route a solution takes.
 
 Before treating a promotion path as production-ready, confirm with its operators:
 
@@ -72,7 +73,6 @@ Before treating a promotion path as production-ready, confirm with its operators
 
 ### Promotion, approvals, and environment controls
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines), [Run pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/run-pipeline) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) — context on the platform-native alternative, its capabilities, managed environment requirements, staged runs, preflight validation and gated extension points.
 - [Define approvals and checks (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) — approvals, checks, and gates for environments and resources.
 - [Azure Pipelines environments](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) — deployment targets, checks, and permissions.
 - [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) — protection rules, required reviewers, wait timers, and branch or tag policies.
@@ -93,7 +93,7 @@ Before treating a promotion path as production-ready, confirm with its operators
 - [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) — copies for validation, recovery rehearsal, or migration.
 - [Reset an environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment) — returning an environment to a baseline and its consequences.
 - [Business continuity and disaster recovery](https://learn.microsoft.com/en-us/power-platform/admin/business-continuity-disaster-recovery) — continuity and recovery planning guidance.
-- [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — capabilities affecting retention, policies, and pipeline targets.
+- [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — capabilities affecting retention, policies, and deployment targets.
 
 ### ALM4Dataverse deployment and recovery references
 
@@ -105,7 +105,7 @@ Before treating a promotion path as production-ready, confirm with its operators
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)

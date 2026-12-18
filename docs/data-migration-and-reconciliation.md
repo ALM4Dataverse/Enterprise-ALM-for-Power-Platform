@@ -1,12 +1,12 @@
 ---
-description: "How to plan and deliver reliable Dataverse data migration and reconciliation: scope, mapping, load strategy, rehearsal, cutover and evidence."
+description: "How to plan and deliver reliable Dataverse data migration and reconciliation in ALM4Dataverse: scope, mapping, load strategy, rehearsal, cutover and evidence."
 ---
 
 # Dataverse data migration and reconciliation in ALM
 
 Configuration and reference data can usually travel with a deployment; business data rarely can. Master records, transactions, attachments, ownership, statuses and history often come from an old system, spreadsheets or another Dataverse environment, and must arrive in production in a state users and downstream processes can trust.
 
-Data migration sits beside ALM rather than inside a solution package. The schema and configuration arrive through solutions; the business records arrive through a migration process that needs its own scope, source control, rehearsal and evidence. Treating migration as a one-off release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred. The implementation tabs at the end show how each enterprise route places migration tasks around solution deployment.
+Data migration sits beside ALM rather than inside a solution package. The schema and configuration arrive through solutions; the business records arrive through a migration process that needs its own scope, source control, rehearsal and evidence. Treating migration as a one-off release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred. The implementation guidance at the end shows how ALM4Dataverse places migration tasks around solution deployment, and how custom pipelines compare.
 
 ## Separate migration from deployment
 
@@ -56,7 +56,6 @@ There is no single Dataverse migration tool that suits every volume and shape of
 | Dataverse Web API, SDK or `pac` scripts | Controlled transformations, upserts using alternate keys, orchestrating business logic and retries | Team owns throttling, batching, error handling, retry safety and performance; API limits and plug-ins slow large loads |
 | Dataflows, Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, gateway/network access, mapping, error rows, monitoring and data-residency review are additional design work |
 | Dual-write or integration platform | Ongoing synchronisation with Finance and Operations or another system | Not a one-off migration; sequencing, ownership and conflict handling must be designed |
-| Manual import and data entry | Very small corrections or late additions | Error-prone, hard to reconcile and almost impossible to repeat consistently |
 
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts separate from permanent deployment hooks: hooks run during validation, import and retries, so a destructive script in a hook can run somewhere it shouldn't.
 
@@ -84,32 +83,27 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Schedule the reconciliation report and exception register for review before go/no-go. After go-live, monitor duplicate detection, failed integrations, record ownership and support tickets during the hypercare period. A migration isn't finished when the job completes; it's finished when the business can use the data and someone owns the exceptions.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse provides a `dataMigrations` hook at the migration point in deployment, after solutions upgrade and before later deployment steps, alongside general deployment hooks. Use it for bounded, idempotent old-to-new schema data movement during an upgrade, not for a one-off business-data cutover. Because deployment hooks also run during BUILD validation, IMPORT and retried deployments, guard on the target environment, schema version and migration state before moving anything.
+ALM4Dataverse provides a `dataMigrations` hook at the migration point in deployment, after solutions upgrade and before later deployment steps, alongside general deployment hooks. Use it for bounded, idempotent old-to-new schema data movement during an upgrade, not for a one-off business-data cutover. Because deployment hooks also run during BUILD validation, IMPORT and retried deployments, guard on the target environment, schema version and migration state before moving anything.
 
-    Configuration and reference data also travel through the `data` setting, which uses natural keys and deletion markers to make small, repeatable configuration movement safe. Keep large or one-off business migrations in a separate process with their own reconciliation and approval evidence, and use ALM4Dataverse to deploy the schema, configuration and code around that release. See [Configuration and reference data](artifacts/configuration-reference-data.md), [Data, assets and hooks](data-assets-hooks.md), [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md), and [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+Configuration and reference data also travel through the `data` setting, which uses natural keys and deletion markers to make small, repeatable configuration movement safe. Keep large or one-off business migrations in a separate process with their own reconciliation and approval evidence, and use ALM4Dataverse to deploy the schema, configuration and code around that release. See [Configuration and reference data](artifacts/configuration-reference-data.md), [Data, assets and hooks](data-assets-hooks.md), [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md), and [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route and provides the migration hook, configuration data handling and deployment evidence described above. Custom Azure DevOps pipelines and custom GitHub Actions workflows can achieve similar outcomes only by composing provider tasks or actions with your own ordering, guards and evidence steps.
 
-    Put schema changes in managed solutions and run data migration as its own ordered step after the solution upgrade: import with `PowerPlatformImportSolution@2`, staging with `HoldingSolution: true` and applying with `PowerPlatformApplySolutionUpgrade@2` when upgrading, then run the migration step. Use `PowerPlatformBackupEnvironment@2` before a destructive production change, take row counts or a reconciliation report before and after, and run `PowerPlatformImportData@2` or a reviewed PowerShell or Web API script with stable keys and idempotent checks. Don't hide large business-data loads inside solution import.
+### Custom Azure DevOps pipeline
 
-    Record the schema version, script version, commit, backup label, row counts and reconciliation result with the pipeline run. Rehearse the upgrade and migration against a copy of production, including rerunning the migration script and testing the forward-fix plan.
+Power Platform Build Tools provides `PowerPlatformImportSolution@2`, holding-solution import with `HoldingSolution: true` and `PowerPlatformApplySolutionUpgrade@2`, plus `PowerPlatformBackupEnvironment@2` and `PowerPlatformImportData@2` for backup and data import tasks. The pipeline author must build and maintain the ordered migration step, target-aware idempotency checks, stable keys, before-and-after reconciliation, backup labelling, schema and script version capture, and rehearsal and forward-fix runbooks that ALM4Dataverse handles through its migration hook and deployment records. Don't hide large business-data loads inside solution import.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Deploy the managed solution with `import-solution@v1` and `upgrade-solution@v1`, then run data migration in a separate workflow job. Run `backup-environment@v1` or `pac admin backup` before destructive changes, and run idempotent scripts or `import-data@v1` with Configuration Migration Tool schemas.
-
-    Record row counts, checksums, before-and-after reconciliation, the backup label and the script commit in the workflow summary and attach the evidence to the environment deployment. Rehearse on a restored copy, test repeating the migration, and remember that redeploying an earlier solution doesn't reverse a data migration.
+Microsoft's GitHub Actions provide `import-solution@v1`, `upgrade-solution@v1`, `backup-environment@v1` and `import-data@v1`, along with `pac admin backup` for backup operations. The workflow author must build and maintain guarded migration jobs, Configuration Migration Tool schema handling, idempotent scripts, checksums, before-and-after reconciliation, workflow summaries and deployment evidence, and rehearsal against restored copies; redeploying an earlier solution still doesn't reverse a data migration.
 
 ## References and implementation resources
 
@@ -124,7 +118,7 @@ Schedule the reconciliation report and exception register for review before go/n
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Power Platform ALM principles and best practices](principles.md)
 - [Moving data and assets safely in ALM](data-movement-principles.md)
 - [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)

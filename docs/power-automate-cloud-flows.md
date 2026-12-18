@@ -6,7 +6,7 @@ description: "How to manage Power Automate cloud flows in enterprise ALM: soluti
 
 Power Automate cloud flows are often the connective tissue of a Power Platform solution: approvals, integrations, scheduled jobs, child flows and processes triggered by Dataverse, SharePoint or a custom connector. Treat them as application components, not personal automations, and they become predictable to release. Leave them as non-solution flows and delivery depends on somebody remembering which connections, owners and environment values belong where.
 
-This page covers cloud flows. Desktop flows and RPA have a separate [desktop flows and RPA guide](artifacts/desktop-flows-rpa.md); connection creation and mapping have a dedicated [connections and connection references guide](connections-and-connection-references.md). The implementation tabs show how each enterprise route promotes flows with target settings and verifies activation and ownership.
+This page covers cloud flows. Desktop flows and RPA have a separate [desktop flows and RPA guide](artifacts/desktop-flows-rpa.md); connection creation and mapping have a dedicated [connections and connection references guide](connections-and-connection-references.md). The Implementation with ALM4Dataverse section shows how the primary enterprise route promotes flows with target settings and verifies activation and ownership, and the capability comparison explains what custom provider routes would have to extend to match it.
 
 ## Solution-aware flows versus non-solution flows
 
@@ -37,7 +37,7 @@ The standard release procedure applies: create and share the target connection b
 Environment variables in solution-aware cloud flows work in triggers and actions for all variable types, but there are operational quirks:
 
 - Changing an environment variable value directly in an environment doesn't update flows that are already running; the change is picked up only after the flow is saved or turned off and on again. Use ALM import or re-publish affected flows.
-- The dynamic content selector can show environment variables unfiltered by data type, and if another browser tab adds a variable, reopen the designer to refresh the list.
+- The dynamic content selector can show environment variables unfiltered by data type, and if another browser window adds a variable, reopen the designer to refresh the list.
 - Environment variables are configuration definitions, not a secrets manager. Use Key Vault-backed Secret variables for credentials and avoid embedding secrets in ordinary variable defaults.
 
 Flow ownership is environment-specific and affects delivery. A flow needs a licensed process owner with access to the data and connections it uses. On deployment, make sure the process owner is a stable service account or named team identity rather than an individual who may leave or lose the licence. If a flow owns child flows or depends on a shared connection, check that ownership and sharing survive the move. Flows can't be relied on to run under a disabled account just because the solution imported.
@@ -73,26 +73,63 @@ Flows can cause real side effects on their first run: sending emails, posting to
 
 Remember the evaluation gap: a successful import or a green flow checker doesn't prove a scheduled or event-triggered flow will work at 2 a.m. or handle a real payload. Add target smoke tests and meaningful alerts.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment order. Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment order. Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
 
-    ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [deployment settings](deployment-settings.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [deployment settings](deployment-settings.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for build, deployment settings and promotion stages. Keep cloud flows solution-aware and deploy custom connector solutions first; legacy flows using direct connections need fixing before promotion. In the deployment settings file, map target connection references and environment variables, then verify after import that each flow is on and owned by its intended licensed process owner.
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match the ALM4Dataverse baseline for cloud flows. Both
+providers can build and import solution-aware flow solutions with Power Platform tooling and
+apply deployment settings, but neither manages the flow-specific ownership, activation and
+verification contract that ALM4Dataverse applies after import. See
+[Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and
+community tools involved.
 
-    Changing an environment variable value outside ALM isn't picked up by running flows until the flow is saved or turned off and on, so prefer redeploying the solution. Add a smoke test that triggers each flow and checks run history; a successful import doesn't prove that a scheduled or event trigger works.
+### Custom Azure DevOps pipeline
 
-=== "Custom GitHub Actions workflow"
+Azure Pipelines provides stages and jobs, templates, environments with approvals and checks,
+variable groups and Key Vault-backed groups, service connections, pipeline artefacts,
+retention and deployment history, while Power Platform Build Tools tasks and the Power
+Platform CLI cover solution export, pack, import and deployment settings for connection
+references and environment variables. They can deploy flows kept in solution-aware form, but
+matching ALM4Dataverse would mean building and maintaining its configured dependency ordering
+with custom connector solutions first, numbered build-once artefacts, manifests, deployment
+settings rendering, hooks, configuration data, evidence and drift comparison. Flow-specific
+extensions would include guarding against exporting unfinished drafts instead of published
+versions; mapping target connection references and environment variables while keeping
+secrets in Key Vault-backed Secret variables rather than ordinary defaults; confirming after
+import that each flow is on, owned by the intended licensed process owner and its connections
+are shared and consented; ensuring custom connector solutions deploy first; redeploying or
+re-publishing affected flows when an environment variable changes rather than editing values
+directly; and adding target smoke tests with run history evidence because a successful
+import doesn't prove a scheduled or event-triggered flow works.
 
-    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for solution workflows, environment values and deployment settings. Put cloud flows in solution-aware form with connection references instead of direct connections, use environment variables with Key Vault-backed Secret variables for target values, and deploy custom connector solutions first.
+### Custom GitHub Actions workflow
 
-    After import, confirm the flow is enabled, the process owner is the right licensed identity and connections are shared and consented. Trigger each flow once with safe test data and inspect run history. Changing an environment variable directly doesn't refresh running flows until they are saved or re-enabled, so redeploy or re-publish as part of the release.
+GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
+CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
+variables, OpenID Connect federation, workflow artifacts, Releases and run history, while
+Microsoft's Power Platform Actions and the Power Platform CLI cover solution export, pack,
+import and deployment settings. They can deliver the solution, but matching ALM4Dataverse
+would require building and maintaining the same configured solution ordering, immutable
+numbered artefacts and manifests, target connection and environment value handling,
+process-owner and activation configuration, hooks, configuration data, drift comparison,
+plan-aware approval gates and evidence reporting. Flow-specific gaps would include keeping
+flows solution-aware with connection references instead of direct connections; using
+environment variables with Key Vault-backed Secret variables for target values; checking
+that each flow is enabled and owned by the right licensed identity after import; handling
+the environment-variable refresh limitation by redeploying or re-publishing as part of the
+release; and triggering each flow with safe test data and retaining run history as evidence.
+ALM4Dataverse itself doesn't create or share connections, complete consent, author flow
+logic, run flow tests, manage drafts or monitor run history and alerts; those remain
+environment prerequisites or release and operations work in every route.
 
 ## References and implementation resources
 
@@ -108,7 +145,7 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)
 - [Power Automate desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md)
 - [Power Apps canvas apps in ALM](power-apps-canvas.md)

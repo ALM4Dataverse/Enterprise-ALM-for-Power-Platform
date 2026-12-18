@@ -1,5 +1,5 @@
 ---
-description: "How to manage Power Automate desktop flows and RPA in ALM: solution packaging, desktop flow connections, machine groups, deployment and verification."
+description: "How to manage Power Automate desktop flows and RPA in ALM: solution packaging, machine groups, desktop flow connections, deployment and verification."
 ---
 
 # Power Automate desktop flows and RPA in ALM
@@ -7,6 +7,10 @@ description: "How to manage Power Automate desktop flows and RPA in ALM: solutio
 Desktop flows and robotic process automation (RPA) bring their own delivery problems to Power Platform. A cloud flow lives in Dataverse and calls connectors, but a desktop flow needs a Windows machine, a signed-in user session, installed applications and a runtime that can find the right screen elements at the right resolution. A solution package can carry the flow definition; it can't carry the machine or the condition it was recorded in.
 
 That doesn't make desktop flows unmanageable. It means the release contract has to cover the runtime as well as the flow. This page covers how desktop flows fit into solutions, how to promote them, what to prepare in each environment and how to verify an unattended run before trusting it with business work.
+
+ALM4Dataverse is the primary enterprise implementation route this book uses for desktop flows.
+Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
+native capability and what you would extend to match.
 
 ## What makes desktop flows different
 
@@ -53,32 +57,63 @@ The usual pipeline checks need extensions for RPA:
 - **Queue, concurrency and maintenance.** Monitor queues and machine health, and check that maintenance windows don't clash with scheduled unattended runs. Document how stuck sessions, locked screens or missing UI elements are cleared, and make failed runs visible to someone who can act.
 - **Change control on the machine.** Application updates, browser updates and Windows patches can break selectors or change dialogs. Include machine images and target applications in the release notes and in regression tests, not only the Power Automate solution.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Put the desktop flow, its calling cloud flow and their connection references in a solution that builds and deploys through the normal release path; guided setup discovers the solution's connection references and environment variables per target. ALM4Dataverse can run `preDeploy` and `postDeploy` hooks for readiness checks, but keep hooks read-only and repeatable because they also run during validation and import.
+Put the desktop flow, its calling cloud flow and their connection references in a solution
+that builds and deploys through the normal release path; guided setup discovers the
+solution's connection references and environment variables per target. ALM4Dataverse can
+run `preDeploy` and `postDeploy` hooks for readiness checks, but keep hooks read-only and
+repeatable because they also run during validation and import.
 
-    It doesn't install the machine runtime, register machines or machine groups, create or share desktop flow connections, or guarantee unattended capacity. Those remain environment preparation and runbook steps. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+It doesn't install the machine runtime, register machines or machine groups, create or share
+desktop flow connections, or guarantee unattended capacity. Those remain environment
+preparation and runbook steps. See
+[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
+[deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    After target machines or machine groups, the Power Automate machine runtime and desktop flow connections exist, import the managed solution containing the desktop flows, their calling cloud flow and connection references. Solution import moves the flow definition only; it doesn't provision machines, install Power Automate for desktop or register credentials. Configure those in Power Automate for desktop or the Power Platform admin centre and record them as prerequisites.
+### Custom Azure DevOps pipeline
 
-    Verify desktop flow connections and run credentials, then run a small test through the target machine group. The pipeline service identity must be allowed to import and activate the flow, while the process owner needs a licence and access to the machines and connections. Don't rely on import success alone to prove a workstation can run the flow.
+Azure DevOps provides YAML pipelines, environments with approvals and checks, variable
+groups, service connections and pipeline artefacts, while Power Platform Build Tools and the
+Power Platform CLI supply solution import, deployment settings and publishing operations.
+The provider doesn't provision machines, install the Power Automate machine runtime, register
+machines or machine groups, or create and share desktop flow connections; solution import
+moves the flow definition only. To match the ALM4Dataverse baseline you would have to build
+and maintain build-once packaging that records the Power Automate, machine runtime and target
+application versions with the build identity; per-target rendering of connection reference
+and environment variable values; read-only, repeatable readiness gates implemented as your
+own pipeline steps or scripts; post-deployment verification of flow state and run history;
+and retention of target smoke-test evidence. Machine image versioning, credential rotation,
+queue and maintenance monitoring, licensing checks and ownership of the runbook remain
+environment operations your team runs.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Prepare machines or machine groups, the Power Automate machine runtime and desktop flow connections in the target before deploying the solution. Solution import moves the flow definition; it doesn't provision machines, install Power Automate for desktop or register credentials.
-
-    Verify flow state, ownership and run history after deployment, then run a controlled test on a representative machine group and retain the evidence. Keep machine provisioning and credential rotation in a separate runbook with clear owners.
+GitHub Actions provides workflows, reusable workflows, composite actions, environments with
+protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
+federation, artefacts and run history, and Microsoft's Power Platform Actions supply solution
+import and deployment settings operations. It doesn't natively provision machines, install
+the machine runtime, manage machine groups or create desktop flow connections. To match the
+ALM4Dataverse baseline you would have to build and maintain reusable workflow layers for
+export, build and deployment that pin the flow tooling, record Power Automate and machine
+runtime versions, render per-target settings, evaluate read-only readiness gates before
+deployment, verify flow state, ownership and run history afterwards, run and record a
+controlled test on a representative machine group, and respect plan-aware approval
+capabilities. Machine provisioning, image patching, credential rotation and runbook ownership
+stay separate environment responsibilities.
 
 ## References and implementation resources
 
@@ -93,7 +128,7 @@ The usual pipeline checks need extensions for RPA:
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

@@ -10,6 +10,10 @@ solution is in place. Either workflow needs pinned dependencies, deterministic b
 output and an explicit rule for which publishing method a release uses. Pick that rule
 once and stick to it.
 
+ALM4Dataverse is the primary enterprise implementation route this book uses for Code Apps.
+Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
+native capability and what you would extend to match.
+
 ## Why Code Apps need an explicit release contract
 
 Code Apps connect a code-first development workflow to Power Platform deployment. Most of
@@ -53,46 +57,77 @@ settings in deployment configuration. Include a post-deployment smoke test that 
 app and exercises its connection to the target environment. If the app can't reach its
 environment, you want to know before users do.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse lets a solution entry list Code App project directories in `codeApps`. During
-    BUILD and IMPORT it installs dependencies from the lockfile with `npm ci` using the
-    configured `nodeVersion`, runs `npm run build` and includes only `power.config.json` and
-    the configured build output in the artefact. Set `codeAppPublishMethod` to `'solution'`
-    (the default) to patch the built files into the app's existing solution component before
-    import (the app must already be a root component of that solution), or to `'pac'` to run
-    `pac code push` after import and publishing; the `'pac'` method needs a suitable Power
-    Platform API RBAC role, which Dataverse application-user roles alone don't grant. Guided
-    component mappings can discover the Code App project and configure both values.
+ALM4Dataverse lets a solution entry list Code App project directories in `codeApps`. During
+BUILD and IMPORT it installs dependencies from the lockfile with `npm ci` using the
+configured `nodeVersion`, runs `npm run build` and includes only `power.config.json` and the
+configured build output in the artefact. Set `codeAppPublishMethod` to `'solution'` (the
+default) to patch the built files into the app's existing solution component before import
+(the app must already be a root component of that solution), or to `'pac'` to run
+`pac code push` after import and publishing; the `'pac'` method needs a suitable Power
+Platform API RBAC role, which Dataverse application-user roles alone don't grant. Guided
+component mappings can discover the Code App project and configure both values.
 
-    Runtime files matching environment, credential or private-key patterns are rejected during
-    packaging, but filename rules aren't arbitrary secret-content detection; treat that check
-    as a safety net rather than a guarantee. See
-    [Adding Dataverse components: Power Apps Code Apps](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps),
-    [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
-    [Node.js for Code Apps](https://alm4dataverse.github.io/stable/config/alm-config/#nodejs-for-code-apps) and
-    [`solutions`](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
+Runtime files matching environment, credential or private-key patterns are rejected during
+packaging, but filename rules aren't arbitrary secret-content detection; treat that check as
+a safety net rather than a guarantee. See
+[Adding Dataverse components: Power Apps Code Apps](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps),
+[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
+[Node.js for Code Apps](https://alm4dataverse.github.io/stable/config/alm-config/#nodejs-for-code-apps) and
+[`solutions`](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    Run `npm ci` and `npm run build` with the required Node version. Choose one publish model per release: publish the built app with the Power Apps CLI (`pa app push --solution-id <solution-id>`, setting `PA_CLI_SOLUTION_ID` and `--non-interactive` with `PA_CLI_USE_SP_AUTH=true` and the three service-principal credential variables for unattended runs) or the preview `pac code push` command if your chosen model requires it, or package the built output into the solution through a reviewed step.
+### Custom Azure DevOps pipeline
 
-    Verify the built output is present in the artefact, run unit tests and smoke-test the launched app in the target. Don't copy `node_modules` or `.env` files into the artefact.
+Azure DevOps provides build agents and pipeline steps for Node.js toolchain setup and npm
+builds, environments with approvals, variable groups and Key Vault-backed groups, service
+connections and pipeline artefacts. Power Platform Build Tools and the Power Platform CLI
+import and publish solutions, and the npm-based Power Apps CLI (`pa app push` with solution
+targeting and service-principal authentication) publishes Code Apps; the preview
+`pac code push` command remains a possible route with planned deprecation. The provider has
+no native Code App project discovery, build-and-package contract or publish-method rule. To
+match the ALM4Dataverse baseline you would have to build and maintain project discovery and
+configuration tooling; pinned `nodeVersion` setup, lockfile-driven dependency installation
+and production build; selective packaging that includes only `power.config.json` and the
+configured build output while rejecting runtime environment, credential and private-key
+files as a safety net; a consistent choice between patching the existing app component
+before import and pushing after publish, with retry behaviour that doesn't mix methods;
+pinned and authorised CLI versions with the service-principal permissions each needs,
+including the move away from preview `pac code push`; and evidence retention, unit tests and
+a target smoke test with a representative user. The app must already be a root component of
+the solution when patching, and service-principal permissions for the preview route need
+attention.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Run `npm ci` and `npm run build` with `actions/setup-node`, then upload the build output as a workflow artefact or pack it into the solution before upload. Deploy solutions with `import-solution@v1`, or publish the built app with `pa app push` (`PA_CLI_SOLUTION_ID`, `--non-interactive`, `PA_CLI_USE_SP_AUTH=true` and the three service-principal credential variables from repository secrets) or the preview `pac code push` command only where your chosen publishing model requires it.
-
-    Fail the build on a missing lock file or test failure, then run a post-deployment smoke test with a representative user account and verify the app launches from the target environment; code-app publishing and sharing remain separate environment steps.
+GitHub Actions provides Node setup and build steps, workflow artefacts, environments with
+protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
+federation, reusable workflows and composite actions. Microsoft's Power Platform Actions
+deploy solutions, and Code Apps can be published with the Power Apps CLI (`pa app push` with
+solution targeting and service-principal authentication) or the preview `pac code push`
+command. It has no native Code App project discovery, packaging contract or publish-method
+rule. To match the ALM4Dataverse baseline you would have to build and maintain project
+discovery and configuration tooling; pinned Node.js setup and lockfile-driven builds that
+fail on a missing lockfile or test failure; artefact assembly that includes only the Power
+Platform configuration and required build output and excludes `node_modules`, `.env` files
+and other runtime secrets; one documented publish model per release with consistent retry
+behaviour; CLI pinning and service-principal credential handling from repository secrets or
+OIDC, including migration away from preview `pac code push`; and a post-deployment smoke test
+with a representative user account plus retained evidence. Code App publishing and sharing
+remain separate environment steps, and you own action pinning, plan-aware approval gates and
+workflow maintenance.
 
 ## References and implementation resources
 
@@ -106,7 +141,7 @@ environment, you want to know before users do.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)

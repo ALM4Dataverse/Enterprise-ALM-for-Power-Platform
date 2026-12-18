@@ -1,12 +1,12 @@
 ---
-description: "How to manage Power Platform connections and connection references in ALM: author for deployment, create and share target connections, map settings and verify."
+description: "How to manage Power Platform connections and connection references in ALM4Dataverse: author them, create and share target connections, map settings and verify."
 ---
 
 # Connections and connection references in ALM
 
 Most deployment failures that look like pipeline problems are connection problems. A solution imports successfully, but flows stay off, apps show missing data sources, or an agent can't call a tool because the target environment has no connection for the connection reference in the package. The pipeline moved definitions; it didn't create credentials, consent or sharing for the target environment.
 
-This page distinguishes connectors, connections and connection references, then gives the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures. The implementation tabs show how each enterprise route renders the settings file and imports the solution with it.
+This page distinguishes connectors, connections and connection references, then gives the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures. The implementation guidance shows how ALM4Dataverse handles connection references and deployment settings, and what custom pipelines would need to build.
 
 ## Connector, connection and connection reference
 
@@ -90,7 +90,7 @@ Run a pre-deployment check that answers:
 - Does every required environment variable have a target value, and do secret variables reference a secret in the target vault?
 - Are DLP policies and target settings compatible with the connector?
 
-For comparison, platform-native Power Platform Pipelines performs upfront connection and variable validation and lets administrators preconfigure connections; a custom pipeline should do equivalent checks before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
+Validate upfront that every connection reference resolves to a target connection and every required environment variable has a value; deployment automation should fail before changing the target. Failing early is much cheaper than a half-imported solution with inactive flows.
 
 ### 6. Deploy with the settings file
 
@@ -100,7 +100,7 @@ Pass the rendered deployment settings with the solution import:
 pac solution import --path <solution.zip> --environment <target> --settings-file <settings.json> --publish-changes
 ```
 
-With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. In a manual import, the wizard prompts you to map connections and supply variable values; a mapping prompt doesn't replace creating or sharing the connection. Interactive imports may not prompt for values that already exist in the environment or have defaults. If you are considering Power Platform Pipelines instead of one of the three implementation routes, note that stage-owner delegation has limitations with custom deployment settings files.
+With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. Interactive prompts may not cover values that already exist in the environment or have defaults, so supply an explicit deployment settings file; a mapping prompt doesn't replace creating or sharing the connection.
 
 After import, confirm that connection references are bound to the intended connections and that dependent flows are switched on and published as required. Importing a solution doesn't prove that an external service is reachable or that consent hasn't expired.
 
@@ -119,82 +119,27 @@ Record which target, solution version, connection references, connection IDs and
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
 - **Personal account owns the connection.** The flow works until the owning user leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    Guided setup discovers connection references and environment variables in the selected solutions and accepts target values per environment. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
+Guided setup discovers connection references and environment variables in the selected solutions and accepts target values per environment. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
 
-    ALM4Dataverse doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment settings, connections and identities](deployment-settings.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route and provides guided discovery, per-environment target values, pre-change validation of resolved settings and identity, application during solution import, and recorded evidence without secret values. Custom Azure DevOps pipelines and custom GitHub Actions workflows can render deployment settings JSON and pass it to import tasks or actions, but you must build and maintain the template, rendering, validation and secret-handling steps around them.
 
-    Create and share the target connection in the target environment before deployment; pipeline code can't consent or share it. Render a deployment settings file in the deployment job from the environment's variable group and Key Vault-backed secrets, passing the connection ID, site URL and output path as environment variables and failing when one is empty.
+### Custom Azure DevOps pipeline
 
-    ```powershell
-    $settings = @{
-        ConnectionReferences = @(
-            @{
-                LogicalName = 'contoso_sharedsharepointonline_projects'
-                ConnectorId = '/providers/Microsoft.PowerApps/apis/shared_sharepointonline'
-                ConnectionId = $env:CONTOSO_PROJECTS_CONNECTION_ID
-            }
-        )
-        EnvironmentVariables = @(
-            @{ SchemaName = 'contoso_ProjectsSiteUrl'; Value = $env:CONTOSO_PROJECTS_SITE_URL }
-        )
-    } | ConvertTo-Json -Depth 6
-    $settings | Set-Content -Path $env:SETTINGS_PATH -Encoding utf8
-    ```
+Power Platform Build Tools provides `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true` and `DeploymentSettingsFile`, and `PowerPlatformPublishCustomizations@2` to publish customisations after import. To match ALM4Dataverse you would have to build and maintain the deployment settings template, the deployment-job rendering from the environment's variable group and Azure Key Vault-backed secrets (passing connection ID, site URL and output path as environment variables), early failure when a required value is empty, and pre-import validation that every connection ID resolves in the target and is shared with the process owner. Pipeline code can't create, consent or share the target connection, so creating and sharing it in the target environment remains an environment prerequisite.
 
-    Then deploy with `PowerPlatformImportSolution@2`, `UseDeploymentSettingsFile: true` and `DeploymentSettingsFile: $(Build.ArtifactStagingDirectory)/settings.json`, then run `PowerPlatformPublishCustomizations@2` afterwards. Validate that every connection ID resolves in the target and is shared with the process owner before import; fail the job early if a variable is missing.
+### Custom GitHub Actions workflow
 
-=== "Custom GitHub Actions workflow"
-
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Create and share the target connection first, then store its ID as a GitHub environment variable and generate the deployment settings file in the deployment job. Keep the template in source control and get connection IDs from **Data > Connections** in the target environment, not from the connection reference record. Pass environment values through `env` rather than interpolating them directly into a PowerShell script, and fail when a required value is empty.
-
-    ```yaml
-    - name: Render deployment settings
-      shell: pwsh
-      env:
-        CONNECTION_ID: ${{ vars.PROJECTS_CONNECTION_ID }}
-        SITE_URL: ${{ vars.PROJECTS_SITE_URL }}
-      run: |
-        if ([string]::IsNullOrWhiteSpace($env:CONNECTION_ID) -or [string]::IsNullOrWhiteSpace($env:SITE_URL)) {
-          throw 'PROJECTS_CONNECTION_ID and PROJECTS_SITE_URL must be set for this environment.'
-        }
-        $settings = @{
-          ConnectionReferences = @(@{
-            LogicalName = 'contoso_sharedsharepointonline_projects'
-            ConnectorId = '/providers/Microsoft.PowerApps/apis/shared_sharepointonline'
-            ConnectionId = $env:CONNECTION_ID
-          })
-          EnvironmentVariables = @(@{
-            SchemaName = 'contoso_ProjectsSiteUrl'
-            Value = $env:SITE_URL
-          })
-        } | ConvertTo-Json -Depth 6
-        $settings | Set-Content release/settings.json -Encoding utf8
-    - uses: microsoft/powerplatform-actions/import-solution@v1
-      with:
-        environment-url: ${{ vars.POWERPLATFORM_URL }}
-        app-id: ${{ secrets.PP_APP_ID }}
-        client-secret: ${{ secrets.PP_CLIENT_SECRET }}
-        tenant-id: ${{ secrets.PP_TENANT_ID }}
-        solution-file: release/solution.zip
-        use-deployment-settings-file: true
-        deployment-settings-file: release/settings.json
-        publish-changes: true
-    ```
-
-    Never expose the rendered settings file as an uploaded artefact or log it; it contains target identifiers and may contain secret references.
+Microsoft's GitHub Actions provides `import-solution@v1` with `use-deployment-settings-file: true` and `deployment-settings-file` inputs, plus `publish-changes` for publishing. To match ALM4Dataverse you would have to build and maintain the source-controlled template, the deployment-job generation from GitHub environment variables and secrets, a validation step that fails when a required value is empty, safe handling that passes environment values through `env` rather than interpolating them into scripts, and controls that never expose the rendered settings file as an uploaded artefact or log because it contains target identifiers and may contain secret references. Connection IDs must come from **Data > Connections** in the target environment rather than the connection reference record, and target connections must be created and shared before deployment because the action can't consent or grant access.
 
 ## References and implementation resources
 

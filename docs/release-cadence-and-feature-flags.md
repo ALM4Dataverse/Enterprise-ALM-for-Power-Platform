@@ -6,7 +6,7 @@ description: "How to choose a sustainable release cadence, run release trains an
 
 Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together. Both are valid delivery models, but they solve different problems. A team that confuses them ends up either shipping unfinished features because deployment was easy, or holding up urgent fixes because the train wasn't due for a fortnight.
 
-This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The implementation tabs later show how ALM4Dataverse, a custom Azure DevOps pipeline and a custom GitHub Actions workflow each apply these controls. The aim is deliberate release control, not ceremony.
+This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The implementation and comparison sections later show how ALM4Dataverse, the book's primary enterprise implementation route, applies these controls, and what custom Azure DevOps pipelines or GitHub Actions workflows would have to extend to match them. The aim is deliberate release control, not ceremony.
 
 ## Choose a cadence you can sustain
 
@@ -71,26 +71,31 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 - **Keep operational kill switches separate from release flags.** A long-lived switch that disables an integration or expensive process is an operational control and needs an owner, documentation and regular testing. Don't mix it with rollout flags that are meant to be removed.
 - **Plan the rollback story.** Turning a flag off stops the new behaviour, but it doesn't undo records created, emails sent or data migrated while it was on. Decide how those side effects are handled, and keep forward-fix and environment recovery options ready.
 
-## Implementation by approach
+## Scaling release controls across repositories
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, provider and plugin upgrades and security fixes must be repeated across every copy, and release triggers, approval gates, hotfix admission and recorded flag state drift between applications. Release managers then chase inconsistent evidence across projects, and scarce platform expertise is spent maintaining divergent pipeline code instead of keeping the release path predictable.
 
-    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the release, identity and evidence setup. ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Environment variables and configuration data can carry flag settings per environment; treat a production flag change as its own controlled deployment so the approval and deployment report show who changed what.
+ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions, while ownership is split between platform and shared maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers this operating model in depth.
 
-    It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
+## Implementation with ALM4Dataverse
 
-=== "Custom Azure DevOps pipeline"
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for deployment stages and gates. Implement cadence with branch triggers and schedules: a release tag, or a short-lived release branch, triggers the multi-stage pipeline, while hotfixes use a separate short-lived branch through the same stages and gates. Keep feature flags in configuration data, environment variables or a feature-management service, not in hard-coded build branches.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the release, identity and evidence setup. ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Environment variables and configuration data can carry flag settings per environment; treat a production flag change as its own controlled deployment so the approval and deployment report show who changed what.
 
-    Promote the same built artefact through every stage; don't rebuild for a later train date. Record which flags and configuration values were enabled for each environment in the run or release notes. Use `PowerPlatformExportData@2`/`PowerPlatformImportData@2` or an approved flag service for flag updates, and keep a tested emergency disable path.
+It doesn't provide runtime feature flag evaluation, progressive rollout percentages, flag auditing or automatic flag retirement. If flags live in Dataverse configuration data, package and deploy their definitions like other configuration, control write access and auditing, and treat production flag changes as operational changes. For configuration delivery, see [Configuration and reference data](artifacts/configuration-reference-data.md) and [Environment settings, connections and secrets](artifacts/environment-settings-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 
-=== "Custom GitHub Actions workflow"
+## Capability and extension comparison
 
-    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for environment protection and deployment controls. Implement cadence with `on: schedule`, branch or tag triggers and deployment branch policies: a release tag, or a short-lived release branch workflow, triggers deployment, and hotfix workflows admit only the hotfix branch or tag through the production environment. Store feature flags in environment configuration, configuration data or a feature service rather than branching build logic.
+ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the scheduling, promotion and configuration capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
-    Promote one build workflow result, or the same artefact or Release, through test and production. Record flag state, commit and deployment IDs in the release. Scheduled workflows can be delayed or disabled after repository inactivity, so don't make them the only safety control for production changes.
+### Custom Azure DevOps pipeline
+
+Azure Pipelines provides branch triggers, schedules, release-quality tags, stages and environment gates, and Power Platform Build Tools provides data export and import tasks for configuration updates; feature values can also live in environment variables or an approved feature service. To match ALM4Dataverse, a custom pipeline would have to build and maintain schedule and tag triggers for release trains, a separate short-lived hotfix path through the same gates, exact-artefact promotion without rebuilding for a later train date, per-environment flag and configuration recording, flag update tasks with a tested emergency disable path, and consistent evidence across every repository that uses the pipeline.
+
+### Custom GitHub Actions workflow
+
+GitHub Actions provides scheduled, branch and tag triggers, deployment branch policies and environment protection, release records, and Power Platform actions; feature values can live in environment configuration, configuration data or a feature service. Scheduled GitHub workflows can be delayed or disabled after repository inactivity, so they cannot be the only safety control. To match ALM4Dataverse, a custom workflow would have to build and maintain cadence workflows and release-train or checkpoint selection, a restricted hotfix route through the production environment, exact-artefact promotion, recording of flag state, commit and deployment IDs, flag update logic with an emergency disable path, and the same control consistency across repositories alongside action pinning, secrets and runner limits.
 
 ## References and implementation resources
 
@@ -101,7 +106,8 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
+- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
 - [Approvals, promotion and recovery](approvals-recovery.md)
 - [Approvals and promotion](approvals-and-promotion.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)

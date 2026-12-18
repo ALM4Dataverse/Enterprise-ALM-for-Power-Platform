@@ -1,12 +1,12 @@
 ---
-description: "How Dataverse deployment settings, connections, environment variables and secrets resolve per environment, with validation across the three enterprise routes."
+description: "How Dataverse deployment settings, connections, environment variables and secrets resolve per environment, with ALM4Dataverse validation and capability notes."
 ---
 
 # Environment-specific settings, connections, and secrets
 
 Your release artefact should be the same everywhere. Your application can't be. Flows need environment-specific connections and endpoints, variable values differ between development and production, and some of those values are secrets that must never travel inside the artefact. That's the gap deployment settings fill.
 
-This page explains the layers that make up target configuration, where environment-specific values come from, how Microsoft's deployment settings files work, and how precedence and validation should behave before an import changes anything. For the wider picture, comparison and pitfalls, see [Dataverse deployment settings, connections, and identities](deployment-settings.md). For the identities that authenticate the deployment and own the flows afterwards, see [Deployment identities, authentication, and credential lifecycle](deployment-identities.md). The implementation tabs below show how each enterprise route stores and resolves these values.
+This page explains the layers that make up target configuration, where environment-specific values come from, how Microsoft's deployment settings files work, and how precedence and validation should behave before an import changes anything. For the wider picture, comparison and pitfalls, see [Dataverse deployment settings, connections, and identities](deployment-settings.md). For the identities that authenticate the deployment and own the flows afterwards, see [Deployment identities, authentication, and credential lifecycle](deployment-identities.md). The implementation guidance below shows how ALM4Dataverse stores and resolves these values, and what custom pipelines would need to build.
 
 ## Three layers of target configuration
 
@@ -88,75 +88,29 @@ Validate early; a half-failed deployment has already changed something. Discover
 
 Validation isn't atomic: import, app installation, settings, hooks and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success isn't functional acceptance. In ALM4Dataverse, the preview Environment Analysis report compares supplied values privately.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    Guided setup accepts values per environment: development, optional BUILD validation and each target; missing required values warn. Target-specific values stay out of `alm-config.psd1` and generated pipeline files.
+Guided setup accepts values per environment: development, optional BUILD validation and each target; missing required values warn. Target-specific values stay out of `alm-config.psd1` and generated pipeline files.
 
-    Connection references use `DataverseConnRef_<schema_name>` or JSON in `DATAVERSE_CONNECTION_REFS` (legacy alias `DATAVERSE_CONN_REFS`). Individual values apply first, JSON values override matching names, and newer JSON wins when both are non-empty; configure each reference once. Environment variables use `DataverseEnvVar_<schema_name>`, with sensitive values stored as secrets and mapped explicitly. Mapping order and aliases are documented in [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases), and the resolver skips null or empty values rather than using them to clear existing Dataverse values.
+Connection references use `DataverseConnRef_<schema_name>` or JSON in `DATAVERSE_CONNECTION_REFS` (legacy alias `DATAVERSE_CONN_REFS`). Individual values apply first, JSON values override matching names, and newer JSON wins when both are non-empty; configure each reference once. Environment variables use `DataverseEnvVar_<schema_name>`, with sensitive values stored as secrets and mapped explicitly. Mapping order and aliases are documented in [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases), and the resolver skips null or empty values rather than using them to clear existing Dataverse values.
 
-    The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSESERVICEACCOUNTUPN` in GitHub; a solution can override it with `serviceAccountUpnConfigKey`, and deployment assigns and activates processes for that user. Organisation settings, OrgDbOrgSettings and Power Platform settings apply before deployment and after `postDeploy`, letting settings such as unmanaged-customisation lockdown relax during import and restore afterwards. Placeholders such as `$(ENV_VAR)` and DotLiquid filters resolve from provider variables; missing variables fail deployment. Security assignments run after hooks and data without creating principals.
+The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSESERVICEACCOUNTUPN` in GitHub; a solution can override it with `serviceAccountUpnConfigKey`, and deployment assigns and activates processes for that user. Organisation settings, OrgDbOrgSettings and Power Platform settings apply before deployment and after `postDeploy`, letting settings such as unmanaged-customisation lockdown relax during import and restore afterwards. Placeholders such as `$(ENV_VAR)` and DotLiquid filters resolve from provider variables; missing variables fail deployment. Security assignments run after hooks and data without creating principals.
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route and provides guided per-environment value entry, named variable and JSON mapping with documented precedence, secret-aware environment variables, process-owner resolution, organisation and Power Platform settings maps, placeholder resolution and security assignments. Custom Azure DevOps pipelines and custom GitHub Actions workflows can render deployment settings JSON and pass it to import tasks or actions, but you must build and maintain template rendering, secret lookup, validation and output protection around them.
 
-    Keep the settings template in source control and render target values in the deployment job from environment-scoped variables; fetch secret settings from Azure Key Vault where required. Fail the step when a required value is missing, and never print the rendered file because it may contain secret references.
+### Custom Azure DevOps pipeline
 
-    ```yaml
-    - task: PowerShell@2
-      env:
-        CONNECTION_ID: $(CONTOSO_PROJECTS_CONNECTION_ID)
-        SITE_URL: $(CONTOSO_PROJECTS_SITE_URL)
-      inputs:
-        targetType: inline
-        pwsh: true
-        script: |
-          if ([string]::IsNullOrWhiteSpace($env:CONNECTION_ID) -or [string]::IsNullOrWhiteSpace($env:SITE_URL)) {
-            throw 'CONTOSO_PROJECTS_CONNECTION_ID and CONTOSO_PROJECTS_SITE_URL must be set.'
-          }
-          $settings = Get-Content settings.template.json -Raw | ConvertFrom-Json
-          $settings.ConnectionReferences[0].ConnectionId = $env:CONNECTION_ID
-          ($settings.EnvironmentVariables | Where-Object SchemaName -eq 'contoso_ProjectsSiteUrl').Value = $env:SITE_URL
-          $settings | ConvertTo-Json -Depth 6 | Set-Content "$(Pipeline.Workspace)/release/settings.json" -Encoding utf8
-    - task: PowerPlatformImportSolution@2
-      inputs:
-        authenticationType: PowerPlatformSPN
-        PowerPlatformSPN: contoso-prod
-        SolutionInputFile: $(Pipeline.Workspace)/release/ContosoCore_managed.zip
-        UseDeploymentSettingsFile: true
-        DeploymentSettingsFile: $(Pipeline.Workspace)/release/settings.json
-    - task: PowerPlatformPublishCustomizations@2
-      inputs:
-        authenticationType: PowerPlatformSPN
-        PowerPlatformSPN: contoso-prod
-    ```
+Azure Pipelines and Power Platform Build Tools provide environment-scoped variables, Azure Key Vault integration, `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`, and `PowerPlatformPublishCustomizations@2`. To match ALM4Dataverse you would have to build and maintain the source-controlled settings template, the deployment-job rendering from environment-scoped variables, the Azure Key Vault fetch for secret settings, a step that fails when a required value is missing, and controls that never print the rendered file because it may contain secret references.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Render the per-target settings file in the deployment job from a committed template using environment-scoped `vars` and `secrets`. Fail if a required value is empty, and never upload or print the rendered file.
-
-    ```yaml
-    - name: Write deployment settings
-      shell: pwsh
-      env:
-        CONNECTION_ID: ${{ vars.CONTOSO_PROJECTS_CONNECTION_ID }}
-        SITE_URL: ${{ vars.CONTOSO_PROJECTS_SITE_URL }}
-      run: |
-        if ([string]::IsNullOrWhiteSpace($env:CONNECTION_ID) -or [string]::IsNullOrWhiteSpace($env:SITE_URL)) {
-          throw 'CONTOSO_PROJECTS_CONNECTION_ID and CONTOSO_PROJECTS_SITE_URL must be set.'
-        }
-        $settings = Get-Content settings.template.json -Raw | ConvertFrom-Json
-        $settings.ConnectionReferences[0].ConnectionId = $env:CONNECTION_ID
-        ($settings.EnvironmentVariables | Where-Object SchemaName -eq 'contoso_ProjectsSiteUrl').Value = $env:SITE_URL
-        $settings | ConvertTo-Json -Depth 6 | Set-Content release/settings.json -Encoding utf8
-    ```
+GitHub Actions provides environment-scoped `vars` and `secrets` and Microsoft's `import-solution@v1` action with deployment settings inputs. To match ALM4Dataverse you would have to build and maintain the committed settings template, per-target rendering in the deployment job, validation that fails when a required value is empty, and controls that never upload or print the rendered file.
 
 ## References and implementation resources
 

@@ -89,30 +89,61 @@ Service-principal deployment from CI/CD isn't yet available for the Copilot Stud
 4. Review feature gaps such as Azure AI Search, prompts vs skills and connected-agent compatibility, plus managed read-only behaviour.
 5. Budget credits for build, test, evaluation and runtime; put export limits, non-solution-aware settings and channel smoke tests in the release checklist.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
+Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse doesn't wrap, rename, upgrade or evaluate Copilot Studio harnesses. If an agent is packaged as Power Platform solution components, list its solution after any custom connector solution in `solutions` to build and deploy it with target connection references, environment variables, hooks and configuration data. It can't reverse a harness migration, change model defaults, publish channels, configure manual authentication, Application Insights or Direct Line, or update the Microsoft 365 registry; those steps belong in Copilot Studio and the environment runbook. See [Copilot Studio agents in ALM](copilot-studio-agents.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't wrap, rename, upgrade or evaluate Copilot Studio harnesses. If an agent is packaged as Power Platform solution components, list its solution after any custom connector solution in `solutions` to build and deploy it with target connection references, environment variables, hooks and configuration data. It can't reverse a harness migration, change model defaults, publish channels, configure manual authentication, Application Insights or Direct Line, or update the Microsoft 365 registry; those steps belong in Copilot Studio and the environment runbook. See [Copilot Studio agents in ALM](copilot-studio-agents.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match the ALM4Dataverse baseline for harness-bound agents.
+Neither provider knows about harness selection, model changes, managed read-only behaviour or
+Copilot Studio's lifecycle limits; those remain Copilot Studio and runbook responsibilities
+in every route. See [Tools and building blocks](tools-and-building-blocks.md) for the
+provider tasks, actions and community tools involved.
 
-    Add agent-specific gates before import: fail the deployment if any topic name contains a period, a required connection reference or environment variable is missing, or a harness migration or model change has no attached evaluation result. Keep trial environments and the 30-day model-change window explicit in the release calendar.
+### Custom Azure DevOps pipeline
 
-    Publishing, configuring authentication and channels, and changing sharing aren't done by solution import. Call the Copilot Studio API or CLI from a controlled PowerShell step only when your organisation supports unattended service-principal access; otherwise record manual runbook steps with evidence.
+Azure Pipelines provides stages and jobs, templates, environments with approvals and checks,
+variable groups, service connections, pipeline artefacts and deployment history, while Power
+Platform Build Tools tasks and the Power Platform CLI cover solution export, pack, import and
+deployment settings for connection references and environment variables. They can deliver a
+solution that contains an agent, but matching ALM4Dataverse would mean building and
+maintaining its configured solution ordering, build-once packages, manifest, target settings
+mapping, hooks, configuration data and evidence reporting first. On top of that baseline, a
+harness-aware delivery would have to add and maintain gates that fail when a topic name
+contains a period, a required connection reference or environment variable is missing, or a
+harness migration or model change has no attached evaluation result; make the 30-day
+model-change window and trial expiry explicit in the release calendar; and treat publishing,
+authentication, channel configuration and sharing as controlled post-deployment work with a
+named owner, because solution import doesn't perform them. Calling the Copilot Studio API or
+CLI from automation depends on supported unattended service-principal access, which isn't
+currently available; exported evaluation results and harness and model versions belong in the
+release record because Agent Evaluation retains results for a limited period.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Baseline: [custom GitHub Actions workflow setup baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Add agent-specific validation before import: reject topic names containing periods, check that the managed solution contains expected agent components, and require an attached evaluation result for any harness or model change. Keep evaluation exports with release evidence because Agent Evaluation results are retained for a limited period.
-
-    Publishing, authentication, channel configuration and sharing remain environment steps after import. Service-principal support in the Copilot Studio CLI isn't available yet, so give those manual steps a named owner.
+GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
+CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
+variables, OpenID Connect federation, workflow artifacts, Releases and run history, while
+Microsoft's Power Platform Actions and the Power Platform CLI cover solution export, pack,
+import and deployment settings. They can build and import the agent solution, but matching
+ALM4Dataverse would require building and maintaining the same configured solution ordering,
+numbered immutable packages, manifests, hooks, configuration data, target settings mapping,
+drift comparison and evidence reporting, plus plan-aware approval gates. Harness-specific
+extensions would include validation that rejects topic names containing periods, checks that
+the managed solution contains the expected agent components, and a gate that requires an
+attached evaluation result for any harness or model change; keeping evaluation evidence with
+the release record beyond Copilot Studio's retention period; recording legacy and current
+harness labels, model changes and channel plans with the deployment; and tracking trial
+expiry and managed read-only behaviour in smoke tests. Publishing, authentication, channel
+configuration and sharing remain owned environment steps because the Copilot Studio CLI
+doesn't yet support unattended service-principal deployment.
 
 ## References and implementation resources
 
@@ -127,7 +158,7 @@ Service-principal deployment from CI/CD isn't yet available for the Copilot Stud
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
 - [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)

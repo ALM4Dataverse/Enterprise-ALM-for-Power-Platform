@@ -8,8 +8,10 @@ A package should move unchanged between environments, while URLs, connection IDs
 environment variable values, client secrets and process-owner accounts differ by target.
 Keeping definitions in source and supplying values at deployment time is what makes a
 build reproducible without leaking credentials or development values into production. It's
-also what lets you promote the same artefact through every stage and actually trust the
-result, whichever implementation route you use.
+also what lets you promote the same artefact through every stage and trust the result.
+ALM4Dataverse is the primary enterprise implementation route this book uses for that
+contract; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared
+later on native capability and what you would extend to match.
 
 ## Why environment settings need a separate contract
 
@@ -54,46 +56,86 @@ logs, artefacts and reports. Use reserved or synthetic values in examples.
 which environment, but avoid writing secret values or unnecessary personal data into
 deployment records. You want a trail you can audit, not a second copy of your secrets.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Target-specific values live in the CI provider's environment configuration rather than in
-    `alm-config.psd1`. Deployment reads the selected environment's variables and secrets,
-    checks required values and the target identity before importing, and records what was
-    applied, so it fails before an import rather than partway through one.
+Target-specific values live in the CI provider's environment configuration rather than in
+`alm-config.psd1`. Deployment reads the selected environment's variables and secrets, checks
+required values and the target identity before importing, and records what was applied, so it
+fails before an import rather than partway through one. Azure DevOps uses
+`Environment-<name>` variable groups and a Power Platform service connection that supports
+workload identity federation or client secret, while Build Tools task mode supports client
+secret only; GitHub uses environment variables and explicitly mapped secrets passed through
+each stage's `secrets-json` input, with OIDC or an application secret according to the
+generated workflow.
 
-    Guided setup discovers the selected solutions' connection references and environment
-    variables, lets you enter target values, and warns about missing required values without
-    displaying saved secret values. Managed identities, workload identity federation and
-    security assignments have dedicated configuration paths so identities stay
-    environment-specific. Environment Analysis previews settings and connection-reference
-    resolution without writing secret values to its report.
+Guided setup discovers the selected solutions' connection references and environment
+variables, lets you enter target values, and warns about missing required values without
+displaying saved secret values. Managed identities, workload identity federation and security
+assignments have dedicated configuration paths so identities stay environment-specific.
+Environment Analysis previews settings and connection-reference resolution without writing
+secret values to its report.
 
-    See [Deployment settings, connections and identities](../deployment-settings.md),
-    [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/),
-    [Configure deployment settings in guided setup](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
-    [Configure authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
-    [Adding Dataverse components: Organization-wide settings](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings).
+See [Deployment settings, connections and identities](../deployment-settings.md),
+[ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/),
+[Configure deployment settings in guided setup](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
+[Configure authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
+[Adding Dataverse components: Organization-wide settings](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    Commit only a deployment settings template generated from the solution with `pac solution create-settings`, render the settings file in the deployment job, and pass it to `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true`. Fail the job if a required connection reference or environment variable is missing.
+### Custom Azure DevOps pipeline
 
-    For secret environment variables, store the Key Vault secret reference in the target environment, not the raw value in Git or logs. Record which target and settings version were applied without logging secrets.
+Azure DevOps provides variable groups and Key Vault-backed variable groups, environments with
+approvals and checks, service connections supporting workload identity federation or client
+secret (though Power Platform Build Tools task mode supports client secret only), pipeline
+artefacts and logs. The Power Platform CLI can generate deployment settings templates from a
+solution, and `PowerPlatformImportSolution@2` can import with a deployment settings file.
+Those pieces store and inject values, but the provider doesn't determine which solution
+settings each target requires or validate them before deployment. To match the
+ALM4Dataverse baseline you would have to build and maintain discovery of connection
+references and environment variables in selected solutions and capture of per-environment
+values into provider variables and secrets; readiness validation that every required value
+and the target identity resolves before import, failing the job if a connection reference or
+environment variable is missing; rendering of deployment settings files from committed
+templates inside the deployment job so populated files never enter Git, artefacts or logs;
+handling for target connections, process owners, managed identity substitution and
+credential reporting, workload identity federation and security assignments; records of the
+target and settings version applied without secret values; and a drift comparison equivalent
+to the Environment Analysis preview of settings and connection-reference resolution. You
+still own manual prerequisites such as creating and consenting connections, application
+users and process owners, and storing secret environment variables as Key Vault references in
+the target rather than raw values.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Render the deployment settings file from a template generated with `pac solution create-settings` inside the deployment job and pass it to `import-solution@v1` with `use-deployment-settings-file: true`; never commit or upload the rendered file.
-
-    Use Key Vault-backed secret environment variables in Dataverse for secrets, with target-specific secret references and least-privilege vault access. Add a validation step for missing variables and mask secret values in logs.
+GitHub Actions provides environment variables and encrypted secrets, environments with
+protection rules and reviewers (depending on plan), OpenID Connect federation, reusable
+workflows, artefacts, logs and secret masking. The Power Platform CLI generates deployment
+settings templates, and `import-solution@v1` can import with a deployment settings file.
+Those primitives don't resolve or validate a target's required solution settings for you. To
+match the ALM4Dataverse baseline you would have to build and maintain per-environment
+variable and secret mapping into deployment stages, including explicit secret passing into
+reusable workflows and workflows; rendering of the deployment settings file from a committed
+template inside the deployment job so the populated file is never committed or uploaded;
+validation before deployment that fails on missing variables or unresolved identities;
+target-specific Key Vault secret references in Dataverse secret environment variables with
+least-privilege vault access, never raw values in Git, logs or artefacts; dedicated identity
+configuration paths for managed identities, federated credentials and security assignments;
+records of which settings and identities were applied without leaking secret values; a drift
+comparison equivalent to the Environment Analysis preview; and plan-aware approval gates where
+required reviewers aren't available. Masking secret values in logs and pinning actions remain
+your responsibility, as do manual prerequisites such as connections, consent, application
+users and process owners.
 
 ## References and implementation resources
 
@@ -106,7 +148,7 @@ deployment records. You want a trail you can audit, not a second copy of your se
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Deployment settings, connections and identities](../deployment-settings.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)

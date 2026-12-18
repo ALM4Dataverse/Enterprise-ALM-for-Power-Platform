@@ -16,9 +16,8 @@ solution is the centre of a Power Platform application, but it's rarely the whol
 
 ## Why teams fall into it
 
-Power Platform tooling encourages the idea. Solutions are the unit of packaging, the thing
-exported and imported, and the centre of in-product options such as Dataverse Git
-integration and Power Platform Pipelines. Microsoft's guidance talks about solution-aware
+Power Platform tooling encourages the idea. Solutions are the unit of packaging and the
+thing exported and imported, and Microsoft's guidance talks about solution-aware
 components, so it's easy to assume that anything important must be inside one. The demo
 works because the development environment already has the rows, connections, settings,
 Azure resources and people that the app quietly relies on.
@@ -93,22 +92,29 @@ a bespoke pipeline. Microsoft's own guidance on
 and the [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools)
 covers the platform pieces for configuration data, while the [Power Pages ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm)
 and [PnP PowerShell](https://pnp.github.io/powershell/) cover site content. The key is to
-include them in the release plan rather than bolt them on after a failed deployment.
+include them in the release plan rather than bolt them on after a failed deployment. The
+[ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) is this book's
+primary enterprise route and brings configured non-solution pieces into the same numbered
+build and deployment sequence as solutions; the next section sets out what it packages and
+what your team still owns.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. Extend `alm-config.psd1` beyond `solutions` with `data`, `assets`, `hooks`, `modules`, `classicPowerPagesSites`, `sharepointpnp` and `securityAssignments`, and configure component `mappings` and `managedIdentities` on solution entries where needed. BUILD packages those pieces into one numbered artefact and DEPLOY applies them in a defined sequence around solution import. Environment Analysis (preview) reports drift and deployment impact across configured data, modules, portals and SharePoint template files and marks what it can't assess, but ALM4Dataverse won't invent your inventory, create Azure resources or connections, choose owners or write smoke tests; see the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. Extend `alm-config.psd1` beyond `solutions` with `data`, `assets`, `hooks`, `modules`, `classicPowerPagesSites`, `sharepointpnp` and `securityAssignments`, and configure component `mappings` and `managedIdentities` on solution entries where needed. BUILD packages those pieces into one numbered artefact and DEPLOY applies them in a defined sequence around solution import. Environment Analysis (preview) reports drift and deployment impact across configured data, modules, portals and SharePoint template files and marks what it can't assess, but ALM4Dataverse won't invent your inventory, create Azure resources or connections, choose owners or write smoke tests; see the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Treat the solution as one item in a composite release and add explicit ordered steps for configuration data (`PowerPlatformExportData@2`/`PowerPlatformImportData@2`), custom assets copied into the build artefact, Bicep or Terraform infrastructure, classic Power Pages upload and reviewed hook scripts. Order each step after the schema it depends on, give every artefact type an owner, an idempotent contract and a verification check, and record checksums or row counts. Don't assume a successful solution import means the application is ready.
+ALM4Dataverse is the primary enterprise implementation route in this book. The custom routes below are compared on their providers' native capabilities and on what you would have to build and maintain to match ALM4Dataverse, not as full peer implementations; the [tools and building blocks catalogue](../tools-and-building-blocks.md) lists the provider primitives involved.
 
-=== "Custom GitHub Actions workflow"
+### Custom Azure DevOps pipeline
 
-    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Treat the solution as one item in a composite workflow and add ordered steps for data (`export-data@v1`/`import-data@v1`), assets and hooks copied into the release artefact, infrastructure, portals and verification. Put the ordered steps in a reusable workflow or job, upload all artefacts from the reviewed commit, verify counts or checksums and retain the evidence. Give each asset type an owner and a retry-safe contract; don't rely on a manual post-deployment checklist when a workflow step or test can make the dependency and verification explicit.
+Azure Pipelines offers build artefacts and ordered deployment jobs, Azure tooling such as Bicep or Terraform handles infrastructure, and Microsoft Power Platform Build Tools supplies tasks for configuration data export and import alongside solution deployment. To match ALM4Dataverse, you would have to build and maintain the composite release contract yourself: a configuration schema that decides which data, assets, hooks and modules travel with a build, ordered steps around solution import, component mappings and managed identity handling, checksums or row counts for evidence, and a drift or deployment impact report that marks what it cannot assess. You would also have to give every artefact type an owner, a retry-safe contract and a verification check, because the provider tasks do not arrive with that inventory or sequence. ALM4Dataverse still expects you to create Azure resources and connections, choose owners and write smoke tests; a custom route does not remove that work.
+
+### Custom GitHub Actions workflow
+
+GitHub Actions offers reusable workflows, job matrices, artefacts and release assets, and GitHub Actions for Microsoft Power Platform supplies data and solution deployment actions; other workflows handle infrastructure, portals and verification. To match ALM4Dataverse, you would have to build and maintain a reusable release workflow and configuration schema that decide what travels with a build, ordered steps around solution import, component mappings and managed identity handling, checksum or row-count evidence, and a drift or deployment impact report with explicit unassessed areas. Ownership per artefact type, retry-safe step contracts, verification checks and evidence retention all remain extensions you build and keep working; the provider actions are building blocks, not a complete release model. As with ALM4Dataverse, creating Azure resources and connections, choosing owners and writing smoke tests stay with your team.
 
 ## References and implementation resources
 
@@ -128,7 +134,7 @@ include them in the release plan rather than bolt them on after a failed deploym
 - [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
 - [Configuration and reference data in ALM](../artifacts/configuration-reference-data.md)
 - [Environment settings, connections and secrets in ALM](../artifacts/environment-settings-secrets.md)
-- [Azure infrastructure in ALM](../artifacts/azure-infrastructure.md)
+- [Azure infrastructure in ALM](../adjacent/azure-infrastructure.md)
 - [Power Pages sites in ALM](../artifacts/power-pages-sites.md)
 - [Treating a successful import as a working release](successful-import-as-working-release.md)
 - [Unmanaged customisations downstream](unmanaged-customizations-downstream.md)

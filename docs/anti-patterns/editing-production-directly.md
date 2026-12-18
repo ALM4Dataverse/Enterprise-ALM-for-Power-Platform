@@ -42,22 +42,25 @@ Remove standing maker and developer write access to production first. The deploy
 
 Then give people a hotfix path that's faster than the bypass but still controlled: branch from released source, make the smallest fix, build one immutable package, run the agreed minimum checks, get expedited approval, deploy and merge back. It's a compressed normal path, not a bypass.
 
-Finally, reconcile what's there. Export production edits into source, review them like any change, remove the unmanaged layer and deploy managed from a clean baseline. Test on a copy first, because removing components can remove data. For wider controls, see [principles](../principles.md), [security and governance](../security-governance.md) and [approvals and recovery](../approvals-recovery.md).
+Finally, reconcile what's there. Export production edits into source, review them like any change, remove the unmanaged layer and deploy managed from a clean baseline. Test on a copy first, because removing components can remove data. The [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) is this book's primary enterprise route: it makes managed deployment the default and keeps hotfixes on the same build, tag and deployment path. For wider controls, see [principles](../principles.md), [security and governance](../security-governance.md) and [approvals and recovery](../approvals-recovery.md).
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. EXPORT writes source to an application branch, BUILD creates a numbered package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners; IMPORT synchronises development, not production. Route hotfixes through the same generated path so deployment tags and build identities show what reached production. Optional Environment Analysis (preview, and may be incomplete or incorrect) can surface drift, but ALM4Dataverse doesn't configure Dataverse roles, remove standing production access or implement your hotfix process; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Use the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline) for shared setup. EXPORT writes source to an application branch, BUILD creates a numbered package, and DEPLOY installs managed solutions by default using target connection references, environment values and process owners; IMPORT synchronises development, not production. Route hotfixes through the same generated path so deployment tags and build identities show what reached production. Optional Environment Analysis (preview, and may be incomplete or incorrect) can surface drift, but ALM4Dataverse doesn't configure Dataverse roles, remove standing production access or implement your hotfix process; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Use the [custom Azure DevOps baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline) for shared setup. Remove standing maker access to production and make the deployment job's `PowerPlatformImportSolution@2` path the only routine way managed solutions change there; block unmanaged customisations in managed environments where appropriate and treat manual imports as logged exceptions. Route hotfixes through a hotfix branch and the normal build and deployment jobs. If an emergency edit is unavoidable, record it in an incident log, recreate or export the change into development, then deploy through the pipeline so source and target converge. Check managed-solution layers and use Environment Analysis or `pac solution list` to detect drift.
+ALM4Dataverse is the primary enterprise implementation route in this book. The custom routes below are compared on their providers' native capabilities and on what you would have to build and maintain to match ALM4Dataverse, not as full peer implementations; the [tools and building blocks catalogue](../tools-and-building-blocks.md) lists the provider primitives involved.
 
-=== "Custom GitHub Actions workflow"
+### Custom Azure DevOps pipeline
 
-    Use the [custom GitHub Actions baseline](../implementation-setup.md#custom-github-actions-workflow-baseline) for shared setup. Restrict production environment access and deployment branch policies so the protected deployment job's `import-solution@v1` path is the only routine way managed solutions change there, and limit deployment to the owning main or hotfix branch. For an emergency fix, make the change in a hotfix branch, run the same build and deployment workflow, and record the exception. Verify that source, the built artefact and target solution layers agree after the incident, including a check for unmanaged layers.
+Azure Repos branch policies, Azure Pipelines environments and approvals, and Dataverse security roles or managed environments control who can change production directly; Microsoft Power Platform Build Tools imports managed solutions and can run staged upgrades. To match ALM4Dataverse, you would have to build and maintain generated build and deployment pipelines that install managed solutions by default with target connection references, environment values and process owners, keep development synchronisation separate from production deployment, route hotfixes through the same tagged pipeline path, and add drift or solution-layer checks because the provider tasks do not include ALM4Dataverse's deployment decision table or Environment Analysis report. Reconciling emergency edits through source and a new build, and blocking standing maker access, remain process and configuration work you own.
+
+### Custom GitHub Actions workflow
+
+GitHub environments and protection rules, branch protection or rulesets, and Dataverse security settings or managed environments restrict direct production changes; GitHub Actions for Microsoft Power Platform imports managed solutions with staged upgrade support. To match ALM4Dataverse, you would have to build and maintain generated workflows limited to the owning main or hotfix branch, install managed solutions by default with target connection references, environment values and process owners, keep IMPORT-style synchronisation to development, and add managed-layer and drift verification because the provider actions do not supply ALM4Dataverse's deployment decision logic or Environment Analysis report. Recording emergency exceptions and reconciling them through source, plus removing standing maker access, stay your responsibility.
 
 ## References and implementation resources
 

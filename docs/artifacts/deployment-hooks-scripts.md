@@ -71,50 +71,78 @@ Because hooks run with pipeline credentials, a hook change alters deployment beh
 needs review. A failed hook can leave partial changes, and there's no general automatic
 rollback.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Configured `hooks` run at fixed lifecycle points, including export stages such as
-    `postExportSolution`, build stages such as `preBuild` and deployment stages such as
-    `preDeploy`, `dataMigrations` and `postDeploy`. `dataMigrations` is the natural place for
-    bounded, idempotent old-to-new schema data movement during an upgrade, between the solution
-    upgrade and later deployment steps. Export hooks run from the source checkout. Build hooks
-    run during build and import. Deployment hooks run from the immutable artefact with target
-    connection, environment variables, PAC context and, where supported, Azure context
-    available. An artefact embeds its scripts, so a hook change needs a new BUILD.
+Configured `hooks` run at fixed lifecycle points, including export stages such as
+`postExportSolution`, build stages such as `preBuild` and deployment stages such as
+`preDeploy`, `dataMigrations` and `postDeploy`. `dataMigrations` is the natural place for
+bounded, idempotent old-to-new schema data movement during an upgrade, between the solution
+upgrade and later deployment steps. Export hooks run from the source checkout. Build hooks
+run during build and import. Deployment hooks run from the immutable artefact with target
+connection, environment variables, PAC context and, where supported, Azure context
+available. An artefact embeds its scripts, so a hook change needs a new BUILD.
 
-    Because deployment hooks also run during build deployment validation and import, a hook
-    must expect repeated execution and verify target state before acting. Listing a hook
-    script in configuration doesn't package it: add the script or its folder to `assets` or a
-    `data` folder. Guided setup can edit hook stages and assets and warns about hooks that
-    aren't packaged. Environment Analysis compares hook file content but never runs hooks and
-    marks their deployment effects unassessed — it can't tell you what a script will do to a
-    target by reading it.
+Because deployment hooks also run during build deployment validation and import, a hook
+must expect repeated execution and verify target state before acting. Listing a hook
+script in configuration doesn't package it: add the script or its folder to `assets` or a
+`data` folder. Guided setup can edit hook stages and assets and warns about hooks that
+aren't packaged. Environment Analysis compares hook file content but never runs hooks and
+marks their deployment effects unassessed — it can't tell you what a script will do to a
+target by reading it.
 
-    See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
-    [Configure deployment assets and hooks in guided setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/),
-    [`hooks` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks) and the
-    [advanced data import and export hook example](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/).
+See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
+[Configure deployment assets and hooks in guided setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/),
+[`hooks` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks) and the
+[advanced data import and export hook example](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match ALM4Dataverse's hook contract. Both providers can run
+scripts in deployment jobs, but neither supplies the configured lifecycle stages, artefact
+packaging rules or build metadata that ALM4Dataverse treats as part of a hook definition.
+See [Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,
+actions and community tools involved.
 
-    Copy hook scripts into the release artefact from the reviewed commit and verify their checksums in the manifest. In the deployment job, run each hook as an explicit `pwsh` step from that artefact, passing target context through environment variables, and make each hook idempotent so retries and validation deployments are safe. Set a timeout and capture logs as pipeline output or an artefact.
+### Custom Azure DevOps pipeline
 
-    Don't fetch scripts from a mutable branch during deployment. Hooks can run during validation and retries, so check whether a hook manipulates data or has external side effects before enabling it on a validation environment.
+Azure DevOps provides YAML pipelines and templates, jobs and steps, pipeline artefacts with
+retention, environments with approvals and checks, variable groups, service connections and
+deployment history. Power Platform Build Tools tasks and the Power Platform CLI cover
+solution export, pack, check, import and upgrade operations, so a pipeline can run
+PowerShell or other scripts between them. What isn't native is a Power Platform hook model:
+the provider doesn't know which scripts belong to export, build or deployment stages, embed
+them in the immutable artefact, expose a manifest of their checksums, or warn when a listed
+script isn't packaged. Matching ALM4Dataverse would mean building and maintaining ordered
+hook stages such as `postExportSolution`, `preBuild`, `preDeploy`, `dataMigrations` and
+`postDeploy`; packaging scripts and dependencies into the artefact; resolving them from the
+artefact root; supplying target connection, environment, PAC and Azure context; keeping
+script execution repeatable across build validation, validation deployments, import and
+retries; verifying target state before acting; capturing logs as evidence; and treating a
+hook change as requiring a new build. You would also own timeout handling, failure review
+and the fact that hooks have no automatic rollback.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Package hook scripts in the release artefact and run them in the deployment job with `shell: pwsh` (or bash) from that artefact, not from a fresh checkout of a branch. Pass target context through environment variables from the protected environment, upload hook output as evidence and enforce timeouts.
-
-    Make hooks idempotent with completion checks. Don't run hooks from pull-request jobs with write permissions or production secrets. Validate hooks against a disposable environment because workflow retries and re-runs can execute them more than once.
+GitHub Actions provides workflows and reusable workflows, jobs, composite actions, runner
+contexts, environments with protection rules and reviewers, environment-scoped secrets and
+variables, OpenID Connect federation, workflow artifacts and run history. Microsoft's Power
+Platform Actions and the Power Platform CLI provide solution export, pack, check, import and
+upgrade operations around which custom steps can run. The provider has no Power Platform
+hook lifecycle: it doesn't manage hook stages, package hook files into a release artefact
+with checksums, or record hook definitions in a build manifest. Matching ALM4Dataverse would
+mean building and maintaining the same configured stage ordering and packaging rules;
+resolving scripts from the release artefact rather than a fresh checkout; passing target
+context through protected environment variables; making hooks idempotent and target-aware
+across validation, re-runs and retries; keeping hooks away from pull-request jobs with write
+permissions or production secrets; uploading hook output and logs as evidence; enforcing
+timeouts; and reviewing hook changes as production code with an upgrade path for your own
+scripts and pinned actions.
 
 ## References and implementation resources
 
@@ -126,12 +154,12 @@ rollback.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Configuration and reference data](configuration-reference-data.md)
 - [Dataverse data migration and reconciliation](../data-migration-and-reconciliation.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)
-- [Azure infrastructure in ALM](azure-infrastructure.md)
+- [Azure infrastructure in ALM](../adjacent/azure-infrastructure.md)
 - [Release artefacts, manifests and evidence](release-artifacts-evidence.md)
 - [Testing and validation](../testing-validation.md)

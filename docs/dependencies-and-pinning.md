@@ -1,5 +1,5 @@
 ---
-description: "How pipeline dependencies and pinning affect repeatability and security, with practical controls for ALM4Dataverse, Azure DevOps and GitHub Actions workflows."
+description: "How pipeline dependencies and pinning affect repeatability and security, with ALM4Dataverse controls and comparisons for Azure DevOps and GitHub Actions."
 ---
 
 # Dependencies and pinning in Power Platform ALM
@@ -14,8 +14,8 @@ which one the build actually used.
 That sounds like a small detail until a build behaves differently on Tuesday than it did
 on Monday, or an approval no longer applies to the package that reaches production. This
 page explains what counts as a dependency, what pinning does for repeatability and
-security, and where pinning stops helping; the tabs below show how to apply the controls
-in each enterprise route.
+security, and where pinning stops helping; the implementation guidance below shows how
+ALM4Dataverse applies the controls and how custom pipelines compare.
 
 ## What counts as a dependency
 
@@ -132,32 +132,27 @@ you update on purpose. A team that pins everything and never updates has traded 
 chain attack for unpatched vulnerabilities and a build that breaks during the first urgent
 upgrade.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    Declare tool and dependency versions in `alm-config.psd1`: PAC CLI, PowerShell modules through `scriptDependencies`, NuGet packages, Node.js, Azure CLI, Bicep CLI and Terraform CLI. The shared automation repository is itself a dependency named by `repository` and `ref`, and generated workflows pin their third-party actions. BUILD resolves configured tools and packages, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` alongside the rest of the package. Deployment jobs use that packaged lock and script snapshot, so a version change affects the next build rather than an older artefact.
+Declare tool and dependency versions in `alm-config.psd1`: PAC CLI, PowerShell modules through `scriptDependencies`, NuGet packages, Node.js, Azure CLI, Bicep CLI and Terraform CLI. The shared automation repository is itself a dependency named by `repository` and `ref`, and generated workflows pin their third-party actions. BUILD resolves configured tools and packages, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` alongside the rest of the package. Deployment jobs use that packaged lock and script snapshot, so a version change affects the next build rather than an older artefact.
 
-    Review generated workflow permissions and pins, keep an owner for runtime and dependency updates, and read upstream changes when updating shared automation. Hosted runner images, platform services, external feeds and package registries still change outside the framework's control. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/), [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [updating and customising ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/).
+Review generated workflow permissions and pins, keep an owner for runtime and dependency updates, and read upstream changes when updating shared automation. Hosted runner images, platform services, external feeds and package registries still change outside the framework's control. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/), [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [updating and customising ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise implementation route and turns declared versions into a generated caller, resolved tools, a packaged script snapshot and a dependency lock. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide pinning primitives, but you must build and maintain the dependency declaration, lock and review process around them.
 
-    Set task versions to the intended major version in YAML (for example `@2`), record the installed extension version and control extension auto-updates where possible. Pin the Power Platform CLI version through `PowerPlatformToolInstaller@2` inputs or an explicit `pac` install, pin PowerShell module and NuGet versions, Node and build tool versions in lock files, container image digests and self-hosted agent images. Record resolved versions in the build manifest and a lock file such as `scriptDependencies.lock.json`.
+### Custom Azure DevOps pipeline
 
-    Use fixed agent pool images rather than `windows-latest` where reproducibility matters, test upgrades in a branch before rolling them out, and review Azure DevOps extensions and marketplace task updates as supply-chain changes. Pin shared templates by repository ref or commit.
+Azure Pipelines lets task versions use the intended major version, records the installed extension version when you track it, and lets you control extension auto-updates where possible. Power Platform Build Tools can pin the Power Platform CLI version through `PowerPlatformToolInstaller@2` inputs or an explicit `pac` install, while PowerShell module and NuGet versions, Node and build tool lock files, container image digests and self-hosted agent images can all be pinned. To match ALM4Dataverse you would have to build and maintain the build manifest and lock file such as `scriptDependencies.lock.json`, fixed agent pool images instead of `windows-latest` where reproducibility matters, branch testing of upgrades, review of Azure DevOps extensions and marketplace task updates as supply-chain changes, and repository ref or commit pinning for shared templates.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Pin every action, including Microsoft's and GitHub's, to a full commit SHA rather than a moving tag. `microsoft/powerplatform-actions/actions-install@v1` can install a PAC version via `pac-version-override`, but pin the action itself to a SHA as well. Pin Node.js versions used by Microsoft's actions, use `npm ci` with committed lock files, and pin container images by digest. Record resolved tool versions, commit SHA and checksums in the release manifest.
-
-    Prefer GitHub-hosted ephemeral runners; if you use self-hosted runners, patch and rebuild them deliberately and isolate their credentials. Review shared reusable workflows and composite actions like production code.
+GitHub Actions permits pinning every action, including Microsoft's and GitHub's, to a full commit SHA rather than a moving tag. `microsoft/powerplatform-actions/actions-install@v1` can install a PAC version via `pac-version-override`, but the action itself also needs a SHA pin; Node.js versions used by Microsoft's actions, `npm ci` with committed lock files, and container image digests can be pinned too. To match ALM4Dataverse you would have to build and maintain the release manifest recording resolved tool versions, commit SHA and checksums, the runner policy that prefers GitHub-hosted ephemeral runners or patches, rebuilds and isolates credentials on self-hosted runners, and review of shared reusable workflows and composite actions as production code.
 
 ## References and implementation resources
 

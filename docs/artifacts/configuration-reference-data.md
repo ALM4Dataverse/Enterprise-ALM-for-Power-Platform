@@ -10,6 +10,10 @@ environments, a rerun can duplicate records and removing a row from source can e
 values users maintain in production. Configuration data needs a narrow, deliberate data
 contract, because it combines the usual risks of moving data with the risks of a schema release.
 
+ALM4Dataverse is the primary enterprise implementation route this book uses for configuration
+and reference data. Custom Azure DevOps pipelines and custom GitHub Actions workflows are
+compared later on native capability and what you would extend to match.
+
 ## Why configuration data is risky to move
 
 Its release risks differ from schema deployment:
@@ -54,48 +58,79 @@ An imperative hook fits one-time transformations or schema transitions. External
 transform and load (ETL) fits volume, history, scheduling and integrations. See the
 [principles for moving data and assets safely](../data-movement-principles.md).
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Configured `data` entries are part of the release artefact. EXPORT writes selected records
-    to JSON folders after solutions are exported and versioned. BUILD validates entries and
-    packages existing folders. DEPLOY, IMPORT and build deployment validation apply records in
-    configured order after customisations are published, process removal markers in reverse
-    order, then run `postDeploy`. Data therefore lands after the schema is in place, and
-    removals run in reverse so cascading deletes don't remove rows later steps need.
+Configured `data` entries are part of the release artefact. EXPORT writes selected records to
+JSON folders after solutions are exported and versioned. BUILD validates entries and packages
+existing folders. DEPLOY, IMPORT and build deployment validation apply records in configured
+order after customisations are published, process removal markers in reverse order, then run
+`postDeploy`. Data therefore lands after the schema is in place, and removals run in reverse
+so cascading deletes don't remove rows later steps need.
 
-    Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks,
-    ignore and no-update columns, deletion options and dependency-aware parallel jobs. The
-    setting is for application-owned configuration, not an environment backup or general
-    migration service. Guided setup can configure data entries or convert a CMT schema without
-    creating record files. Environment Analysis compares a target with the deployed and
-    proposed builds and reports identifiers and changed columns, not all values — so treat it
-    as a pointer to what changed, not a full data diff.
+Entries support column selection, filters, FetchXML, natural keys, `matchOn` fallbacks,
+ignore and no-update columns, deletion options and dependency-aware parallel jobs. The setting
+is for application-owned configuration, not an environment backup or general migration
+service. Guided setup can configure data entries or convert a CMT schema without creating
+record files. Environment Analysis compares a target with the deployed and proposed builds
+and reports identifiers and changed columns, not all values — so treat it as a pointer to
+what changed, not a full data diff.
 
-    See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/),
-    [Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/),
-    [Configuration data reference](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data) and
-    [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+See [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/),
+[Configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/),
+[Configuration data reference](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data) and
+[Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    Package the Configuration Migration Tool schema and data separately from the solution, upload them with the release artefact, and import with `PowerPlatformImportData@2` or `pac data import` after the schema solution is deployed. Use natural keys and upsert settings so a rerun updates rather than duplicates rows.
+### Custom Azure DevOps pipeline
 
-    Use PowerShell or REST steps for small deletes or transformations, with explicit checks for completion and row counts. Don't commit real customer data; use synthetic or reserved example data in schemas. Record the imported record counts, schema version and environment in the deployment evidence.
+Azure DevOps provides pipelines, environments with approvals and checks, variable groups,
+service connections and pipeline artefacts. The Configuration Migration Tool supplies schema
+and data packages, `PowerPlatformImportData@2` and the Power Platform CLI `pac data export` and
+`pac data import` move configuration data, and the Dataverse Web API or Organization service
+is available for custom script steps. Those tools move whole schemas or data sets; they don't
+provide a per-solution declarative contract tied to the build artefact and solution order. To
+match the ALM4Dataverse baseline you would have to build and maintain configured data entries
+with column selection, filters, FetchXML, natural keys, `matchOn` fallbacks, ignore and
+no-update columns and deletion options; ordering that applies records after schema publishing
+and processes removals in reverse dependency order before post-deployment work; validation
+during build and deployment, dependency-aware parallel import handling, idempotent reruns
+with stable keys and upsert settings, and setup tooling that can configure entries or convert
+a CMT schema without creating record files; a target comparison that reports identifiers and
+changed columns while stating that it isn't a full data diff; and evidence of record counts,
+schema version and environment. You would also own scripts or REST steps for small deletes or
+transformations with completion and row-count checks, concurrency protection for data jobs,
+schema diff review in pull requests, and keeping production data out of Git by using
+synthetic or reserved example data.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Keep the Configuration Migration Tool schema and data in the repository or release artefact and import it with `import-data@v1` or `pac data import` in a deployment job after solution import. Use `export-data@v1` or `pac data export` in development or export workflows to capture changes, and review schema diffs in pull requests.
-
-    Make imports idempotent with stable keys and upsert configuration, keep production data out of Git, and store evidence such as row counts and schema version in the run summary. Scope data jobs to the target environment and use a concurrency lock so two imports don't race.
+GitHub Actions provides workflows, reusable workflows, environments with protection rules and
+reviewers (depending on plan), variables and secrets, OpenID Connect federation, artefacts and
+run history. Microsoft's Power Platform Actions provide `import-data@v1` and `export-data@v1`
+alongside `pac data import` and `pac data export`, with Configuration Migration Tool schemas
+and packages as the underlying data primitives. It also lacks a per-solution declarative data
+contract linked to build identity and solution order. To match the ALM4Dataverse baseline you
+would have to build and maintain the configured data entries and their matching and deletion
+options; ordered application after solution import, including reverse-order removals before
+post-deployment work; build and deployment validation, dependency-aware parallel jobs and
+idempotent reruns; export and import workflow orchestration, schema diff review in pull
+requests, setup tooling that supports CMT schema conversion, and a comparison report limited
+to identifiers and changed columns; and run-summary evidence of row counts, schema version and
+environment. Imports also need stable keys, upsert configuration, scoping to the target
+environment and a concurrency lock so two imports don't race, while production data stays out
+of Git. You own plan-aware approvals, action pinning and maintenance of your workflows and
+scripts.
 
 ## References and implementation resources
 
@@ -108,7 +143,7 @@ transform and load (ETL) fits volume, history, scheduling and integrations. See 
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

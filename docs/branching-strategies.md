@@ -96,39 +96,29 @@ Dataverse has no three-way merge for environments. Importing an unmanaged soluti
 - **Merge in the right directions.** Feature branches merge to protected `main` by pull request. Hotfixes merge to `main` and then back to `develop`. Retire a feature branch and its environment after merge.
 - **Never merge zipped packages by hand.** A solution zip exported from an environment is a deployment package, not merge source. Loading one over another can silently replace components and leaves no reviewable history.
 
-### Merging when the process is manual
+## Scaling branch and environment patterns across repositories
 
-Manual export and import has no real merge. In a shared environment the last save or import wins, with no conflict marker and often no history. With separate environments and zipped hand-offs, nothing detects overlapping components; someone reimports another zip and tries to remember what was in each. That's hand reconciliation, not a merge.
+Branch and environment patterns are easiest to keep consistent when each application repository is thin and follows one shared implementation. When every repository copies or hand-builds its own branch-mapped pipeline, the copies diverge: provider and plugin upgrades and security fixes must be repeated in each repository, branch-to-environment mapping and controls drift, and scarce platform expertise is spent maintaining duplicates. ALM4Dataverse keeps each application repository thin, with `alm-config.psd1` declaring branch and target intent, `solutions/` and the application's assets, data and hooks carrying its content, and small generated callers pinned by `repository` and `ref` to one shared implementation that platform and shared maintainers upgrade deliberately while application teams own their configuration, solution content and environment-specific choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
-You can limit the damage: name an owner, use freeze windows, import changes one at a time into a dedicated integration environment, verify them, re-export the combined result from a known state and record what each package contained. That serialises work; it doesn't make parallel work safe. Move to source control for concurrent development and reviewable merges.
+## Implementation with ALM4Dataverse
 
-## Implementation by approach
+<span id="how-alm4dataverse-approaches-this"></span>
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse maps branches to development targets by convention (for example `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`), with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. It connects existing environments and doesn't create, copy or reset them, leaving provisioning, access and cleanup to your team.
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). ALM4Dataverse maps branches to development targets by convention (for example `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`), with credentials and target settings configured per branch in advance. Setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. It connects existing environments and doesn't create, copy or reset them, leaving provisioning, access and cleanup to your team.
+EXPORT writes source to the mapped branch and IMPORT rebuilds or synchronises an environment from source so shared or feature environments pick up merged changes. Optional build validation mutates a shared environment, so serialise runs. ALM4Dataverse doesn't merge source, resolve conflicts or enforce branch policies; configure those in Azure DevOps or GitHub and see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
-    EXPORT writes source to the mapped branch and IMPORT rebuilds or synchronises an environment from source so shared or feature environments pick up merged changes. Optional build validation mutates a shared environment, so serialise runs. ALM4Dataverse doesn't merge source, resolve conflicts or enforce branch policies; configure those in Azure DevOps or GitHub and see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+## Capability and extension comparison
 
-=== "Custom Azure DevOps pipeline"
+ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the branch, environment and review capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
-    Start with the [standard custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline). Express branch-to-environment mapping in YAML: a branch trigger or condition selects the matching deployment stage and Azure Pipelines environment. For each branch you want to build or deploy, create a pipeline or stage template with variables for the target environment and use an `${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}` condition, or a separate pipeline per branch.
+### Custom Azure DevOps pipeline
 
-    Don't let two branches deploy into the same target environment. Trigger deployment from the pipeline for the branch that owns the target, and use a Branch control check alongside the baseline environment approvals and exclusive locks so only the owning branch can deploy. Pull-request builds should run validation without target deployment; use `pr:` triggers and conditions to exclude deploy jobs.
+Azure Pipelines provides branch triggers, condition expressions, Azure Pipelines environments, Branch control checks, exclusive locks and pull-request triggers. To match ALM4Dataverse, a custom pipeline would have to build and maintain the branch-to-target mapping across pipeline templates and variables, a separate target and credentials for each active branch, checks that stop two branches deploying into one environment, and pull-request validation that excludes deployment jobs, along with the shared template versioning those pipelines depend on.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [standard custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline). Use workflow triggers and environment branch policies to map branches to environments. A workflow can trigger on `push` to a specific branch and read the target URL, secrets and environment name from a branch-specific environment; a shared workflow takes `environment` as an input. For pull requests, use `on: pull_request` and skip deployment jobs.
-
-    ```yaml
-    on:
-      push:
-        branches: [main]
-      workflow_dispatch:
-    ```
-
-    Protect each environment with a deployment branch policy so only `main` can deploy to `production` and only `develop` to `test`, adding required reviewers where your plan supports them. Give each active branch its own development environment; never point two branches at one unmanaged environment or merge their exports by hand. Feature branches can run build validation and preview environments without being allowed to deploy production.
+GitHub Actions provides push, pull-request and dispatch triggers, environment deployment branch policies and required reviewers. To match ALM4Dataverse, a custom workflow would have to build and maintain trigger conditions and reusable workflows for each branch pattern, branch-specific environment target selection, a separate unmanaged development environment for every active branch, pull-request validation without deployment, and protected release environments, together with action pinning, secrets, runners and retries.
 
 ## References and implementation resources
 
@@ -142,7 +132,8 @@ You can limit the damage: name an owner, use freeze windows, import changes one 
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
+- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)

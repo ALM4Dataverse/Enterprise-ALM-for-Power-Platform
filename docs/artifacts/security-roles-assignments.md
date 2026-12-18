@@ -55,48 +55,69 @@ memberships and process-owner access in the target environment. Record what was 
 without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
 same thing as a permission that works.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
-    security after configured data and the `postDeploy` hook, so teams created by data or a
-    hook exist before assignment rules run.
+Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
+security after configured data and the `postDeploy` hook, so teams created by data or a
+hook exist before assignment rules run.
 
-    The configuration supports adding roles, replacing direct roles in one business unit,
-    removing listed roles, assigning column security profiles and adding users to owner teams.
-    It doesn't create users, teams, roles, column security profiles or connections, and it
-    doesn't remove a team, role or profile. Those remain environment administration.
+The configuration supports adding roles, replacing direct roles in one business unit,
+removing listed roles, assigning column security profiles and adding users to owner teams.
+It doesn't create users, teams, roles, column security profiles or connections, and it
+doesn't remove a team, role or profile. Those remain environment administration.
 
-    Prefer Entra group teams for stable membership; their membership is managed outside this
-    configuration. Default and system-managed teams are rejected rather than modified, and
-    deployment roles should avoid broad grants such as System Administrator. Guided setup
-    includes a **Configure security assignments** editor, and Environment Analysis reports
-    direct role, column security profile and owner-team differences while marking inherited
-    membership as unassessed.
+Prefer Entra group teams for stable membership; their membership is managed outside this
+configuration. Default and system-managed teams are rejected rather than modified, and
+deployment roles should avoid broad grants such as System Administrator. Guided setup
+includes a **Configure security assignments** editor, and Environment Analysis reports
+direct role, column security profile and owner-team differences while marking inherited
+membership as unassessed.
 
-    See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
-    [Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
-    [`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
+See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
+[Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
+[`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Start with the [custom Azure DevOps pipeline baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match the `securityAssignments` behaviour above. Both
+routes can carry role and team definitions as solution components, but neither provides
+target-specific assignment handling out of the box. See
+[Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,
+actions and community tools involved.
 
-    Solution import carries role and team definitions where they are solution components, while principal membership and environment-specific assignments usually need a separate step. Run a reviewed PowerShell or Dataverse Web API script as an explicit `pwsh` step after `PowerPlatformImportSolution@2`, passing environment-scoped principal arguments from the variable group, or use a declarative assignment mechanism if your framework supports one. Never commit real user, group or tenant identifiers.
+### Custom Azure DevOps pipeline
 
-    Assign least-privilege roles to the target's application users and groups, verify with WhoAmI and a role query, and record what was assigned without secrets. Treat assignment removals carefully: desired-state rules can remove access if they diverge from other admin processes, so define ownership between the pipeline and the environment administrator.
+Azure DevOps provides variable groups and Key Vault-backed groups for environment-scoped
+values, service connections, deployment jobs and approvals, and Microsoft's Power Platform
+Build Tools tasks or the Power Platform CLI for solution import. Those primitives import
+solution components and let a job run scripts against the target, but principal membership
+and environment-specific assignments aren't pipeline features. Matching ALM4Dataverse would
+mean building and maintaining an idempotent post-import assignment layer with add,
+replace-in-business-unit, remove, column security profile and owner-team semantics; ordering
+it after configured data and post-deployment hooks; rejecting default and system-managed
+teams; keeping real user, group and tenant identifiers out of source; verifying effective
+access; and recording assignment evidence without secrets. You would also own the boundary
+between desired-state removal and environment administrators so automation doesn't strip
+access managed elsewhere.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Start with the [custom GitHub Actions workflow baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Run a reviewed PowerShell or Dataverse Web API step after `import-solution@v1` to create environment-specific team membership and role assignments, reading principal IDs from environment variables or secrets. Keep definitions in source, target principals in environment configuration and never commit real tenant identifiers.
-
-    Verify least privilege with a query or read-only check and retain evidence of what was assigned. Use desired-state assignment only where the pipeline is the owner; otherwise use additive checks so an automated run doesn't remove access managed elsewhere.
+GitHub Actions provides environments, environment-scoped secrets and variables, OpenID
+Connect federation, reusable workflows and Microsoft's Power Platform Actions or the Power
+Platform CLI for solution import. Those primitives can carry solution definitions and run
+custom steps with target-scoped credentials, but they don't supply environment-specific
+principal assignments. Matching ALM4Dataverse would mean building and maintaining the same
+ordered, idempotent assignment layer with the same add, replace, remove, column security
+profile and owner-team semantics; mapping target principal identifiers through protected
+environment configuration rather than repository source; verifying least privilege with a
+read-only check; deciding where desired-state removal is authoritative; and retaining
+non-sensitive evidence of what was assigned.
 
 ## References and implementation resources
 
@@ -109,7 +130,7 @@ same thing as a permission that works.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Environment settings, connections and secrets](environment-settings-secrets.md)

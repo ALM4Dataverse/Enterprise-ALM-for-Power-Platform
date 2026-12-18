@@ -68,83 +68,99 @@ Target connection IDs differ by environment. In the external-artefact workflow, 
 
 Service-principal permissions depend on the environment type. A Dataverse-enabled environment requires a Dataverse application user with **System Administrator** and **System Customizer** roles; a non-Dataverse (sandbox-SKU) environment needs `EnvironmentAdmin` granted through the Business Application Platform API using the service principal's enterprise application object ID, not the app registration object ID. The app creation and external-artefact governance settings must be enabled in the target environment. Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions) documents the service-principal prerequisites and actions.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    <span id="how-alm4dataverse-approaches-this"></span>
+Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
 
-    Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse supports experimental CMR app automation alongside solutions in v1.41.0 and later. Configure `cmrApps` in `alm-config.psd1` with a stable repository `key`, optional `sourceNamePattern`, `displayName`, `deploymentMode` (`artifact` or `source`) and optional desired-state `roleAssignments`:
 
-    ALM4Dataverse supports experimental CMR app automation alongside solutions in v1.41.0 and later. Configure `cmrApps` in `alm-config.psd1` with a stable repository `key`, optional `sourceNamePattern`, `displayName`, `deploymentMode` (`artifact` or `source`) and optional desired-state `roleAssignments`:
+```powershell
+cmrApps = @(
+    @{
+        key = 'customer-contacts'
+        sourceNamePattern = '^Customer Contacts(?: \(Legacy\))?$'
+        displayName = 'Customer Contacts - $(ALM_ENVIRONMENT_NAME)'
+        deploymentMode = 'source'
+        roleAssignments = @(
+            @{ role = 'MicrosoftAppReader'; principals = @('$(CONTOSO_CMR_READERS)') }
+            @{ role = 'MicrosoftAppContributor'; principals = @('$(CONTOSO_CMR_ADMINS)') }
+        )
+    }
+)
+```
 
-    ```powershell
-    cmrApps = @(
-        @{
-            key = 'customer-contacts'
-            sourceNamePattern = '^Customer Contacts(?: \(Legacy\))?$'
-            displayName = 'Customer Contacts - $(ALM_ENVIRONMENT_NAME)'
-            deploymentMode = 'source'
-            roleAssignments = @(
-                @{ role = 'MicrosoftAppReader'; principals = @('$(CONTOSO_CMR_READERS)') }
-                @{ role = 'MicrosoftAppContributor'; principals = @('$(CONTOSO_CMR_ADMINS)') }
-            )
-        }
-    )
-    ```
+EXPORT matches the app in the connected development environment, clones its platform-managed repository into `cmr-apps/<key>` and strips the nested `.git`. BUILD records the cloud, display-name template, deployment mode and connection metadata in the manifest; in `artifact` mode it runs `npm ci` and `ms app pack` and stages client output, while `source` mode adds the local build and a filtered source tree. DEPLOY reuses the target app with the resolved display name or creates one where the identity can: in `artifact` mode it uploads the artefact to an externally provided build target app through the CMR API, and in `source` mode it pushes source to a platform-managed target repository, waits for the remote build and deploys it. Each app with shared connections gets one non-sensitive per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>` (characters outside letters, digits and underscores become underscores), mapping connection-reference names to target connection IDs; missing or unexpected IDs fail deployment. `POWER_PLATFORM_ENVIRONMENT_ID` is required when `requiresDataverse = $false`.
 
-    EXPORT matches the app in the connected development environment, clones its platform-managed repository into `cmr-apps/<key>` and strips the nested `.git`. BUILD records the cloud, display-name template, deployment mode and connection metadata in the manifest; in `artifact` mode it runs `npm ci` and `ms app pack` and stages client output, while `source` mode adds the local build and a filtered source tree. DEPLOY reuses the target app with the resolved display name or creates one where the identity can: in `artifact` mode it uploads the artefact to an externally provided build target app through the CMR API, and in `source` mode it pushes source to a platform-managed target repository, waits for the remote build and deploys it. Each app with shared connections gets one non-sensitive per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>` (characters outside letters, digits and underscores become underscores), mapping connection-reference names to target connection IDs; missing or unexpected IDs fail deployment. `POWER_PLATFORM_ENVIRONMENT_ID` is required when `requiresDataverse = $false`.
+Sources of identity: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and either a client secret or WIF; guided setup assigns System Administrator and System Customizer to setup-created identities, while manually selected identities need those roles assigned separately. Pin `cmrCliVersion` and `cmrNodeVersion` (Node 24.11+), and keep the source app in the same `cloud`. v1.41.0 replaced `appId`/`targetDisplayName` and old `CMR_CONNECTION_REF_*`/`CMR_CONNECTION_REFS` variables with the repository key and per-app JSON; re-export and rebuild when upgrading. v1.42.0 adds per-environment `connectionReferenceOverrides`, `appSettings` and `configurationFiles` resolved from target provider variables or secrets at DEPLOY, plus the `alm4d cmr add`, `list`, `show`, `set` and `remove` configuration commands. Public cloud currently can't create an externally provided artefact target app with a service principal (HTTP 502), so pre-create it with `ms app create --repo none` and grant the pipeline identity Contributor.
 
-    Sources of identity: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and either a client secret or WIF; guided setup assigns System Administrator and System Customizer to setup-created identities, while manually selected identities need those roles assigned separately. Pin `cmrCliVersion` and `cmrNodeVersion` (Node 24.11+), and keep the source app in the same `cloud`. v1.41.0 replaced `appId`/`targetDisplayName` and old `CMR_CONNECTION_REF_*`/`CMR_CONNECTION_REFS` variables with the repository key and per-app JSON; re-export and rebuild when upgrading. v1.42.0 adds per-environment `connectionReferenceOverrides`, `appSettings` and `configurationFiles` resolved from target provider variables or secrets at DEPLOY, plus the `alm4d cmr add`, `list`, `show`, `set` and `remove` configuration commands. Public cloud currently can't create an externally provided artefact target app with a service principal (HTTP 502), so pre-create it with `ms app create --repo none` and grant the pipeline identity Contributor.
+ALM4Dataverse doesn't manage CMR projects, deployment targets or CMR approval assignments, and Microsoft's preview doesn't support external-artefact deployment for projects or approvals. It automates app export, build, deployment and role assignments within the app-only model it documents; keep project, target, approval and portal release steps in your CMR runbook. See [CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-    ALM4Dataverse doesn't manage CMR projects, deployment targets or CMR approval assignments, and Microsoft's preview doesn't support external-artefact deployment for projects or approvals. It automates app export, build, deployment and role assignments within the app-only model it documents; keep project, target, approval and portal release steps in your CMR runbook. See [CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+## Capability and extension comparison
 
-=== "Custom Azure DevOps pipeline"
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match ALM4Dataverse's experimental `cmrApps` automation.
+Microsoft's CMR CLI (`ms`), API, platform-managed Git, external-artefact packs and preview
+projects give custom routes real building blocks, but they don't provide the configured
+export, manifest, dual-mode deployment, connection mapping and role-assignment contract that
+ALM4Dataverse adds. See [Tools and building blocks](tools-and-building-blocks.md) for the
+provider tasks, actions and community tools involved.
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+### Custom Azure DevOps pipeline
 
-    Use a clean Node 24.11+ job with a supported `@microsoft/cmr-cli` version, and authenticate unattended `ms` calls with `MS_CLI_USE_SP_AUTH=true`, `MS_CLI_SP_CLIENT_ID`, `MS_CLI_SP_CLIENT_SECRET` and `MS_CLI_SP_TENANT_ID` instead of interactive `ms auth login`. Call the CMR API with the pipeline identity if you need workload identity federation instead of a client secret.
+Azure Pipelines provides hosted jobs, templates, environments with approvals and checks,
+variable groups and Key Vault-backed groups, service connections, pipeline artefacts and
+retention. Microsoft supplies the `@microsoft/cmr-cli` (`ms`), a CMR API, service-principal
+authentication environment variables for the CLI and documented prerequisites for
+Dataverse-enabled and sandbox-SKU environments. CMR itself adds platform-managed and
+bring-your-own GitHub Enterprise Cloud repository modes, build-on-demand from pushed
+commits, deployment targets, approvals and preview projects, with roles, targets, approvals,
+portal review and target play links. Azure DevOps isn't a supported bring-your-own repository
+provider, external-artefact deployment must be enabled through governance settings and is
+disabled by default, projects and approvals don't accept external artefacts, approvals aren't
+supported for Fabric Rayfin dependencies and projects and approvals aren't supported in
+sovereign clouds. Matching the ALM4Dataverse `cmrApps` automation would mean building and
+maintaining stable repository keys, source-name matching, display-name templates and desired
+state role assignments; cloning platform-managed repositories into a keyed application folder
+without nested Git metadata; recording the cloud, display name, deployment mode and
+connection metadata in a build manifest; packing with pinned Node.js 24.11+ and CLI versions
+for `artifact` mode; pushing source and waiting for the remote build in `source` mode;
+validating one non-sensitive per-environment connection-mapping variable per app key so
+missing or unexpected connection IDs fail deployment; handling `POWER_PLATFORM_ENVIRONMENT_ID`
+when Dataverse isn't required; resolving per-environment connection overrides, app settings
+and configuration files from provider variables or secrets; and managing the breaking
+configuration changes and CLI version requirements across upgrades. You would also own
+pre-creating an externally provided artefact target app and granting the pipeline identity
+Contributor while service-principal creation returns HTTP 502 in the public cloud, assigning
+System Administrator and System Customizer where required, and the project, target, approval
+and portal release steps that ALM4Dataverse doesn't manage.
 
-    Pack with `npm ci` and `ms app pack` in a build stage, retain the package as a pipeline artefact, and deploy only that artefact with a rendered `ms.config.json` for the target. For an external-artefact app (`repoType: none`), enable `AllowExternalArtifactDeployment`, pre-create the target app if service-principal creation isn't available, grant the pipeline identity access, and deploy through the CMR API or CLI after pack. For a Git-backed app or project, push the reviewed commit and deploy it with `ms app deploy --commit <sha>` or `ms project deploy --target <target> --commit <sha>`; don't bypass project deployments by uploading a local artefact.
+### Custom GitHub Actions workflow
 
-    Test targets stay in the same environment, and current preview doesn't accept external artefacts for projects or approvals. Connections, shared-connection `allowedActions`, app sharing and CMR deployment approvals remain explicit prerequisites or portal steps; verify the deployment ID and target URL after the run.
-
-=== "Custom GitHub Actions workflow"
-
-    Baseline: [custom GitHub Actions workflow setup baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    There are two supported GitHub patterns. For an app that keeps source in GitHub Enterprise Cloud and uses platform-managed builds, install the Microsoft Copilot Managed Runtime GitHub App on the organisation, create the project with `ms project create <directory> --display-name <name> --repo <url>` (or an app with `ms app create ... --repo <url>`), and use ordinary GitHub branch protection and pull requests. Pushes don't build automatically: trigger preview or deployment with `ms app play --mode preview --commit <sha>`, `ms project deploy --commit <sha>` or `ms project build`, using a runner with `@microsoft/cmr-cli` and service-principal authentication (`MS_CLI_USE_SP_AUTH=true` and the `MS_CLI_SP_*` variables from the Azure tab). Check that your CLI version supports service-principal project commands. GitHub repository access and reviews are separate from CMR project roles and production approvals; add approvers with `ms project add approval` and review with `ms deployment approve`/`reject`.
-
-    For the app-only external-artefact workflow, Microsoft provides three actions in `microsoft/Copilot-Managed-Runtime`: `github-actions/install-ms-cli`, `github-actions/ms-app-pack` and `github-actions/ms-app-deploy`. They authenticate with `PP_SP_CLIENT_ID`, `PP_SP_CLIENT_SECRET` and `PP_SP_TENANT_ID` repository secrets, and external-artefact deployment must be enabled on the environment. Use the same working directory for npm install, pack and deploy, and set the production environment on the deploy job:
-
-    ```yaml
-    jobs:
-      deploy:
-        runs-on: ubuntu-latest
-        environment: production
-        steps:
-          - uses: actions/checkout@<commit-sha>
-          - uses: actions/setup-node@<commit-sha>
-            with:
-              node-version: '24.11'
-          - run: npm ci
-            working-directory: apps/customer-contacts
-          - uses: microsoft/Copilot-Managed-Runtime/github-actions/install-ms-cli@<commit-sha>
-          - uses: microsoft/Copilot-Managed-Runtime/github-actions/ms-app-pack@<commit-sha>
-            with:
-              working-directory: apps/customer-contacts
-              app-id: ${{ secrets.PP_SP_CLIENT_ID }}
-              client-secret: ${{ secrets.PP_SP_CLIENT_SECRET }}
-              tenant-id: ${{ secrets.PP_SP_TENANT_ID }}
-          - uses: microsoft/Copilot-Managed-Runtime/github-actions/ms-app-deploy@<commit-sha>
-            with:
-              working-directory: apps/customer-contacts
-              app-id: ${{ secrets.PP_SP_CLIENT_ID }}
-              client-secret: ${{ secrets.PP_SP_CLIENT_SECRET }}
-              tenant-id: ${{ secrets.PP_SP_TENANT_ID }}
-    ```
-
-    External-artefact actions don't provide project deployments or approvals, and Microsoft's current guidance says external artefacts aren't supported for projects or approvals. Use `--repo <url>` with platform builds when you need projects, targets and approvals, or keep external-artefact deployment for the simpler app-only case.
+GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
+CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
+variables, OpenID Connect federation, hosted runners, workflow artifacts, Releases and run
+history. Microsoft supports two CMR routes natively: GitHub Enterprise Cloud repositories
+with platform-managed builds through the Microsoft Copilot Managed Runtime GitHub App, and an
+app-only external-artefact workflow using the actions in `microsoft/Copilot-Managed-Runtime`
+(`github-actions/install-ms-cli`, `github-actions/ms-app-pack` and
+`github-actions/ms-app-deploy`) that install `ms`, pack the app and deploy it with
+service-principal secrets. The `ms` CLI and CMR API also support service-principal
+authentication for commands and workload identity patterns, and CMR projects add roles,
+targets and production approvals that are separate from GitHub repository access and reviews.
+The external-artefact actions don't provide project deployments or approvals, and bringing
+your own GitHub repository isn't supported for Azure DevOps or GitHub Enterprise Server.
+Matching the ALM4Dataverse `cmrApps` automation would mean building and maintaining the same
+repository-key export and clones, build manifest metadata, dual `artifact` and `source`
+deployment modes, per-app target connection mapping validation, desired-state role
+assignments, per-environment connection overrides, app settings and configuration files,
+pinned CLI and Node versions, identity role prerequisites, redacted deployment evidence and
+upgrade handling across CLI and configuration changes. Plan-aware approval gates and separate
+handling of projects, deployment targets, CMR approval assignments and portal steps would
+remain yours, because ALM4Dataverse doesn't manage them and the preview doesn't support
+external-artefact deployment for projects or approvals.
 
 ## Limits and release checklist
 
@@ -173,7 +189,7 @@ Service-principal permissions depend on the environment type. A Dataverse-enable
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
 - [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)

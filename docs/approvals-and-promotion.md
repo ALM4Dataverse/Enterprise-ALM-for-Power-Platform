@@ -6,7 +6,7 @@ description: "Promote one immutable Power Platform build through ordered environ
 
 Every deployment changes an environment people depend on, so you need two clear answers before it runs: *Should this change reach this environment?* and *Is the package that arrives the same package that was reviewed?* Approval answers the first and promotion answers the second.
 
-Get them right and every gate blocks a specific failure and leaves evidence behind. Get them wrong and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works. This page covers build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong, with implementation tabs at the end for the three enterprise routes. For how these controls fit with recovery, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
+Get them right and every gate blocks a specific failure and leaves evidence behind. Get them wrong and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works. This page covers build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong, with ALM4Dataverse implementation guidance and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. For how these controls fit with recovery, see [Power Platform deployment approvals, promotion, and recovery](approvals-recovery.md).
 
 ## Promote one build through ordered environments
 
@@ -56,7 +56,7 @@ Record a reason or linked change item with each approval; a history entry naming
 
 A **release freeze** or **change window** limits when changes may reach an environment, such as during a financial close. A calendar note doesn't enforce it. Enforce it through who may approve and deploy, scheduled controls, or a documented emergency process.
 
-A **hotfix path** should be a faster version of the same controlled path. Fix on a short-lived branch, build one immutable package, run the minimum agreed checks, obtain expedited approval, promote that package through the compressed chain, and merge the fix back. Manual building or importing loses the identity, evidence, and repeatability of the normal path.
+A **hotfix path** should be a faster version of the same controlled path. Fix on a short-lived branch, build one immutable package, run the minimum agreed checks, obtain expedited approval, promote that package through the compressed chain, and merge the fix back. Rebuilding or importing outside this controlled path loses the identity, evidence, and repeatability of the normal path.
 
 > [!WARNING]
 > **A hotfix is a compressed path, not a bypass.** Branch from released source, build one
@@ -84,60 +84,42 @@ Two properties make retries safer. **Idempotency** means repeating an operation 
 
 After deployment, verify installed solution versions, connection references, environment values, process ownership and activation, data changes, integrations, and key user journeys. A successful tag records that automation finished, not that the release is acceptable. When the state is wrong, [Recovering from a failed Power Platform deployment](recovery.md) sets out the options.
 
-## Implementation by approach
+## Scaling promotion controls across many applications
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+Promotion controls become harder to trust as the number of application repositories and projects grows. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Provider and plugin upgrades and security fixes must then be repeated across every copy, gate configuration and evidence drift between applications, and scarce platform and release-engineering expertise is spent maintaining divergent pipeline code instead of one controlled path.
 
-    Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse keeps each application repository thin: `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform and shared maintainers upgrade deliberately, while application teams own their configuration, solution content and provider-level approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers the portfolio operating model in more depth.
 
-    **Promotion and approval behaviour**
+## Implementation with ALM4Dataverse
 
-    - **Exact build promotion.** BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag. DEPLOY deploys it without rebuilding. Azure DevOps uses the selected BUILD pipeline artefact; GitHub accepts an exact Release tag, BUILD name, or run ID, preferring the Release asset over the Actions artefact fallback. A blank selector chooses the latest successful build, so promotion should name the build.
-    - **Ordered environments.** Each branch lists its deployment environments in promotion order in `alm-config.psd1`, and deployment promotes the package through them in sequence.
-    - **Provider-native gates.** Azure DevOps stages wait for configured approvals and checks; setup creates an approvers team per target that you populate. GitHub uses environment protection in `environment-approval` mode. Without protection rules, stages can run automatically.
-    - **Gate-tag fallback.** For GitHub plans without private-repository approvals, setup can generate `manual-gate-tag` mode: each stage is dispatched manually with the same build identity, and the workflow checks the predecessor's success gate for that build. This enforces recorded order, not independent approval, and depends on restricting who edits workflows and moves tags. See [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [manual gate-tag promotion](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#manual-gate-tag-promotion).
-    - **Pre-deployment analysis.** Optional COMPARE runs read-only Environment Analysis, comparing the environment with the last deployed and proposed builds and reporting drift and deployment impact. It's a **PREVIEW** feature whose results may be incomplete or incorrect. It changes nothing and doesn't gate DEPLOY; runs fail on confirmed drift, while impact alone doesn't fail them. See the [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    ALM4Dataverse doesn't create environments, test the application or guarantee recovery. After approval, deployment covers Dynamics 365 app minimum versions, organisation and Power Platform settings, infrastructure modules, solutions in dependency order, staged upgrades, data migrations, process ownership and activation, publishing, data and SharePoint templates, security assignments, and post-deployment settings. Technical completion is recorded only then; the [DEPLOY guide](https://alm4dataverse.github.io/stable/usage/deploying/) documents the order and solution decision table.
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-=== "Custom Azure DevOps pipeline"
+**Promotion and approval behaviour**
 
-    Start with the [custom Azure DevOps pipeline baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline).
+- **Exact build promotion.** BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag. DEPLOY deploys it without rebuilding. Azure DevOps uses the selected BUILD pipeline artefact; GitHub accepts an exact Release tag, BUILD name, or run ID, preferring the Release asset over the Actions artefact fallback. A blank selector chooses the latest successful build, so promotion should name the build.
+- **Ordered environments.** Each branch lists its deployment environments in promotion order in `alm-config.psd1`, and deployment promotes the package through them in sequence.
+- **Provider-native gates.** Azure DevOps stages wait for configured approvals and checks; setup creates an approvers team per target that you populate. GitHub uses environment protection in `environment-approval` mode. Without protection rules, stages can run automatically.
+- **Gate-tag fallback.** For GitHub plans without private-repository approvals, setup can generate `manual-gate-tag` mode: each stage is dispatched manually with the same build identity, and the workflow checks the predecessor's success gate for that build. This enforces recorded order, not independent approval, and depends on restricting who edits workflows and moves tags. See [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [manual gate-tag promotion](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#manual-gate-tag-promotion).
+- **Pre-deployment analysis.** Optional COMPARE runs read-only Environment Analysis, comparing the environment with the last deployed and proposed builds and reporting drift and deployment impact. It's a **PREVIEW** feature whose results may be incomplete or incorrect. It changes nothing and doesn't gate DEPLOY; runs fail on confirmed drift, while impact alone doesn't fail them. See the [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
 
-    Configure checks that match release risk (for example business hours or an Azure Monitor gate), and keep approval permission with the approver group rather than the service connection owner. Bind approval to the exact run and artefact: the deployment job downloads the build artefact by build ID and passes `DeploymentSettings.json` rendered for that environment. In the deployment job, `PowerPlatformImportSolution@2` uses `UseDeploymentSettingsFile: true` with `DeploymentSettingsFile` pointing at the rendered file; run `PowerPlatformPublishCustomizations@2` afterwards to publish customisations, set `PublishWorkflows: true` if imported processes should be activated, and use `HoldingSolution: true` with `PowerPlatformApplySolutionUpgrade@2` for a staged upgrade. A build that is re-run or rebuilt gets a new build ID and must pass the gate again.
+ALM4Dataverse doesn't create environments, test the application or guarantee recovery. After approval, deployment covers Dynamics 365 app minimum versions, organisation and Power Platform settings, infrastructure modules, solutions in dependency order, staged upgrades, data migrations, process ownership and activation, publishing, data and SharePoint templates, security assignments, and post-deployment settings. Technical completion is recorded only then; the [DEPLOY guide](https://alm4dataverse.github.io/stable/usage/deploying/) documents the order and solution decision table. A release freeze still depends on provider approvals, schedules and your documented emergency process rather than an ALM4Dataverse calendar feature.
 
-=== "Custom GitHub Actions workflow"
+## Capability and extension comparison
 
-    Start with the [custom GitHub Actions workflow baseline](implementation-setup.md#custom-github-actions-workflow-baseline).
+ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the promotion, approval and deployment-execution capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
-    Reference the target environment on the deployment job so protection rules and reviewers apply only after the build succeeds. The job downloads the exact artefact for the approved commit, renders the target's settings file and imports it:
+### Custom Azure DevOps pipeline
 
-    ```yaml
-    deploy:
-      needs: build
-      environment: production
-      steps:
-        - uses: actions/download-artifact@<commit-sha>
-          with:
-            name: release-${{ github.sha }}
-        - uses: microsoft/powerplatform-actions/import-solution@<commit-sha>
-          with:
-            environment-url: ${{ vars.POWERPLATFORM_URL }}
-            app-id: ${{ secrets.POWERPLATFORM_APP_ID }}
-            client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-            tenant-id: ${{ secrets.POWERPLATFORM_TENANT_ID }}
-            solution-file: release/solution.zip
-            use-deployment-settings-file: true
-            deployment-settings-file: release/settings.json
-            publish-changes: true
-    ```
+Azure DevOps provides environment approvals and checks, business-hours or Azure Monitor gates, exclusive locks, release and pipeline retention, and service-connection permissions; Power Platform Build Tools provides import, deployment settings, staged upgrade and publish tasks. To match ALM4Dataverse, a custom pipeline would have to build and maintain approval-to-build binding, exact build and artefact selection that is not rebuilt between environments, per-target deployment settings rendering, ordered multi-solution deployment with staged upgrades and post-deployment steps, approver permission separation, tag and evidence recording, and retry and timeout handling across every repository that uses the pipeline.
 
-    Reviewers must be able to see which commit and run they approve. GitHub required reviewers need a plan that includes environments; if your plan doesn't, use a protected branch plus a manual approval gate or deployment tag recorded by the workflow, and don't pretend it is independent approval.
+### Custom GitHub Actions workflow
+
+GitHub provides deployment environments with protection rules, required reviewers, wait timers and branch or tag policies, release tags and assets, workflow artefact retention, and Power Platform GitHub Actions for import, deployment settings and publishing. To match ALM4Dataverse, a custom workflow would have to build and maintain exact-artefact selection tied to the approved commit and run, per-target settings rendering, ordered solution import and publish steps, reviewer visibility of the build being approved, release and retention handling, and deployment evidence and retry safety. GitHub required reviewers need a plan that includes environments; where a plan doesn't, the team would also have to build a recorded manual gate and be clear that it is not independent approval, and keep all of this consistent across repositories.
 
 ## References and implementation resources
 
-- [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines), [Run pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/run-pipeline) and [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) — context on the platform-native alternative, its capabilities, managed environment requirements, staged deployment, preflight validation and gated extension points.
 - [Define approvals and checks (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [Azure Pipelines environments](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) — approvals, checks, gates, deployment targets, and permissions.
 - [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [Managing environments for deployment (GitHub)](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), and [Control deployments with deployment protection rules (GitHub)](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments) — protection rules, required reviewers, wait timers, branch or tag policies, and setup prerequisites.
 - [Managing releases in a repository (GitHub)](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) — release tags and assets used for promotion.
@@ -152,7 +134,8 @@ After deployment, verify installed solution versions, connection references, env
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
+- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
 - [Power Platform ALM principles and best practices](principles.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)
 - [Power Platform source control and repository structure](source-control.md)

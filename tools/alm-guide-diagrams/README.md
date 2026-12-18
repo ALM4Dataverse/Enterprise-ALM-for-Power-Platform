@@ -1,4 +1,4 @@
-# Power Platform Enterprise ALM Bible diagram sources
+# Enterprise ALM for Power Platform diagram sources
 
 Generated SVG diagrams in `docs/assets/diagrams/` are built from the sources in this
 directory. The diagrams share one visual identity: field-notebook style: warm paper

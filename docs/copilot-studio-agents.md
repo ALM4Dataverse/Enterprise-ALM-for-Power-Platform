@@ -70,31 +70,70 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 - **Create a regression test set.** Use Agent Evaluation in Copilot Studio to build test sets from a CSV file, AI-generated questions or your own cases. Use methods such as **Answer quality**, **Meaning match**, **Tool use** and **Custom**, then rerun the same set after each change and compare results.
 - **Evaluate with a realistic identity.** Each evaluation runs as a selected user profile with that user's knowledge, tools and connections. Use a test profile with the same access as target users, otherwise a passing evaluation can hide permission and connection failures.
 - **Keep the evidence.** Each run records the test set, user profile, date and results. Copilot Studio keeps results for 89 days, so export them and store them with the release record.
-- **Automate the gate where it pays.** Agent Evaluation is available through an API, so release automation can trigger evaluations and attach results to the release record. Microsoft's Copilot Agent Kit also provides an Agent Review Pipeline for Power Platform Pipelines as a platform-native option: it dispatches a GitHub Actions workflow, runs deterministic and AI-driven checks, scores the agent and approves or rejects the stage against a threshold. It requires a custom pipelines host, a GitHub repository, an Entra app registration and Copilot credits; the AI stages consume Copilot Studio messages per run.
+- **Automate the gate where it pays.** Agent Evaluation is available through an API, so release automation can trigger evaluations and attach results to the release record. Microsoft's Copilot Agent Kit also offers an Agent Review Pipeline as a concrete evaluation option: it runs deterministic and AI-driven checks, scores the agent and approves or rejects a deployment against a threshold. Its AI stages consume Copilot credits, so budget for it as above.
 - **Budget for evaluation cost.** Evaluations and AI-based review consume Copilot Credits. The Microsoft Copilot harness also uses usage-based billing for building, testing and evaluating agents, so estimate cost before running large suites or gating every deployment.
 
 A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution build and deployment. List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps visible in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution build and deployment. List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps visible in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
 
-    ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, manage models, publish channels, set sharing or manual authentication, configure Application Insights or Direct Line settings, or create connections. Agents on the Microsoft Copilot harness may also open read-only in managed targets, so changes belong in the source environment and a new build. It doesn't replace Copilot Studio's own lifecycle limits; see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, manage models, publish channels, set sharing or manual authentication, configure Application Insights or Direct Line settings, or create connections. Agents on the Microsoft Copilot harness may also open read-only in managed targets, so changes belong in the source environment and a new build. It doesn't replace Copilot Studio's own lifecycle limits; see [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for solution packaging and deployment stages. Add the agent's components to its solution with **Add required objects** before export, keep development source unmanaged, and deploy any custom connector solution first. Add a pre-deployment check that rejects topic names containing a period, confirms the expected agent components and connection references, and requires evaluation evidence for harness or model changes.
+ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+and custom GitHub Actions workflows are compared here on native capability and on what you
+would have to extend or build to match the ALM4Dataverse baseline for agent solutions. Both
+providers can package and import the agent solution with Microsoft's Power Platform tooling,
+but they don't provide agent-specific export checks, evaluation gates or the post-deployment
+Copilot Studio steps. See [Tools and building blocks](tools-and-building-blocks.md) for the
+provider tasks, actions and community tools involved.
 
-    After import, perform the platform steps the solution doesn't automate: publish the agent, configure user authentication and channels, share it with the right users and groups, and run smoke-test conversations with representative users. Store evaluation results, harness and model versions as release evidence.
+### Custom Azure DevOps pipeline
 
-=== "Custom GitHub Actions workflow"
+Azure Pipelines provides stages, jobs, templates, environments with approvals and checks,
+variable groups and Key Vault-backed groups, service connections, pipeline artefacts and
+deployment history, while Power Platform Build Tools tasks and the Power Platform CLI cover
+solution export, pack, import and deployment settings for connection references and
+environment variables. Those primitives can deliver the agent solution, but matching the
+ALM4Dataverse baseline would already mean building and maintaining its configured solution
+ordering, build-once packages, manifests, hooks, configuration data and evidence, since a
+custom pipeline starts without them. Beyond that shared layer, an agent delivery would need
+checks that reject topic names containing a period before export, confirm the expected agent
+components and connection references, and require evaluation evidence for harness or model
+changes; keeping development source unmanaged and deploying custom connector solutions
+first; storing evaluation results, harness and model versions as release evidence beyond
+Copilot Studio's retention window; and performing the post-import platform steps the
+solution doesn't automate, including publishing the agent, configuring user authentication
+and channels, sharing it with the right users and groups and running smoke-test
+conversations with representative users. The Copilot Studio CLI (`msagent`, in preview)
+still lacks unattended service-principal deployment, so any automation around publishing,
+sharing or channels depends on an approved API or CLI path and otherwise requires an owned
+runbook entry with evidence.
 
-    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for solution packaging and deployment workflows. Keep a validation step that rejects topic names containing a period and checks solution contents and required settings before import, deploy custom connector solutions in a separate workflow or job first, and keep development source unmanaged.
+### Custom GitHub Actions workflow
 
-    After deployment, publishing, user authentication, channel deployment, sharing and icon display remain environment steps; the Copilot Studio CLI doesn't yet support unattended service-principal deployment. Automate what your approved API or CLI path supports and put the rest in a runbook with an owner and evidence. Run evaluation gates before promotion, and record harness, model and knowledge-source changes with the deployment.
+GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
+CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
+variables, OpenID Connect federation, workflow artifacts, Releases and run history, while
+Microsoft's Power Platform Actions and the Power Platform CLI handle solution export, pack,
+import and deployment settings. They can build and import the agent solution, but matching
+ALM4Dataverse would mean building and maintaining the same configured solution ordering,
+immutable numbered packages and manifests, hooks, configuration data, target settings
+mapping, drift comparison and evidence reporting rather than relying on raw provider
+primitives. Agent-specific gaps to close would include validation that rejects topic names
+containing a period and checks solution contents and required settings before import;
+deploying custom connector solutions first and keeping development source unmanaged;
+attaching evaluation results to harness or model changes; keeping evaluation evidence with
+the release record; plan-aware approval gates; and handling post-deployment publishing, user
+authentication, channel deployment, sharing and icon display, which remain environment
+steps because the Copilot Studio CLI doesn't yet support unattended service-principal
+deployment. Anything not covered by an approved API or CLI path needs a runbook step with a
+named owner and captured evidence.
 
 ## References and implementation resources
 
@@ -104,13 +143,13 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 - [About agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview) and [FAQ for agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/faqs-copilot-harness) - current harness behaviour, connected-agent limits and lifecycle details.
 - [Develop Copilot Studio agents with the CLI](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/agents/cli/) - preview `msagent` CLI for local agent definitions, named deployment targets, publishing and evaluations; service-principal deployment is not yet available.
 - [Work with Power Platform environments](https://learn.microsoft.com/en-us/microsoft-copilot-studio/environments-first-run-experience) - environment access, trial expiry and unsupported environment types.
-- [Use the Agent Review Pipeline as a CI/CD gate](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-agent-review-pipeline) and [Automate testing and deployment of agents using pipelines in Power Platform](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-automate-test-deploy) - platform-native Power Platform Pipelines context: evaluation gates, prerequisites and credit consumption.
+- [Use the Agent Review Pipeline as a CI/CD gate](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-agent-review-pipeline) - deterministic and AI-driven evaluation checks, thresholds and credit consumption for the Agent Review Pipeline.
 - [Run evaluations and view results](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-results) - Agent Evaluation test sets, methods, user profiles and result retention.
 - [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment settings for target connections and variables.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Microsoft Copilot harness and Copilot Studio lifecycle quirks](copilot-harness-quirks.md)
 - [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Power Platform environments, solutions, and branching models](environments-and-solutions.md)

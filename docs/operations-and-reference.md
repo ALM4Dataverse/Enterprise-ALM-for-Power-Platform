@@ -1,5 +1,5 @@
 ---
-description: "Enterprise Power Platform ALM operations and reference: security, governance, supply chain, provider tooling and implementation tabs for three routes."
+description: "Enterprise Power Platform ALM operations and reference: security, governance, supply chain, ALM4Dataverse tooling, and capability comparison for custom routes."
 ---
 
 # Power Platform ALM operations and reference
@@ -7,9 +7,11 @@ description: "Enterprise Power Platform ALM operations and reference: security, 
 Once a delivery process is running, the questions change. Can we trust what the pipeline is
 allowed to do? Who approves access and reviews it? How do we spot drift or a failed
 deployment? Who owns each environment, and what happens when something needs to change?
-This section covers the security, governance and operating side of enterprise ALM, with
-implementation tabs for ALM4Dataverse, custom Azure DevOps pipelines and custom GitHub
-Actions workflows throughout the book.
+This section covers the security, governance and operating side of enterprise ALM. The book
+implements these controls with ALM4Dataverse as the primary enterprise route on Azure DevOps
+or GitHub Actions; each chapter's **Implementation with ALM4Dataverse** section gives the
+concrete configuration, commands and limits, followed by a **Capability and extension
+comparison** for custom Azure DevOps pipelines and custom GitHub Actions workflows.
 
 ## Security and governance
 
@@ -17,8 +19,8 @@ The pipeline is part of your security boundary because it holds identities that 
 production. Treat it accordingly.
 
 - [Security, governance and operations](security-governance.md) is the hub, covering the
-  trust boundaries around delivery, how the three routes divide governance work and where
-  ALM4Dataverse fits.
+  trust boundaries around delivery, how ALM4Dataverse implements governance controls, and
+  what the capability and extension comparison covers for custom provider routes.
 - [Securing the release supply chain](release-supply-chain.md) covers trust boundaries,
   least-privilege permissions, federation, protecting configuration and code, runner
   integrity and artefact provenance.
@@ -27,12 +29,41 @@ production. Treat it accordingly.
 
 ## Implementation and provider references
 
-If you're assembling your own Azure DevOps or GitHub pipeline, each chapter's
-**Implementation by approach** tabs map the working controls to provider tasks, actions,
-CLI commands and service connections for ALM4Dataverse, custom Azure DevOps pipelines and
-custom GitHub Actions workflows. Start with the [standard implementation setup by approach](implementation-setup.md)
-for the shared route baselines and the [delivery pipeline overview](delivery-pipeline.md), then use the references at the end of
-each chapter for the official controls that underpin them.
+Each chapter's **Implementation with ALM4Dataverse** section maps working controls to
+ALM4Dataverse configuration keys, operations, generated callers and `alm4d` commands,
+grounded in the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) and
+the [delivery pipeline overview](delivery-pipeline.md). Its **Capability and extension
+comparison** then sets out the provider tasks, actions, service connections, approvals and
+checks that custom Azure DevOps pipelines and custom GitHub Actions workflows provide
+natively, and what you would have to extend or build to match ALM4Dataverse. Use the
+references at the end of each chapter for the official controls that underpin them, and
+[Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions,
+CLIs and community tools involved.
+[Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
+covers the provider plan, runner, approval and cost differences behind the shared baseline.
+
+## Adjacent technologies and building blocks
+
+Operational and reference material spans more than Dataverse solutions. These guides cover
+the technologies and tools deployed and governed alongside solutions through the same
+release path:
+
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md) is the hub for
+  Microsoft Fabric and Power BI workspaces, Azure infrastructure and SharePoint templates
+  managed alongside Dataverse solutions.
+- [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md) covers
+  workspace-scoped semantic models, reports, notebooks, lakehouses and data pipelines, and
+  ALM4Dataverse support for `fab deploy` and `fabric-cicd`.
+- [Azure infrastructure in ALM](adjacent/azure-infrastructure.md) covers Bicep and
+  Terraform modules, remote state, target parameters, least-privilege identities and
+  ordering relative to solution imports.
+- [SharePoint templates and site artefacts in ALM](adjacent/sharepoint-templates.md) covers
+  PnP provisioning templates, site URLs, permissions, idempotent application and
+  post-provisioning verification.
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
+  catalogues the Microsoft and community tools that serve as building blocks across the
+  book, including provider tasks and actions, PAC CLI, Fabric CLI, fabric-cicd, Bicep and
+  PnP PowerShell.
 
 ## Related assessment and learning
 
@@ -56,20 +87,25 @@ asked to approve it and what deployed. Backup and restore steps have been rehear
 Exceptions are documented, time-limited and reviewed. And when a control fails, you can
 find out which one and why.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the route setup and release contract. For this summary page, the operational quirks are the evidence and status tools: the `alm4d` CLI covers identity, approval, environment and plan operations, and the **PREVIEW** project dashboard shows deployments and approvals. Optional COMPARE reports (**PREVIEW**) are read-only and may be incomplete or incorrect. The framework records build identities, tags, deployment pointers and deployment reports so you can trace what happened, but it doesn't choose your roles, approve changes, run restore drills or enforce every branch policy; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [security, governance and operations](security-governance.md).
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for setup, identities, approvals and the release contract. For this summary page, the operational and evidence tools are shared: the `alm4d` CLI covers identity, approval, environment, value and plan operations, and the **PREVIEW** project dashboard shows deployments and approvals. Optional COMPARE reports run read-only Environment Analysis as **PREVIEW** functionality that may be incomplete or incorrect, don't run hooks or change the environment, and report areas they can't assess.
 
-=== "Custom Azure DevOps pipeline"
+Guided setup and `alm-config.psd1` keep target values out of source: Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service connection with workload identity federation or client secret according to the connection, while GitHub uses environment variables, explicitly mapped stage secrets and OIDC or an application secret according to the generated workflow. Keep tenant-admin credentials off deployment stages and use the Power Platform admin centre or `pac admin` for environment backup, restore, copy, reset, metrics and tenant settings. The framework records build identities, tags, deployment pointers and deployment reports so you can trace what happened, but it doesn't choose your roles, approve changes, run restore drills, enforce every branch policy or manage environment lifecycle; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [security, governance and operations](security-governance.md) and [tools and building blocks](tools-and-building-blocks.md).
 
-    Use the [custom Azure DevOps baseline](implementation-setup.md#custom-azure-devops-pipeline-baseline) for the pipeline setup and promotion stages. For day-to-day operations, use `pac admin` and the Power Platform admin centre for environment backup, restore, copy, reset, metrics and tenant settings, and keep tenant-admin credentials off deployment stages. For direct CLI usage, authenticate with `pac auth create` or a workload identity federation service connection, and keep target URLs out of committed files.
+## Capability and extension comparison
 
-=== "Custom GitHub Actions workflow"
+ALM4Dataverse is the primary enterprise route and the implementation this book uses. The custom provider routes are compared here only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide for security, governance and operations, and what you would have to extend or build to match ALM4Dataverse. They remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but they shift implementation and maintenance onto your team. See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and community tools involved.
 
-    Use the [custom GitHub Actions baseline](implementation-setup.md#custom-github-actions-workflow-baseline) for environment controls, secrets and deployment protection. For day-to-day operations, use `pac admin` for environment lifecycle operations and monitor failed and cancelled runs, environment approvals and secret access in workflow run history. For direct CLI usage, authenticate with `pac auth create` or a federated OIDC step, and keep credentials out of the repository and runner state.
+### Custom Azure DevOps pipeline
+
+Azure DevOps provides branch policies, environments with approvals, checks and exclusive locks, service connections, variable groups and Key Vault-backed groups, pipeline permissions, deployment history, pipeline artefacts and retention. Power Platform Build Tools tasks and the Power Platform CLI add export, unpack, pack, checker, import, upgrade, publish, data, portal, backup and admin operations. To match ALM4Dataverse's operational model you would build and maintain a shared configuration model and validation, generated callers, branch and environment mapping, numbered build-once packages with dependency ordering and manifests, target settings and connection and identity handling, ordered data, Fabric, Azure infrastructure, SharePoint and hook steps, evidence reports, a drift comparison equivalent to Environment Analysis, and a CLI and setup workflow for identity, approval, environment, value and plan operations. The team still owns role design, approval policy, secret rotation, retention choices and recovery drills.
+
+### Custom GitHub Actions workflow
+
+GitHub Actions provides rulesets and CODEOWNERS, protected branches, environments with protection rules and reviewers where the plan supports them, environment-scoped variables and secrets, OpenID Connect federation, least-privilege workflow permissions, pinned actions, artefacts, Releases, deployment history and run logs. Microsoft's Power Platform Actions and the Power Platform CLI cover the same broad solution, data, portal, check, backup and admin operations. To match ALM4Dataverse you would build and maintain configuration validation and generated workflows, branch and environment mapping, immutable build numbering and dependency ordering with manifests and dependency locks, deployment settings and connection and identity handling, ordered data, Fabric, infrastructure, SharePoint and hook steps, drift comparison and evidence reports, a CLI and setup process, and plan-aware approval handling where GitHub can't enforce required reviewers. Pin every action and keep a maintenance process for upgrades; the team still owns role design, approvals, retention and recovery drills.
 
 ## References and implementation resources
 
@@ -78,13 +114,19 @@ find out which one and why.
 - [Power Platform admin center security and governance](https://learn.microsoft.com/en-us/power-platform/admin/security) - environment, identity and policy guidance.
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what ALM4Dataverse leaves to your team.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - shared configuration and identity settings.
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - provider runner, approval, storage and plan-cost differences.
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md) and [tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - non-solution technologies, provider controls and community tools.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](overview.md)
+- [Enterprise ALM for Power Platform](overview.md)
 - [Foundations](foundations.md)
 - [Delivery pipeline](delivery-pipeline.md)
 - [Choose a route](choose-a-route.md)
+- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)
 - [Security, governance and operations](security-governance.md)
 - [Anti-patterns overview](anti-patterns.md)
 - [Glossary](glossary.md)

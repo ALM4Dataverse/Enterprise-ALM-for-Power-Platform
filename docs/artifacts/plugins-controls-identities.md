@@ -10,6 +10,10 @@ Azure resources may also depend on a Dataverse managed identity whose applicatio
 tenant IDs differ by environment. These aren't things to sort out by hand after a solution
 import. They belong in your build and deployment contract.
 
+ALM4Dataverse is the primary enterprise implementation route this book uses for compiled
+components and managed identities. Custom Azure DevOps pipelines and custom GitHub Actions
+workflows are compared later on native capability and what you would extend to match.
+
 ## Why compiled components need deliberate packaging
 
 A plug-in assembly, plug-in package or Power Apps Component Framework (PCF) control only
@@ -51,50 +55,77 @@ permissions separately for each target, and create each environment's federated 
 credential from the signing certificate and environment ID. Rotate and revoke credentials
 deliberately.
 
-## Implementation by approach
+## Implementation with ALM4Dataverse
 
-=== "ALM4Dataverse"
-    <span id="how-alm4dataverse-approaches-this"></span>
+<span id="how-alm4dataverse-approaches-this"></span>
 
-    Baseline: [ALM4Dataverse setup baseline](../implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-    ALM4Dataverse builds mapped components during BUILD from repository-relative paths. A
-    solution entry can declare `mappings` for plug-in assemblies, plug-in packages or other
-    unpacked solution files, with a build command and deterministic output mapped into the
-    package. Guided setup can discover plug-ins and create the mapping, then test the result
-    in a validation environment.
+ALM4Dataverse builds mapped components during BUILD from repository-relative paths. A
+solution entry can declare `mappings` for plug-in assemblies, plug-in packages or other
+unpacked solution files, with a build command and deterministic output mapped into the
+package. Guided setup can discover plug-ins and create the mapping, then test the result in a
+validation environment.
 
-    For managed identities, a solution can declare `managedIdentities` entries with a `name`
-    matching the Dataverse `managedidentity` record, the target `applicationId`, optional
-    `tenantId`, `certificatePath` for federated credential reporting and optional `component`
-    details. The record must be bound to the signed plug-in package or assembly in the
-    solution. Deployment patches the exported application and tenant IDs before import, then
-    reports the federated identity credential issuer, audience and subject each target still
-    needs. Managed identity deployment is available in v1.37.1 and later supported releases
-    and supported moving branches; earlier fixed versions report configured `managedIdentities`
-    entries as unsupported, so upgrade before using it. ALM4Dataverse doesn't create Azure
-    resources, federated identity credentials or Azure role assignments.
+For managed identities, a solution can declare `managedIdentities` entries with a `name`
+matching the Dataverse `managedidentity` record, the target `applicationId`, optional
+`tenantId`, `certificatePath` for federated credential reporting and optional `component`
+details. The record must be bound to the signed plug-in package or assembly in the solution.
+Deployment patches the exported application and tenant IDs before import, then reports the
+federated identity credential issuer, audience and subject each target still needs. Managed
+identity deployment is available in v1.37.1 and later supported releases and supported moving
+branches; earlier fixed versions report configured `managedIdentities` entries as
+unsupported, so upgrade before using it. ALM4Dataverse doesn't create Azure resources,
+federated identity credentials or Azure role assignments.
 
-    See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/),
-    [Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
-    [Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
-    [`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
+See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/),
+[Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
+[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
+[`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
 
-=== "Custom Azure DevOps pipeline"
+## Capability and extension comparison
 
-    Baseline: [custom Azure DevOps pipeline setup baseline](../implementation-setup.md#custom-azure-devops-pipeline-baseline).
+ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+are compared here on native capability: what the provider and Microsoft's Power Platform
+tooling supply for this topic, and what you would have to build and maintain to match the
+ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+the provider tasks, actions and community tools involved.
 
-    Build and sign plug-in assemblies or packages and custom control bundles from the reviewed commit, then map only those outputs into the solution before `PowerPlatformPackSolution@2`. If the solution carries a `managedidentity` record, substitute the target application and tenant IDs before import or create the record and component binding in the target following Microsoft's guidance for supported customisations; then create the target federated identity credential and grant least-privilege Azure roles.
+### Custom Azure DevOps pipeline
 
-    Verify that the assembly registered on the expected steps and that the target identity has the required Dataverse roles and access to downstream resources. Run a smoke test that invokes the plug-in or control path.
+Azure DevOps supplies build agents, pipeline templates, environments with approvals,
+variable groups and Key Vault-backed groups for signing material, service connections and
+pipeline artefacts, while Power Platform Build Tools packs, checks and imports the solution.
+The provider has no native declaration of how compiled output maps into an unpacked solution
+or how a managed identity record is reconciled per target. To match the ALM4Dataverse
+baseline you would have to build and maintain a repository mapping convention and validation
+that builds assemblies, packages or control bundles from pinned source and maps only
+deterministic output into the solution before packing; signing steps that verify the signed
+result and keep certificates out of source and artefacts; testing in a disposable validation
+environment; environment-specific patching or recreation of managed identity application
+and tenant IDs, with federated credential issuer, audience and subject reporting; capability
+checks when a target's implementation doesn't support managed identity deployment; and
+separate provisioning of Azure resources, federated identity credentials and least-privilege
+role assignments, which no ALM tool performs for you. You would also own build log and
+checksum evidence, verification that the assembly registered on the expected steps and the
+target identity has the required Dataverse access, and a smoke test of the plug-in or
+control path.
 
-=== "Custom GitHub Actions workflow"
+### Custom GitHub Actions workflow
 
-    Baseline: [custom GitHub Actions workflow setup baseline](../implementation-setup.md#custom-github-actions-workflow-baseline).
-
-    Build and sign plug-ins and controls in a .NET or Node job with `actions/setup-dotnet` or `actions/setup-node`, then map outputs into the solution before `pack-solution@v1`. The Dataverse `managedidentity` record and its component binding travel in the solution, but the target application ID, federated identity credential and Azure role assignments are environment configuration. Substitute the application ID in a reviewed package step before import or create the record and binding in the target, then provision the target Entra app registration or managed identity and least-privilege Dataverse and Azure roles separately and verify the binding and credential in the target.
-
-    Upload build logs and checksums, and invoke the plug-in or control path in post-deployment verification.
+GitHub Actions supplies hosted runners, .NET and Node toolchain setup actions, environments
+with protection rules, variables and secrets, OpenID Connect federation, reusable workflows
+and artefacts, while Microsoft's Power Platform Actions pack, check and import solutions. It
+also lacks a native mapping layer and managed identity reconciliation per target. To match
+the ALM4Dataverse baseline you would have to build and maintain the same source-to-solution
+mapping convention and deterministic build validation; signing steps using protected secrets
+and verification of the signed artefact; target-specific application and tenant ID
+substitution or in-target record and binding creation, plus reporting of the federated
+credential still needed; least-privilege Entra app registration or managed identity
+provisioning, Dataverse roles and Azure role assignments outside the delivery pipeline;
+version checks for managed identity support; build log and checksum evidence; and
+post-deployment verification of the binding and plug-in or control path. Your team also owns
+action pinning, plan-aware approval gates and maintenance of the workflows and scripts.
 
 ## References and implementation resources
 
@@ -107,7 +138,7 @@ deliberately.
 
 ## Related reading
 
-- [Power Platform Enterprise ALM Bible](../overview.md)
+- [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
