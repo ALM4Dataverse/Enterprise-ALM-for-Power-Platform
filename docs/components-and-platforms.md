@@ -23,6 +23,7 @@ These pages cover application surfaces with their own authoring tools, build pro
 
 - [Power Apps canvas apps](power-apps-canvas.md) covers solution packaging, YAML source control through Power Platform Git integration, publication, connections, environment settings, sharing, testing and source format or size limits.
 - [Power Automate cloud flows](power-automate-cloud-flows.md) covers solution-aware flows, connection references, environment variables, drafts, designer limitations, ownership and deployment verification.
+- [Power Platform dataflows](power-platform-dataflows.md) covers portable definitions with unportable connections: why dataflows must be edited in the maker portal after deployment, ownership and deployment-identity limits, refresh monitoring, and the deploy-unmanaged-then-fix-connections pattern.
 - [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md) covers solution packaging and runtime preparation together: machine groups, desktop flow connections, signed-in sessions, screen-dependent behaviour and unattended verification.
 - [Power Apps Code Apps](artifacts/code-apps.md) covers versioning a code-first app project, choosing one publish method per solution, deterministic builds, runtime configuration and promotion alongside Dataverse solutions.
 - [Power Pages sites](artifacts/power-pages-sites.md) covers standard, enhanced and code-based site models, including deployment profiles, solution packaging, site uploads, activation and verification.

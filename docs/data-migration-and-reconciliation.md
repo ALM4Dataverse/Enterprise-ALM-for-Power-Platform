@@ -92,7 +92,7 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 | --- | --- | --- |
 | Configuration Migration Tool and `pac data` | Configuration and reference rows, lookup tables, small to medium datasets | Not a bulk migration engine; test schemas, filters, keys and idempotency |
 | Dataverse Web API, SDK or `pac` scripts | Controlled transformations, upserts using alternate keys, orchestrating business logic and retries | Team owns throttling, batching, errors, retries and performance; plug-ins slow large loads |
-| Dataflows, Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, network access, mapping, error rows, monitoring and data residency add design work |
+| [Dataflows](power-platform-dataflows.md), Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, network access, mapping, error rows, monitoring and data residency add design work |
 | Dual-write or integration platform | Ongoing synchronisation with Finance and Operations or another system | Not a one-off migration; sequencing, ownership and conflicts must be designed |
 | Declarative migration engine such as Migration4Dataverse | Reviewable migration definitions run as a separate, rehearsed step with checkpoints and captured row errors | Check maturity and connector coverage first; run it as its own evidenced step, not a deployment hook |
 
