@@ -113,65 +113,51 @@ intent distinct:
   beyond about 2,500 words into focused sibling pages. Reference lists, the consolidated
   anti-patterns guide and the glossary may be longer because they are lookup material.
 - **Chapter pages** start with the general explanation of techniques and trade-offs,
-  then include exactly one implementation section and one capability and extension
-  comparison using these headings:
+  then include exactly one implementation section using this heading. There are no
+  capability/extension comparison sections anywhere in the guide; route comparison
+  lives only in the general parts of `approach-comparison.md` and `choosing-an-approach.md`:
 
 ```markdown
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Short ALM4Dataverse approach note only: the approach in 2-4 sentences, topic-specific
-quirks, limits and preview status, and links. No configuration catalogues, command
-lists, step sequences or code blocks.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Compare the custom provider
-routes on native capability only and what a team would have to extend to match it.
-
-### Custom Azure DevOps pipeline
-
-Describe Azure DevOps and Microsoft Power Platform tooling capabilities for this topic,
-then the specific things a team would have to build and maintain to match ALM4Dataverse.
-
-### Custom GitHub Actions workflow
-
-Describe GitHub Actions and Microsoft Power Platform tooling capabilities for this topic,
-then the specific things a team would have to build and maintain to match ALM4Dataverse.
+General approach in 2-4 sentences, then the guided-setup path, the specific
+options/values to set (in `alm-config.psd1` underneath), topic quirks and limits,
+and links to ALM4Dataverse detail. Topic-specific options only — no catalogues,
+step sequences or code blocks.
 ```
 
   - Do not use `=== "..."` approach blocks or old three-way implementation sections.
   - Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse section.
-  - The two custom provider subsections describe capability and extension only. Do not put
-    custom task/action YAML, CLI commands or step-by-step implementation recipes there.
   - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
     alone, technology-independent first: why it matters, how to decide, failure modes and
     best practice, with product names only where the technique needs an example. The
     implementation section is a short approach note: aim for 60-120 words, with a hard
     limit of 150 words including any code, and never longer than the general explanation.
-    Name no specific config keys (beyond the application configuration file as a general
-    concept), commands, flags, version numbers, variable names, stage names or default
-    values in implementation sections — link to ALM4Dataverse docs for detail instead.
-    It contains only (1) the approach in 2-4 sentences, (2) topic-specific quirks, limits
-    and preview status, and (3) links. Move out anything else: config key/value
-    catalogues, variable-naming schemes, CLI command/flag lists, step sequences, option
-    enumerations, version histories, code samples longer than about three lines, and
-    anything a reader needs to *run* ALM4Dataverse. That detail belongs in ALM4Dataverse
-    product documentation (`https://alm4dataverse.github.io/stable/...` links). Setup
-    itself belongs there too, not in this guide: there is no setup chapter and chapters
-    must not link to one. No fenced code blocks in implementation sections. `scripts/check-docs.py` enforces
-    the 150-word limit and the code-block ban; a section that needs more belongs in
-    ALM4Dataverse docs, or the topic belongs in its own sibling chapter whose general
-    part carries the concepts.
+    It contains only (1) the general approach in 2-4 sentences, (2) the guided-setup path
+    (step or editor name), (3) the specific options/values to set for this topic, with
+    `alm-config.psd1` underneath, (4) topic quirks, limits and preview status, and
+    (5) links. Keep options topic-specific — a handful that matter, not catalogues,
+    naming schemes, step sequences, version histories, code samples longer than about
+    three lines, or anything beyond what a reader needs to configure this topic. The
+    full contract belongs in ALM4Dataverse product documentation
+    (`https://alm4dataverse.github.io/stable/...` links), reached from the section.
+    Setup walkthroughs belong there too, not in this guide: there is no setup chapter
+    and chapters must not link to one. No fenced code blocks in implementation sections.
+    `scripts/check-docs.py` enforces the 150-word limit, the code-block ban, and that
+    every implementation section names guided setup and `alm-config.psd1`; a section
+    that needs more belongs in ALM4Dataverse docs, or the topic belongs in its own
+    sibling chapter whose general part carries the concepts.
 - **Section landings and reference pages** (`overview.md`, `foundations.md`,
   `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
   `operations.md`, `reference.md`, `anti-patterns.md`, `tools-and-building-blocks.md`,
-  `glossary.md`) are exempt from the implementation/comparison contract. Keep them focused
+  `glossary.md`) are exempt from the implementation-section contract. Keep them focused
   on orientation, signposting, lookup or catalogue material with no repeated chapter
   boilerplate. `scripts/check-docs.py` enforces this distinction.
-- Setup belongs in ALM4Dataverse documentation, not in this guide. Chapter
-  implementation sections link to that detail and add only short, topic-specific
-  approach notes, quirks and limits.
+- Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
+  setup chapter). Chapter implementation sections name the guided-setup path and the
+  options to set, link to that detail, and add only short, topic-specific approach
+  notes, quirks and limits.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts sparingly for key controls and practical warnings; do not use them for
@@ -307,7 +293,8 @@ git diff --check
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
 ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
 fences, local links and anchors, the implementation-section rules (at most 150
-words, no fenced code blocks), and a ban on setup-baseline references. Also check that every new or edited page keeps its
+words, no fenced code blocks, guided-setup path and `alm-config.psd1` named), and a
+ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local guide build from the docs-site repository using
