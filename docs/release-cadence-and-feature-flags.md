@@ -50,24 +50,13 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The same numbered build serves both rhythms: continuous promotion as changes
-land, or a selected build deployed at a train checkpoint under provider schedules
-and approvals, with build identity and approval evidence recorded throughout.
-Cadence itself — admission, cutoff, hypercare, hotfix acceptance — is a team
-decision the framework records but does not make. Behaviour toggles are separate
-target configuration, covered in [feature flags](feature-flags.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the scheduling and promotion capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse. Feature-flag capability is compared in [Feature flags in Power Platform ALM](feature-flags.md).
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides branch triggers, schedules, release-quality tags, stages and environment gates, and Power Platform Build Tools provides data export and import tasks for configuration updates. To match ALM4Dataverse, a custom pipeline would have to build and maintain schedule and tag triggers for release trains, a separate short-lived hotfix path through the same gates, exact-artefact promotion without rebuilding for a later train date, and consistent evidence across every repository that uses the pipeline.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides scheduled, branch and tag triggers, deployment branch policies and environment protection, release records, and Power Platform actions. Scheduled GitHub workflows can be delayed or disabled after repository inactivity, so they cannot be the only safety control. To match ALM4Dataverse, a custom workflow would have to build and maintain cadence workflows and release-train or checkpoint selection, a restricted hotfix route through the production environment, exact-artefact promotion with commit and deployment IDs recorded, and the same control consistency across repositories alongside action pinning, secrets and runner limits.
+Both rhythms ride the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered
+builds continuously, or select one at a train checkpoint using provider schedules,
+approvals and tags, with identity and approval evidence recorded. Cadence itself —
+admission, cutoff, hypercare, hotfix rules — is your team's documented decision,
+held in provider schedules and release records rather than invented in pipelines.
+Flag values are ordinary target configuration (see [feature flags](feature-flags.md)).
+Deployment behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## References and implementation resources
 

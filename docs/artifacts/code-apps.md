@@ -61,61 +61,15 @@ environment, you want to know before users do.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare the code project on its solution and the build compiles it from locked
-dependencies, patching the output into the app's existing solution component by
-default — so the app travels, versions and deploys with its solution — or pushing
-it afterwards through the separate tooling route, which demands a stronger API
-role. Independent code projects compile concurrently where outputs don't collide.
-Secret-looking files are screened out of packaging as a safety net, not a scanner.
-Guided mappings discover the project for you. See
+On the solution entry in `alm-config.psd1`, list each Code App project under
+`codeApps`; guided setup's component mappings discover the project and write the entry.
+BUILD installs from the lockfile with the configured `nodeVersion` and runs the
+build; set `codeAppPublishMethod = 'solution'` (the default) to patch output into
+the existing solution component before import, or `'pac'` to push after import —
+the latter needs a Power Platform API role Dataverse roles don't grant. Runtime
+secret-looking files are rejected as a safety net only. Parallel builds run under
+`build.parallel` / `build.maxParallel` where paths allow. See
 [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides build agents and pipeline steps for Node.js toolchain setup and npm
-builds, environments with approvals, variable groups and Key Vault-backed groups, service
-connections and pipeline artefacts. Power Platform Build Tools and the Power Platform CLI
-import and publish solutions, and the npm-based Power Apps CLI (`pa app push` with solution
-targeting and service-principal authentication) publishes Code Apps; the preview
-`pac code push` command remains a possible route with planned deprecation. The provider has
-no native Code App project discovery, build-and-package contract or publish-method rule. To
-match ALM4Dataverse's approach you would have to build and maintain project discovery and
-configuration tooling; pinned Node.js setup, lockfile-driven dependency installation
-and production build; selective packaging that includes only `power.config.json` and the
-configured build output while rejecting runtime environment, credential and private-key
-files as a safety net; a consistent choice between patching the existing app component
-before import and pushing after publish, with retry behaviour that doesn't mix methods;
-pinned and authorised CLI versions with the service-principal permissions each needs,
-including the move away from preview `pac code push`; and evidence retention, unit tests and
-a target smoke test with a representative user. The app must already be a root component of
-the solution when patching, and service-principal permissions for the preview route need
-attention.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides Node setup and build steps, workflow artefacts, environments with
-protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
-federation, reusable workflows and composite actions. Microsoft's Power Platform Actions
-deploy solutions, and Code Apps can be published with the Power Apps CLI (`pa app push` with
-solution targeting and service-principal authentication) or the preview `pac code push`
-command. It has no native Code App project discovery, packaging contract or publish-method
-rule. To match ALM4Dataverse's approach you would have to build and maintain project
-discovery and configuration tooling; pinned Node.js setup and lockfile-driven builds that
-fail on a missing lockfile or test failure; artefact assembly that includes only the Power
-Platform configuration and required build output and excludes `node_modules`, `.env` files
-and other runtime secrets; one documented publish model per release with consistent retry
-behaviour; CLI pinning and service-principal credential handling from repository secrets or
-OIDC, including migration away from preview `pac code push`; and a post-deployment smoke test
-with a representative user account plus retained evidence. Code App publishing and sharing
-remain separate environment steps, and you own action pinning, plan-aware approval gates and
-workflow maintenance.
 
 ## References and implementation resources
 

@@ -136,26 +136,14 @@ upgrade.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Versions that shape a build are declared once in configuration and frozen into
-the artefact's lock, alongside a snapshot of the shared scripts deployment will
-run. The shared implementation is itself a pinned dependency — by repository and
-reference — moved only by explicit choice, with downloads verified and the stable
-pointer advancing only after validation passes. That makes every release
-reproducible and every upgrade a reviewed event; hosted images and external feeds
-still drift, which is why deployments promote artefacts, not rebuilds. Policy and
-mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and turns declared versions into a generated caller, resolved tools, a packaged script snapshot and a dependency lock. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide pinning primitives, but you must build and maintain the dependency declaration, lock and review process around them.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines lets task versions use the intended major version, records the installed extension version when you track it, and lets you control extension auto-updates where possible. Power Platform Build Tools can pin the Power Platform CLI version through `PowerPlatformToolInstaller@2` inputs or an explicit `pac` install, while PowerShell module and NuGet versions, Node and build tool lock files, container image digests and self-hosted agent images can all be pinned. To match ALM4Dataverse you would have to build and maintain the build manifest and lock file such as `scriptDependencies.lock.json`, fixed agent pool images instead of `windows-latest` where reproducibility matters, branch testing of upgrades, review of Azure DevOps extensions and marketplace task updates as supply-chain changes, and repository ref or commit pinning for shared templates.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions permits pinning every action, including Microsoft's and GitHub's, to a full commit SHA rather than a moving tag. `microsoft/powerplatform-actions/actions-install@v1` can install a PAC version via `pac-version-override`, but the action itself also needs a SHA pin; Node.js versions used by Microsoft's actions, `npm ci` with committed lock files, and container image digests can be pinned too. To match ALM4Dataverse you would have to build and maintain the release manifest recording resolved tool versions, commit SHA and checksums, the runner policy that prefers GitHub-hosted ephemeral runners or patches, rebuilds and isolates credentials on self-hosted runners, and review of shared reusable workflows and composite actions as production code.
+Declare versions once: in guided setup's runtime and advanced editors (exact PAC,
+Node and CLI versions, module/package pins), and pin the shared implementation in
+`alm-config.psd1` by `repository` plus a release-tag `ref` such as `v1.49.0`.
+BUILD resolves them, snapshots shared scripts and writes the lock; deployment uses
+that lock, so upgrades are deliberate, checksum-verified downloads — and the stable
+pointer moves only after validation passes. Move the pin with `alm4d`
+(keep-floating, upgrade-to, pin-to) or the setup choices, and re-read upstream
+changes each time. Policy: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## References and implementation resources
 

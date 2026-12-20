@@ -51,26 +51,14 @@ Evaluations and AI-based review consume Copilot Credits or Copilot Studio messag
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse carries the agent as a solution through the normal build and
-deployment; harness and model are recorded with the release, not managed by it.
-That division is the safety mechanism: a harness upgrade is a migration release
-evaluated and cut over deliberately, a model change is evaluated like any behaviour
-change, and a read-only managed agent is fixed in the source environment and
-redeployed — never patched in the target. Evaluation evidence travels with the
-release record beyond the platform's own retention. Parent chapter:
+The agent solution deploys through the normal path (listed in `alm-config.psd1`
+in guided setup's solutions step); harness and model are not configuration the
+framework manages. Record current and legacy harness names, model and evaluation
+results with the release, and treat a harness upgrade as a migration: new agent
+copy in the right solution, evaluated against the original, channels and sharing
+planned separately, old agent kept until proven. Managed agents that open
+read-only are fixed in the source environment and rebuilt. Parent chapter:
 [Copilot Studio agents](copilot-studio-agents.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Neither custom provider supplies harness or model awareness natively; the comparison below is about the evidence and checks you would build around either route.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines supplies stages, approvals, variable groups, artefacts and deployment history, and Power Platform Build Tools covers solution export, pack and import. Matching that approach means building the harness layer yourself: checks and evidence that record harness and model per release, evaluation results retained beyond Copilot Studio's retention window, a migration path for harness upgrades that evaluates the new agent before cutover, and smoke tests that include read-only behaviour. None of that comes from the provider; all of it is process you own in either route.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions supplies workflows, environments, artefacts and run history, and Microsoft's Power Platform Actions cover the same solution operations. The harness-specific work is identical: record current and legacy harness labels with the deployment, require evaluation evidence for harness or model changes, track model-change windows and credit consumption, and keep the old agent available until a replacement harness agent is proven. The provider changes; the accountability doesn't.
 
 ## References and implementation resources
 

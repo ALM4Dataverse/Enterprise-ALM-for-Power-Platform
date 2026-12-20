@@ -6,7 +6,7 @@ description: "How to protect Power Platform release branches with reviews, appro
 
 In my experience, a repository only protects your releases if the path into production is guarded. That means deciding which branches can deploy, who can merge into them, who can approve a release, and where credentials live. Get those right and review becomes a routine part of delivery. Leave them to good intentions and someone will eventually push straight to the branch that feeds production.
 
-This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the guide's primary enterprise implementation route, and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
+This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the guide's primary enterprise implementation route. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
 
 ## Branches, reviews, and protecting the release path
 
@@ -76,25 +76,14 @@ ALM4Dataverse keeps each application repository thin, holding `alm-config.psd1`,
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Reviews live in the provider, where they belong: protected branches, required
-checks and environment approvals guard the path, while the shared build supplies
-the evidence those comparisons need — a numbered package from a reviewed commit,
-validation results, deployment records. Generated callers, hooks and shared
-references are changes like any other: reviewed, diffed, pinned. Branch patterns
-are in [branching and promotion models](branching-and-promotion-models.md);
-provider limits are in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the review, approval and repository-control capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides branch policies for reviewers, linked work items, comment resolution and Build validation; automatically included reviewers with path filters; bypass-policy permissions; tag protection; environment approvals, Branch control checks and exclusive locks; variable groups and service connections; and reusable YAML templates. To match ALM4Dataverse, a custom pipeline would have to design and maintain least-privilege pipeline identities, pull-request validation that runs without deployment credentials, branch control checks on protected environments, path-scoped review for pipeline YAML and shared templates, tag and release permissions, and a way to record approval and deployment evidence that stays consistent across repositories.
-
-### Custom GitHub Actions workflow
-
-GitHub provides rulesets or protected branches with required pull requests, approving reviews, CODEOWNERS, required status checks, stale-approval dismissal and force-push or deletion blocks; deployment branch policies and required reviewers on environments; tag rulesets; secret scanning and push protection; and job-scoped `GITHUB_TOKEN` permissions. To match ALM4Dataverse, a custom workflow would have to design and maintain dedicated pull-request validation workflows without environment secrets, branch and tag protection for release environments, CODEOWNERS coverage for workflow and shared-workflow paths, least-privilege permissions, and approval and deployment evidence where the plan supports required reviewers; where it doesn't, a recorded gate must not be presented as independent approval, and the team still owns keeping these controls consistent across repositories.
+Protection lives in the provider, configured after guided setup writes
+`alm-config.psd1` and the generated callers: protected release branches, required
+reviews, required BUILD status checks, and environment approvals or locks. Review
+generated callers, hooks and shared-reference changes like application code.
+Where a plan cannot enforce reviewers, ordered manual gates record sequence
+without independent approval — say so plainly. Model choice:
+[branching and promotion models](branching-and-promotion-models.md); limits:
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## References and implementation resources
 

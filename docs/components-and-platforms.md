@@ -34,7 +34,7 @@ These pages cover application surfaces with their own authoring tools, build pro
 
 ## How to use these playbooks
 
-Start with the relevant [delivery lifecycle](delivery-pipeline.md) stage. Then read the playbook for each component or platform in your solution. Each playbook explains the challenge, techniques that work across tools, ALM4Dataverse implementation guidance and the capability and extension comparison for custom provider routes, so you can see what changes in source, build, deployment order, target configuration, testing and verification.
+Start with the relevant [delivery lifecycle](delivery-pipeline.md) stage. Then read the playbook for each component or platform in your solution. Each playbook explains the challenge, techniques that work across tools and ALM4Dataverse implementation guidance, so you can see what changes in source, build, deployment order, target configuration, testing and verification.
 
 When a solution combines several surfaces, apply the strictest ordering and verification rules that the combination needs. For example, a custom connector belongs in its own solution deployed before the apps and flows that use it, while a canvas app or cloud flow still depends on connection references and environment values supplied at deployment time. The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologies](adjacent-technologies.md) cover the non-solution content that often releases alongside these components.
 

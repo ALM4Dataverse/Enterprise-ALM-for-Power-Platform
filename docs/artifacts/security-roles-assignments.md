@@ -59,52 +59,15 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Security role and profile definitions travel inside solutions like any other
-component; assignment configuration only applies existing principals per target,
-after data and hooks, so principals created by data or hooks already exist. It
-creates no users, teams, roles or connections, and broad replacement rules carry
-warnings. Prefer Entra group teams for stable membership. Comparison reports
-assignment differences while marking inherited membership unassessed. See
-[security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and its
-[setup editor](https://alm4dataverse.github.io/stable/setup/security-assignments/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
-and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match that assignment behaviour. Both
-routes can carry role and team definitions as solution components, but neither provides
-target-specific assignment handling out of the box. See
-[Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,
-actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides variable groups and Key Vault-backed groups for environment-scoped
-values, service connections, deployment jobs and approvals, and Microsoft's Power Platform
-Build Tools tasks or the Power Platform CLI for solution import. Those primitives import
-solution components and let a job run scripts against the target, but principal membership
-and environment-specific assignments aren't pipeline features. Matching ALM4Dataverse would
-mean building and maintaining an idempotent post-import assignment layer with add,
-replace-in-business-unit, remove, column security profile and owner-team semantics; ordering
-it after configured data and post-deployment hooks; rejecting default and system-managed
-teams; keeping real user, group and tenant identifiers out of source; verifying effective
-access; and recording assignment evidence without secrets. You would also own the boundary
-between desired-state removal and environment administrators so automation doesn't strip
-access managed elsewhere.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides environments, environment-scoped secrets and variables, OpenID
-Connect federation, reusable workflows and Microsoft's Power Platform Actions or the Power
-Platform CLI for solution import. Those primitives can carry solution definitions and run
-custom steps with target-scoped credentials, but they don't supply environment-specific
-principal assignments. Matching ALM4Dataverse would mean building and maintaining the same
-ordered, idempotent assignment layer with the same add, replace, remove, column security
-profile and owner-team semantics; mapping target principal identifiers through protected
-environment configuration rather than repository source; verifying least privilege with a
-read-only check; deciding where desired-state removal is authoritative; and retaining
-non-sensitive evidence of what was assigned.
+Role and profile definitions travel inside solutions like any other component.
+Assignments are configured in `alm-config.psd1` under `securityAssignments` and
+edited in guided setup's **Configure security assignments** step: set explicit
+per-target actions — add a role, replace direct roles in one business unit,
+remove listed roles, assign column security profiles, add users to owner teams —
+and use `excludeEnvironments` wildcards (for example `TEST-*`) where a rule must
+not apply. It creates no principals; prefer Entra group teams, and preview
+comparison reports assignment differences while marking inherited membership
+unassessed. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## References and implementation resources
 

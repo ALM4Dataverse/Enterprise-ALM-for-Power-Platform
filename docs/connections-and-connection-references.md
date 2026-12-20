@@ -123,26 +123,15 @@ Record which target, solution version, connection references, connection IDs and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Connection references inside solutions resolve, at deployment, to connections that
-already exist and are shared in the target. Setup finds the references and values
-involved from the selected solutions and collects them per environment; deployment
-then binds them during import and reports what was applied — without writing
-secret values anywhere. Creating connections, consenting and sharing them are
-environment preparation with a named owner, before the pipeline runs. Prerequisites
-in [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/); identities in
-[deployment identities](deployment-identities.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides guided discovery, per-environment target values, pre-change validation of resolved settings and identity, application during solution import, and recorded evidence without secret values. Custom Azure DevOps pipelines and custom GitHub Actions workflows can render deployment settings JSON and pass it to import tasks or actions, but you must build and maintain the template, rendering, validation and secret-handling steps around them.
-
-### Custom Azure DevOps pipeline
-
-Power Platform Build Tools provides `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true` and `DeploymentSettingsFile`, and `PowerPlatformPublishCustomizations@2` to publish customisations after import. To match ALM4Dataverse you would have to build and maintain the deployment settings template, the deployment-job rendering from the environment's variable group and Azure Key Vault-backed secrets (passing connection ID, site URL and output path as environment variables), early failure when a required value is empty, and pre-import validation that every connection ID resolves in the target and is shared with the process owner. Pipeline code can't create, consent or share the target connection, so creating and sharing it in the target environment remains an environment prerequisite.
-
-### Custom GitHub Actions workflow
-
-Microsoft's GitHub Actions provides `import-solution@v1` with `use-deployment-settings-file: true` and `deployment-settings-file` inputs, plus `publish-changes` for publishing. To match ALM4Dataverse you would have to build and maintain the source-controlled template, the deployment-job generation from GitHub environment variables and secrets, a validation step that fails when a required value is empty, safe handling that passes environment values through `env` rather than interpolating them into scripts, and controls that never expose the rendered settings file as an uploaded artefact or log because it contains target identifiers and may contain secret references. Connection IDs must come from **Data > Connections** in the target environment rather than the connection reference record, and target connections must be created and shared before deployment because the action can't consent or grant access.
+Connection references travel in solutions; target connections are supplied at
+deployment. In guided setup's environment-values editor, setup discovers each
+selected solution's references and collects the target connection ID per
+environment — the ID from **Data → Connections**, never the reference record ID —
+stored provider-side, never in `alm-config.psd1`. Deployment validates the resolved
+bindings and identity before import and records what was applied without secrets.
+Creating, consenting and sharing connections remain owned prerequisites. See
+[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and
+[settings and secrets](settings-and-secrets.md).
 
 ## References and implementation resources
 

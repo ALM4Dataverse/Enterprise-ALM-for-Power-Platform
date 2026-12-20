@@ -103,26 +103,15 @@ Whether a migration survives contact with production data is decided in rehearsa
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Inside a release, data movement stays bounded: declarative entries carry
-configuration and reference records, and a guarded migration hook handles narrow
-schema-transition movement while old and new components coexist. Everything larger
-— historic volumes, cross-system loads, regulated cutovers — is a separate
-rehearsed process with its own reconciliation and sign-off, positioned around the
-release rather than hidden inside deployment hooks. Preview comparison can point
-at changed records; it never proves them. Seeding and migration mechanics:
+In guided setup, configure `data` entries (or convert a Configuration Migration
+schema into them) for configuration records — natural keys, column selection and
+deletion behaviour are set per entry in `alm-config.psd1`. A migration hook handles
+only bounded schema-transition movement during upgrade, guarded on target and
+schema state; design knowing an unstaged single-solution upgrade may finish first.
+Large or regulated movement stays a separate rehearsed process around the release
+with its own reconciliation, and dedicated engines are external steps, not hooks.
+Preview comparison shows identifiers and changed columns only. Mechanics:
 [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides the configuration data contract, migration hook and deployment records described above. Custom Azure DevOps pipelines and custom GitHub Actions workflows achieve similar outcomes only by composing provider tasks or actions with your own ordering, guards, idempotency and evidence steps. See [tools and building blocks](tools-and-building-blocks.md).
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides templates, environments with approvals and checks, variable groups, service connections and deployment history. Power Platform Build Tools adds `PowerPlatformImportSolution@2`, holding-solution import, `PowerPlatformApplySolutionUpgrade@2`, `PowerPlatformBackupEnvironment@2` and `PowerPlatformImportData@2`, with `pac data` and Dataverse APIs for custom steps. These move whole schemas or data sets; they provide no per-solution declarative data contract tied to build identity and solution order, and no migration hook lifecycle around staged upgrades. To match ALM4Dataverse you would build and maintain configured data entries with matching and deletion options; ordering that applies data after schema publishing and reverse-order removals; build and deployment validation and idempotent reruns; a guarded migration step with reconciliation, labelling, version capture and forward-fix runbooks; a comparison limited to identities and changed columns; concurrency protection; evidence; and production data out of Git.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, environments with protection rules and reviewers, variables and secrets, OIDC federation, artefacts and Releases. Microsoft's Power Platform Actions add `import-solution@v1`, `upgrade-solution@v1`, `backup-environment@v1`, `import-data@v1` and `export-data@v1`, with `pac data` and `pac admin backup`, using Configuration Migration Tool schemas and packages. They lack the same declarative data contract linked to build identity and solution order, migration hook lifecycle and locked script dependencies. To match ALM4Dataverse you would build and maintain configured data entries with matching and deletion options; ordering including reverse-order removals; build and deployment validation and idempotent reruns; guarded migration jobs around staged upgrades, CMT schema handling, checksums, reconciliation and evidence; a comparison report limited to identities and changed columns; and rehearsal against restored copies. Imports need stable keys, upsert configuration, target scoping and a concurrency lock, production data stays out of Git, and you own action pinning and workflow maintenance.
 
 ## References and implementation resources
 

@@ -101,25 +101,13 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds th
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Your repository holds the reviewed ingredients — solution source, configuration,
-data, assets and hooks — plus small generated callers into the shared
-implementation. Nothing target-specific belongs in it, because the same source must
-build one package for every environment. The layout that keeps export-owned trees,
-hand-owned content and generated files from fighting each other is described in
+Layout is set at setup: guided setup discovers or creates the standard layout —
+export-owned solution source, configuration, data/assets and hooks you own, and
+small generated callers — all declared in `alm-config.psd1`. Keep target values,
+secrets and generated output out of source, and treat the generated folders as
+machine-managed. The layout contract is in
 [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution
-boundaries themselves are in [solutions and branching](solutions-and-branching.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the repository and source-layout capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
-
-### Custom Azure DevOps pipeline
-
-Azure Repos or a connected GitHub repository provides Git history, pull requests, branch policies, build validation, linked work items, repository permissions and tag controls, and Azure Pipelines YAML templates can be split into a separate repository or folder with explicit version references. To match ALM4Dataverse, a custom pipeline would have to define and maintain its own layout for `solutions/`, `data/`, `assets/` or `hooks/`, `infra/` and `pipelines/`, keep deployment settings templates and generated manifests without populated target values or secrets, version shared pipeline templates, protect pipeline, hook and configuration paths with path-scoped reviewers, use a dedicated export identity that can push without bypassing review, and provide a README and local validation guidance. `alm-config.psd1` appears only if the team also uses ALM4Dataverse.
-
-### Custom GitHub Actions workflow
-
-GitHub provides `.github/workflows/`, composite actions or reusable workflows in a shared repository, CODEOWNERS, branch rulesets, required status checks, protected environments, tag rulesets and dependency lock files. To match ALM4Dataverse, a custom workflow would have to define and maintain its repository layout, lock files for Node or tool dependencies, reusable workflows referenced by commit SHA or a protected tag, path-scoped reviewers for workflow, hook and configuration paths, explicit commit checkout for build and deployment, least-privilege token permissions, and pull-request checks that keep credentials, populated deployment settings, `.env` files, private transcripts and target identifiers out of the repository. Because the caller is bespoke rather than generated from shared configuration, the team also owns keeping those pieces consistent as the portfolio grows.
+boundaries are in [solutions and branching](solutions-and-branching.md).
 
 ## References and implementation resources
 

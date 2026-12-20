@@ -54,51 +54,14 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Front-end projects are built by the build from locked dependencies, and their
-generated output is mapped into the solution package — deployment then needs no
-separate upload step, and the managed package contains the reviewed output.
-Guided discovery can create the mapping for a recognised project. Keep node
-modules and stray generated files out of the artefact; the build installs from
-the lockfile rather than trusting whatever is lying around. See
+Declare bundled front-end output as component `mappings` on the solution entry
+in `alm-config.psd1`; guided setup's mappings editor discovers a front-end
+project and proposes one. Set the mapping type (`FileToFile`, `Folder` or
+`FileToPath`, matching SolutionPackager), point source at the build output, and
+give the `buildCommand` executable and arguments (for example a lockfile-driven
+`npm ci` then build). BUILD runs it and maps the result into the package — no
+separate upload. Keep `node_modules` out of the artefact. See
 [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides pipeline steps for Node toolchain setup, dependency installation and
-production builds, plus variable groups, Key Vault-backed groups, environments with
-approvals, service connections and pipeline artefacts, while Power Platform Build Tools and
-the Power Platform CLI pack the solution using SolutionPackager mapping types. Nothing in the
-provider declares which build command produces which web resource or enforces that mapping
-happens during BUILD. To match ALM4Dataverse's approach you would have to build and
-maintain declarative component mapping entries for each solution, with mapping type, source
-path, build command and working directory; validation that dependencies install from the
-lockfile with a pinned Node.js version and that generated output maps deterministically into
-the unpacked solution destination; repository or artefact hygiene checks that keep
-`node_modules`, source maps, test files and development API URLs out of the package; guided
-project discovery and mapping generation in your setup tooling; and retained build evidence
-plus a target load, cache-busting and authentication smoke check.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides Node setup and dependency/build steps, artefacts, environments with
-protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
-federation, reusable workflows and composite actions, while Microsoft's Power Platform
-Actions pack solutions. It has no native declaration mapping front-end build output into a
-solution component during BUILD. To match ALM4Dataverse's approach you would have to build
-and maintain the same mapping configuration and build-command handling, pinned Node.js and
-lockfile validation, deterministic output mapping, artefact hygiene checks excluding
-`node_modules`, source maps, tests and development endpoints, setup discovery that creates
-mappings, retained build logs and checksums, and post-deployment verification with a real
-user in the target that checks browser console output, authenticated API calls, cache-busting
-and runtime configuration. You also own action pinning, plan-aware approval gates and
-maintenance of your reusable workflows and scripts.
 
 ## References and implementation resources
 

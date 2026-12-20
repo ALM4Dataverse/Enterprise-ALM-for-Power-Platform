@@ -82,27 +82,15 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Deployment and runtime ownership are kept apart: an application identity per
-environment performs the deployment, a licensed user per environment owns the
-running processes. Setup creates or reuses those identities where permitted,
-prefers federation over stored secrets — the default Azure DevOps task is what
-makes federation work there — and warns until reused identities are separated.
-Plug-in runtime identities are patched per target at deployment, with the
-credential work each target still owns reported back. Environments, connections
-and principals themselves are provisioned by you. See
+One application identity per environment deploys; one licensed process-owner user
+per environment owns runtime processes. Guided setup's authentication step can
+create or reuse the app registration and service connection (workload identity
+federation preferred on both providers; Azure DevOps clients use the default
+ALM4Dataverse task, GitHub uses OIDC), warns when identities are reused across
+environments, and can place the service account in a named business unit (blank
+means root). Plug-in runtime identities are patched per target at deployment.
+Identity choices are recorded in `alm-config.psd1`; provisioning environments, connections and principals stays yours. See
 [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides guided app registration and service connection creation or reuse, application-user creation where permitted, stored values, hooks and settings configuration, identity-reuse warnings, WIF or client secret support, and per-environment plug-in managed identity handling. Custom Azure DevOps pipelines and custom GitHub Actions workflows can use provider authentication primitives and Entra identities, but you must build and maintain the identity provisioning, credential lifecycle and isolation around them.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps and Power Platform Build Tools provide service connections, workload identity federation where the service connection type and tenant support it, Key Vault-backed variable groups for client secrets, `PowerPlatformWhoAmi@2` for identity verification, and pipeline environment approvals. To match ALM4Dataverse you would have to build and maintain a separate Entra application, Dataverse application user and Power Platform service connection for each target environment with only the roles that target needs; choose between federation and Key Vault-stored client secrets and record who owns rotation for any client secret or certificate; keep build, export, deployment and tenant-admin identities separate; add verification with `PowerPlatformWhoAmi@2` before deployment; and arrange Azure Pipelines environment approvals so the deploying service connection cannot approve its own production release.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions and Microsoft's Power Platform Actions provide one Entra application and Dataverse application user per target stored in that GitHub environment's secrets or federated with an Entra credential scoped to the repository, branch and environment; the actions currently authenticate with `app-id`, `client-secret` and `tenant-id`, while GitHub's OIDC token can authenticate `pac` CLI steps for secretless federation. To match ALM4Dataverse you would have to build and maintain the per-target identity and secret setup or federation configuration, grant `id-token: write` only to jobs that need federation, use a GitHub environment per target so secrets and reviewers are scoped correctly, keep tenant-admin or environment-creation identities separate from deployment identities, record secret expiry and rotation ownership, and never share one application user across development, test and production.
 
 ## References and implementation resources
 

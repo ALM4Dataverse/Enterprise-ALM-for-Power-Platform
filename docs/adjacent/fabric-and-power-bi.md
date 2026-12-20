@@ -103,51 +103,16 @@ Microsoft and community tools used across the guide.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Workspace content is declared in configuration and travels as folders: the build
-validates and packages them, deployment publishes definitions with the pinned
-Fabric CLI after solutions and data, before post-deployment hooks. Workspace
-identifiers and parameter values are target configuration held provider-side,
-never in source, and orphan removal stays off unless deliberately scoped.
-Definitions publish without data, connections or permissions, and preview
-comparison lists folders without comparing live workspaces. Lifecycle and limits:
-[deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary route this guide implements for Fabric and Power BI workspace
-deployment. The custom routes are compared here on the provider primitives they already
-provide and what you would have to build and maintain to match ALM4Dataverse's build-once
-packaging, pinned tool invocation, parameter and workspace value mapping, ordering,
-approval evidence and post-deployment verification.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides numbered artefacts, environments with approvals and checks,
-exclusive locks, variable groups, Key Vault-backed secret groups, service connections and
-task pinning. Matching ALM4Dataverse requires building and maintaining shared templates
-that package the `<ItemName>.<ItemType>` folders and a generated fabric-cicd configuration
-into the release artefact during BUILD, install the pinned `ms-fabric-cli` version or
-`fabric-cicd` Python package in the deployment job, authenticate through the environment's
-Power Platform service connection or a dedicated Azure CLI service connection after the
-solution and data steps, map the workspace GUID and `$ENV:` parameter values from the
-`Environment-<name>` variable group or scoped secrets, record the resolved tool version,
-verify workspace items, parameters and report access in a separate step, and keep
-`unpublish` off unless the workspace is dedicated to this repository and `itemTypes` is
-explicit.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides reusable workflows, composite actions, environment-scoped
-variables and secrets, OIDC federation, protected environments with required reviewers,
-rulesets and run artefacts or Releases. Matching ALM4Dataverse requires building and
-maintaining reusable workflows that pin Python and `ms-fabric-cli` or `fabric-cicd` in the
-workflow or a lockfile, include the Fabric item folders and generated configuration in the
-release artefact or GitHub Release, authenticate the Fabric CLI with the environment's
-federated or service-principal identity after the solution and data steps, pass the
-environment name as `--target_env`, read workspace GUIDs and parameter variables from
-environment variables or secrets rather than the repository, keep tenant-admin actions
-out of the deployment job, verify workspace content, parameter replacement, refresh and
-report permissions after deployment, and pin every action to a full commit SHA.
+Declare workspaces in `alm-config.psd1` under `fabric.workspaces` (guided
+setup's **Configure Power BI and Fabric workspaces** step): each entry sets
+`name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target
+GUID (for example `FABRIC_WORKSPACE_SALES`), optional `itemTypes`,
+`parameterFile` and `unpublish` (default `$false` — keep it off unless removal is
+scoped). Pin the tool with `fabricCliVersion` (for example `1.9.0`). BUILD
+packages the folders; DEPLOY publishes definitions after solutions and data,
+before `postDeploy` hooks, passing the environment name for `$ENV:` parameters.
+Only public cloud is verified; comparison lists folders, not live workspaces.
+See [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
 ## References and implementation resources
 

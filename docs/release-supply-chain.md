@@ -87,41 +87,15 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Trust is engineered at setup: federation preferred over stored secrets,
-per-environment identities, secrets mapped explicitly into only the stages that
-need them, and warnings when identities are reused or credentials near expiry.
-Builds snapshot the shared scripts and lock, downloads are checksum-verified, the
-stable pointer advances only after validation, and shared changes arrive as
-reviewable pull requests — generated permissions still deserve your policy review.
-Tenant governance above all of it remains yours. See
-[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
-[GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for supply-chain security, and what you would extend to match ALM4Dataverse. Either remains valid when you need a control ALM4Dataverse doesn't provide, though the generated automation, identity wiring and review become your team's engineering product. See [approaches compared](approach-comparison.md) and [choosing an approach](choosing-an-approach.md).
-
-**Fit boundaries and trade-offs.** Every route still needs the same platform controls: security groups, DLP policies, managed environments, role assignments, audit settings and Conditional Access remain managed in the Power Platform admin centre.
-
-| Route | What it supplies natively | Limits and what you extend or own | Fit |
-| --- | --- | --- | --- |
-| ALM4Dataverse (primary) | Provider-native gates and permissions, WIF support, scoped secrets, pinned automation, security assignments and packaged scripts | Tenant governance, provider configuration, environment lifecycle, backups, hooks and shared-update maintenance ownership | Git-based, configuration-driven delivery on Azure DevOps or GitHub |
-| Custom Azure DevOps pipeline (alternative) | Service connections, variable groups, environment approvals, branch policies, agent pools, audit logs, deployment history | Every supply-chain control, workflow and identity templates, secret scoping and rotation, security assignments, drift comparison, runner ownership | Established Azure DevOps teams with platform security ownership |
-| Custom GitHub Actions workflow (alternative) | Environment protection, OIDC, scoped secrets with explicit mapping, rulesets, CODEOWNERS, action pinning, audit logs | Every workflow control, workflow and identity templates, pinned action maintenance, plan-aware approval gates, security assignments, drift comparison, runner ownership | Established GitHub teams with platform security ownership |
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively provides scoped job authorisation and resource permissions, service connections with workload identity federation, secret variables and Key Vault-backed variable groups, repository policies with required reviewers, protected environments and approvals, organisation audit logs, deployment history, pipeline artefacts with retention, and Microsoft-hosted or isolated self-hosted agent pools. Power Platform Build Tools and the Power Platform CLI add solution, data and environment operations.
-
-To match ALM4Dataverse you would build and maintain the Power Platform supply-chain layer: generated, reviewable per-environment pipelines and identities with WIF preferred, federated subjects validated and a declared permission set per stage; explicit secret scoping, rotation and warnings for shared or expiring credentials; versioned shared templates and packaged scripts with pinned runtime and marketplace task versions; a dedicated licensed process owner per target; validation of external inputs from the reviewed commit; retained run logs, build manifests and approval evidence; isolation of untrusted pull-request code from deployment agents; and security-assignment deployment and drift comparison equivalent to Environment Analysis.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides explicit job-level token permissions, OIDC federation, environment- and repository-scoped secrets with explicit mapping, environment protection rules and required reviewers where the plan allows, rulesets, protected branches and CODEOWNERS, full-SHA action pinning with update tooling, hosted or isolated self-hosted runners, artefact attestations, Releases and organisation audit logs. Power Platform Actions and the Power Platform CLI add solution, data and environment operations.
-
-To match ALM4Dataverse you would build and maintain the Power Platform supply-chain layer: generated, reviewable per-environment workflows and identities with OIDC federation preferred, federated subjects validated (including immutable owner and repository ID subjects where supported) and explicit secret mapping, scoping and rotation; reusable workflows and composite actions with an upstream review process; pinned runtime dependencies and shared scripts snapshotted with the package; trigger choices so untrusted pull-request code never runs with write tokens or deployment secrets; validation of external inputs from the reviewed commit; retained artefacts, attestations or checksums, deployment history and approval records; and security-assignment deployment and drift comparison equivalent to Environment Analysis.
-
-Whichever route you choose, start with a small baseline: strong authentication for administrators, dedicated environments and identities, federation or tightly scoped secrets, protected deployment branches, a production approval, connector policies, auditing with retention, tested backups, and an owner for every pipeline. Review the baseline after incidents and at a regular cadence.
+In guided setup's authentication step, prefer workload identity federation over
+client secrets, create per-environment identities (the setup warns until reused
+ones are separated), and pass only explicitly mapped secrets into each stage —
+Azure DevOps federation via the default ALM4Dataverse task, GitHub via OIDC.
+Generated job permissions (for example `contents: write` restricted per stage)
+are written into callers generated from `alm-config.psd1` for your review; packages snapshot shared scripts and
+the dependency lock, downloads are checksum-verified against published sums, and
+the stable pointer moves only after validation. Tenant governance stays yours.
+See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## References and implementation resources
 

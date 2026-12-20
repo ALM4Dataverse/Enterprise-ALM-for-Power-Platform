@@ -74,68 +74,14 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-A canvas app is a solution component, so it rides the ordinary solution
-lifecycle: list its solution in dependency order, connector solutions first, and
-let export, build and deployment carry it. The one trap is source format —
-confirm your release, mappings and hooks genuinely support the format you choose
-before committing canvas apps to it; otherwise keep them on a format-capable
-source-control route promoted alongside the solution release. See
-[repository structure](repository-structure.md) for layout consequences.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
-and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match ALM4Dataverse's approach for canvas apps, including
-the source-format limit noted above. Microsoft's supported source-control path for canvas
-apps is Power Platform Git integration writing `.pa.yaml` files, so custom routes depend on
-provider Git support and on unpack/pack tooling that understands the solution source format.
-See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks,
-actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides Azure Repos, branch policies, YAML pipelines and templates,
-environments with approvals and checks, variable groups and Key Vault-backed groups, service
-connections, pipeline artefacts, retention, deployment history and Azure Artifacts feeds,
-and Power Platform Git integration connects development solutions to Azure DevOps
-repositories.
-Power Platform Build Tools tasks and the Power Platform CLI add solution unpack, pack,
-import, export and settings operations, and a pipeline can run `pac` commands for finer
-control. Those primitives can build and import a canvas app solution, but matching
-ALM4Dataverse would mean building and maintaining its configured dependency ordering,
-build-once numbered artefacts, manifests, target connection-reference and data-source or
-environment-variable mapping, hooks, configuration data, evidence and drift comparison
-first. Canvas-specific extensions would include verifying that the pipeline's unpack and
-pack tasks or PAC version support the solution source format you use, keeping `.pa.yaml`
-source under Power Platform Git integration and publishing in Studio before committing,
-handling the code-component restriction on direct `.pa.yaml` edits, watching provider
-file-size limits for large apps and component libraries, and treating post-import
-publication, sharing with users or security groups, data-source re-binding to connection
-references and real-user smoke testing as owned environment steps. Because ALM4Dataverse's
-documented default layout uses legacy XML solution source, a custom YAML-capable pipeline
-may be needed until your ALM4Dataverse release, mappings and hooks support YAML canvas
-source; that remains an explicit extension and maintenance burden rather than a free
-comparison advantage.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
-CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
-variables, OpenID Connect federation, workflow artifacts, Releases and run history, and Power
-Platform Git integration connects development solutions to GitHub repositories. Microsoft's
-Power Platform Actions and the Power Platform CLI provide solution pack, import, export and
-deployment settings operations, and script steps can call `pac` commands. They can deliver
-the managed solution, but matching ALM4Dataverse would mean building and maintaining the same
-configured ordering, immutable numbered artefacts and manifests, target connection and
-environment value mapping, hooks, configuration data, drift comparison and evidence
-reporting, plus plan-aware approval gates. Canvas-specific gaps would include checking YAML
-solution source-format support in your chosen pack and import path, reviewing `.pa.yaml`
-changes under Power Platform Git integration after publishing in Studio, respecting
-code-component restrictions and repository file-size limits, and owning post-import
-publication, sharing, data-source binding and real-user smoke tests. As with Azure DevOps,
-the YAML canvas source limit in ALM4Dataverse's documented default layout means confirming
-release support or maintaining a YAML-capable companion route.
+A canvas app is a solution component: in guided setup's solutions step, list
+its solution in dependency order in `alm-config.psd1`, with any custom connector
+solution it uses first, and let export, build and deployment carry it. Confirm
+your release and mappings support the chosen source format (current Microsoft
+guidance points at YAML canvas components, where ALM4Dataverse's documented
+default layout is XML) before placing canvas apps on that path; otherwise keep
+them on a YAML-capable Git route promoted alongside. See
+[repository structure](repository-structure.md).
 
 ## References and implementation resources
 

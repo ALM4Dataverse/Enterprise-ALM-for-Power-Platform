@@ -89,26 +89,14 @@ You can assess an existing process against these principles by tracing one real 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The eleven principles become one shared delivery path. A reviewed commit in Git is
-the only source of truth, the build turns it into a single immutable package, and
-deployment carries that package — never a rebuild — through ordered targets while
-binding each target's own values, connections and identities at the last responsible
-moment. Records at every step (tags, logs, reports, preview comparison) are the
-evidence these controls happened. Owning the judgement around them stays human:
-policies, testing, recovery and retention are yours. Boundaries:
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route and the implementation this guide uses. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide for making these principles auditable, and what you'd extend or build to match ALM4Dataverse. They remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but they shift implementation and maintenance onto your team. See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides branch policies and build validation for review, environments with approvals, checks and exclusive locks for separation of duties, protected service connections and variable groups or Key Vault-backed groups, pipeline artefacts and retention for build-once delivery, and deployment history and logs. Power Platform Build Tools tasks and the Power Platform CLI add export, unpack, pack, checker, import, upgrade, publish, data, portal, backup and admin operations. To make these principles consistently auditable with a custom pipeline you'd build and maintain generated callers, configuration validation and branch mapping, numbered build-once packaging with dependency ordering and manifests, target settings and connection and identity handling, ordered data, Fabric, Azure infrastructure, SharePoint and hook steps, drift comparison and retained evidence, and a setup and upgrade process for shared templates and pinned tools. Your team still defines who can bypass protections, owns role design, smoke checks, retention decisions and recovery drills.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides rulesets and CODEOWNERS for review, environment protection rules and deployment policies with reviewers where the plan supports them, OpenID Connect federation, least-privilege workflow permissions and concurrency controls, immutable artefacts or Releases, and run logs and deployment history. Microsoft's Power Platform Actions and the Power Platform CLI cover the same broad solution, data, portal, check, backup and admin operations. To make these principles consistently auditable you'd build and maintain generated workflows, configuration validation and branch mapping, immutable build numbering and dependency ordering, deployment settings and connection and identity handling, ordered data, Fabric, infrastructure, SharePoint and hook steps, evidence reports and drift comparison, plan-aware approval handling where GitHub can't enforce required reviewers, and a setup and upgrade process for your workflows and pinned actions. Your team still defines protected-branch bypasses, role ownership, smoke checks, retention and recovery drills.
+The principles become one shared delivery path. In guided setup you configure the
+application once — solutions, branches and environments, values, identities — and
+preview writes `alm-config.psd1` plus the generated callers for your review. The
+shared implementation is pinned in that file by `repository` and `ref` (choose a
+release tag for production); reviewed source then builds once into an immutable
+package, deployment binds each target's settings and connections, and tags, logs and
+reports evidence every step. Judgement, testing, backups and retention stay yours.
+Boundaries: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## References and implementation resources
 

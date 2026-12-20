@@ -140,58 +140,13 @@ with no shared standards.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Scale comes from refusing to copy the pipeline. Every application repository
-stays thin — its own configuration, solutions, data, assets and hooks — and pins
-one shared implementation by repository and reference. Platform owners maintain
-that implementation and review changes once; application teams own their content
-and environment choices. A shared-reference update is therefore a reviewed
-dependency change in each repository: regenerate callers where upgrade notes
-require it, review the diff, roll out deliberately. See
-[versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider
-routes are compared here for capability only: what the provider gives you natively for
-managing many repositories, and what you would have to extend or build to reach
-ALM4Dataverse's approach.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides a strong foundation at scale: Azure Repos, branch policies and
-required reviewers, YAML templates and extends, environments with approvals and exclusive
-checks, variable groups and Key Vault-backed groups, service connections, pipeline
-artefacts, retention and organisation-wide policy controls. Template repositories and
-central YAML templates are the native mechanism for sharing pipeline code across many
-projects.
-
-What isn't built in is the Power Platform ALM implementation those templates wrap. To
-scale a custom approach you would have to build and operate your own shared template
-platform: reusable stage and job templates for build-once packaging, dependency ordering,
-deployment-settings rendering, connection and environment value handling, data, Fabric,
-infrastructure, SharePoint and hook steps; versioning and compatibility checks for the
-templates; tests, release notes and an upgrade process for every consuming repository;
-and consistent owner boundaries between a central platform team and application teams.
-Without that investment you get copied pipelines in every repository and pay the
-maintenance cost described above. Even with it, you own the Power Platform-specific
-logic and its upgrades.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides reusable workflows and composite actions, organisation-wide
-rulesets, environments with reviewers and protection rules for supported plans, OIDC
-federation, environment-scoped secrets and variables, artefacts and Releases. Those are
-sufficient primitives for a central shared-workflow repository that many application
-repositories call at a pinned tag or commit.
-
-What isn't built in is the Power Platform ALM implementation. To match ALM4Dataverse's approach at scale you would have to build and maintain your own shared workflow and
-action library covering the full lifecycle, plus version pinning and compatibility
-checks, upgrade notes and consumer regeneration, tests across representative
-applications, plan-aware approval enforcement and consistent evidence reporting. You
-would also own the release engineering of that internal framework: action pins, security
-review, deprecation handling and the migration path for every consuming repository.
-GitHub's reusable workflow tooling reduces duplication, but without a maintained shared
-implementation each repository still carries its own large, different lifecycle logic.
+Every application repository runs guided setup once, then stays thin: its own
+`alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus
+generated callers pinned by the same `repository` and `ref`. Platform owners change
+that pin deliberately; each repository regenerates callers when upgrade notes
+require it (for example with the setup `-ApplyConfig` flow), reviews the diff, and
+rolls out on its own schedule. Application teams never copy the shared pipelines.
+Upgrade mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## References and implementation resources
 

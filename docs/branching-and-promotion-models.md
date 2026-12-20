@@ -106,25 +106,14 @@ Branch and environment patterns stay consistent when each application repository
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Each stream gets its own development environment, mapped from its branch in
-configuration, so unfinished work in one unmanaged layer cannot leak into another
-stream's export. Export writes to the mapped branch; import rebuilds a development
-environment from source when you need a clean one. Hotfixes travel the same gates
-on a narrower path, and merges happen in Git pull requests — never by importing one
-environment over another. Patterns and setup:
+In guided setup's branch step, map each branch to its development environment by
+convention (`feature/<name>` to `Dev-feature/<name>`), with credentials and target
+settings per branch — the mapping lives in `alm-config.psd1`. Export writes to the
+mapped branch; import rebuilds its environment from source, so environments stay
+disposable. Hotfixes branch from the release tag through the same gates, then
+merge back. Shared environments are reserved per stream and serialised, never
+treated as isolated. Patterns and editor behaviour:
 [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub supply for branch control and promotion, and what you would build to match the branch-to-environment mapping above.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively provides branch policies, build validation, environments with approvals and locks, and Power Platform Build Tools tasks for export and import. What you would have to build and maintain is everything connecting them: branch-to-target mapping with one development environment per active stream, caller pipelines that export to the mapped branch and build from merged commits, a hotfix path from the release tag through the same gates, environment provisioning and retirement tied to branch life, and shared templates that keep the model consistent across repositories. Without that layer, each repository invents its own mapping and the environments drift apart.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides rulesets, required status checks, environments with branch policies and reviewers where the plan allows, and Power Platform actions for export and import. Matching that approach means building the same connective tissue yourself: reusable workflows per branch pattern, per-branch target selection and credentials, pull-request validation without deployment, a hotfix route through the same gates, and lifecycle handling for the environments behind feature branches. Plan limits on private-repository protection then become part of your branching design, whether you like it or not.
 
 ## References and implementation resources
 

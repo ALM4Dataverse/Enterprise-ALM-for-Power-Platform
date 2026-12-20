@@ -35,26 +35,14 @@ Review the report and exception register before go/no-go. After go-live, monitor
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Rehearsal runs the real sequence against a disposable or resettable target:
-known starting state, timed load at realistic volume, then layered checks — counts,
-keys, relationships, business assertions — with every exception owned in a register
-someone signs. ALM4Dataverse deploys the schema and configuration around that
-process; comparison previews and in-release data mechanisms support it but do not
-replace rehearsal or reconciliation. A dedicated engine's run history becomes
-release evidence. The planning side is in
+Rehearse outside the release path: in guided setup give the branch its own
+BUILD validation environment (`validationEnvironment` in `alm-config.psd1`) or a
+disposable target, apply solutions and configuration, then run the timed load and
+reconcile counts, keys and business assertions into an owned exception register.
+ALM4Dataverse deploys schema and configuration around the migration; a dedicated
+engine's run history becomes retained evidence, and preview comparison never
+substitutes for row-level proof. Cutover, freeze and sign-off discipline:
 [data migration and reconciliation](data-migration-and-reconciliation.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Providers supply environments, approvals and scheduling natively; rehearsal discipline and reconciliation evidence are yours to build in either custom route.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides environments with approvals and locks, scheduled stages and artefact retention, and Power Platform Build Tools provides data import and environment backup tasks. To match that approach you would build and maintain rehearsal provisioning and reset, timed cutover runbooks with freeze and delta handling, reconciliation queries and exception reporting tied to the release record, and go/no-go evidence an approver can read. The pipeline runs the steps; it does not decide whether the data is right.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides scheduled workflows, environments with protection rules where the plan allows, and Power Platform actions for data operations. Matching that approach means the same surrounding process: rehearsal targets that can be rebuilt, a controlled cutover window so concurrent change cannot corrupt the load, layered reconciliation with named owners per exception, and retained evidence per migration run. Plan limits on approvals and scheduled-workflow reliability shape how much of that must be procedural — design for it explicitly.
 
 ## References and implementation resources
 

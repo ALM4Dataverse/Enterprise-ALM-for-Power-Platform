@@ -53,25 +53,14 @@ These principles are a direction, not a free lunch. Smaller boundaries increase 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Assessment needs evidence, and the delivery path produces it as a by-product:
-build identity tied to a commit, deployment history naming what reached each target
-under whose approval, checker and validation reports, and preview comparison
-showing drift. Planning and validation commands let you interrogate configuration
-before you judge it. None of that assigns ownership or sequences fixes for you —
-the maturity judgement, and the courage to fix the weakest control first, remain
-yours. The controls being assessed are in [principles](principles.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on the evidence they natively produce for an assessment, and what you would build to make the same trace possible.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively retains pipeline run history, deployment records, approvals, branch-policy compliance and audit logs, and Power Platform Build Tools runs appear in that history. Tracing one change is possible today — but assembling it means correlating pipeline definitions, variable groups, service connections and manual steps by hand, because nothing ties the build identity to target settings and approvals in one record. To match that approach you'd build and maintain that evidence chain: consistent build numbering and manifests, retained checker and validation reports, and deployment records that name the exact artefact, settings version and approver.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively retains workflow runs, artefacts and Releases, environment deployment history and audit logs where the plan allows. The same correlation work applies: evidence exists, but scattered across workflows, environments and manual procedures, with plan-dependent gaps where required reviewers aren't enforceable. Matching that approach means building the joined-up record yourself — immutable build identity from commit to target, settings and approval evidence per deployment, and a drift check you can run during the assessment rather than reconstruct afterwards.
+Assess from evidence, not interviews. Guided setup's preview and the project
+dashboard expose build identity tied to a commit, deployment history, approvers,
+checker/validation reports and preview drift — trace one recent change through
+`alm-config.psd1`, tags and records, and the weakest control announces itself.
+Opting environments into scheduled comparison during setup
+(`scheduledAnalysisEnvironments`) keeps that evidence current between assessments.
+None of it assigns ownership or sequences fixes: that judgement stays with you,
+against the controls in [principles](principles.md).
 
 ## References and implementation resources
 

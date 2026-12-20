@@ -68,27 +68,15 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Your tests are application code, so they live in source control beside the code
-and run in the build: failures stop the artefact before it exists. Around them,
-static analysis works at two depths — compile-time rules over your source for the
-recurring mistakes, and package-time checking over the packed solution for
-registration and component problems — complementary evidence, neither a substitute
-for behaviour tests. Test doubles replace the Dataverse service with a hermetic
-fake seeded from exported metadata fixtures, so unit tests stay fast, parallel-safe
-and free of live environments; integration tests against real Dataverse remain the
-slower truth. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for code-level checks, and what you would extend or build to match that approach. Test doubles and analysers themselves are libraries you reference in either route; choosing one doesn't depend on the provider.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively provides build validation branch policies, hosted agents with .NET toolchains, NuGet and package restore, build artefacts and test-result publication, so compiling with analysers and running .NET tests in a pull-request build is well supported. Microsoft's Power Platform Build Tools adds a Solution Checker task for the package-time rules. What you would have to build and maintain is the consistency around it: the same test and analyser configuration across every application repository, threshold and suppression policy for checker findings, a process for exporting and refreshing metadata fixtures from a development environment, and report retention that ties results to the exact commit. Without that, each repository invents its own gate and the evidence drifts.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides pull-request workflows with required status checks and rulesets, hosted runners with .NET toolchains, dependency caching and artefact upload, so the same compile-time and unit-test checks run as merge gates. Microsoft's Power Platform Actions include a solution check action for package-time analysis. Matching that approach means building the same shared decisions yourself: reusable workflows that apply one analyser severity and test configuration everywhere, checker thresholds with published reports, fixture export and refresh from a development environment, and plan-aware protection where private-repository required checks aren't available. The checks are identical; the maintenance of keeping them identical is the work you take on.
+Your tests are application code and stay in source control. Wire them into the
+build through mapped build commands on the component's solution entry in
+`alm-config.psd1` (guided setup's component mappings editor creates the mapping),
+so a failing test or an error-level analyzer finding fails BUILD before packaging;
+static checking of the packed solution runs at the configured threshold as the
+second, package-level gate. Seed fake-service tests from metadata fixtures exported
+from a development environment — strict presets in CI, snapshots for parallel
+isolation — and keep integration tests against real Dataverse for what fakes
+cannot prove. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## References and implementation resources
 

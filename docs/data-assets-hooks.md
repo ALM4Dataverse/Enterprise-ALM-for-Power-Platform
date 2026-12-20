@@ -74,27 +74,15 @@ Hooks are custom extension points that run at fixed moments in export, build or 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-A release is more than solutions, so the artefact is composite by design.
-Configuration and reference records travel as declarative data, matched by natural
-key and applied in order after publishing; everything else deployment needs —
-hook scripts, templates, module files — travels as assets, copied verbatim, with
-the standing rule that merely listing a script packages nothing. Hooks run at set
-points around export, build and deployment for the work solutions cannot express,
-and must tolerate being rerun by validation, import and retries. This is
-application configuration, not backup or bulk migration. Detail:
-[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route this guide uses and recommends for configuration data, assets and hooks. Custom routes are compared here on provider primitives and the packaging, ordering, repeatability, identity and evidence you would build to match. See [tools and building blocks](tools-and-building-blocks.md).
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines natively supplies numbered artefacts, ordered steps, environments with approvals and checks, exclusive locks, variable groups, service connections and task pinning, alongside Power Platform Build Tools and `pac` for solution, data and checker operations. It does not provide a per-solution declarative data contract tied to build identity and solution order, a packaged hook lifecycle or version-locked script dependencies. To match ALM4Dataverse you would build and maintain templates that package configuration data, hook scripts and other non-solution files in the release artefact so deployment uses the reviewed copy rather than the working tree; replicate configured data entries with column selection, filters, FetchXML, natural keys, fallback matching keys, ignored and no-update columns and deletion options; order steps after solution import for data such as `PowerPlatformImportData@2` or `pac data import` with a Configuration Migration Tool schema plus infrastructure, portals and hooks; make reruns idempotent and process removals in reverse order before post-deployment work; give hooks timeouts, logging and completion checks; run migration hooks or schema-compatibility hooks only when you control that ordering; and pin and lock script modules. You would also own setup tooling, schema diff review, concurrency protection, keeping production data out of Git, and evidence of row counts, schema version and environment.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively supplies workflows, composite actions, rulesets, protected environments, environment-scoped variables and secrets, OIDC federation, run artefacts or Releases, and run history, alongside `microsoft/powerplatform-actions` and `pac` for solution, data and portal operations. It also lacks a per-solution declarative data contract linked to build identity and solution order, a native hook model and locked script dependencies. To match ALM4Dataverse you would build and maintain workflows that carry data packages, hook scripts, infrastructure modules and portal files in the release artefact with the solution zips so deployment uses the reviewed copy rather than the working tree; support natural keys, matching, deletion options and reverse-order removals; order data, infrastructure, PnP, Power Pages and hook steps after `import-solution@v1` and `upgrade-solution@v1` where needed using actions such as `import-data@v1` with a Configuration Migration Tool schema or reviewed scripts; make hooks idempotent, target-aware and retry-safe with clear failure messages, timeouts and completion checks; log counts or checksums rather than secrets or personal data in the run summary; and rehearse repeated runs against a non-production environment. You would also own setup tooling, schema diff review, plan-aware approvals and maintenance of workflows and scripts.
+The artefact is composite by design, configured in `alm-config.psd1` and edited
+in guided setup's data and assets-and-hooks steps. Declarative `data` entries
+apply configuration records after publishing, matched by natural keys
+(`idProperties`, with `matchOn` fallbacks), in dependency order
+(`dependsOn`, parallelised by `dataJobs.maxParallel`), with explicit deletion
+behaviour (`delete`, `deactivate` or `none`). Hooks run at fixed stages
+(`preBuild`, `preDeploy`, `postDeploy`, migration stage) from packaged assets —
+listing a hook packages nothing. Hook changes need a new build; there is no
+rollback. Entry semantics: [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## References and implementation resources
 

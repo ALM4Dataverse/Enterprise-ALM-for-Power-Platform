@@ -50,50 +50,17 @@ template applied, not that the site works.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Template sets are declared in configuration as repository folders plus the name
-of the per-target site URL variable — URLs and credentials never enter source.
-Export refreshes the templated XML unless a set opts out, the build packages the
-folders (each must contain XML), and deployment applies them in order under the
-CI-supplied identity. Module version and site permissions are prerequisites, not
-details to discover mid-deployment. Behaviour and boundaries:
+Declare template sets in `alm-config.psd1` under `sharepointpnp` (guided
+setup's **Configure SharePoint PnP templates** step): each set needs a unique
+`name` and repository `path`, resolves its site URL from its own or the top-level
+`siteUrlEnvironmentVariable` (default `SHAREPOINT_SITE_URL`, supplied per target
+in provider configuration), and `export = $false` opts a set out of export.
+BUILD packages the folders automatically — no `assets` repetition needed — and
+requires at least one top-level XML per set; DEPLOY checks module, federation
+and sets before applying anything. PnP.PowerShell 3.4.0+ pinned in
+`scriptDependencies`, and the Entra app needs `Sites.FullControl.All` (or
+`Sites.Selected` plus per-site access). See
 [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary route this guide implements for SharePoint templates and site
-artefacts. The custom routes are compared here on the provider primitives they already
-provide and what you would have to build and maintain to match ALM4Dataverse's
-configuration-driven packaging, pinned PnP PowerShell application, target URL variable
-mapping, ordering, approvals, evidence and verification.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides numbered artefacts, environments with approvals and checks,
-exclusive locks, variable groups, Key Vault-backed secret groups, service connections and
-task pinning. Matching ALM4Dataverse requires building and maintaining shared templates
-that package PnP provisioning templates and site assets with the solution into the release
-artefact, validate template syntax and required inputs during BUILD, authenticate with a
-dedicated Entra app using a certificate from Key Vault or a managed identity where
-supported, connect to the target site URL from environment configuration, apply each
-template with `Invoke-PnPSiteTemplate` in the explicit ordered position before or after
-solution import that the site requires, capture command output, make template application
-idempotent, avoid destructive overwrites unless reviewed, and test against a non-production
-site before verifying permissions and content after deployment.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, composite actions, protected environments with required
-reviewers, environment-scoped variables and secrets, OIDC federation, rulesets and run
-artefacts or Releases. Matching ALM4Dataverse requires building and maintaining reusable
-workflows that install PnP PowerShell in the deployment job and apply templates packaged in
-the release artefact with `Invoke-PnPSiteTemplate`, connect to the environment-scoped site
-URL, authenticate with a certificate or Entra application credential stored in the target
-GitHub environment while preferring a certificate or managed identity over a client
-secret, use `shell: pwsh` and fail the job on errors, make repeated application safe,
-review destructive template changes, record the template checksum and target site in
-evidence, avoid relying on cached credentials or interactive sign-in on ephemeral hosted
-runners, limit SharePoint access to the target site, and pin every action to a full commit
-SHA.
 
 ## References and implementation resources
 

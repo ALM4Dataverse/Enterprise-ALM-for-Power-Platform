@@ -106,26 +106,15 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The build is where reviewed source becomes a releasable thing: dependencies are
-resolved in dependency order, mapped projects compile from source, solutions pack
-into managed and unmanaged forms, and the result — scripts, lockfile, metadata —
-is frozen as one immutable artefact. Deployment consumes that artefact exactly;
-it never rebuilds, so what was validated is what ships. Anything deployment will
-execute must have been deliberately packaged from reviewed source, and independent
-code projects may compile concurrently where their outputs don't collide. Detail:
+BUILD packs solutions in dependency order from the reviewed commit per
+`alm-config.psd1`, runs mapped build commands, snapshots shared scripts and records
+the dependency lock and build metadata. Pin tool versions exactly in guided setup's
+runtime/advanced editors rather than floating (for example an exact PAC CLI version
+instead of `latest`); deployment uses the packaged lock, so a change affects the
+next build, never an older artefact. Anything deployment executes must be packaged
+deliberately — maintenance folders are excluded — and independent code projects
+build concurrently where their paths allow. Detail:
 [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and supplies BUILD's dependency-ordered packing, version derivation, collision guard, lock, validation and publishing as generated callers. Power Platform Build Tools and Microsoft's GitHub Actions supply the underlying steps, but custom pipelines and workflows must build and maintain the surrounding process themselves.
-
-### Custom Azure DevOps pipeline
-
-Power Platform Build Tools provides tasks such as `PowerPlatformToolInstaller@2`, `PowerPlatformWhoAmi@2`, `PowerPlatformExportSolution@2`, `PowerPlatformUnpackSolution@2`, `PowerPlatformPackSolution@2` and `PowerPlatformChecker@2`, along with standard Azure Pipelines publishing. To match ALM4Dataverse you would have to build and maintain the release pipeline structure: keep development export in a separate sync job and pack the reviewed source commit on every build, unpack unmanaged source as `Unmanaged` even when packing a managed package, configure `ErrorLevel`/`ErrorThreshold` or `FailOnPowerAppsCheckerAnalysisError` when the checker must block a build, add a deployment job or separate pipeline for optional validation against a disposable target environment, record build identity and tool versions, and ensure deployment jobs never export or pack.
-
-### Custom GitHub Actions workflow
-
-Microsoft's GitHub Actions provide `microsoft/powerplatform-actions/actions-install@v1`, `pack-solution@v1` and `check-solution@v1`, with `export-solution@v1` and `unpack-solution@v1` available for a separate development sync workflow, and `actions/upload-artifact` or a GitHub Release to store the package. To match ALM4Dataverse you would have to build and maintain a sync workflow, commit-SHA and tool-version manifest, pinned tooling and release publishing. `check-solution@v1` uploads checker logs to the workflow run but doesn't expose ALM4Dataverse-style severity thresholds, so you must inspect the report, add a step that fails on the findings you care about, or rely on Solution Checker enforcement in managed environments when you need a blocking gate.
 
 ## References and implementation resources
 

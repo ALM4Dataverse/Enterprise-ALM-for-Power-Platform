@@ -112,53 +112,14 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-A custom connector lives in its own solution, deployed before the apps, flows
-and agents that consume it, and carries through export, build and deployment like
-any configured solution. Setup discovers its environment variables and the
-consumers' connection references from the selected solutions and collects their
-target values; the connector's own host and security values are environment
-variables, never source. Creating and sharing actual connections, consent and
-smoke-testing the API remain environment preparation. See
+Keep the connector in its own solution, listed first in `solutions` in
+`alm-config.psd1`, before every consuming solution — connector solutions deploy
+first by dependency order. In guided setup's environment-values editor, set the
+connector's host/security environment variables per target, and bind consumers'
+connection references to the target connections (for example
+`DataverseConnRef_<schema>` values or the JSON mapping). ALM4Dataverse creates no
+connections, grants no sharing and resaves nothing after deployment. See
 [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps pairs with Power Platform Build Tools and the Power Platform CLI for the
-solution mechanics: `PowerPlatformImportSolution@2` can import a solution with a deployment
-settings file, so the settings file supplies the target values for environment variables
-referenced with `@environmentVariables(...)` in the connector definition and for consuming
-connection references, while variable groups, Key Vault-backed groups and service
-connections hold environment values and credentials. The task doesn't know about connector
-solution ordering or custom connector save-time behaviour. To match ALM4Dataverse's approach you would have to build and maintain pipeline ordering that places the connector
-solution before every consuming solution, discovery and validation of connection references
-and environment variables for each target, rendering of per-environment settings for the
-connector's host and security variables and consuming connection mappings, and checks for
-missing required values before import. You would still own connector sharing, role
-assignments, connection creation and consent, Key Vault access, resaving or verifying the
-connector after its values change, operation smoke tests against the target host, and
-evidence of deployment order.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions pairs with Microsoft's Power Platform Actions and the Power Platform CLI:
-`import-solution@v1` imports solution packages, and environments, variables, secrets and
-OpenID Connect supply per-target values and credentials, with reusable workflows or
-separate workflows sequencing jobs. To match ALM4Dataverse's approach you would have to
-build and maintain cross-workflow ordering that mirrors connector-before-consumer
-dependencies, separate version pinning for the connector solution, discovery and validation
-of required environment variables and connection references per environment, rendering of
-target deployment settings files for connector host and security variables and consuming
-connection mappings without committing secrets, and a recorded deployment order in the run
-evidence. As with Azure DevOps, connector sharing, role assignments, connection creation and
-consent, Key Vault access, resaving after variable changes and target-host smoke tests remain
-runbook steps you own, because importing the connector doesn't bring credentials or sharing.
 
 ## References and implementation resources
 

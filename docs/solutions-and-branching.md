@@ -95,25 +95,14 @@ Branching and promotion models decide where work lives, how it's reviewed and wh
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Solutions are the transport unit, declared in dependency order in the application
-configuration. Export captures their development state into Git with version
-increments; the build packs managed and unmanaged forms from that reviewed source;
-deployment installs the managed form downstream (unmanaged only where a solution
-explicitly chooses it) and records the result. How branches isolate work and builds
-are promoted is the sibling chapter's subject:
+Solutions are declared in dependency order in `alm-config.psd1`, normally added
+in guided setup's solutions step. Export captures their development state into Git
+with version increments; the build packs managed and unmanaged forms from reviewed
+source; deployment installs the managed form downstream unless a solution sets
+unmanaged deployment (for example `deployUnunmanaged = $true` for a solution that
+must stay editable), applying that target's connections, values and ownership.
+Import always installs unmanaged. Branch mapping and promotion models:
 [branching and promotion models](branching-and-promotion-models.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the solution and packaging capabilities their providers supply natively and the work a team must build and maintain to match it. Branching capability is compared in [Branching and promotion models](branching-and-promotion-models.md).
-
-### Custom Azure DevOps pipeline
-
-Power Platform Build Tools provides solution pack and import tasks, deployment settings support and publish steps; Azure Pipelines supplies branch triggers, stages and branch control checks. To match ALM4Dataverse, a custom pipeline would build and maintain a reviewed solution manifest that resolves dependency order, a publisher and prefix convention, deployment paths per solution and environment, managed package handling and locking, post-import version verification, and shared template versioning.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides Power Platform solution packing and import actions, matrix or ordered jobs, and environment deployment branch policies. To match ALM4Dataverse, a custom workflow would build and maintain one release artefact with a manifest of solution versions and hashes, dependency-ordered packing and import, deployment history per solution and environment, managed package handling, post-import version verification, and action pinning, secrets and retries.
 
 ## References and implementation resources
 

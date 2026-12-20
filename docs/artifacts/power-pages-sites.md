@@ -74,63 +74,16 @@ the site actually works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-File-based sites are configured as top-level entries with a deployment profile
-per target; sites already managed as solution components simply travel with their
-solution and need no entry. Code sites belong to a solution: the build compiles
-them, deployment uploads the compiled bundle after publishing, and since they have
-no profiles, environment values must be read at runtime, not baked in. Activate a
-fresh upload before the next, and keep uploads sequential — they share one target.
-Editor and keys: [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps supplies pipelines, environments with approvals and checks, variable groups,
-service connections and pipeline artefacts, while Power Platform Build Tools provides portal
-download and upload tasks (`PowerPlatformDownloadPaportal@2` and
-`PowerPlatformUploadPaportal@2`) and solution packaging and import tasks. The Power Platform
-CLI covers `pac pages download`, `pac pages upload` and `pac pages upload-code-site`, and
-portal upload tasks support deployment profiles. Those are task-level primitives; the
-provider has no first-class configuration contract tying a site's repository path,
-development website ID, model version and per-environment deployment profiles into a
-validated release. To match ALM4Dataverse's approach you would have to build and maintain
-configured classic-site entries with path, website ID, model version and environment-to-profile
-mapping; pre-upload checks that the target profile exists and applies; committed
-`.portalconfig` manifests and deployment profiles that read runner variables, with review of
-destructive removal manifests rather than relying on force-upload as a routine shortcut;
-reactivation and cache-clearing verification for solution-managed enhanced data model sites;
-pinned Node.js builds of single-page-application code sites that include only
-`powerpages.config.json` and compiled output; a PAC CLI 1.44-or-later gate for
-`pac pages upload-code-site`, activation before repeated uploads to avoid extra inactive
-sites and runtime-only environment values because code sites have no deployment profiles; and
-recorded evidence of profile, site ID and result plus post-deployment verification of pages,
-permissions, web roles, site settings, sign-in behaviour and cache.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions supplies workflows, reusable workflows, environments with protection rules and
-reviewers (depending on plan), variables and secrets, OpenID Connect federation, artefacts
-and run history. Microsoft's Power Platform Actions provide portal download and upload
-actions (`download-paportal@v1` and `upload-paportal@v1`) and solution import, and the Power
-Platform CLI covers the same pages commands. It also has no first-class site configuration
-contract for repository path, website ID, model version and per-environment profiles. To
-match ALM4Dataverse's approach you would have to build and maintain the same classic-site
-configuration and profile checks through reusable workflows and composite actions;
-`.portalconfig` manifests and deployment profiles tracked in the repository and selected per
-environment; review gates for deletion manifests; enhanced data model reactivation and
-cache-clearing verification; pinned Node.js builds and controlled upload sequencing for code
-sites that include only the Power Pages configuration and compiled output, activate the site
-before a repeated upload, honour the PAC CLI version requirement and read environment values
-at runtime; and retained evidence of the profile, site ID and result with post-upload checks
-that the deletion manifest behaved as expected, the site is active and the target content
-matches the profile. Login and site sharing remain separate environment steps, and you own
-action pinning, plan-aware approvals and workflow maintenance.
+File-based sites are top-level `classicPowerPagesSites` entries in
+`alm-config.psd1`, added in guided setup's classic Power Pages step (name, path,
+development `websiteId`, optional `modelVersion`, per-environment
+`deploymentProfiles` profile names). Export downloads each site; deployment
+uploads to the mapped profile. Sites already managed as solution components
+need no entry. Code sites are listed per solution under `codeSites`: BUILD
+compiles them and DEPLOY uploads the bundle after publishing (PAC CLI 1.44 or
+later); no profiles exist, so environment values stay runtime-only. Activate a
+new upload before the next. See
+[classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
 ## References and implementation resources
 

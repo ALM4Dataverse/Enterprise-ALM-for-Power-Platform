@@ -61,50 +61,15 @@ The usual pipeline checks need extensions for RPA:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Desktop flows travel in solutions with their calling cloud flows and connection
-references, deploying through the normal path; setup discovers their target
-values per environment. Readiness can be probed with read-only deployment hooks,
-kept repeatable because validation and import rerun them. Everything the flow
-needs at runtime — machine groups, signed-in sessions, connections, unattended
-capacity — is environment preparation the pipeline can check but not provide.
-See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) for the order hooks run in.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides YAML pipelines, environments with approvals and checks, variable
-groups, service connections and pipeline artefacts, while Power Platform Build Tools and the
-Power Platform CLI supply solution import, deployment settings and publishing operations.
-The provider doesn't provision machines, install the Power Automate machine runtime, register
-machines or machine groups, or create and share desktop flow connections; solution import
-moves the flow definition only. To match ALM4Dataverse's approach you would have to build
-and maintain build-once packaging that records the Power Automate, machine runtime and target
-application versions with the build identity; per-target rendering of connection reference
-and environment variable values; read-only, repeatable readiness gates implemented as your
-own pipeline steps or scripts; post-deployment verification of flow state and run history;
-and retention of target smoke-test evidence. Machine image versioning, credential rotation,
-queue and maintenance monitoring, licensing checks and ownership of the runbook remain
-environment operations your team runs.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows, composite actions, environments with
-protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
-federation, artefacts and run history, and Microsoft's Power Platform Actions supply solution
-import and deployment settings operations. It doesn't natively provision machines, install
-the machine runtime, manage machine groups or create desktop flow connections. To match ALM4Dataverse's approach you would have to build and maintain reusable workflow layers for
-export, build and deployment that pin the flow tooling, record Power Automate and machine
-runtime versions, render per-target settings, evaluate read-only readiness gates before
-deployment, verify flow state, ownership and run history afterwards, run and record a
-controlled test on a representative machine group, and respect plan-aware approval
-capabilities. Machine provisioning, image patching, credential rotation and runbook ownership
-stay separate environment responsibilities.
+Put the desktop flow, its calling cloud flow and their connection references in
+a solution listed in `alm-config.psd1`; guided setup discovers that solution's
+connection references and environment variables per target. Deployment applies
+them on import and activates processes under the licensed process owner.
+Readiness checks belong in read-only `preDeploy`/`postDeploy` hooks — repeatable,
+because validation and import rerun them. Machine runtime, machine groups,
+connections and unattended capacity remain environment preparation. See
+[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and
+[deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## References and implementation resources
 

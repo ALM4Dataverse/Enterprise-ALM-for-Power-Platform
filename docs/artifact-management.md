@@ -94,26 +94,15 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-One artefact per build, identified exactly, promoted unchanged, retained as long
-as approvals, audit and recovery need it. Deployment selects it by identity —
-never by "latest" — applies the target's own settings, and records what landed
-where. Deployment pointers help choose baselines and sequence stages; they are
-evidence of identity, not backups, and an older package is not a guaranteed
-rollback. Layout, naming and cleanup rules:
+Each build declared in `alm-config.psd1` is one immutable artefact selected downstream by exact identity —
+never "latest" — with metadata recording commit, versions, lock and contents.
+In guided setup, retention is provider policy; keep deployed builds and fixed
+baselines explicitly, because pointers such as `deployed/<environment>` record
+identity, not backups, and an older package is not a guaranteed rollback. Version
+derivation, content claims, layout and GitHub cleanup rules (newest configured
+releases kept, pointer targets preserved) are documented in
 [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
 [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides packaging, version metadata, content claims, provider publishing, explicit identity promotion, environment comparison and provider retention as described above. Both providers store build outputs and deployment history, but neither defines an immutable Power Platform release package, its manifest fields, checksum process or comparison against the deployed baseline. Custom pipelines and workflows can use provider storage primitives, but must build and maintain artefact identity, manifest, evidence and retention around them. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks and actions.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides pipeline artefacts, retention policies, environments with approvals and checks, variable groups, service connections, deployment history and Azure Artifacts feeds; Power Platform Build Tools tasks and the CLI provide solution export, pack and import. Pipeline artefacts are immutable once attached to a run. To match ALM4Dataverse you would build and maintain numbered artefacts with checksums and a manifest covering source commit, build identity, pinned tools and dependencies, included content, settings template version and test results; deployment jobs that download that artefact by ID without rebuilding; protected, unmoved release tags; longer retention through an approved archive indexed by build, commit and checksums; redacted captures of approvals, smoke-test output, backup labels and reconciliation counts; settings identifiers and hashes rather than secrets or raw connection IDs; and a drift comparison equivalent to Environment Analysis. You would also own the split between deployment and acceptance evidence, and a named owner for retention and recovery.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides reusable workflows, environments with protection rules and reviewers depending on plan, secrets and variables, OpenID Connect federation, workflow artifacts, Releases, run history and deployment records, rulesets, tag protection and artifact attestations; Microsoft's Power Platform Actions and CLI provide solution export, pack and import. Workflow artifacts have configurable retention and Releases act as long-lived records. To match ALM4Dataverse you would build and maintain numbered build-once artefacts and a manifest with commit SHA, run ID, build and solution versions, tool versions and SHA-256 checksums; download logic that never rebuilds; release tag and asset write protection; deliberate retention or external archiving because workflow artefacts expire; links from deployment records, approvals, smoke-test output and backup labels to the exact artefact; redaction of secrets and raw connection IDs; attestations or an equivalent signature process where policy requires provenance beyond the workflow run; and a read-only comparison report for the deployed baseline. You would also own plan-aware approval gates and a named owner for evidence retention and recovery.
 
 ## References and implementation resources
 

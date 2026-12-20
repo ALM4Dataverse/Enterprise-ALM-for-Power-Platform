@@ -125,45 +125,13 @@ committing to cross-tenant or free-tier designs.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Either provider runs the same thin application repository and the same shared
-implementation; the choice is recorded once in configuration at setup and rarely
-needs revisiting. Decide it on what your plan actually enforces — job duration,
-reviewer requirements, runner and storage economics — because approval honesty
-depends on it: where reviewers cannot be enforced, ordering is recorded but must
-not be sold as independent approval. Current boundaries:
-[provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route this guide uses and
-recommends. The plan, runner, approval and storage limits described above apply to custom
-Azure DevOps pipelines and custom GitHub Actions workflows too; the difference is how much
-of the ALM layer you get for free from ALM4Dataverse and how much you have to extend.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively supplies Azure Repos, branch policies and path-scoped automatic
-reviewers, environment approvals, checks and exclusive locks, variable groups, service
-connections, hosted and self-hosted runners, pipeline artefacts and retention. Those
-capabilities are real and work well within the plan limits. To match ALM4Dataverse you
-would still build and maintain the Power Platform layer: generated caller design and
-shared template versioning, branch and environment mapping, build-once packaging and
-dependency ordering, deployment-settings rendering, connection and environment value
-handling, data, Fabric, infrastructure, SharePoint and hook steps, test reporting, drift
-comparison and a setup/upgrade process. The 60-minute free hosted job limit and paid
-parallel-job cost apply to that custom code as much as to ALM4Dataverse.
-
-### Custom GitHub Actions workflow
-
-GitHub natively supplies rulesets, protected branches, CODEOWNERS, required status
-checks, environments with protection and reviewers on supported plans, environment-scoped
-secrets and variables, OIDC, hosted or self-hosted runners, workflow artefacts, Releases
-and run history. To match ALM4Dataverse you would build and maintain the reusable
-workflows, composite actions, packaging and dependency logic, target-settings rendering,
-ordered asset and hook steps, evidence reporting and a plan-aware approval strategy,
-including an honest fallback where required reviewers aren't enforced. The free-tier
-runner minutes, storage, private-environment and required-reviewer limits affect that
-custom implementation in exactly the same way.
+The provider is chosen at the start of guided setup (or by recording `provider`
+in `alm-config.psd1`: Azure DevOps or GitHub) and then disappears — same thin
+repository, same shared implementation, values in that provider's environments and
+variable groups. Decide on plan reality: hosted job limits, enforced reviewers,
+runner minutes and storage decide which approval mode is honest. Pin actions and
+tasks either way (`id-token: write` only where federation is used).
+Current limits: [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
 
 ## References and implementation resources
 

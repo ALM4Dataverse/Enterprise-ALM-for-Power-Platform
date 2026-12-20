@@ -34,26 +34,14 @@ Keep secrets, token caches, machine-specific registration files, private convers
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Delivery runs through the solution pipeline — the definition CLI cannot yet
-deploy unattended as a service principal — with the agent in a custom preferred
-solution, environments separated by type and knowledge-source policy checked in
-every stage. The decision ALM4Dataverse cannot make for you is authority: cloud
-authoring, solution Git and local definition files must have one declared source
-of truth, or the next sync quietly overwrites someone's work. Canon, traps and
-runbook boundaries are in the parent chapter,
+In guided setup's solutions step, create a custom solution with your publisher
+as preferred and list the agent solution in `alm-config.psd1` after connectors;
+delivery then runs through the solution pipeline, because the definition CLI has
+no unattended service-principal deployment yet. Decide authority explicitly —
+cloud authoring, Dataverse Git integration, or local definition files — and keep
+secrets, token caches and transcripts out of repositories. Environment creation,
+knowledge-source policy and trial expiry are yours to govern. Parent chapter:
 [Copilot Studio agents](copilot-studio-agents.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Providers supply repositories and environments natively; the agent-specific discipline below is yours to build in either custom route.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides repositories, pull requests, environments with approvals and variable groups, and Power Platform Build Tools for solution deployment. Matching that approach means building the surrounding decisions yourself: environment topology with production-type and sandbox stages, a stated source-of-truth rule between cloud authoring and agent-definition files, review gates that check behaviour, tools and permissions rather than syntax alone, and secret hygiene for local workspaces. The pipeline mechanics are standard; the agent traps are not, and CI will not catch them for you.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides repositories, pull-request review, environments and Power Platform actions for solution deployment. The same agent-specific layer is yours to build: authoritative-source rules for `msagent` or extension workflows, environment policy consistency across stages, and evidence that pulls, reviews and evaluations happened before deployment. `msagent`'s lack of service-principal deployment means unattended delivery still runs through solution pipelines in either route — plan for that boundary instead of discovering it in automation.
 
 ## References and implementation resources
 

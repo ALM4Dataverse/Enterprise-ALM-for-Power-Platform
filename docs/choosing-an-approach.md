@@ -86,25 +86,14 @@ Move the source of truth first, then a non-production target, then production. F
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Adoption is incremental by design: configure the shared implementation for one
-application, review what setup generates, store its target values provider-side,
-and prove a repeated deployment — plus a recovery exercise — before widening the
-rollout. The old path stays frozen for that application until the new one earns
-its place. Route boundaries and exit costs are yours to judge;
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) states what the
-framework will and will not carry for you.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match ALM4Dataverse. See [tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides Azure Repos and branch policies, YAML pipelines and templates, environments with approvals, checks and exclusive locks, variable groups and Key Vault-backed groups, service connections, pipeline artefacts, retention and deployment history. Power Platform Build Tools tasks and the Power Platform CLI add export, unpack, pack, checker, import, upgrade, publish, data, portal, backup and admin operations. To match ALM4Dataverse you would build and maintain branch-to-environment mapping, generated callers and configuration validation; build-once numbering, dependency ordering, manifests and dependency locks; deployment-settings rendering and target connection, environment value, process owner and identity handling; ordered data, Fabric, infrastructure, SharePoint and hook steps; drift comparison and evidence reporting; and setup and upgrade tooling for shared templates, callers and pinned tools. You also own provider plan limits, tenant boundary design and who maintains each script, connection and credential.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows and composite actions, rulesets and CODEOWNERS, environments with reviewers where your plan supports them, environment-scoped variables and secrets, OpenID Connect federation, artefacts, Releases and run history. Microsoft's Power Platform Actions and the Power Platform CLI cover the same broad solution, data, portal, check, backup and admin operations. To match ALM4Dataverse you would build and maintain reusable workflows and actions, branch and environment mapping and configuration validation; immutable build numbering, dependency ordering, manifests and dependency locks; deployment-settings rendering and target connection, environment value, process owner and identity handling; ordered Fabric, infrastructure, SharePoint, data and hook steps; evidence retention, drift comparison and plan-aware approval gates where GitHub can't enforce reviewers; and setup and upgrade tooling for your workflows and pinned actions. Confirm plan limits, tenant boundaries and ownership of each workflow, script, secret and credential before promising an approval gate.
+Introduce it on one application first: run guided setup, review the preview —
+`alm-config.psd1`, generated callers and the shared `repository`/`ref` pin (use a
+release tag, not a moving branch, for the trial) — store target values
+provider-side, then prove a repeated deployment and a recovery exercise while the
+old path stays frozen for that application. Widen only when both work. Exit and
+coexistence costs are yours to judge; boundaries are in
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and routes are
+compared in [approaches compared](approach-comparison.md).
 
 ## References and implementation resources
 

@@ -71,34 +71,14 @@ The first table compares delivery capabilities; the second compares operating ch
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Measured against the custom routes, ALM4Dataverse is the maintained, shared version
-of the delivery layer this guide teaches: source in Git, one build, ordered
-promotion, target binding, data and hooks in sequence, evidence retained. Your
-repository stays thin and pinned; the shared implementation is upgraded
-deliberately, once, for every application. What it does not do — your identities,
-tests, backups, policies and judgement — is stated in
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), including that
-its comparison feature is preview and may be incomplete or incorrect.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match ALM4Dataverse's approach. They remain valid when you need a control ALM4Dataverse doesn't provide, but shift implementation and maintenance onto your team.
-
-### Custom Azure DevOps pipeline
-
-| Native provider and Microsoft capability | What you'd have to extend or build to match ALM4Dataverse |
-| --- | --- |
-| Azure Repos and branch policies; YAML pipelines and templates; environments with approvals, checks and exclusive locks; variable groups and Key Vault-backed groups; service connections; pipeline artefacts, retention and deployment history. Power Platform Build Tools tasks and the Power Platform CLI add export, unpack, pack, checker, import, upgrade, publish, data, portal, backup and admin operations. | Branch-to-environment mapping, generated caller pipelines and configuration validation; build-once numbering, dependency ordering, manifests and dependency locks; deployment-settings rendering and target connection, environment value, process owner and identity handling; ordered configuration data, Fabric and Power BI workspaces, Azure infrastructure, SharePoint templates and hooks with retry safety; drift comparison and evidence reporting; a setup and upgrade process for shared templates, callers and pinned tools. |
-
-Copied across many repositories, those templates become another large codebase to upgrade and secure; provider plan limits, tenant boundaries and ownership of scripts, connections and credentials also stay with your team.
-
-### Custom GitHub Actions workflow
-
-| Native provider and Microsoft capability | What you'd have to extend or build to match ALM4Dataverse |
-| --- | --- |
-| Workflows, reusable workflows and composite actions; rulesets and CODEOWNERS; environments with protection rules and reviewers where the plan supports them; environment-scoped variables and secrets; OpenID Connect federation; artefacts, Releases and run history. Microsoft's Power Platform Actions and the Power Platform CLI cover the same broad solution, data, portal, check, backup and admin operations. | Reusable workflow and action design; branch and environment mapping and configuration validation; immutable build numbering, dependency ordering, manifests and dependency locks; deployment-settings rendering and target connection, environment value, process owner and identity handling; ordered configuration data, Fabric and Power BI workspaces, Azure infrastructure, SharePoint templates and hooks; evidence retention, drift comparison and plan-aware approval gates; a setup and upgrade process for your workflows and pinned actions. |
-
-A custom workflow is an engineering product your team owns, consistent across repositories only if you keep it that way; confirm plan limits, tenant boundaries and ownership of each workflow, secret and credential before promising an approval gate.
+ALM4Dataverse is the maintained reference route: guided setup writes
+`alm-config.psd1` and generated callers pinned by `repository` and `ref` (a release
+tag for production), and the shared implementation owns setup, build-once packages,
+ordered deployment, target binding, data/hooks and evidence across providers.
+Choose it when you want that layer maintained for you; choose a custom pipeline
+when you need a control it lacks and can own the layer yourself. Boundaries,
+including preview comparison limits:
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## References and implementation resources
 

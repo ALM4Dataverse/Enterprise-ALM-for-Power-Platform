@@ -58,26 +58,15 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Test data travels with the release or is generated on purpose: declarative
-entries, target-aware hooks, schemas converted from configuration-migration
-tooling, or scripted loads pinned into the build — seeded only where they belong,
-never sample data in production. Branches get their own validation environments
-or share them serially, because a baseline deployment updates in place and resets
-nothing. Gates are placed by cost and risk: fast checks block merges, slower ones
-guard promotion, and a failed gate sends you back to source, not to a retry. See
-[writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) for target-aware seeding.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Providers supply triggers, policies and environments natively; the data lifecycle and gate discipline below are yours to build in either custom route.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively provides build validation policies, environments with approvals and locks, and script steps for seeding and test execution. What you would have to build and maintain is the isolation story: per-branch or serialised validation targets with reset discipline, deterministic seed generation and cleanup that never touches production data, gate placement that runs fast checks on every pull request and slow ones before promotion, and evidence records tying each result to the exact build. Without shared templates, every repository reinvents that story differently.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides required status checks and rulesets, environments with protection rules where the plan allows, and runners for test execution. Matching that approach means building the same operating layer: reusable workflows that place gates consistently, ephemeral or serialised validation environments, fixture generation and cleanup, and retained reports per build identity. Plan limits on required reviewers then shape where your hard gates can live — a constraint to design around, not to discover after the first bypass.
+Seed with what travels: declarative `data` entries in `alm-config.psd1`, configured in guided setup's
+data step (natural keys, `dependsOn` ordering, `dataJobs.maxParallel`), converted
+Configuration Migration schemas, target-aware hooks, or scripted loads pinned via
+`scriptDependencies` (for example a pinned PowerShell module version) — generated
+per target, skipped in production. In the branch step, give validation its own
+environment or serialise shared use; a baseline deployment updates in place and
+resets nothing. Place gates by cost: fast checks merge-blocking, slow checks
+before promotion, browser tests at configured points, preflight read-only before
+mutation. See [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
 
 ## References and implementation resources
 

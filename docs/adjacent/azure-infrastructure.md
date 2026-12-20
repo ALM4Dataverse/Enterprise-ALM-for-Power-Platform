@@ -55,49 +55,16 @@ pipeline doesn't mean Azure quietly undid everything for you.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Infrastructure modules are declared in configuration with parameters that name
-CI variables instead of holding values, and local module dependencies travel as
-assets. The build validates them; deployment executes them before solution
-imports — deliberately not transactionally, so a failed run can leave partial
-resources to review before retrying. Preview comparison plans infrastructure
-without applying it, and state or credential files are filtered out of assets.
-Module mechanics: [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary route this guide implements for Azure infrastructure releases.
-The custom routes are compared here on the provider primitives they already provide and
-what you would have to build and maintain to match ALM4Dataverse's configuration-driven
-module validation, build-once packaging, pinned tool records, target value mapping,
-ordering relative to solution import, plan-only assessment, approvals, evidence and
-verification.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides numbered artefacts, ordered stages, environments with approvals
-and checks, exclusive locks, variable groups, Key Vault-backed secret groups, federated
-service connections and task pinning. Matching ALM4Dataverse requires building and
-maintaining shared templates that validate Bicep and Terraform modules during BUILD and
-record resolved tool versions in the artefact, package local module dependencies, deploy
-prerequisite infrastructure before the solution import and dependent changes after it
-using the reviewed module from the release artefact, keep Terraform state in a protected
-Azure Storage backend with locked access, map subscription, resource group, location and
-other target values from environment-scoped configuration, provide plan-only assessment
-and review steps where required, and record deployment outputs and evidence so
-infrastructure changes never run from a developer workstation against production.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, composite actions, protected environments with required
-reviewers, environment-scoped variables and secrets, OIDC federation, rulesets and run
-artefacts or Releases. Matching ALM4Dataverse requires building and maintaining reusable
-workflows that validate and package modules in the release artefact, sign in to Azure with
-short-lived OIDC credentials, deploy prerequisite infrastructure in a dedicated job before
-solution import and dependent changes after it using the reviewed artefact, keep Terraform
-state in a remote backend with locking and separate plan and apply jobs so the reviewed
-plan is the one applied, map target values from environment variables, pin every action to
-a full commit SHA, and retain deployment outputs, assessment and evidence as run
-artefacts.
+Declare modules in `alm-config.psd1` under top-level `modules` entries (guided
+setup's infrastructure-modules step): explicit `type`, repository `path`, and
+`scope`, with parameters naming CI environment variables rather than storing
+values in configuration — parameters with declared defaults may be omitted when
+the variable is absent. List local module dependencies in `assets` so they stage
+into the artefact. BUILD validates (Bicep validate; Terraform init/validate) and
+records tool versions; DEPLOY runs modules before solution imports,
+non-transactionally, so review partial changes before retrying. Comparison plans
+only; state and credential files are filtered from assets. See
+[adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## References and implementation resources
 

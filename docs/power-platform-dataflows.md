@@ -73,27 +73,16 @@ Yes, that deliberately deploys an unmanaged solution downstream — normally an 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Put the dataflow and the custom tables it loads into a solution in the
-application configuration, deploy that solution unmanaged, and finish the release
-in the maker portal: edit connections, reapply incremental refresh and linked
-connections, publish, run a first refresh and reconcile it. That human-in-the-loop
-step is not a gap in the tooling — the platform offers no bindable connection
-mechanism for dataflows, and pipeline identities cannot deploy them, so the
-deployment stage for such solutions needs a user-capable path, proven in a test
-target. The notification flow that watches refreshes travels in the solution.
-See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Neither custom provider route changes the platform limits above; the comparison is about who carries the post-deployment work.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines supplies approvals, environments, variables and Power Platform Build Tools import tasks. None of that edits a dataflow's connections, republishes it or watches its refreshes — and a service-principal service connection hits the same "application users can't deploy dataflows" limit. To match the pattern you'd build and maintain: a user-capable deployment path for the unmanaged solution, a runbook (or portal automation) for the connection edit and first refresh with evidence retained per deployment, service-account ownership in every target, and monitoring/alerting on refresh failures. The pipeline gets you to the import; everything that makes the dataflow work is yours.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions supplies environments, protection rules and Power Platform import actions, with the same service-principal deployment limit for dataflows. Matching the pattern means the same surrounding process: unmanaged deployment through an identity allowed to do it, a tracked post-deployment connection-edit and verification checklist, refresh-history evidence tied to the release, and owned monitoring. A workflow that ends at import success is the failure mode — for both providers equally.
+Add the dataflow and its destination tables to a solution listed in
+`alm-config.psd1` (guided setup's solutions step discovers the solution), and for
+that solution choose unmanaged deployment (`deployUnmanaged = $true`) so DEPLOY
+installs it unmanaged — then edit connections in the maker portal, reapply
+incremental refresh and linked-dataflow connections, publish, refresh and
+reconcile before scheduling. Application-user/service-principal identities
+cannot deploy dataflows, so that stage needs a user-capable identity path:
+prove it in a test target first. Loaded data is recreated by refresh, not carried
+in the artefact; deploy the failure-notification flow in the solution too. See
+[deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## References and implementation resources
 

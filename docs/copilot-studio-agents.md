@@ -64,26 +64,15 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Agents deploy as solutions: list the agent solution after its connector
-solutions, keep development source unmanaged, and let configuration data and
-bounded hooks carry the repeatable settings while publish, authentication,
-channels and sharing stay runbook steps in each target. Watch the export traps
-(name characters, attachment names) before they bite at import, and remember some
-harnesses leave managed agents read-only — fixes belong in the source environment
-and a new build. Authoring, evaluation, harness and model choices are never the
-pipeline's. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on native capability and what you would extend to match ALM4Dataverse's approach for agent solutions. Both providers can package and import the agent solution with Microsoft's Power Platform tooling, but neither supplies agent-specific export checks, evaluation gates, post-deployment Copilot Studio steps, harness or model awareness, or unattended `msagent` service-principal deployment; those remain Copilot Studio and runbook responsibilities. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks, actions and community tools.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides stages, jobs, templates, environments with approvals and checks, variable groups and Key Vault-backed groups, service connections, pipeline artefacts and deployment history; Power Platform Build Tools and the Power Platform CLI cover solution export, pack, import and deployment settings for connection references and environment variables. Matching ALM4Dataverse means first building and maintaining its configured solution ordering, build-once packages, manifests, hooks, configuration data and evidence. Harness-aware delivery would add checks that reject topic names containing a period, confirm required connection references and environment variables, and require evaluation evidence for harness or model changes; unmanaged source and custom connectors deployed first; exported evaluation results, harness and model versions including legacy names kept beyond Copilot Studio's retention window; the 30-day model-change window and trial expiry in the release calendar; and controlled post-deployment publishing, authentication, channels, sharing and representative-user smoke tests with a named owner.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and variables, OpenID Connect federation, workflow artefacts, Releases and run history; Microsoft's Power Platform Actions and the Power Platform CLI handle solution export, pack, import and deployment settings. Matching ALM4Dataverse requires the same configured solution ordering, immutable numbered packages and manifests, hooks, configuration data, target settings mapping, drift comparison, evidence reporting and plan-aware approval gates. Harness-specific extensions would reject topic names containing periods, check solution contents and required settings before import, keep development source unmanaged and deploy custom connectors first, require evaluation evidence for harness or model changes, record current and legacy harness labels, model changes and channel plans with the deployment, and track trial expiry, icon display, read-only behaviour and channel suffixes in smoke tests. Publishing, authentication, channels and sharing remain owned environment steps because `msagent` lacks unattended service-principal deployment.
+List the agent solution in `alm-config.psd1` after any custom connector solution
+(added in guided setup's solutions step), keep development source unmanaged, and
+check for periods in topic names before export. Attachment-name repair is on by
+default (`workarounds.agentFileAttachmentPaths = $true`) on versions that
+understand it — pinned older refs don't get it. Configuration data and bounded
+hooks cover repeatable settings; publishing, authentication, channels and
+sharing stay runbook steps, and some harnesses leave managed agents read-only.
+ALM4Dataverse authors and evaluates nothing. See
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Release checklist for agent releases
 

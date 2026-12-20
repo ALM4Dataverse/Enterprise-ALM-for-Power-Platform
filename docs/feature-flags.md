@@ -44,26 +44,14 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-There is no runtime flag service to deploy: flag values are ordinary target
-configuration, carried per environment like settings through the normal deployment,
-so flipping one in production can itself be a controlled, evidenced deployment.
-That framing is the point — a flag change deserves the same review and record as
-any other production change, its definitions travel like configuration data, and
-retiring it is a normal solution change. What ALM4Dataverse will not do is
-evaluate percentages, audit flips or delete dead flags for you. See
-[settings and secrets](settings-and-secrets.md).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. Neither provider supplies a Power Platform feature-flag service; the comparison is about recording and controlling flag state around either route.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides schedules, stages, environment gates and variable groups, and Power Platform Build Tools provides data import for configuration updates. To match that approach you'd build and maintain the flag discipline around them: per-environment flag values recorded with each deployment, an approved path for production flips with audit, a tested emergency-disable route, expiry reminders tied to releases, and consistent evidence across repositories. The flag mechanism itself — table, environment variables or external service — is your design choice in both routes.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides scheduled and manual workflows, environment protection and deployment records, and Power Platform actions for configuration data. Matching that approach means the same surrounding controls: flag state committed to the deployment record, controlled production changes rather than ad-hoc edits, emergency disable rehearsed, and retirement owned. Scheduled workflows can be delayed or disabled after inactivity, so they cannot be the only safety control for time-based flag expiry or rollback.
+There is no runtime flag service here: a flag is target configuration.
+In guided setup's environment-values editor, set the flag's environment-variable
+value per target (or carry it as configuration data with its own rows), and let
+deployment apply it like any other value — a production flip then lands as a
+controlled, evidenced deployment, with definitions packaged via `data` in
+`alm-config.psd1`. ALM4Dataverse evaluates no percentages, audits no flips and
+retires nothing for you: ownership, both-path testing, expiry dates and the
+emergency-off path stay yours. See [settings and secrets](settings-and-secrets.md).
 
 ## References and implementation resources
 

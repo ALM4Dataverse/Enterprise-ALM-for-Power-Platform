@@ -123,26 +123,16 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Definitions travel in source; values do not. Setup discovers what the selected
-solutions need and collects each target's values before anything deploys —
-sensitive ones into provider secret storage, none of them into configuration files
-or artefacts. Deployment resolves the whole effective configuration and validates
-it and the deployment identity before touching the target, so a missing value
-fails early and cleanly. Where each class of value lives (provider stores by
-default, or repository/Key Vault sources) is a deliberate per-class choice. See
+In guided setup's environment-values editors, values are discovered from the
+selected solutions and collected per target — sensitive ones into provider secrets,
+none into `alm-config.psd1` or artefacts. Deployment validates resolved settings
+and identity before changing anything, binds connection references by name
+(`DataverseConnRef_<schema>` first, JSON mapping overriding), and applies process
+ownership per target (for example `DataverseServiceAccountUpn`, overridable per
+solution). Where a value class lives is configurable in Advanced setup:
+`environmentValueSources` with provider (default), repository-file variables, or
+Key Vault secrets — choose by provenance and rotation. See
 [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides guided per-environment value discovery, named variable and JSON mapping with documented precedence, secret-aware environment variables, process-owner resolution, organisation and Power Platform settings maps, placeholder resolution, identity configuration paths and security assignments. Custom Azure DevOps pipelines and custom GitHub Actions workflows can render deployment settings JSON and pass it to import tasks or actions, but must build and maintain discovery, template rendering, secret lookup, validation and output protection.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines and Power Platform Build Tools provide environment-scoped variables, variable groups, Azure Key Vault integration, service connections supporting workload identity federation or client secret (Build Tools task mode supports client secret only), `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`, and `PowerPlatformPublishCustomizations@2`. To match ALM4Dataverse you would build and maintain discovery of solution settings and per-environment values; readiness validation that required values and the target identity resolve before import; rendering of settings files from templates inside the deployment job so populated files never enter Git, artefacts or logs; handling for target connections, process owners, managed identity substitution and workload identity federation; records of the settings version applied without secret values; and a drift comparison equivalent to Environment Analysis. You still own manual prerequisites, including connections, consent, process owners and target Key Vault secrets.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides environment-scoped variables and encrypted secrets, environments with protection rules and reviewers depending on plan, OpenID Connect federation, reusable workflows, artefacts, logs and secret masking, and Microsoft's `import-solution@v1` action with deployment settings inputs. To match ALM4Dataverse you would build and maintain per-environment variable and secret mapping into deployment stages, including explicit secret passing into reusable workflows; rendering of the settings file inside the deployment job so the populated file is never committed, uploaded or printed; validation before deployment that fails on missing variables or unresolved identities; target-specific Key Vault secret references in Dataverse secret environment variables with least-privilege vault access; identity configuration paths for managed identities, federated credentials and security assignments; records of applied settings without leaking secret values; a drift comparison equivalent to Environment Analysis; and plan-aware approval gates where required reviewers aren't available. Masking secret values in logs and pinning actions remain your responsibility, as do manual prerequisites such as connections, consent and process owners.
 
 ## References and implementation resources
 

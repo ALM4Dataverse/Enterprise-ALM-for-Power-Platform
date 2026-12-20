@@ -85,25 +85,14 @@ When several applications and projects share a tenant, repeating topology decisi
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Environments already exist; the framework connects to them on your terms.
-Configuration declares each branch's development environment, its optional
-validation environment and its ordered targets, so automation always knows where a
-change belongs and shared validation space is a deliberate, serialised choice rather
-than an accident. Creating, copying, resetting and licensing environments — and
-every tenant decision around them — stay outside. Branch conventions and limits:
+Environments already exist; the framework connects to them on your terms. In
+guided setup's branch and environment step, map each branch to its development
+environment (`main` to `Dev-main` by convention), optionally name a separate BUILD
+validation environment, and list deployment targets in promotion order — all stored
+in `alm-config.psd1`. Shared validation environments must be serialised or split
+per stream, because validation updates them in place. Creating, copying, resetting
+and licensing environments stay outside. See
 [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the provider capabilities they supply natively for environment topology and the specific work a team would have to build and maintain to match ALM4Dataverse.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines environments, deployment stages and environment checks provide native target grouping, approvals and locks, and can use separate identities for different tenants or clouds. To match ALM4Dataverse, a custom pipeline would have to build and maintain a branch-to-target mapping across pipeline stages, an environment inventory covering type, region, managed status, security group and owners outside the pipeline definition, a dedicated build validation target so concurrent builds don't collide, and the identity and data-residency design for any cross-tenant or cross-cloud reach.
-
-### Custom GitHub Actions workflow
-
-GitHub environments, deployment branch policies and separate Entra application users provide native target grouping and deployment restrictions. To match ALM4Dataverse, a custom workflow would have to build and maintain branch or dispatch selection of the right environment without editing workflow files for each release, an environment inventory recording managed status, region, security group and owners, a dedicated validation target, and an identity and networking design for cross-tenant or cross-region delivery because GitHub environments alone don't solve data residency.
 
 ## References and implementation resources
 

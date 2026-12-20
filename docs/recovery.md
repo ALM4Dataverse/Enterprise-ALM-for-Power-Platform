@@ -51,30 +51,15 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Recovery is a decision made before you need it: forward-fix with a new build,
-restore from backup, or rebuild — because redeploying an older package does not
-undo upgrades, removed components or data movement, and a retry only makes sense
-once the previous operation is known to have finished. Hooks are expected to be
-repeatable precisely because retries rerun them while same-version imports may be
-skipped. Build tags, deployment pointers, logs and comparison reports are your
-evidence trail, not backups; retention is yours to align with recovery windows.
-Retry and recovery behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for backups, retention, retries and recovery evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a recovery control ALM4Dataverse doesn't provide, but the recovery mechanics and their evidence become your team's engineering product.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines natively provides environments, deployment jobs, approvals and checks, deployment history, run logs, pipeline artefacts with retention policies and tags, and service connections with workload identity federation. Power Platform Build Tools adds `PowerPlatformBackupEnvironment@2`, `PowerPlatformRestoreEnvironment@2` and solution import and upgrade tasks, and the Power Platform CLI's `pac admin backup` and `pac admin restore` commands cover the same environment backup and restore operations.
-
-What you would have to build and maintain to match ALM4Dataverse is the Power Platform recovery layer: retained numbered artefacts and tags that outlast your approval and recovery window, with backup labels recorded in deployment job summaries; a consistent way to identify the last known good build, the settings applied and the approver from retained run logs and deployment history; handling for timeouts such as `PowerPlatformImportSolution@2` as an unknown state that requires inspecting the target and confirming the previous operation finished before retrying; a rehearsed restore and roll-forward runbook kept with the pipeline code that prefers a non-production target for diagnosis after review; and a drift-comparison equivalent to Environment Analysis. You would also need to make it explicit that redeploying an earlier artefact re-imports the package without undoing schema or data changes, and that restoring a backup is not the same as redeploying an older package.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides workflows, environments with protection rules and required reviewers where the plan allows, OIDC federation, Releases, workflow artefacts with retention controls, deployment history and run logs. Power Platform Actions such as `backup-environment@v1`, `restore-environment@v1`, `import-solution@v1` and `upgrade-solution@v1`, plus the Power Platform CLI's `pac admin backup` and `pac admin restore` commands, cover the underlying deployment, backup and restore operations.
-
-What you would have to build and maintain to match ALM4Dataverse is the Power Platform recovery layer: GitHub Releases or long-retention workflow artefacts for every production build, with the commit, run ID, settings version and backup label recorded in a deployment summary or issue; a consistent way to find the last known good commit and approved artefact from deployment history and run logs; handling for workflow timeouts as an unknown state, because a provider timeout doesn't stop a server-side import, so the target must be checked and the first operation confirmed ended before another deployment starts; a rehearsed recovery runbook stored with the workflows that prefers a separate target for diagnosis after review; and a drift-comparison equivalent to Environment Analysis. You would also need to make clear that re-importing an older package doesn't reverse data migrations or deleted components, and that restoring a backup is not the same as redeploying an older package.
+Recovery is a decision, not an undo button: forward-fix with a new build, restore
+from backup, or rebuild. In guided setup you can opt environments into backup
+checkpoints in `alm-config.psd1` (`deploymentAssurance.backup.environments`, off by default) — DEPLOY
+records them, IMPORT and BUILD validation never take one, and a checkpoint is not
+an automatic rollback. Retry the same build only after confirming the previous
+operation finished; hooks are repeatable because retries rerun them. Build tags,
+deployment pointers (`deployed/<environment>`), logs and preview reports are
+evidence, not backups; retention stays yours. See
+[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## References and implementation resources
 

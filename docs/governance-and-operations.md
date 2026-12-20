@@ -58,31 +58,15 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Deployment-time controls are automated; tenant-wide governance is not.
-Assignment configuration applies roles, profiles and team membership per target
-after data and hooks, creating no principals. Preview comparison and opt-in
-assurance checks produce drift and verification evidence without side effects.
-Everything around that — conditional access, data-loss policies, environment
-groups, backups, branch policies, audit retention — stays with your tenant
-administrators, and the framework says so rather than implying otherwise. See
-[security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for governance, operations and evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but governance automation, reporting and alerting become your team's engineering product.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively provides project, repository, agent pool, variable group, service connection and environment permissions; environment approvals and checks; deployment history and run logs; pipeline artefacts with retention controls; organisation audit logs; hosted or isolated self-hosted agent pools; and service connections with workload identity federation. Power Platform Build Tools environment tasks such as `PowerPlatformBackupEnvironment@2` and `PowerPlatformRestoreEnvironment@2`, the Power Platform CLI's `pac admin` commands and Power Platform admin APIs cover environment backup, restore, copy, reset and administration from controlled stages, provided tenant-admin credentials stay separate from deployment identities.
-
-What you would have to build and maintain to match ALM4Dataverse is the Power Platform governance and operations layer: generated per-environment identities and role choices with an explicit ownership record for each service connection, variable group, environment and pipeline; secret storage, scoping and rotation procedures; a deployment step for declarative security assignments (without creating users, teams, roles or connections, and with care around broad rules); a read-only environment comparison and scheduled analysis equivalent to Environment Analysis, honest about its scope and unassessed surfaces; evidence retention longer than your audit window, including run logs, deployment history and backup labels; alerts for failed or unexpected deployments, approval bypass attempts, environment setting changes, permission changes, secret expiry, policy changes and confirmed drift; and a process for reviewing inactive resources, hook safety and data privacy.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively provides environment protection rules and required reviewers where the plan allows, OIDC federation, scoped secrets with explicit mapping, job-level token permissions, rulesets, protected branches and CODEOWNERS, workflow run history and environment deployment history, audit log streaming, Releases and workflow artefacts with retention controls, and hosted or isolated self-hosted runners that need patching, isolation and credential review. Power Platform Actions such as `backup-environment@v1` and `restore-environment@v1`, the Power Platform CLI's `pac admin` commands and Power Platform admin APIs cover environment backup, restore, copy, reset and administration from controlled jobs, provided a separate admin identity is used for administration and backups.
-
-What you would have to build and maintain to match ALM4Dataverse is the Power Platform governance and operations layer: generated per-environment identities and role choices with an explicit ownership record for each environment, secret and reusable workflow; secret scoping and rotation procedures; a deployment step for declarative security assignments (without creating users, teams, roles or connections, and with care around broad rules); a read-only environment comparison and scheduled analysis equivalent to Environment Analysis, honest about its scope and unassessed surfaces; evidence retention longer than your audit window, including workflow run history, deployment history and backup labels; alerts for failed or unexpected deployments, approval bypass attempts, environment setting changes, permission changes, secret expiry, policy changes and confirmed drift; and a process for reviewing environment protection rules, restricted deployment branches, inactive resources, hook safety and data privacy.
+Assignment configuration (`securityAssignments` in `alm-config.psd1`, edited in
+guided setup's security-assignments step) applies roles, column security profiles
+and owner-team membership per target after data and hooks, creating no principals;
+broad `Replace` rules are warned, Entra group teams preferred. Optional preview
+comparison reports drift and assignment changes read-only — scheduled analysis is
+opted in per branch/environment during setup — and opt-in assurance
+(`deploymentAssurance.preflight`/`verification`, off by default) adds evidence
+around DEPLOY. Tenant policy, backups, branch policies and lifecycle stay yours.
+See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## References and implementation resources
 

@@ -79,32 +79,17 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Checks sit where they are cheapest to be wrong. The build statically analyses the
-packed artefact against your threshold and can prove it imports by deploying it to
-a validation environment; preview comparison then shows drift and impact read-only
-— useful evidence, never a gate, and possibly incomplete. Opt-in assurance adds
-read-only checks before deployment mutates anything and verification after.
-Browser tests you author run at the deployment points you choose. None of this is
-functional proof: unit, integration, load and acceptance testing stay yours, in
-the layers [test data and gates](test-data-and-quality-gates.md) organises.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for test orchestration and gates, and what you would extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but the validation layer and its evidence become your team's engineering product. Third-party and community tools add specialised capabilities such as mocking, UI automation and test management; [Tools and building blocks](tools-and-building-blocks.md) catalogues them. Unit, UI, load, security and acceptance testing remain your responsibility in every route.
-
-A sensible progression starts with static checks and deployment validation, adds unit tests around frequently changing code, automates a few critical user journeys, and keeps UAT focused on risk and outcomes. Whether validation is a hard merge gate or a pre-release checkpoint depends on change risk and environment maturity.
-
-### Custom Azure DevOps pipeline
-
-Azure DevOps natively supplies branch policies and build validation, environments with approvals and checks, pipeline templates, test tasks and script steps for Pester and Playwright, artefact report publication, retention and deployment history. Microsoft's Power Platform Build Tools adds tasks such as `PowerPlatformChecker@2`, `PowerPlatformImportSolution@2`, `PowerPlatformApplySolutionUpgrade@2` and `PowerPlatformPublishCustomizations@2`, and the Power Platform CLI covers solution check, import, upgrade and data operations, so the underlying actions are available.
-
-What you would have to build and maintain to match ALM4Dataverse is the validation layer itself: configuration-driven checker thresholds, rule sets and report publication; a consistent deployment-validation sequence that renders target settings, packages the artefact and runs the normal deployment script with hooks against a disposable or serialised environment; hook and evidence handling tied to the build identity; shared templates that keep validation environments, test steps and result publication aligned across repositories; and a drift-comparison equivalent to Environment Analysis, including its scope limits and honest reporting. Test authoring, data lifecycle, triage, representative-role smoke verification and UAT sign-off stay with your team in either case.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions natively supplies workflows, reusable workflows, composite actions, rulesets and required status checks, environments with protection rules and reviewers where the plan allows, OpenID Connect federation (OIDC), artefacts, Releases and run history. Microsoft's Power Platform Actions, including `check-solution@v1`, `import-solution@v1`, `upgrade-solution@v1` and `publish-solution@v1`, and the Power Platform CLI provide solution check, import, upgrade, publish and data operations; test steps can run Playwright, Pester, API and data checks and upload reports as workflow artefacts.
-
-What you would have to build and maintain to match ALM4Dataverse is the Power Platform validation layer: checker configuration, threshold enforcement and report retention; a packaged-artefact validation flow that renders deployment settings and validates against a disposable or serialised environment without rebuilding; reusable workflows that keep test steps, environment targeting and evidence consistent across repositories and respect plan limits on required reviewers; plan-aware guidance where recorded stage order must stand in for independent approval; and a drift-comparison equivalent to Environment Analysis with comparable scope and caveats. Functional tests, data isolation, representative-role smoke verification and acceptance testing still belong to your team.
+Checks run where they are cheapest to be wrong. In guided setup, enable the
+Solution Checker threshold (fail at `Critical` by default, recorded in `alm-config.psd1`) and optionally name a
+BUILD validation environment per branch; the build then checks the packed artefact
+and can prove it imports, hooks included. Optional preview comparison shows drift
+and impact read-only and gates nothing; opt-in deployment assurance
+(`deploymentAssurance.preflight` / `verification`, both off by default) adds
+read-only preflight before mutation and verification after, receipts published
+even on failure. Browser tests you author run at chosen points
+(`preExport`/`preDeploy`/`postDeploy`). Unit, load and acceptance testing remain
+yours. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and
+[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## References and implementation resources
 
