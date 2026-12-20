@@ -89,7 +89,14 @@ def main() -> int:
             value = description.group(1).strip().strip('"\'')
             if not 140 <= len(value) <= 160:
                 errors.append(f"{rel}: description length {len(value)} (expected 140-160)")
-        h1_count = sum(1 for line in body.splitlines() if re.match(r"^#\s+", line))
+        h1_count = 0
+        in_fence = False
+        for line in body.splitlines():
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence and re.match(r"^#\s+", line):
+                h1_count += 1
         if h1_count != 1:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
         if "TODO" in text or "PLACEHOLDER" in text:
@@ -130,6 +137,29 @@ def main() -> int:
                     errors.append(f"{rel}: implementation section lacks guided setup path")
                 if "alm-config.psd1" not in lowered:
                     errors.append(f"{rel}: implementation section lacks alm-config.psd1 reference")
+            own_heading = "## Implementing this in your own Azure DevOps or GitHub pipelines"
+            if own_heading not in text:
+                errors.append(f"{rel}: missing own-pipelines heading")
+            else:
+                own_start = text.index(own_heading)
+                own_next = text.find("\n## ", own_start + 1)
+                own_end = own_next + 1 if own_next != -1 else len(text)
+                own_prose = []
+                in_fence = False
+                for line in text[own_start:own_end].splitlines():
+                    if line.lstrip().startswith("```"):
+                        in_fence = not in_fence
+                        continue
+                    if not in_fence and not line.startswith("## Implementing"):
+                        own_prose.append(line)
+                own_words = len(" ".join(own_prose).split())
+                if own_words > 350:
+                    errors.append(
+                        f"{rel}: own-pipelines section {own_words} prose words (expected <=350)"
+                    )
+                own_lowered = " ".join(text[own_start:own_end].lower().split())
+                if "azure devops" not in own_lowered or "github" not in own_lowered:
+                    errors.append(f"{rel}: own-pipelines section lacks a provider")
         if "## References and implementation resources" not in text:
             errors.append(f"{rel}: missing References and implementation resources heading")
         if "## Related reading" not in text:

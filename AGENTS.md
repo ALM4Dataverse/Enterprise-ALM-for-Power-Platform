@@ -113,9 +113,10 @@ intent distinct:
   beyond about 2,500 words into focused sibling pages. Reference lists, the consolidated
   anti-patterns guide and the glossary may be longer because they are lookup material.
 - **Chapter pages** start with the general explanation of techniques and trade-offs,
-  then include exactly one implementation section using this heading. There are no
-  capability/extension comparison sections anywhere in the guide; route comparison
-  lives only in the general parts of `approach-comparison.md` and `choosing-an-approach.md`:
+  then include exactly one implementation section and one own-pipelines section using
+  these headings. There are no capability/extension comparison sections anywhere in
+  the guide; route comparison lives only in the general parts of
+  `approach-comparison.md` and `choosing-an-approach.md`:
 
 ```markdown
 ## Implementation with ALM4Dataverse
@@ -125,6 +126,13 @@ General approach in 2-4 sentences, then the guided-setup path, the specific
 options/values to set (in `alm-config.psd1` underneath), topic quirks and limits,
 and links to ALM4Dataverse detail. Topic-specific options only — no catalogues,
 step sequences or code blocks.
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Brief, provider-specific mechanics for building the same controls in a custom
+Azure DevOps pipeline or GitHub Actions workflow, with short YAML snippets where
+they genuinely help. Where the platform makes full automation unrealistic, say
+so and give key points only.
 ```
 
   - Do not use `=== "..."` approach blocks or old three-way implementation sections.
@@ -148,10 +156,21 @@ step sequences or code blocks.
     every implementation section names guided setup and `alm-config.psd1`; a section
     that needs more belongs in ALM4Dataverse docs, or the topic belongs in its own
     sibling chapter whose general part carries the concepts.
+  - **Own-pipelines section.** Every chapter also has
+    `## Implementing this in your own Azure DevOps or GitHub pipelines`: brief but
+    substantive, provider-specific mechanics for building the same controls in a
+    custom Azure DevOps pipeline or GitHub Actions workflow, covering both
+    providers. Short YAML snippets belong here (valid YAML, placeholders clearly
+    marked) and only here — never in implementation sections. Keep prose to at most
+    350 words excluding snippets (`scripts/check-docs.py` enforces this and that
+    both providers are named). Where the platform makes a topic genuinely hard to
+    automate (manual portal edits, identity limits, bespoke reporting), give key
+    points only and admit it plainly; never invent a snippet that pretends a
+    manual step is automatable.
 - **Section landings and reference pages** (`overview.md`, `foundations.md`,
   `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
   `operations.md`, `reference.md`, `anti-patterns.md`, `tools-and-building-blocks.md`,
-  `glossary.md`) are exempt from the implementation-section contract. Keep them focused
+  `glossary.md`) are exempt from the implementation/own-pipelines contract. Keep them focused
   on orientation, signposting, lookup or catalogue material with no repeated chapter
   boilerplate. `scripts/check-docs.py` enforces this distinction.
 - Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
@@ -293,8 +312,9 @@ git diff --check
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
 ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
 fences, local links and anchors, the implementation-section rules (at most 150
-words, no fenced code blocks, guided-setup path and `alm-config.psd1` named), and a
-ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
+words, no fenced code blocks, guided-setup path and `alm-config.psd1` named), the
+own-pipelines rules (required heading, at most 350 prose words, both providers
+named), and a ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local guide build from the docs-site repository using
