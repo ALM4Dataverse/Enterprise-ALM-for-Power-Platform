@@ -103,8 +103,6 @@ Microsoft and community tools used across the guide.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 Declare workspaces in the top-level `fabric.workspaces` configuration; BUILD validates
 and packages their item folders automatically, and DEPLOY, IMPORT and BUILD validation
 publish them with the pinned Fabric CLI after solutions and data, before `postDeploy`

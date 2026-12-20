@@ -106,8 +106,6 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 The generated BUILD caller packs solutions in dependency order from `alm-config.psd1`,
 runs mapped build commands, snapshots the shared deployment scripts, and writes the
 dependency lock and build metadata. Later jobs deploy the packaged scripts and lock,

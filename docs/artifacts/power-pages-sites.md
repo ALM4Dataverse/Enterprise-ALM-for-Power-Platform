@@ -74,8 +74,6 @@ the site actually works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 File-based sites are top-level `classicPowerPagesSites` entries: EXPORT downloads each
 configured site from development, and DEPLOY uploads it to the profile mapped for the
 target environment. Sites already managed as solution components need no entry.
@@ -95,8 +93,7 @@ Editor behaviour and key semantics are in
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
 the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
@@ -109,7 +106,7 @@ CLI covers `pac pages download`, `pac pages upload` and `pac pages upload-code-s
 portal upload tasks support deployment profiles. Those are task-level primitives; the
 provider has no first-class configuration contract tying a site's repository path,
 development website ID, model version and per-environment deployment profiles into a
-validated release. To match the ALM4Dataverse baseline you would have to build and maintain
+validated release. To match ALM4Dataverse's approach you would have to build and maintain
 configured classic-site entries with path, website ID, model version and environment-to-profile
 mapping; pre-upload checks that the target profile exists and applies; committed
 `.portalconfig` manifests and deployment profiles that read runner variables, with review of
@@ -130,7 +127,7 @@ and run history. Microsoft's Power Platform Actions provide portal download and 
 actions (`download-paportal@v1` and `upload-paportal@v1`) and solution import, and the Power
 Platform CLI covers the same pages commands. It also has no first-class site configuration
 contract for repository path, website ID, model version and per-environment profiles. To
-match the ALM4Dataverse baseline you would have to build and maintain the same classic-site
+match ALM4Dataverse's approach you would have to build and maintain the same classic-site
 configuration and profile checks through reusable workflows and composite actions;
 `.portalconfig` manifests and deployment profiles tracked in the repository and selected per
 environment; review gates for deletion manifests; enhanced data model reactivation and

@@ -58,8 +58,6 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse's experimental `cmrApps` automation (v1.41.0 and later) exports each app
 by its stable repository key into `cmr-apps/<key>`, records it in the build manifest in
 `artifact` or `source` deployment mode, and at DEPLOY reuses or creates the target app,

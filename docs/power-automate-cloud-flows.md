@@ -77,7 +77,7 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment order. Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
+Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
 
 ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [environment-specific settings, connections, and secrets](settings-and-secrets.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
@@ -85,7 +85,7 @@ ALM4Dataverse doesn't create or share connections, complete consent, author flow
 
 ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match the ALM4Dataverse baseline for cloud flows. Both
+would have to extend or build to match ALM4Dataverse's approach for cloud flows. Both
 providers can build and import solution-aware flow solutions with Power Platform tooling and
 apply deployment settings, but neither manages the flow-specific ownership, activation and
 verification contract that ALM4Dataverse applies after import. See

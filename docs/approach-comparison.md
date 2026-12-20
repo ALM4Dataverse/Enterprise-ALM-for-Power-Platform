@@ -71,9 +71,6 @@ The first table compares delivery capabilities; the second compares operating ch
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the
-starting point.
-
 ALM4Dataverse is the reference implementation these comparisons measure against: a thin
 application repository pinned by `repository` and `ref` to one shared implementation
 that owns the setup, generated callers and lifecycle operations, while your team owns
@@ -88,7 +85,7 @@ in the depth this comparison deliberately avoids.
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match the ALM4Dataverse baseline. They remain valid when you need a control ALM4Dataverse doesn't provide, but shift implementation and maintenance onto your team.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match ALM4Dataverse's approach. They remain valid when you need a control ALM4Dataverse doesn't provide, but shift implementation and maintenance onto your team.
 
 ### Custom Azure DevOps pipeline
 

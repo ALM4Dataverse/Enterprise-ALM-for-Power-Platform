@@ -136,8 +136,6 @@ upgrade.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Declare tool and dependency versions in configuration — PAC CLI, PowerShell modules,
 packages and runtimes — and name the shared automation repository by `repository` and
 `ref`. BUILD resolves them, snapshots the shared scripts and writes the dependency

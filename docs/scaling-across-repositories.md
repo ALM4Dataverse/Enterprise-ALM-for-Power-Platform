@@ -140,8 +140,6 @@ with no shared standards.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse scales through the application-repository plus shared-repository model.
 Every application repository contains `alm-config.psd1`, unpacked solutions, optional
 data and assets, hooks and small generated callers. Those callers pass the configuration
@@ -168,8 +166,8 @@ and [responsibilities and limits](https://alm4dataverse.github.io/stable/concept
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider
 routes are compared here for capability only: what the provider gives you natively for
-managing many repositories, and what you would have to extend or build to reach the
-ALM4Dataverse baseline.
+managing many repositories, and what you would have to extend or build to reach
+ALM4Dataverse's approach.
 
 ### Custom Azure DevOps pipeline
 
@@ -199,8 +197,7 @@ federation, environment-scoped secrets and variables, artefacts and Releases. Th
 sufficient primitives for a central shared-workflow repository that many application
 repositories call at a pinned tag or commit.
 
-What isn't built in is the Power Platform ALM implementation. To match the ALM4Dataverse
-baseline at scale you would have to build and maintain your own shared workflow and
+What isn't built in is the Power Platform ALM implementation. To match ALM4Dataverse's approach at scale you would have to build and maintain your own shared workflow and
 action library covering the full lifecycle, plus version pinning and compatibility
 checks, upgrade notes and consumer regeneration, tests across representative
 applications, plan-aware approval enforcement and consistent evidence reporting. You
@@ -222,7 +219,6 @@ implementation each repository still carries its own large, different lifecycle 
 
 - [Enterprise ALM for Power Platform](overview.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)
-- [Standard ALM4Dataverse implementation setup](implementation-setup.md)
 - [Structuring a Power Platform source repository](repository-structure.md)
 - [Branches, reviews and repository hygiene](branches-and-reviews.md)
 - [Dependencies and pinning](dependencies-and-pinning.md)

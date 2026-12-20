@@ -53,8 +53,6 @@ These principles are a direction, not a free lunch. Smaller boundaries increase 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse gives an assessment something to inspect: build tags and manifests name the exact source behind a package, deployment records show which build reached which target under whose approval, Solution Checker reports and **PREVIEW** Environment Analysis expose drift, and the `alm4d` CLI validates configuration and plans operations before they run. Trace a change through those records and the gaps announce themselves — a target deployed from a branch tip rather than the built artefact, values that exist only in a variable group nobody reviews, a promotion with no approval record. The tooling supplies evidence; the judgement about risk, sequencing and what to fix first stays yours, and no report makes an unowned control owned.
 
 ## Capability and extension comparison
@@ -63,11 +61,11 @@ ALM4Dataverse is the primary enterprise route in this guide. The custom provider
 
 ### Custom Azure DevOps pipeline
 
-Azure DevOps natively retains pipeline run history, deployment records, approvals, branch-policy compliance and audit logs, and Power Platform Build Tools runs appear in that history. Tracing one change is possible today — but assembling it means correlating pipeline definitions, variable groups, service connections and manual steps by hand, because nothing ties the build identity to target settings and approvals in one record. To match the baseline you'd build and maintain that evidence chain: consistent build numbering and manifests, retained checker and validation reports, and deployment records that name the exact artefact, settings version and approver.
+Azure DevOps natively retains pipeline run history, deployment records, approvals, branch-policy compliance and audit logs, and Power Platform Build Tools runs appear in that history. Tracing one change is possible today — but assembling it means correlating pipeline definitions, variable groups, service connections and manual steps by hand, because nothing ties the build identity to target settings and approvals in one record. To match that approach you'd build and maintain that evidence chain: consistent build numbering and manifests, retained checker and validation reports, and deployment records that name the exact artefact, settings version and approver.
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions natively retains workflow runs, artefacts and Releases, environment deployment history and audit logs where the plan allows. The same correlation work applies: evidence exists, but scattered across workflows, environments and manual procedures, with plan-dependent gaps where required reviewers aren't enforceable. Matching the baseline means building the joined-up record yourself — immutable build identity from commit to target, settings and approval evidence per deployment, and a drift check you can run during the assessment rather than reconstruct afterwards.
+GitHub Actions natively retains workflow runs, artefacts and Releases, environment deployment history and audit logs where the plan allows. The same correlation work applies: evidence exists, but scattered across workflows, environments and manual procedures, with plan-dependent gaps where required reviewers aren't enforceable. Matching that approach means building the joined-up record yourself — immutable build identity from commit to target, settings and approval evidence per deployment, and a drift check you can run during the assessment rather than reconstruct afterwards.
 
 ## References and implementation resources
 

@@ -125,8 +125,6 @@ committing to cross-tenant or free-tier designs.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Provider choice is a setup decision, not an architecture fork: the same thin
 application repository — configuration, solutions, data, assets and hooks, plus small
 callers pinned to the shared implementation — runs on either provider, with target
@@ -192,7 +190,6 @@ custom implementation in exactly the same way.
 - [Branches, reviews and repository hygiene](branches-and-reviews.md)
 - [Structuring a Power Platform source repository](repository-structure.md)
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [ALM4Dataverse implementation setup](implementation-setup.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)
 - [Power Platform environment roles and topology](environment-topology.md)
 - [Tools and building blocks](tools-and-building-blocks.md)

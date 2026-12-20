@@ -87,9 +87,7 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline)
-for the generated setup, then review its security choices against your policy instead
-of assuming they match.
+Review the generated provider setup against your policy instead of assuming it matches.
 
 ALM4Dataverse prefers workload identity federation over client secrets, creates
 per-environment application identities, warns on reused identities or service

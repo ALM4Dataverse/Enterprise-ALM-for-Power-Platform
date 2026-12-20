@@ -69,8 +69,6 @@ path before you need it is time well spent.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse keeps each configured solution in `solutions` in dependency order and treats
 the build as one immutable artefact. EXPORT copies configured solutions from the development
 environment, detects changes and updates solution versions through a reserved version
@@ -95,8 +93,7 @@ the trigger.
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
 the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
@@ -112,7 +109,7 @@ for Solution Checker, `PowerPlatformImportSolution@2` for import,
 `PowerPlatformDeleteSolution@2` for reviewed retirement.
 
 Those tasks execute individual operations; they don't impose a complete solution delivery
-contract. To match the ALM4Dataverse baseline you would have to build and maintain
+contract. To match ALM4Dataverse's approach you would have to build and maintain
 dependency ordering across multiple solutions, one publisher and prefix convention,
 immutable build numbering with a recorded build identity, a rule that deployment promotes an
 existing package and never repacks, same-version skip logic so retries leave the target
@@ -131,8 +128,7 @@ Actions and the Power Platform CLI provide the matching solution operations, inc
 Checker, `import-solution@v1` for import and publishing, `upgrade-solution@v1` for staged
 upgrades and `delete-solution@v1` for reviewed retirement.
 
-Those are building blocks rather than a complete solution release contract. To match the
-ALM4Dataverse baseline you would have to build and maintain reusable workflow layers for
+Those are building blocks rather than a complete solution release contract. To match ALM4Dataverse's approach you would have to build and maintain reusable workflow layers for
 export, build, deployment and validation; dependency ordering and one publisher and prefix
 convention; immutable package numbering, manifests and proof that deployment jobs never
 repack source; same-version retry behaviour; Solution Checker gating and evidence retention;

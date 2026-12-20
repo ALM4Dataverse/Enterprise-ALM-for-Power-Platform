@@ -79,8 +79,6 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 BUILD runs PAC Solution Checker over the packed solutions at your threshold and can
 deployment-validate the artefact — hooks included — in a validation environment; both
 fail BUILD, and neither proves user behaviour. Make a failed BUILD block merges with a

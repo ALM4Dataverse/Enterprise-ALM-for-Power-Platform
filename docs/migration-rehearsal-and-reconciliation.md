@@ -8,7 +8,6 @@ A migration plan that has never moved real volumes against a realistic target is
 
 Reconciliation is the other half of the honesty. Counts agreeing proves little on its own; keys, relationships, business assertions and named exceptions prove the data is complete and usable. A migration is finished when the business can use the data and someone owns every exception — not when the load finishes without an error message. This chapter covers rehearsal, cutover and that evidence. For choosing the mechanism and planning the movement, see [Data movement, migration and reconciliation](data-migration-and-reconciliation.md).
 
-
 ## Rehearse, then cut over
 
 Rehearse the same extract, transform and load sequence against a disposable target at least once before the real cutover, ideally more than once:
@@ -36,8 +35,6 @@ Review the report and exception register before go/no-go. After go-live, monitor
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Be clear about the boundary: ALM4Dataverse deploys the schema, configuration and code around a migration inside the release, and its declarative `data` and bounded `dataMigrations` hook handle in-release configuration and schema-transition movement. Rehearsal and cutover of business data are a separate, evidenced process around that release. If you use a dedicated engine such as [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/), its run history, checkpoints and captured row errors become part of the reconciliation evidence — retained with the release record, not left in a console. Environment Analysis can show identifiers and changed columns before deployment, but it is not a row-level reconciliation and never substitutes for the exception register. Rehearse against disposable or resettable targets; a shared validation environment that other work depends on is the wrong stage for a cutover rehearsal.
 
 ## Capability and extension comparison
@@ -46,11 +43,11 @@ ALM4Dataverse is the primary enterprise route in this guide. Providers supply en
 
 ### Custom Azure DevOps pipeline
 
-Azure Pipelines provides environments with approvals and locks, scheduled stages and artefact retention, and Power Platform Build Tools provides data import and environment backup tasks. To match the baseline you would build and maintain rehearsal provisioning and reset, timed cutover runbooks with freeze and delta handling, reconciliation queries and exception reporting tied to the release record, and go/no-go evidence an approver can read. The pipeline runs the steps; it does not decide whether the data is right.
+Azure Pipelines provides environments with approvals and locks, scheduled stages and artefact retention, and Power Platform Build Tools provides data import and environment backup tasks. To match that approach you would build and maintain rehearsal provisioning and reset, timed cutover runbooks with freeze and delta handling, reconciliation queries and exception reporting tied to the release record, and go/no-go evidence an approver can read. The pipeline runs the steps; it does not decide whether the data is right.
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions provides scheduled workflows, environments with protection rules where the plan allows, and Power Platform actions for data operations. Matching the baseline means the same surrounding process: rehearsal targets that can be rebuilt, a controlled cutover window so concurrent change cannot corrupt the load, layered reconciliation with named owners per exception, and retained evidence per migration run. Plan limits on approvals and scheduled-workflow reliability shape how much of that must be procedural — design for it explicitly.
+GitHub Actions provides scheduled workflows, environments with protection rules where the plan allows, and Power Platform actions for data operations. Matching that approach means the same surrounding process: rehearsal targets that can be rebuilt, a controlled cutover window so concurrent change cannot corrupt the load, layered reconciliation with named owners per exception, and retained evidence per migration run. Plan limits on approvals and scheduled-workflow reliability shape how much of that must be procedural — design for it explicitly.
 
 ## References and implementation resources
 

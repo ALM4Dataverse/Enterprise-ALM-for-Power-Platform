@@ -85,13 +85,9 @@ Anti-patterns stick around because they feel faster under pressure, then cost yo
 
 You can assess an existing process against these principles by tracing one real change end to end and placing it on a maturity scale: see [Assessing an existing process](assessing-an-existing-process.md). Fix the weakest control first; a staged plan beats a redesign.
 
-
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
-
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the
-starting point.
 
 ALM4Dataverse encodes these principles in shared configuration and generated callers:
 EXPORT keeps reviewed source in the branch; BUILD produces one immutable numbered

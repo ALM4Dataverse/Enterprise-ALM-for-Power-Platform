@@ -59,8 +59,6 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
 security after configured data and the `postDeploy` hook, so teams created by data or a
 hook exist before assignment rules run.

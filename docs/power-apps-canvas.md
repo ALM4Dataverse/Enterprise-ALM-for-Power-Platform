@@ -74,7 +74,7 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment. A canvas app is a solution component, so list its solution in `alm-config.psd1` in dependency order and list any custom connector solution it uses first.
+A canvas app is a solution component, so list its solution in `alm-config.psd1` in dependency order and list any custom connector solution it uses first.
 
 Source format is the page-specific trap. Current Microsoft guidance supports canvas app `.msapp` components in the YAML solution source-control format, while ALM4Dataverse's documented default layout uses XML under `solutions/<unique-name>/`. Confirm that your ALM4Dataverse release, mappings and hooks support YAML canvas source before placing a canvas app on that path; otherwise keep canvas apps on a YAML-capable Git integration/pipeline route and promote them alongside the solution release. See [repository structure](repository-structure.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
@@ -82,7 +82,7 @@ Source format is the page-specific trap. Current Microsoft guidance supports can
 
 ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match the ALM4Dataverse baseline for canvas apps, including
+would have to extend or build to match ALM4Dataverse's approach for canvas apps, including
 the source-format limit noted above. Microsoft's supported source-control path for canvas
 apps is Power Platform Git integration writing `.pa.yaml` files, so custom routes depend on
 provider Git support and on unpack/pack tooling that understands the solution source format.

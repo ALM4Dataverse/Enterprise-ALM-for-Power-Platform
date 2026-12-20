@@ -51,8 +51,6 @@ Evaluations and AI-based review consume Copilot Credits or Copilot Studio messag
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse carries the agent as a solution through the same numbered build and ordered deployment as any other component, and records the build, approvals and deployment evidence around it. It doesn't manage harnesses or models, run evaluations, choose or migrate harnesses, or control Copilot Credit consumption — and it can't make a read-only managed agent editable downstream. What your process must add is the release record this chapter describes: harness (under current and legacy names), model, evaluation results and cost expectations attached to the build, with any harness upgrade handled as a migration release through the same gates. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
@@ -61,7 +59,7 @@ ALM4Dataverse is the primary enterprise route in this guide. Neither custom prov
 
 ### Custom Azure DevOps pipeline
 
-Azure Pipelines supplies stages, approvals, variable groups, artefacts and deployment history, and Power Platform Build Tools covers solution export, pack and import. Matching the baseline means building the harness layer yourself: checks and evidence that record harness and model per release, evaluation results retained beyond Copilot Studio's retention window, a migration path for harness upgrades that evaluates the new agent before cutover, and smoke tests that include read-only behaviour. None of that comes from the provider; all of it is process you own in either route.
+Azure Pipelines supplies stages, approvals, variable groups, artefacts and deployment history, and Power Platform Build Tools covers solution export, pack and import. Matching that approach means building the harness layer yourself: checks and evidence that record harness and model per release, evaluation results retained beyond Copilot Studio's retention window, a migration path for harness upgrades that evaluates the new agent before cutover, and smoke tests that include read-only behaviour. None of that comes from the provider; all of it is process you own in either route.
 
 ### Custom GitHub Actions workflow
 

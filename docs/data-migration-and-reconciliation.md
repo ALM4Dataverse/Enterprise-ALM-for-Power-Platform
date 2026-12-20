@@ -99,12 +99,9 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts out of permanent hooks: hooks run during validation, import and retries.
 Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
-
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
-
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
 Inside a release, ALM4Dataverse offers two bounded mechanisms: declarative `data`
 entries for configuration and reference records, and the `dataMigrations` hook for

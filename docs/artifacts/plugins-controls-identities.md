@@ -61,8 +61,6 @@ deliberately.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse builds mapped components during BUILD from repository-relative paths. A
 solution entry can declare `mappings` for plug-in assemblies, plug-in packages or other
 unpacked solution files, with a build command and deterministic output mapped into the
@@ -89,8 +87,7 @@ See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/a
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
 the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
@@ -99,8 +96,7 @@ Azure DevOps supplies build agents, pipeline templates, environments with approv
 variable groups and Key Vault-backed groups for signing material, service connections and
 pipeline artefacts, while Power Platform Build Tools packs, checks and imports the solution.
 The provider has no native declaration of how compiled output maps into an unpacked solution
-or how a managed identity record is reconciled per target. To match the ALM4Dataverse
-baseline you would have to build and maintain a repository mapping convention and validation
+or how a managed identity record is reconciled per target. To match ALM4Dataverse's approach you would have to build and maintain a repository mapping convention and validation
 that builds assemblies, packages or control bundles from pinned source and maps only
 deterministic output into the solution before packing; signing steps that verify the signed
 result and keep certificates out of source and artefacts; testing in a disposable validation
@@ -119,7 +115,7 @@ GitHub Actions supplies hosted runners, .NET and Node toolchain setup actions, e
 with protection rules, variables and secrets, OpenID Connect federation, reusable workflows
 and artefacts, while Microsoft's Power Platform Actions pack, check and import solutions. It
 also lacks a native mapping layer and managed identity reconciliation per target. To match
-the ALM4Dataverse baseline you would have to build and maintain the same source-to-solution
+ALM4Dataverse's approach you would have to build and maintain the same source-to-solution
 mapping convention and deterministic build validation; signing steps using protected secrets
 and verification of the signed artefact; target-specific application and tenant ID
 substitution or in-target record and binding creation, plus reporting of the federated

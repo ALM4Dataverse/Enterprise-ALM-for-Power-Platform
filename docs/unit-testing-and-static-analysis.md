@@ -68,8 +68,6 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse supplies no unit-test framework or fake, and it doesn't pretend to: test authoring stays with your team, as [testing and validation](testing-validation.md) sets out. What it gives you is a build whose `buildCommand` mappings already compile your projects into solutions during BUILD. Run your .NET build and tests there — with analyser rules at the severities you've chosen — so a failing test or an error-level analyser finding fails BUILD before the artefact is packaged or validated. Keep the test projects and metadata fixtures in source control with the code they test; only the built plug-in assembly mapped into the solution travels in the artefact.
 
 Solution Checker is the package-time half of the same build. When `solutionCheck` is enabled, BUILD runs `pac solution check` over the packed solutions and fails at your configured threshold, complementing rather than repeating the source-level rules. For the UI layer, ALM4Dataverse's Playwright support runs browser tests against deployed applications at configurable points; that's end-to-end evidence against a real environment, covered in [testing and validation](testing-validation.md), and it doesn't replace these code-level checks.
@@ -78,7 +76,7 @@ See [adding Dataverse components](https://alm4dataverse.github.io/stable/usage/a
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for code-level checks, and what you would extend or build to match the baseline above. Test doubles and analysers themselves are libraries you reference in either route; choosing one doesn't depend on the provider.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for code-level checks, and what you would extend or build to match that approach. Test doubles and analysers themselves are libraries you reference in either route; choosing one doesn't depend on the provider.
 
 ### Custom Azure DevOps pipeline
 
@@ -86,7 +84,7 @@ Azure DevOps natively provides build validation branch policies, hosted agents w
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions natively provides pull-request workflows with required status checks and rulesets, hosted runners with .NET toolchains, dependency caching and artefact upload, so the same compile-time and unit-test checks run as merge gates. Microsoft's Power Platform Actions include a solution check action for package-time analysis. Matching the baseline means building the same shared decisions yourself: reusable workflows that apply one analyser severity and test configuration everywhere, checker thresholds with published reports, fixture export and refresh from a development environment, and plan-aware protection where private-repository required checks aren't available. The checks are identical; the maintenance of keeping them identical is the work you take on.
+GitHub Actions natively provides pull-request workflows with required status checks and rulesets, hosted runners with .NET toolchains, dependency caching and artefact upload, so the same compile-time and unit-test checks run as merge gates. Microsoft's Power Platform Actions include a solution check action for package-time analysis. Matching that approach means building the same shared decisions yourself: reusable workflows that apply one analyser severity and test configuration everywhere, checker thresholds with published reports, fixture export and refresh from a development environment, and plan-aware protection where private-repository required checks aren't available. The checks are identical; the maintenance of keeping them identical is the work you take on.
 
 ## References and implementation resources
 
@@ -105,4 +103,3 @@ GitHub Actions natively provides pull-request workflows with required status che
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md)
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
 - [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Standard ALM4Dataverse implementation setup](implementation-setup.md)

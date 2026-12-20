@@ -74,8 +74,6 @@ Hooks are custom extension points that run at fixed moments in export, build or 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse treats the release as a composite artefact. Declarative `data` entries
 upsert configuration and reference records after publishing, in configured order with
 natural-key matching and explicit removal behaviour. `assets` folders are copied into

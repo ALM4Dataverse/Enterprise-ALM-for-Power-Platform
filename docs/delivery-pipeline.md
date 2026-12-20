@@ -6,13 +6,12 @@ description: "The ALM4Dataverse delivery lifecycle: setup, build, artefacts, pin
 
 This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong. This section follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this guide uses and recommends.
 
-The lifecycle starts from the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) in [Standard ALM4Dataverse implementation setup](implementation-setup.md). Every chapter adds the configuration, operations and limits for its stage, followed by a capability and extension comparison for custom Azure DevOps pipelines and custom GitHub Actions workflows. Use the stages below in order when you're setting up a new delivery path, or jump straight to the stage that matches the problem in front of you.
+Every chapter adds the approach, operations and limits for its stage, followed by a capability and extension comparison for custom Azure DevOps pipelines and custom GitHub Actions workflows. Use the stages below in order when you're setting up a new delivery path, or jump straight to the stage that matches the problem in front of you.
 
 ## Setup and build
 
 A build turns reviewed source into one immutable, numbered package that every later stage promotes unchanged. Get the build inputs, identity and retention right before anything reaches a target.
 
-- [Standard ALM4Dataverse implementation setup](implementation-setup.md) is the shared baseline for setup, identity, configuration, packaging, approval and evidence. Start here when you begin an application repository or review one someone else built.
 - [Build process](build-process.md) covers build inputs and triggers, build identities, the build sequence, validation and dependency pinning.
 - [Artefact management](artifact-management.md) covers what a release artefact contains, build versus solution versions, package kinds, storage, retention and promotion.
 - [Dependencies and pinning](dependencies-and-pinning.md) covers tool and package dependencies, pinned versus unpinned versions, repeatability and supply-chain risk.

@@ -50,8 +50,6 @@ template applied, not that the site works.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 SharePoint PnP template sets are configured through the top-level `sharepointpnp` setting.
 Each set names a repository folder and optionally overrides the site URL variable,
 defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template file in each configured

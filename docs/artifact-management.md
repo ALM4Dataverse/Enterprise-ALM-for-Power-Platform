@@ -94,8 +94,6 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 BUILD packages the reviewed commit — solutions, shared scripts and configuration,
 data, assets, dependency lock and build metadata — and later stages select that exact
 identity instead of rebuilding, applying target settings and recording what reached

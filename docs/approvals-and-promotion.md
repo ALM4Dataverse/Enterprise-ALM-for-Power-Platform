@@ -94,8 +94,6 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` declares
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 BUILD produces one numbered package from a commit; DEPLOY promotes that exact build
 identity — by name, never a drifting "latest" — through the branch's ordered
 environments without rebuilding. Gates are provider-native: Azure DevOps stage

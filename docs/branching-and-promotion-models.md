@@ -106,8 +106,6 @@ Branch and environment patterns stay consistent when each application repository
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main-and-develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. EXPORT writes source to the mapped branch and IMPORT rebuilds environments from source, so environments stay disposable and recreatable from Git. Optional build validation mutates a shared environment, so serialise runs or give streams separate targets. ALM4Dataverse doesn't choose your branch model, create or reset environments, merge source or enforce branch policies — those stay with your team and provider controls. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
@@ -120,7 +118,7 @@ Azure DevOps natively provides branch policies, build validation, environments w
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions natively provides rulesets, required status checks, environments with branch policies and reviewers where the plan allows, and Power Platform actions for export and import. Matching the baseline means building the same connective tissue yourself: reusable workflows per branch pattern, per-branch target selection and credentials, pull-request validation without deployment, a hotfix route through the same gates, and lifecycle handling for the environments behind feature branches. Plan limits on private-repository protection then become part of your branching design, whether you like it or not.
+GitHub Actions natively provides rulesets, required status checks, environments with branch policies and reviewers where the plan allows, and Power Platform actions for export and import. Matching that approach means building the same connective tissue yourself: reusable workflows per branch pattern, per-branch target selection and credentials, pull-request validation without deployment, a hotfix route through the same gates, and lifecycle handling for the environments behind feature branches. Plan limits on private-repository protection then become part of your branching design, whether you like it or not.
 
 ## References and implementation resources
 

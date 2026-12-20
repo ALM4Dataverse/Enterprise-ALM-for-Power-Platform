@@ -34,8 +34,6 @@ Keep secrets, token caches, machine-specific registration files, private convers
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 List the agent solution in `alm-config.psd1` after any custom connector solution, keep development source unmanaged in a custom solution with your publisher as preferred, and let the numbered build carry the agent definition downstream. Because `msagent` doesn't yet support unattended service-principal deployment, the ALM4Dataverse pipeline — like Power Platform Build Tools or GitHub Actions — is the delivery route for CI/CD, with publishing, authentication and channel steps owned in the runbook. ALM4Dataverse doesn't create environments, set knowledge-source policies, or decide what's authoritative between cloud and local definitions; those remain your team's explicit choices, recorded before the first release rather than rediscovered during the first incident.
 
 ## Capability and extension comparison
@@ -44,7 +42,7 @@ ALM4Dataverse is the primary enterprise route in this guide. Providers supply re
 
 ### Custom Azure DevOps pipeline
 
-Azure DevOps provides repositories, pull requests, environments with approvals and variable groups, and Power Platform Build Tools for solution deployment. Matching the baseline means building the surrounding decisions yourself: environment topology with production-type and sandbox stages, a stated source-of-truth rule between cloud authoring and agent-definition files, review gates that check behaviour, tools and permissions rather than syntax alone, and secret hygiene for local workspaces. The pipeline mechanics are standard; the agent traps are not, and CI will not catch them for you.
+Azure DevOps provides repositories, pull requests, environments with approvals and variable groups, and Power Platform Build Tools for solution deployment. Matching that approach means building the surrounding decisions yourself: environment topology with production-type and sandbox stages, a stated source-of-truth rule between cloud authoring and agent-definition files, review gates that check behaviour, tools and permissions rather than syntax alone, and secret hygiene for local workspaces. The pipeline mechanics are standard; the agent traps are not, and CI will not catch them for you.
 
 ### Custom GitHub Actions workflow
 

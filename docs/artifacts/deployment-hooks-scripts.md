@@ -75,8 +75,6 @@ rollback.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 Configured `hooks` run at fixed lifecycle points around export, build and deployment,
 including `dataMigrations` for bounded schema-transition work between solution upgrade
 and later steps. Export hooks run from the source checkout; deployment hooks run from

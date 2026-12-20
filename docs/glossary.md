@@ -188,7 +188,7 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends; cu
 
 ## ALM4Dataverse configuration and operations
 
-These are the words ALM4Dataverse's configuration and generated files use; start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+These are the words ALM4Dataverse's configuration and generated files use.
 
 - **alm4d CLI**: ALM4Dataverse's command-line interface for version-aware setup pinning, configuration edits (value sources, deployment assurance, CMR apps, Fabric workspaces), validation and operations. Use it instead of hand-editing generated files.
 - **`alm-config.psd1` and APPLY-CONFIG**: the application repository's non-secret configuration, merged over defaults, declaring solutions, branches, assets, hooks, data, checks and pinned tools. Setup and APPLY-CONFIG generate provider callers; edit configuration and regenerate rather than hand-editing.
@@ -197,7 +197,7 @@ These are the words ALM4Dataverse's configuration and generated files use; start
 - **DEPLOY**: installs a successful build into targets in configured order, never rebuilding. It applies target settings, connections, process ownership, security assignments, infrastructure and hooks; managed packages are the default, with `deployUnmanaged` per solution.
 - **EXPORT**: copies configured solutions, and optional data, sites or templates, from development into a branch, increments changed solution versions and commits. It owns `solutions/`, so hand edits are lost on the next export.
 - **Generated caller**: the small workflow or pipeline file in the application repository that starts an operation and passes settings to the shared implementation; setup generates it, so keep it generated.
-- **Guided setup**: interactive setup that discovers solutions, values and identities and writes configuration and generated callers. In ALM4Dataverse it is version-aware, previews before applying, and never needs to display saved secrets. See [implementation setup](implementation-setup.md).
+- **Guided setup**: interactive setup that discovers solutions, values and identities and writes configuration and generated callers. In ALM4Dataverse it is version-aware, previews before applying, and never needs to display saved secrets.
 - **IMPORT**: builds the current branch and installs it unmanaged into the development environment to seed or synchronise it. Deployment hooks run here too, so they must be repeatable and target-aware.
 - **Shared repository and ref**: the shared automation source named by `repository` and `ref` in configuration; pin a release tag or commit for reviewed adoption. Azure DevOps setup imports a copy; GitHub references it directly.
 

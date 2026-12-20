@@ -58,8 +58,6 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Seed data through the mechanisms that already travel with your release: declarative `data` entries for configuration and reference rows, Configuration Migration Tool schemas (guided setup can convert one into declarative entries), target-aware hooks, and `pac data` or a pinned PowerShell module such as `Rnwood.Dataverse.Data.PowerShell` for scripted seeding. Keep generation target-aware so shared hooks skip sample data in production, as [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) describes. BUILD validation runs the normal deployment, hooks included, against its validation environment — serialise shared use or give branches separate targets, and remember a baseline deployment doesn't reset or downgrade anything. Gate placement is configuration, not code edits: Playwright tests can run at `preExport`, `preDeploy` or `postDeploy`, and opt-in deployment assurance puts read-only preflight before mutation and verification after it. The checker, Environment Analysis and merge-gate mechanics are covered in [testing and validation](testing-validation.md).
 
 ## Capability and extension comparison
@@ -72,7 +70,7 @@ Azure DevOps natively provides build validation policies, environments with appr
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions natively provides required status checks and rulesets, environments with protection rules where the plan allows, and runners for test execution. Matching the baseline means building the same operating layer: reusable workflows that place gates consistently, ephemeral or serialised validation environments, fixture generation and cleanup, and retained reports per build identity. Plan limits on required reviewers then shape where your hard gates can live — a constraint to design around, not to discover after the first bypass.
+GitHub Actions natively provides required status checks and rulesets, environments with protection rules where the plan allows, and runners for test execution. Matching that approach means building the same operating layer: reusable workflows that place gates consistently, ephemeral or serialised validation environments, fixture generation and cleanup, and retained reports per build identity. Plan limits on required reviewers then shape where your hard gates can live — a constraint to design around, not to discover after the first bypass.
 
 ## References and implementation resources
 

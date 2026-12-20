@@ -112,8 +112,6 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 List the separate custom connector solution before every consuming solution in `solutions`,
 and keep the connector out of consuming solutions. Guided setup discovers connection
 references and environment variables in selected solutions and accepts per-environment
@@ -132,8 +130,7 @@ for the boundaries.
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
 the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
@@ -144,8 +141,7 @@ settings file, so the settings file supplies the target values for environment v
 referenced with `@environmentVariables(...)` in the connector definition and for consuming
 connection references, while variable groups, Key Vault-backed groups and service
 connections hold environment values and credentials. The task doesn't know about connector
-solution ordering or custom connector save-time behaviour. To match the ALM4Dataverse
-baseline you would have to build and maintain pipeline ordering that places the connector
+solution ordering or custom connector save-time behaviour. To match ALM4Dataverse's approach you would have to build and maintain pipeline ordering that places the connector
 solution before every consuming solution, discovery and validation of connection references
 and environment variables for each target, rendering of per-environment settings for the
 connector's host and security variables and consuming connection mappings, and checks for
@@ -159,7 +155,7 @@ evidence of deployment order.
 GitHub Actions pairs with Microsoft's Power Platform Actions and the Power Platform CLI:
 `import-solution@v1` imports solution packages, and environments, variables, secrets and
 OpenID Connect supply per-target values and credentials, with reusable workflows or
-separate workflows sequencing jobs. To match the ALM4Dataverse baseline you would have to
+separate workflows sequencing jobs. To match ALM4Dataverse's approach you would have to
 build and maintain cross-workflow ordering that mirrors connector-before-consumer
 dependencies, separate version pinning for the connector solution, discovery and validation
 of required environment variables and connection references per environment, rendering of

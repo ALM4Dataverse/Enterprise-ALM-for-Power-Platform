@@ -1,5 +1,5 @@
 ---
-description: "Source control and repository structure for Power Platform teams: what belongs in Git, solution source formats, layouts and the ALM4Dataverse baseline."
+description: "Source control and repository structure for Power Platform teams: what belongs in Git, solution source formats, layouts and shared implementation structure."
 ---
 
 # Source control and repository structure
@@ -101,7 +101,7 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds th
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline). The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) keeps `solutions/` for EXPORT-managed source, `alm-config.psd1` for setup and delivery intent, `data/` for versioned configuration records, and generated workflows or pipelines as small callers into shared code.
+The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) keeps `solutions/` for EXPORT-managed source, `alm-config.psd1` for setup and delivery intent, `data/` for versioned configuration records, and generated workflows or pipelines as small callers into shared code.
 
 - **EXPORT owns solution folders.** EXPORT writes unpacked source and increments changed solution versions, so hand edits under `solutions/` don't survive the next export. Use source mappings for built components; see [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/).
 - **Generated callers stay generated.** APPLY-CONFIG creates workflow or pipeline files from `alm-config.psd1`; edit configuration, commit and regenerate. See [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [updating](https://alm4dataverse.github.io/stable/usage/updating/). `repository` and `ref` pin the shared source and its branch, tag or commit; GitHub can use the public shared repository directly or a fork, while Azure DevOps setup imports a copy.

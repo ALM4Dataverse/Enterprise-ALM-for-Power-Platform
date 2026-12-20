@@ -58,9 +58,6 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the
-deployment path that applies these controls.
-
 Declarative `securityAssignments` apply roles, column security profiles and owner-team
 membership after data and hooks; it creates no users, teams, roles or connections, and
 broad `Replace` or default-team rules carry warnings. Optional COMPARE reports drift

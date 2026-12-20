@@ -22,7 +22,6 @@ Define the release unit before you build anything:
 
 Harness and model choice changes what a release contains and how it behaves — including read-only managed agents, harness upgrades that create new agents, and model changes that act as releases. [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers those lifecycle behaviours; this chapter covers the release path itself.
 
-
 Environments, solutions and the choice between solution-level and agent-definition source control are covered in [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md).
 
 ## Export, import, and post-deployment
@@ -65,7 +64,7 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for build and deployment. List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
+List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
 
 One PAC CLI quirk is worth knowing before it bites at import: attachment file names that contain spaces or reserved characters arrive percent-encoded, PAC CLI decodes them, and the import then fails looking for a file under the decoded name. EXPORT, BUILD and DEPLOY repair those names (`workarounds.agentFileAttachmentPaths`, on by default since v1.48.0), gated to versions that understand the workaround — if you pin an older shared ref, the repair isn't there to save you.
 
@@ -73,7 +72,7 @@ ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, ma
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on native capability and what you would extend to match the ALM4Dataverse baseline for agent solutions. Both providers can package and import the agent solution with Microsoft's Power Platform tooling, but neither supplies agent-specific export checks, evaluation gates, post-deployment Copilot Studio steps, harness or model awareness, or unattended `msagent` service-principal deployment; those remain Copilot Studio and runbook responsibilities. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks, actions and community tools.
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on native capability and what you would extend to match ALM4Dataverse's approach for agent solutions. Both providers can package and import the agent solution with Microsoft's Power Platform tooling, but neither supplies agent-specific export checks, evaluation gates, post-deployment Copilot Studio steps, harness or model awareness, or unattended `msagent` service-principal deployment; those remain Copilot Studio and runbook responsibilities. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks, actions and community tools.
 
 ### Custom Azure DevOps pipeline
 

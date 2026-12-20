@@ -112,7 +112,6 @@ In a custom Azure DevOps pipeline or custom GitHub Actions workflow you assemble
 - [Approaches compared](approach-comparison.md)
 - [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [ALM4Dataverse implementation setup](implementation-setup.md)
 - [Dependencies and pinning](dependencies-and-pinning.md)
 - [Building releases reproducibly](build-process.md)
 - [Managing release artefacts](artifact-management.md)

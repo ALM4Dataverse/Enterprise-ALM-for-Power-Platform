@@ -82,8 +82,6 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse's pattern is one application identity per environment for deployment
 and one licensed process owner per environment for runtime ownership. Guided setup
 creates or reuses the app registration, service connection and application user where

@@ -40,7 +40,6 @@ Don't use long-lived `dev`, `test` and `prod` branches to represent train stages
 
 Deploying code and releasing behaviour are different events, with different risks and different owners. [Feature flags in Power Platform ALM](feature-flags.md) covers separating them safely — mechanisms, audience rules, expiry and rollback honesty — while this chapter covers the rhythm that decides when anything ships at all.
 
-
 ## Scaling release controls across repositories
 
 A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, provider and plugin upgrades and security fixes must be repeated across every copy, and release triggers, approval gates, hotfix admission and recorded flag state drift between applications. Release managers then chase inconsistent evidence across projects, and scarce platform expertise is spent maintaining divergent pipeline code instead of keeping the release path predictable.
@@ -51,7 +50,7 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the release, identity and evidence setup. ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Flag values travel as environment variables and configuration data under the same controls; the flag discipline itself is covered in [Feature flags in Power Platform ALM](feature-flags.md).
+ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Flag values travel as environment variables and configuration data under the same controls; the flag discipline itself is covered in [Feature flags in Power Platform ALM](feature-flags.md).
 
 It doesn't choose your cadence, hold your trains or make your go/no-go judgement: scheduling, admission criteria, hypercare and hotfix acceptance stay with your team. For configuration delivery, see [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) and [Environment-specific settings, connections, and secrets](settings-and-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 

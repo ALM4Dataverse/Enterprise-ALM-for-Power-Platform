@@ -86,7 +86,7 @@ Move the source of truth first, then a non-production target, then production. F
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the starting point. When introducing ALM4Dataverse alongside an existing route, prove it on one solution or application first: configure `alm-config.psd1`, review the generated callers and the shared `repository` and `ref` pin, record target values in provider variables and secrets, and leave the old path frozen for that solution while you test a repeated deployment and recovery exercise.
+When introducing ALM4Dataverse alongside an existing route, prove it on one solution or application first: configure `alm-config.psd1`, review the generated callers and the shared `repository` and `ref` pin, record target values in provider variables and secrets, and leave the old path frozen for that solution while you test a repeated deployment and recovery exercise.
 
 Setup writes branches, development and BUILD validation environments, ordered deployment targets, `solutions`, optional data and assets, modules, Fabric workspaces, PnP templates and hooks. It discovers connection references and environment variables and stores non-sensitive target values in provider variables and sensitive values in provider secrets; `alm4d` commands edit and validate configuration and manage values and plans. Managed environments aren't required for target deployment; approvals use Azure DevOps environment controls or GitHub environment reviewers where the plan supports them, with manual gate tags recording stage order rather than independent approval. **PREVIEW** Environment Analysis adds a read-only comparison before deployment and may be incomplete or incorrect.
 
@@ -124,7 +124,6 @@ GitHub Actions provides workflows, reusable workflows and composite actions, rul
 
 - [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md) — capabilities, operating characteristics, fit, strengths, and limitations.
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md) — why copied pipelines stop scaling and how shared implementations keep application repositories thin.
-- [Standard ALM4Dataverse implementation setup](implementation-setup.md) — shared ALM4Dataverse baseline and capability and extension comparison for custom provider routes.
 - [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) — provider differences, free versus paid runner, approval and storage limits.
 - [Power Platform ALM principles and assessment](principles.md) — control points, ownership, and anti-patterns behind any approach.
 - [Power Platform environment roles and topology](environment-topology.md) — environment topology and solution segmentation that shape approach fit.

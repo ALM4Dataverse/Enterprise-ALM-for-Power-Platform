@@ -61,8 +61,6 @@ The usual pipeline checks need extensions for RPA:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 Put the desktop flow, its calling cloud flow and their connection references in a solution
 that builds and deploys through the normal release path; guided setup discovers the
 solution's connection references and environment variables per target. ALM4Dataverse can
@@ -80,8 +78,7 @@ preparation and runbook steps. See
 
 ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
+tooling supply for this topic, and what you would have to build and maintain to match ALM4Dataverse's approach. See [Tools and building blocks](../tools-and-building-blocks.md) for
 the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
@@ -91,7 +88,7 @@ groups, service connections and pipeline artefacts, while Power Platform Build T
 Power Platform CLI supply solution import, deployment settings and publishing operations.
 The provider doesn't provision machines, install the Power Automate machine runtime, register
 machines or machine groups, or create and share desktop flow connections; solution import
-moves the flow definition only. To match the ALM4Dataverse baseline you would have to build
+moves the flow definition only. To match ALM4Dataverse's approach you would have to build
 and maintain build-once packaging that records the Power Automate, machine runtime and target
 application versions with the build identity; per-target rendering of connection reference
 and environment variable values; read-only, repeatable readiness gates implemented as your
@@ -106,8 +103,7 @@ GitHub Actions provides workflows, reusable workflows, composite actions, enviro
 protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
 federation, artefacts and run history, and Microsoft's Power Platform Actions supply solution
 import and deployment settings operations. It doesn't natively provision machines, install
-the machine runtime, manage machine groups or create desktop flow connections. To match the
-ALM4Dataverse baseline you would have to build and maintain reusable workflow layers for
+the machine runtime, manage machine groups or create desktop flow connections. To match ALM4Dataverse's approach you would have to build and maintain reusable workflow layers for
 export, build and deployment that pin the flow tooling, record Power Automate and machine
 runtime versions, render per-target settings, evaluate read-only readiness gates before
 deployment, verify flow state, ownership and run history afterwards, run and record a

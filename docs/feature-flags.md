@@ -44,8 +44,6 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 ALM4Dataverse doesn't evaluate flags at runtime, roll out percentages or retire them for you. What it does is carry flag *values* like other target configuration: environment variables and declarative configuration data deploy per environment with the build, and a production flag change made as its own controlled deployment leaves approval and deployment evidence showing who changed what. If flags live in a Dataverse configuration table, package their definitions like other configuration data, restrict write access, enable auditing, and treat production flips as operational changes with a record. See [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) and [Environment-specific settings, connections, and secrets](settings-and-secrets.md).
 
 ## Capability and extension comparison
@@ -54,11 +52,11 @@ ALM4Dataverse is the primary enterprise route in this guide. Neither provider su
 
 ### Custom Azure DevOps pipeline
 
-Azure Pipelines provides schedules, stages, environment gates and variable groups, and Power Platform Build Tools provides data import for configuration updates. To match the baseline you'd build and maintain the flag discipline around them: per-environment flag values recorded with each deployment, an approved path for production flips with audit, a tested emergency-disable route, expiry reminders tied to releases, and consistent evidence across repositories. The flag mechanism itself — table, environment variables or external service — is your design choice in both routes.
+Azure Pipelines provides schedules, stages, environment gates and variable groups, and Power Platform Build Tools provides data import for configuration updates. To match that approach you'd build and maintain the flag discipline around them: per-environment flag values recorded with each deployment, an approved path for production flips with audit, a tested emergency-disable route, expiry reminders tied to releases, and consistent evidence across repositories. The flag mechanism itself — table, environment variables or external service — is your design choice in both routes.
 
 ### Custom GitHub Actions workflow
 
-GitHub Actions provides scheduled and manual workflows, environment protection and deployment records, and Power Platform actions for configuration data. Matching the baseline means the same surrounding controls: flag state committed to the deployment record, controlled production changes rather than ad-hoc edits, emergency disable rehearsed, and retirement owned. Scheduled workflows can be delayed or disabled after inactivity, so they cannot be the only safety control for time-based flag expiry or rollback.
+GitHub Actions provides scheduled and manual workflows, environment protection and deployment records, and Power Platform actions for configuration data. Matching that approach means the same surrounding controls: flag state committed to the deployment record, controlled production changes rather than ad-hoc edits, emergency disable rehearsed, and retirement owned. Scheduled workflows can be delayed or disabled after inactivity, so they cannot be the only safety control for time-based flag expiry or rollback.
 
 ## References and implementation resources
 

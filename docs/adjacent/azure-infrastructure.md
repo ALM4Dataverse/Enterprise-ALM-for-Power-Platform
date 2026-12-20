@@ -55,8 +55,6 @@ pipeline doesn't mean Azure quietly undid everything for you.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
-
 Declare infrastructure in top-level `modules` entries with explicit type, path, scope and
 parameters. Parameters name CI environment variables rather than storing values in
 `alm-config.psd1`; optional parameters with declared defaults can be omitted when the

@@ -123,8 +123,6 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
-
 Guided setup discovers each selected solution's connection references and environment
 variables and collects values per environment — development, optional BUILD validation
 and every target — warning on missing required values without showing saved secrets.
