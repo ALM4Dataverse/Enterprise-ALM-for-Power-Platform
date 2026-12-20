@@ -4,18 +4,11 @@ description: "How pipeline dependencies and pinning affect repeatability and sec
 
 # Dependencies and pinning in Power Platform ALM
 
-A Power Platform pipeline is never just your YAML and a solution zip. It depends on a
-chain of other things: the runner image, GitHub Actions or Azure DevOps tasks, PAC CLI,
-PowerShell modules, .NET and Node.js runtimes, NuGet or npm packages, container images,
-shared templates and scripts, and the platform services themselves. Pinning means
-choosing an exact version — a version number, commit SHA or image digest — and recording
-which one the build actually used.
+A Power Platform pipeline is never just your YAML and a solution zip. It depends on a chain of other things: the runner image, GitHub Actions or Azure DevOps tasks, PAC CLI, PowerShell modules, .NET and Node.js runtimes, NuGet or npm packages, container images, shared templates and scripts, and the platform services themselves.
 
-That sounds like a small detail until a build behaves differently on Tuesday than it did
-on Monday, or an approval no longer applies to the package that reaches production. This
-page explains what counts as a dependency, what pinning does for repeatability and
-security, and where pinning stops helping; the implementation guidance below shows how
-ALM4Dataverse applies the controls and how custom pipelines compare.
+Pinning means choosing an exact version — a version number, commit SHA or image digest — and recording which one the build actually used. That sounds like a small detail until a build behaves differently on Tuesday than it did on Monday, or an approval no longer applies to the package that reaches production.
+
+What counts as a dependency, what pinning does for repeatability and security, and where pinning stops helping are the questions that follow.
 
 ## What counts as a dependency
 
@@ -36,8 +29,9 @@ output, or simply provides an API.
 Some dependencies are **direct**, listed in your configuration, and some are
 **transitive**, pulled in by a package or action you chose. A pipeline can pin its
 declared Node.js version and still float on a newer patch of a package that a build tool
-downloads, or on a hosted runner image the provider refreshes on its own schedule. Pinning
-starts with what runs with your identity and affects the artefact; it should be
+downloads, or on a hosted runner image the provider refreshes on its own schedule.
+
+Pinning starts with what runs with your identity and affects the artefact; it should be
 proportionate to that risk.
 
 ## What pinning looks like in practice
@@ -76,13 +70,11 @@ because hosted runners, platform services and external feeds don't belong to you
 | Can you investigate an old release? | Retained artefact plus manifest and lock show how it was produced | The version may no longer be resolvable, or you can't tell what ran |
 | Can you patch a security problem? | You choose when to adopt the fix, rebuild and revalidate | You may get fixes automatically, or get a breaking change at a bad moment |
 
-Unpinned dependencies do not fail every day, which is why teams leave them alone. The cost
-arrives intermittently: a hosted runner updates its Node.js minor version, a task changes
-its default, a package range resolves a new transitive dependency, or a command line flag
-is deprecated. Builds pass on Friday and fail on Monday without a source change, and the
-artefact built after the change is not the one you tested last week. That is why
-build-once promotion and retained artefacts matter even when pinning is imperfect: it
-is safer to promote the package you validated and rebuild only when you mean to.
+Unpinned dependencies do not fail every day, which is why teams leave them alone. The cost arrives intermittently: a hosted runner updates its Node.js minor version, a task changes its default, a package range resolves a new transitive dependency, or a command-line flag is deprecated.
+
+Builds pass on Friday and fail on Monday without a source change, and the artefact built after the change is not the one you tested last week.
+
+That is why build-once promotion and retained artefacts matter even when pinning is imperfect. It is safer to promote the package you validated and rebuild only when you mean to.
 
 ## Security: why moving versions are a supply-chain problem
 
@@ -137,14 +129,9 @@ upgrade.
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Declare versions once: in guided setup's runtime and advanced editors (exact PAC,
-Node and CLI versions, module/package pins), and pin the shared implementation in
-`alm-config.psd1` by `repository` plus a release-tag `ref` such as `v1.49.0`.
-BUILD resolves them, snapshots shared scripts and writes the lock; deployment uses
-that lock, so upgrades are deliberate, checksum-verified downloads — and the stable
-pointer moves only after validation passes. Move the pin with `alm4d`
-(keep-floating, upgrade-to, pin-to) or the setup choices, and re-read upstream
-changes each time. Policy: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+Guided setup's runtime and advanced editors record exact PAC CLI, Node and CLI versions plus module and package pins. The shared implementation itself is pinned in `alm-config.psd1` by `repository` and a release-tag `ref`.
+
+BUILD resolves the pins, snapshots shared scripts and writes the lock. Deployment uses that lock, so upgrades are deliberate and checksum-verified, and the stable pointer moves only after validation passes. Move the pin on purpose, with the `alm4d` commands or the setup choices, and read upstream changes each time. Policy: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -158,16 +145,9 @@ Pinning is mechanical once you decide the policy: every executable input gets an
 - run: npm ci   # lockfile, not npm install
 ```
 
-```yaml
-# Azure DevOps — task majors pinned, tool version explicit, extensions reviewed
-steps:
-- task: PowerPlatformToolInstaller@2
-  inputs: { version: '1.44.0' }
-- task: Npm@1
-  inputs: { command: ci }
-```
+On Azure DevOps, review the task major versions and extension versions you use, and pin tool versions explicitly in `PowerPlatformToolInstaller@2` with `DefaultVersion: false`. Install packages with `Npm@1` `command: ci`, or the equivalent NuGet restore from a committed lockfile.
 
-Key points: update pins through reviewed pull requests (Dependabot proposes; you test and merge), record resolved versions in a manifest/lock published with the artefact, and treat shared-template updates as dependency changes. Hosted runner images still drift underneath you — pinning narrows the blast radius, it does not freeze the world.
+Update pins through reviewed pull requests: Dependabot or a similar tool proposes, you test and merge. Record resolved versions in a manifest or lock published with the artefact, and treat shared-template updates as dependency changes. Hosted runner images still drift underneath you. Pinning narrows the blast radius; it does not freeze the world.
 
 ## References and implementation resources
 

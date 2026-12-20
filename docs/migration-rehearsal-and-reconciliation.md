@@ -6,7 +6,9 @@ description: "Migration rehearsal, cutover and reconciliation for Dataverse data
 
 A migration plan that has never moved real volumes against a realistic target is a hypothesis. Rehearsal is where the hypothesis gets its timings, failure modes and human steps tested while they are still cheap to fix: the same extract, transform and load sequence, against a disposable target, with representative users and the clock running. Cutover then becomes a repeat of a proven performance rather than a first night.
 
-Reconciliation is the other half of the honesty. Counts agreeing proves little on its own; keys, relationships, business assertions and named exceptions prove the data is complete and usable. A migration is finished when the business can use the data and someone owns every exception — not when the load finishes without an error message. This chapter covers rehearsal, cutover and that evidence. For choosing the mechanism and planning the movement, see [Data movement, migration and reconciliation](data-migration-and-reconciliation.md).
+Reconciliation is the other half of the honesty. Counts agreeing proves little on its own; keys, relationships, business assertions and named exceptions prove the data is complete and usable. A migration is finished when the business can use the data and someone owns every exception — not when the load finishes without an error message.
+
+Rehearsal, cutover and that evidence are set out below. For choosing the mechanism and planning the movement, see [Data movement, migration and reconciliation](data-migration-and-reconciliation.md).
 
 ## Rehearse, then cut over
 
@@ -36,18 +38,13 @@ Review the report and exception register before go/no-go. After go-live, monitor
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Rehearse outside the release path: in guided setup give the branch its own
-BUILD validation environment (`validationEnvironment` in `alm-config.psd1`) or a
-disposable target, apply solutions and configuration, then run the timed load and
-reconcile counts, keys and business assertions into an owned exception register.
-ALM4Dataverse deploys schema and configuration around the migration; a dedicated
-engine's run history becomes retained evidence, and preview comparison never
-substitutes for row-level proof. Cutover, freeze and sign-off discipline:
-[data migration and reconciliation](data-migration-and-reconciliation.md).
+Rehearse outside the release path. In guided setup, give the branch its own BUILD validation environment (`validationEnvironment` in `alm-config.psd1`) or use a disposable target, apply solutions and configuration, then run the timed load. Reconcile counts, keys and business assertions into an owned exception register.
+
+ALM4Dataverse deploys schema and configuration around the migration; a dedicated engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. Cutover, freeze and sign-off discipline: [data migration and reconciliation](data-migration-and-reconciliation.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Rehearsal is a pipeline purpose, not a deployment step: same extract/transform/load against a disposable target, timed, then reconciliation queries whose output you keep.
+Rehearsal is a pipeline purpose, not a deployment step: the same extract, transform and load against a disposable target, timed, then reconciliation queries whose output you keep.
 
 ```yaml
 # GitHub Actions — rehearsal workflow on a scratch environment
@@ -57,24 +54,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - run: ./scripts/restore-baseline.ps1          # known starting state, every time
-      - run: pac data import --environment $env:DATAVERSE_URL --schema-file ./schemas.xml --data-directory ./data
+      - run: pac data import --environment $env:DATAVERSE_URL --data ./data/customers.zip
       - run: pwsh ./reconciliation/assert-counts.ps1 # non-zero exit fails the rehearsal
       - uses: actions/upload-artifact@<full-commit-sha>
         with: { name: reconciliation, path: ./evidence }
 ```
 
 ```yaml
-# Azure DevOps — lock the target during cutover, publish reconciliation as artefact
+# Azure DevOps — lock the target during cutover, publish reconciliation as an artefact
 - job: Cutover
   environment: PROD
   steps:
-  - script: pwsh ./reconciliation/assert-counts.ps1
-    displayName: Reconcile (fails the release on mismatch)
+  - pwsh: pac data import --environment $(DATAVERSE_URL) --data ./data/customers.zip
+  - pwsh: ./reconciliation/assert-counts.ps1
   - publish: ./evidence
     artifact: reconciliation
 ```
 
-Key points, admitted: provisioning and resetting rehearsal targets is the expensive part and neither provider does it for you; the cutover clock (freeze, delta load, smoke tests, sign-off) is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan — a pipeline that hides that fact is worse than none.
+Provisioning and resetting rehearsal targets is the expensive part and neither provider does it for you. The cutover clock — freeze, delta load, smoke tests, sign-off — is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan; a pipeline that hides that fact is worse than none.
 
 ## References and implementation resources
 

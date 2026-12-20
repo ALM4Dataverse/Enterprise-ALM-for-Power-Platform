@@ -4,11 +4,7 @@ description: "How to ship Dataverse security role definitions and apply environm
 
 # Security roles, teams and assignments in ALM
 
-Solution packages can carry security role definitions and column security profiles, but
-they can't carry the users, teams and business-unit-specific principals that exist only in
-each target environment. Those assignments are environment configuration. Applying them
-explicitly after deployment closes the gap between shipped definitions and usable access.
-Without that step, you've shipped the roles but nobody can use them.
+Solution packages can carry security role definitions and column security profiles, but they can't carry the users, teams and business-unit-specific principals that exist only in each target environment. Those assignments are environment configuration. Applying them explicitly after deployment closes the gap between shipped definitions and usable access. Without that step, you've shipped the roles but nobody can use them.
 
 ## Why security assignments need an explicit step
 
@@ -59,33 +55,31 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Role and profile definitions travel inside solutions like any other component.
-Assignments are configured in `alm-config.psd1` under `securityAssignments` and
-edited in guided setup's **Configure security assignments** step: set explicit
-per-target actions — add a role, replace direct roles in one business unit,
-remove listed roles, assign column security profiles, add users to owner teams —
-and use `excludeEnvironments` wildcards (for example `TEST-*`) where a rule must
-not apply. It creates no principals; prefer Entra group teams, and preview
-comparison reports assignment differences while marking inherited membership
-unassessed. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+Role and profile definitions travel inside solutions like any other component. Assignments are configured in `alm-config.psd1` under `securityAssignments` and edited in guided setup's **Configure security assignments** step. Each rule sets explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply.
+
+ALM4Dataverse creates no principals; prefer Entra group teams. Preview comparison reports assignment differences while marking inherited membership unassessed. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Assignments are a post-import script step in either dialect — the pipeline applies what the solution shipped, per target, after data and hooks have created anything it depends on:
+Assignments are a post-import script step in either dialect. Apply them per target after data and hooks have created anything they depend on.
 
 ```yaml
 # GitHub Actions
 - run: pwsh ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh   # your code: add/replace/remove roles, profiles, owner-team membership per target
+  shell: pwsh
+  env:
+    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
 ```
 
 ```yaml
 # Azure DevOps
-- pwsh: ./assignments/apply-security-assignments.ps1
+- pwsh: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $(DATAVERSE_URL)
   displayName: Apply security assignments (after data and postDeploy hook)
+  env:
+    DATAVERSE_URL: $(DATAVERSE_URL)
 ```
 
-Key points: set actions explicitly per environment (add, replace-in-one-business-unit, remove, profile assign, owner-team add) with wildcard exclusions where a rule must not apply; prefer Entra group teams so membership is managed outside the pipeline; and verify with a least-privilege persona afterwards — assignment code that grants System Administrator to make the error go away has failed even when the step turns green.
+Set actions explicitly per environment: add, replace in one business unit, remove, assign a profile, add an owner-team member, with wildcard exclusions where a rule must not apply. Prefer Entra group teams so membership is managed outside the pipeline. Verify with a least-privilege persona afterwards. Assignment code that grants System Administrator to make an error go away has failed even when the step turns green.
 
 ## References and implementation resources
 

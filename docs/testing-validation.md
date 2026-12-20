@@ -6,11 +6,13 @@ description: "Compare validation, testing and deployment success in Power Platfo
 
 A successful deployment proves that a pipeline imported a package and completed its steps. It doesn't prove that a flow still runs, that a security role sees the right records, or that a business process produces the correct outcome. Those claims need different evidence, collected at different lifecycle points.
 
-This chapter separates validation, testing and deployment success, covers the test portfolio, test data and where checks run, then explains how ALM4Dataverse — the primary enterprise implementation route this guide uses — adds checks and gates and compares custom Azure DevOps pipelines and custom GitHub Actions workflows on native capability and extension work. [Approaches compared](approach-comparison.md) covers the wider landscape.
+Don't confuse validation, testing and deployment success. The test portfolio, test data and where checks run decide which claims you can actually support. [Approaches compared](approach-comparison.md) covers the wider tooling landscape.
 
 ## Validation, testing, and deployment success are different
 
-**Validation** asks whether an artefact is fit to enter an environment: static analysis, package and dependency checks, settings checks, and an import or upgrade into a representative target. **Testing** asks whether behaviour matches expectations. **Deployment success** is only the pipeline record that automation completed; as [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) notes, a success tag records completion of automation, not functional acceptance testing. Figure 1 shows gates from pull request to production; each reduces a specific risk, and none replaces the others.
+**Validation** asks whether an artefact is fit to enter an environment: static analysis, package and dependency checks, settings checks, and an import or upgrade into a representative target. **Testing** asks whether behaviour matches expectations.
+
+**Deployment success** is only the pipeline record that automation completed; as [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) notes, a success tag records completion of automation, not functional acceptance testing. Figure 1 shows gates from pull request to production; each reduces a specific risk, and none replaces the others.
 
 ![Quality gates from pull request checks through build validation, testing, business acceptance, and production](assets/diagrams/quality-gates.svg)
 
@@ -33,7 +35,9 @@ Treating a green deployment as a finished release, or a large UI suite as suffic
 
 ## A test portfolio for Power Platform
 
-A test portfolio only earns its keep when it fits how your app is built and what a failed gate lets through. Power Platform apps mix configuration, Power Fx, JavaScript, plug-ins, flows, integrations, data and permissions, so no single tool covers everything. The familiar test pyramid still helps, but this mix of technologies means ordering checks by speed and cost: fast static checks on every change, slower environment tests before promotion, and human acceptance for judgement, risk and usability.
+A test portfolio only earns its keep when it fits how your app is built and what a failed gate lets through. Power Platform apps mix configuration, Power Fx, JavaScript, plug-ins, flows, integrations, data and permissions, so no single tool covers everything.
+
+The familiar test pyramid still helps, but this mix of technologies means ordering checks by speed and cost: fast static checks on every change, slower environment tests before promotion, and human acceptance for judgement, risk and usability.
 
 | Layer | What it answers | Typical tools or techniques | When and where |
 | --- | --- | --- | --- |
@@ -49,14 +53,17 @@ A few platform-specific realities shape the portfolio:
 
 - **Solution Checker is static analysis, not a test suite.** It checks unmanaged solutions against best-practice rules for web resources, plug-in registrations, flows, workflow activities and Power Fx; passing doesn't guarantee import because it can't know the target environment. Managed environments can warn or block imports with critical findings; review rule severity and exclusions.
 - **Server-side code needs its own tests.** Dataverse ships no testing framework; official docs point to community frameworks such as FakeXrmEasy with a .NET test framework, which Microsoft doesn't support. Mocked unit tests catch logic mistakes quickly; fewer integration tests confirm behaviour against real Dataverse. [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md) covers the fake-based tests, compile-time analysers and package-time checker rules in depth.
-- **UI automation requires deliberate tool choice.** Test Studio is a low-code canvas option limited by components, PCF controls, nested galleries and media controls. Test Engine was deprecated in April 2026; Microsoft's replacement is the open-source Power Platform Playwright samples framework for canvas, model-driven, custom pages and Gen UX. Focus UI tests on high-value journeys; selectors and data are costly to maintain. Run them as representative personas rather than an administrator, keep the journey list short enough that a failure is investigated the same day, and treat flakiness as a defect in the suite — a gate that cries wolf trains everyone to ignore real failures.
+- **UI automation requires deliberate tool choice.** Test Studio is a low-code canvas option limited by components, PCF controls, nested galleries and media controls. Test Engine was deprecated in April 2026; Microsoft's replacement is the open-source Power Platform Playwright samples framework for canvas, model-driven, custom pages and Gen UX. Focus UI tests on high-value journeys; selectors and data are costly to maintain. Run them as representative personas rather than an administrator, and keep the journey list short enough that a failure is investigated the same day. Treat flakiness as a defect in the suite: a gate that cries wolf trains everyone to ignore real failures.
 - **Performance testing is not a casual pipeline step.** Well-Architected guidance recommends defined scenarios, gradual load, multiple test identities where appropriate, and avoiding request bursts that trigger throttling. Test with realistic data volume, not an empty developer environment.
 - **Security needs negative tests.** Testing only as a System Administrator hides missing privileges, business unit scope errors and field-level security problems. Include one persona per major role, and confirm DLP policies and connectors match the environment.
 
 Where test data comes from, how shared validation environments interfere with each other, and where each gate sits between pull request and production are covered in [Test data, validation environments and quality gates](test-data-and-quality-gates.md). The portfolio above says what each layer proves; that chapter says how to run it without the layers contaminating each other.
 
-> reach, replace it. If a failure mode has no cheap automated check, add monitoring or a
-> manual control instead of pretending the gate covers it.
+> [!TIP]
+> **Map every gate to one risk.** If a check passes and no plausible failure becomes harder
+> to ship, it is costing time without buying control. If a failure mode has no cheap
+> automated check, add monitoring or a manual control instead of pretending the gate
+> covers it.
 
 ## What ALM can and cannot prove
 
@@ -73,59 +80,32 @@ Automation is bounded by what it observes. Being explicit about those bounds kee
 | A failed release can be reversed safely | No | Backups, restore rehearsals, and a tested recovery plan |
 | Data is accurate, complete, and lawful | No | Data ownership, validation rules, reconciliation, and privacy review |
 
-In short, ALM proves a specific artefact can be built, moved and applied under defined conditions. It doesn't prove the business process is satisfied, partners behave correctly or production traffic will be healthy; that needs testing, monitoring and human judgement.
+ALM proves a specific artefact can be built, moved and applied under defined conditions. It doesn't prove the business process is satisfied, partners behave correctly or production traffic will be healthy; that needs testing, monitoring and human judgement.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Checks run where they are cheapest to be wrong. In guided setup, enable the
-Solution Checker threshold (fail at `Critical` by default, recorded in `alm-config.psd1`) and optionally name a
-BUILD validation environment per branch; the build then checks the packed artefact
-and can prove it imports, hooks included. Optional preview comparison shows drift
-and impact read-only and gates nothing; opt-in deployment assurance
-(`deploymentAssurance.preflight` / `verification`, both off by default) adds
-read-only preflight before mutation and verification after, receipts published
-even on failure. Browser tests you author run at chosen points
-(`preExport`/`preDeploy`/`postDeploy`). Unit, load and acceptance testing remain
-yours. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and
-[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Checks run where they are cheapest to be wrong. In guided setup, enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch. The build then checks the packed artefact and can prove it imports, hooks included.
+
+Optional preview comparison shows drift and impact read-only and gates nothing. Opt-in deployment assurance adds read-only preflight before any mutation and verification after, with receipts published even on failure. Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Your pipeline owns the gates the shared route builds for you: checker at a threshold, deployment validation into a disposable target, and test execution with published reports.
+Your pipeline owns the gates the shared route builds for you: a checker threshold, deployment validation into a disposable target, and test execution with published reports.
 
 ```yaml
-# GitHub Actions — PR gate: check, test, and keep the evidence
-on: [pull_request]
-jobs:
-  verify:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
-        with: { pac-version-override: '<pinned-pac-version>' }
-      - run: pac solution check --path ./out.zip --outputDirectory ./reports
-      - run: ./tests/run-tests.ps1          # your unit/integration suite, fail-fast
-      - uses: actions/upload-artifact@<full-commit-sha>
-        if: always()
-        with: { name: checker-report, path: ./reports }
+# GitHub Actions — pull-request gate: check, test, keep the evidence
+- run: pac solution check --path ./out/ContosoCore_managed.zip --outputDirectory ./reports
+- run: ./tests/run-tests.ps1
+- uses: actions/upload-artifact@<full-commit-sha>
+  if: always()
+  with: { name: checker-report, path: ./reports }
 ```
 
-```yaml
-# Azure DevOps — build validation policy does the gating; the pipeline does the work
-trigger: [main]
-pr: [main]
-steps:
-- task: PowerPlatformChecker@2
-  inputs:
-    solutionFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
-    failOnPowerAppsCheckerAnalysisError: true
-- script: ./tests/run-tests.ps1
-  displayName: Run test suite (unit + integration)
-```
+The Azure DevOps equivalent is `PowerPlatformChecker@2` with `FilesToAnalyze`, `RuleSet`, `ErrorThreshold` and `FailOnPowerAppsCheckerAnalysisError`, followed by a script step for your tests. Branch policies and environment checks decide whether a failure blocks the merge or the promotion.
 
-Key points: deployment validation means importing the *same* artefact into a disposable environment and running its hooks — budget a target per stream or serialise shared use, because validation mutates in place. Drift comparison equivalent to Environment Analysis is bespoke reporting you build from environment snapshots; admit that in the design instead of pretending import success is comparison.
+Deployment validation means importing the same artefact into a disposable environment and running its hooks. Budget a target per stream or serialise shared use, because validation mutates in place. Drift comparison equivalent to Environment Analysis is reporting you assemble from environment snapshots, so schedule it rather than improvising it during an incident.
 
 ## References and implementation resources
 
@@ -143,8 +123,6 @@ These official references map to the validation, testing and provider layers des
 - [What is Azure Test Plans?](https://learn.microsoft.com/en-us/azure/devops/test/overview) — manual, exploratory and automated test plans and UAT.
 - [Recommendations for performance testing](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/performance-test), [Set up and run load tests for Dynamics 365 solutions](https://learn.microsoft.com/en-us/dynamics365/guidance/resources/test-scale-dynamics-365-solution), [What is Azure Load Testing?](https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing) and [Service protection limits and allocations](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) — scenarios, load testing and throttling.
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Data loss prevention policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) — permission and connector test controls.
-
-Environment isolation, test-data tooling and gate-placement references moved with that material to [Test data, validation environments and quality gates](test-data-and-quality-gates.md).
 
 ### Pipeline gates and provider tools
 

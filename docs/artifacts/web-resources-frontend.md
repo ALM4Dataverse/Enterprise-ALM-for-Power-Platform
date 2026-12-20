@@ -4,15 +4,7 @@ description: "How to build, review, map and deploy Dataverse web resources and b
 
 # Web resources and bundled front-end assets
 
-Web resources are solution components, sure, but the files shipped in a solution are often
-generated from a larger front-end project. Source files, dependencies and build output can
-drift apart unless the pipeline produces the bundle deterministically and maps only the
-reviewed output into the solution. Uploading whatever happens to be on a developer's laptop
-isn't a release process.
-
-ALM4Dataverse is the primary enterprise implementation route this guide uses for building and
-mapping web resources. Custom Azure DevOps pipelines and custom GitHub Actions workflows are
-compared later on native capability and what you would extend to match.
+Web resources are solution components, but the files shipped in a solution are often generated from a larger front-end project. Source files, dependencies and build output can drift apart unless the pipeline produces the bundle deterministically and maps only the reviewed output into the solution. Uploading whatever happens to be on a developer's laptop isn't a release process.
 
 ## Why web resources need a repeatable build
 
@@ -54,18 +46,13 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare bundled front-end output as component `mappings` on the solution entry
-in `alm-config.psd1`; guided setup's mappings editor discovers a front-end
-project and proposes one. Set the mapping type (`FileToFile`, `Folder` or
-`FileToPath`, matching SolutionPackager), point source at the build output, and
-give the `buildCommand` executable and arguments (for example a lockfile-driven
-`npm ci` then build). BUILD runs it and maps the result into the package — no
-separate upload. Keep `node_modules` out of the artefact. See
-[adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
+Declare bundled front-end output as component `mappings` on the solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one. Set the mapping type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and give the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build.
+
+BUILD runs it and maps the result into the package, with no separate upload. Keep `node_modules` out of the artefact. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Front-end builds are ordinary CI steps whose output must land inside the solution package — the mapping step is the part custom pipelines forget.
+Front-end builds are ordinary CI steps whose output must land inside the solution package. The mapping step is the part custom pipelines forget.
 
 ```yaml
 # GitHub Actions
@@ -90,7 +77,7 @@ Front-end builds are ordinary CI steps whose output must land inside the solutio
   displayName: Map built web resources into solution source before packing
 ```
 
-Key points: install from the lockfile (`npm ci`), commit source not output, exclude `node_modules` and stray generated files from the artefact, and keep runtime endpoints in configuration — a bundle with a development URL baked in deploys beautifully and fails quietly.
+Install from the lockfile (`npm ci`), commit source rather than output, and exclude `node_modules` and stray generated files from the artefact. Keep runtime endpoints in configuration: a bundle with a development URL baked in deploys beautifully and fails quietly.
 
 ## References and implementation resources
 

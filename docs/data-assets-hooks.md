@@ -6,7 +6,9 @@ description: "Plan how configuration data, deployment assets and hooks join Data
 
 A Dataverse solution carries tables, columns, forms, apps, flows, web resources and plug-ins, but it rarely carries everything an application needs to run. Queues, service-level agreements, reference rows, templates, attachments, portal configuration, Azure resources and helper scripts often live outside solution packages. They still have to reach each environment in the right order, with the right values, without exposing secrets or customer data.
 
-That gap is where releases fail quietly. The solution imports cleanly while the app is unusable because a referenced row is missing, or a post-deployment script runs twice and creates duplicates. This chapter covers what travels alongside solutions: configuration and reference data, assets such as scripts and templates, and deployment hooks. It links the component and adjacent-technology guides, explains how to manage each artefact deliberately, and sets out the ALM4Dataverse implementation, with custom Azure DevOps pipelines and custom GitHub Actions workflows compared on capability and extension.
+That gap is where releases fail quietly. The solution imports cleanly while the app is unusable because a referenced row is missing, or a post-deployment script runs twice and creates duplicates.
+
+Configuration and reference data, assets such as scripts and templates, and deployment hooks all travel alongside solutions. Each artefact needs deliberate management, linked to the [component](components-and-platforms.md) and [adjacent-technology](adjacent-technologies.md) guides where relevant.
 
 ## Why solutions are not the whole release
 
@@ -33,7 +35,7 @@ Most customisation metadata stays inside solutions; the rest falls into three gr
 
 Test and sample data, notes and attachments, and large business records do not belong in the release artefact. Test data is seeded separately; business data belongs in a migration or integration process; see [data movement, migration and reconciliation](data-migration-and-reconciliation.md). Secrets and environment-specific values belong in the CI secret store and target settings, never in the artefact; see [settings, values and secrets](settings-and-secrets.md).
 
-For solutions, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows and platform guides, start from [components and platforms](components-and-platforms.md). For Fabric and Power BI, Azure infrastructure and SharePoint templates, start from [adjacent technologies](adjacent-technologies.md). Each guide covers its own release challenge, implementation and comparison; this chapter focuses on data, assets and hooks.
+For solutions, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows and platform guides, start from [components and platforms](components-and-platforms.md). For Fabric and Power BI, Azure infrastructure and SharePoint templates, start from [adjacent technologies](adjacent-technologies.md). The focus here is data, assets and hooks.
 
 ## Manage each artefact deliberately
 
@@ -64,9 +66,15 @@ Business records are not solution metadata. Your app may need categories, settin
 
 ## Assets and deployment hooks
 
-Assets carry the files a deployment needs beyond solution packages. They include hook scripts, templates, mapping files, infrastructure modules, portal configuration and SharePoint PnP templates. Paths are copied verbatim into the build artefact at repository-relative locations. Risky Terraform state, variable and credential filenames are filtered when Terraform modules are configured, but filtering is not secret detection. Review assets like code, keep credentials out of them, restrict write access and assign each asset an owner, test approach and recovery responsibility.
+Assets carry the files a deployment needs beyond solution packages. They include hook scripts, templates, mapping files, infrastructure modules, portal configuration and SharePoint PnP templates. Paths are copied verbatim into the build artefact at repository-relative locations.
 
-Hooks are custom extension points that run at fixed moments in export, build or deployment. They handle work a solution import cannot express: transformations, migrations, computed values, external calls or verification. Their arbitrary logic is both their value and why they need review, packaging and failure handling. Listing a hook script does not copy it into the artefact; every script and supporting file must be packaged through assets or a data folder. Because hooks run with pipeline and deployment credentials, a hook change alters deployment behaviour and needs review. Deployment hooks also run during build deployment validation, validation deployments, import and retried deployments; a failed hook can leave partial changes, with no general automatic rollback.
+Risky Terraform state, variable and credential filenames are filtered when Terraform modules are configured, but filtering is not secret detection. Review assets like code, keep credentials out of them, restrict write access and assign each asset an owner, test approach and recovery responsibility.
+
+Hooks are custom extension points that run at fixed moments in export, build or deployment. They handle work a solution import cannot express: transformations, migrations, computed values, external calls or verification. Their arbitrary logic is both their value and why they need review, packaging and failure handling.
+
+Listing a hook script does not copy it into the artefact. Every script and supporting file must be packaged through assets or a data folder. Because hooks run with pipeline and deployment credentials, a hook change alters deployment behaviour and needs review.
+
+Deployment hooks also run during build deployment validation, validation deployments, import and retried deployments. A failed hook can leave partial changes, with no general automatic rollback.
 
 [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers lifecycle points, packaging, target awareness, retry and failure safety, testing and recovery. Start there for detailed hook design.
 
@@ -75,44 +83,28 @@ Hooks are custom extension points that run at fixed moments in export, build or 
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-The artefact is composite by design, configured in `alm-config.psd1` and edited
-in guided setup's data and assets-and-hooks steps. Declarative `data` entries
-apply configuration records after publishing, matched by natural keys
-(`idProperties`, with `matchOn` fallbacks), in dependency order
-(`dependsOn`, parallelised by `dataJobs.maxParallel`), with explicit deletion
-behaviour (`delete`, `deactivate` or `none`). Hooks run at fixed stages
-(`preBuild`, `preDeploy`, `postDeploy`, migration stage) from packaged assets —
-listing a hook packages nothing. Hook changes need a new build; there is no
-rollback. Entry semantics: [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+The artefact is composite by design. Guided setup's data and assets-and-hooks steps write its `data`, `assets` and `hooks` entries into `alm-config.psd1`. Declarative data entries match records on stable natural keys, apply in dependency order, and declare what removal does: delete, deactivate or leave alone.
+
+Hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration. Listing a hook packages nothing, and a hook change needs a new build. Entry semantics are in [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines must assemble the composite artefact themselves: pack solutions, add data folders and hook scripts, then deploy in order — data after publish, hooks at their points, all from the packaged copy.
+Custom pipelines assemble the composite artefact themselves: pack solutions, stage data folders and hook scripts, then run hooks from the packaged copy at their points.
 
 ```yaml
-# GitHub Actions — stage the artefact explicitly
+# GitHub Actions — stage content into the artefact, then run the packaged hook
 - run: |
-    mkdir out/data -Force | Out-Null
+    New-Item -ItemType Directory out/data, out/hooks -Force
     Copy-Item ./data/* ./out/data/ -Recurse
-    Copy-Item ./hooks ./out/hooks -Recurse   # listing a hook in config packages nothing by itself
-- run: pwsh ./out/hooks/pre-deploy.ps1 -Stage preDeploy
+    Copy-Item ./hooks/* ./out/hooks/ -Recurse
+- run: pwsh ./out/hooks/pre-deploy.ps1
   env:
     DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-- uses: actions/upload-artifact@<full-commit-sha>
-  with: { name: release, path: ./out }
 ```
 
-```yaml
-# Azure DevOps — copy, run hooks, publish
-- task: CopyFiles@2
-  inputs: { SourceFolder: '$(Build.SourcesDirectory)/data', TargetFolder: '$(Build.ArtifactStagingDirectory)/data', Contents: '**/*' }
-- pwsh: ./hooks/pre-deploy.ps1
-  displayName: Run pre-deployment hooks (repeatable - validation and retries rerun them)
-- publish: '$(Build.ArtifactStagingDirectory)'
-  artifact: release
-```
+Azure DevOps uses `CopyFiles@2` to stage the same folders and a `pwsh` step to run the packaged hook. In both, data applies after the solution publishes, removable rows are deleted in reverse dependency order, and hooks must be repeatable because validation, import and retries run them again.
 
-Key points: ordering and idempotency are yours — data after customisations publish, removals in reverse dependency order, hooks repeatable because validation/import/retries execute them too. Pin script module versions and record them with the artefact; a floating module is unreviewed code with deployment credentials. There is no rollback for a half-applied hook — design for forward-fix.
+Pin the PowerShell modules a hook imports and record their versions with the artefact. A half-applied hook has no automatic rollback, so plan for a forward fix.
 
 ## References and implementation resources
 

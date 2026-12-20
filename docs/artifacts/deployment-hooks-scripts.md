@@ -4,11 +4,9 @@ description: "How to design, package, order, test and operate deployment hooks a
 
 # Deployment hooks and scripts in ALM
 
-A hook is a custom extension point that runs at a fixed moment in export, build or
-deployment. Hooks handle work a solution import can't express, such as transformations,
-migrations or verification. Their arbitrary logic is both their value and why they need
-review, packaging and deliberate failure handling. Don't reach for a hook just because it's
-convenient — reach for it when the declarative options genuinely can't do the job.
+A hook is a custom extension point that runs at a fixed moment in export, build or deployment. Hooks handle work a solution import can't express, such as transformations, migrations or verification. Their arbitrary logic is both their value and why they need review, packaging and deliberate failure handling.
+
+Don't reach for a hook just because it's convenient — reach for it when the declarative options genuinely can't do the job.
 
 ## Why hooks are both useful and risky
 
@@ -39,7 +37,9 @@ works on the machine of the person who wrote it isn't a deployment asset.
 
 **Make hooks target-aware, ordered and retry-safe.** Check the target environment before
 mutating it, check for already-completed work, fail loudly on unexpected state and log
-identifiers without secrets. Understand whether the hook also runs during build deployment validation or import, because those runs use real environments. Keep migration hooks aligned with staged upgrade ordering: expand the schema additively first, migrate data idempotently while old and new schema coexist, verify, then remove old schema in a later release. See [changing schema during an upgrade](../data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
+identifiers without secrets. Understand whether the hook also runs during build deployment validation or import, because those runs use real environments.
+
+Keep migration hooks aligned with staged upgrade ordering: expand the schema additively first, migrate data idempotently while old and new schema coexist, verify, then remove old schema in a later release. See [changing schema during an upgrade](../data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
 
 **Test and recover deliberately.** Exercise hooks in disposable validation environments
 with representative state, review their logs and confirm what they changed. Remember that
@@ -48,10 +48,7 @@ automatic rollback.
 
 ## Where hooks fit in the lifecycle
 
-Hooks run at set moments in export, build and deployment. Beyond transformations,
-migrations and verification, they can generate files or prepare values that a solution
-import can't express. Their arbitrary logic is both their value and why they're hard to
-validate statically.
+Hooks run at set moments in export, build and deployment. Beyond transformations, migrations and verification, they can generate files or prepare values that a solution import can't express. Their arbitrary logic is hard to validate statically.
 
 Figure 1 shows the typical hook points. Names and timing differ by tool, but the shape is
 consistent: extensions around export, around build, and before, during and after
@@ -76,29 +73,23 @@ rollback.
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Register hooks in `alm-config.psd1` under `hooks` at stages such as
-`postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and
-`postDeploy`; guided setup's assets-and-hooks editor maintains stages and warns
-about unpackaged scripts. Package every script and supporting file via `assets`
-(or a `data` folder), outside folders BUILD excludes — a hook kept only in
-excluded paths fails with "hook script not found". Deployment hooks run from the
-artefact with target context, are rerun by validation/import/retries, and must be
-repeatable and target-aware; set `skipWhenDataverseDisabled = $true` where a hook
-only applies with Dataverse. Authoring: [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+Register hooks in `alm-config.psd1` under `hooks` at stages such as `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`; guided setup's assets-and-hooks editor maintains stages and warns about unpackaged scripts. Package every script and supporting file via `assets` (or a `data` folder), outside folders BUILD excludes, because a hook kept only in excluded paths fails with "hook script not found".
+
+Deployment hooks run from the artefact with target context. Validation, import and retries rerun them, so they must be repeatable and target-aware. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse, and remember that hook changes reach a deployment only in a new build. Authoring: [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Hooks in custom pipelines are just script steps — which is precisely the problem: nothing stops them running from the working tree, out of order, or unrepeatably. Your job is to impose the contract the shared route builds in.
+Hooks in custom pipelines are script steps. Nothing stops them running from the working tree, out of order or unrepeatably, so your pipeline has to impose the contract the shared route builds in.
 
 ```yaml
 # GitHub Actions — run packaged hooks at the right points, fail loudly
 - run: pwsh ./out/hooks/pre-deploy.ps1
   env:
     DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-  shell: pwsh
-  # $ErrorActionPreference='Stop' inside the script; a timeout is not proof the server stopped
 - run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip
 - run: pwsh ./out/hooks/post-deploy.ps1
+  env:
+    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
 ```
 
 ```yaml
@@ -106,12 +97,15 @@ Hooks in custom pipelines are just script steps — which is precisely the probl
 - pwsh: ./hooks/pre-deploy.ps1
   displayName: Pre-deployment hook (packaged script, runs again in validation/retries)
 - task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip' }
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
 - pwsh: ./hooks/post-deploy.ps1
   displayName: Post-deployment hook
 ```
 
-Key points: package scripts into the artefact and execute that copy; make every hook repeatable and target-aware (validation, import and retries rerun them); treat hook changes as deployment changes requiring review and a new build. There is no automatic rollback when a hook half-applies — forward-fix is the plan.
+Package scripts into the artefact and execute that copy. Make every hook repeatable and target-aware, because validation, import and retries rerun it, and set `$ErrorActionPreference = 'Stop'` so a timeout isn't mistaken for a stopped server operation. Treat hook changes as deployment changes that need review and a new build. There is no automatic rollback when a hook half-applies, so forward-fix is the plan.
 
 ## References and implementation resources
 

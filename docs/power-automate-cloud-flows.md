@@ -6,7 +6,7 @@ description: "How to manage Power Automate cloud flows in enterprise ALM: soluti
 
 Power Automate cloud flows are often the connective tissue of a Power Platform solution: approvals, integrations, scheduled jobs, child flows and processes triggered by Dataverse, SharePoint or a custom connector. Treat them as application components, not personal automations, and they become predictable to release. Leave them as non-solution flows and delivery depends on somebody remembering which connections, owners and environment values belong where.
 
-This page covers cloud flows. Desktop flows and RPA have a separate [desktop flows and RPA guide](artifacts/desktop-flows-rpa.md); connection creation and mapping have a dedicated [connections and connection references guide](connections-and-connection-references.md). The Implementation with ALM4Dataverse section shows how the primary enterprise route promotes flows with target settings and verifies activation and ownership, and the capability comparison explains what custom provider routes would have to extend to match it.
+Cloud flows are the subject here. Desktop flows and RPA have a separate [desktop flows and RPA guide](artifacts/desktop-flows-rpa.md); connection creation and mapping have a dedicated [connections and connection references guide](connections-and-connection-references.md).
 
 ## Solution-aware flows versus non-solution flows
 
@@ -24,7 +24,7 @@ Solution-aware flows require Dataverse and an environment version of 9.1.0.267 o
 Power Automate is modernising its designer and draft/publish behaviour. Several current quirks matter to ALM:
 
 - **Drafts and publishing are part of the flow lifecycle.** Solution-aware flows can be saved as drafts even when they contain errors, and published when ready. Export the version you intend to release, not an unfinished draft, and verify publishing and activation state in the target environment after import. Older non-solution flows behave differently, so don't assume the same draft semantics apply.
-- **New designer coverage is incomplete.** As of Microsoft's current documentation, flows with these triggers can't yet be opened in the new designer: **When a flow is run from business process flow** (Dataverse connector), **Microsoft 365 Compliance connector triggers**, **When Power Pages calls a flow**, and the PowerApps v1 trigger (use PowerAppsV2 instead). Comments aren't supported in the new designer; use action notes for new flows. The **Perform a changeset request** action group isn't supported. Flows using older non-OpenAPI connection formats need recreating or the classic designer.
+- **New designer coverage is incomplete.** As of Microsoft's current documentation, flows with these triggers can't yet be opened in the new designer: **When a flow is run from business process flow** (Dataverse connector), **Microsoft 365 Compliance connector triggers**, **When Power Pages calls a flow**, and the PowerApps v1 trigger (use PowerAppsV2 instead). Comments aren't supported in the new designer; use action notes for new flows. The **Perform a changeset request** action group isn't supported, and flows using older non-OpenAPI connection formats need recreating or the classic designer.
 - **Solution flows using direct connections aren't supported in the new designer.** Export the flow in an unmanaged solution and re-import it to update it to use connection references, or replace the connection binding before moving to the new designer. Inspect old flows for direct connections before assuming they're ALM-ready.
 - **Some flows can't be added to solutions.** Microsoft's solution overview lists known limitations; check before planning a wholesale migration of personal flows into a solution. Build new flows in the solution from the start where possible.
 
@@ -40,7 +40,9 @@ Environment variables in solution-aware cloud flows work in triggers and actions
 - The dynamic content selector can show environment variables unfiltered by data type, and if another browser window adds a variable, reopen the designer to refresh the list.
 - Environment variables are configuration definitions, not a secrets manager. Use Key Vault-backed Secret variables for credentials and avoid embedding secrets in ordinary variable defaults.
 
-Flow ownership is environment-specific and affects delivery. A flow needs a licensed process owner with access to the data and connections it uses. On deployment, make sure the process owner is a stable service account or named team identity rather than an individual who may leave or lose the licence. If a flow owns child flows or depends on a shared connection, check that ownership and sharing survive the move. Flows can't be relied on to run under a disabled account just because the solution imported.
+Flow ownership is environment-specific and affects delivery. A flow needs a licensed process owner with access to the data and connections it uses. On deployment, make sure the process owner is a stable service account or named team identity rather than an individual who may leave or lose the licence.
+
+If a flow owns child flows or depends on a shared connection, check that ownership and sharing survive the move. Flows can't be relied on to run under a disabled account just because the solution imported.
 
 ## What moves with a flow solution
 
@@ -77,39 +79,44 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Cloud flows travel inside the configured solutions — list any custom connector
-solution before flow solutions in `alm-config.psd1`. Guided setup discovers their
-connection references and environment variables per target; deployment binds them
-on import and activates processes under the process owner
-(`DataverseServiceAccountUpn`, a licensed user with data and connection access,
-overridable per solution with `serviceAccountUpnConfigKey`). ALM4Dataverse
-creates no connections, completes no consent and runs no flow tests — a target
-smoke test closes the release. See
-[connections](connections-and-connection-references.md).
+Cloud flows travel inside the configured solutions. In `alm-config.psd1`, list any custom connector solution before flow solutions; guided setup's solutions step sets that order. Setup discovers connection references and environment variables per target.
+
+Deployment binds them on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release. See [connections](connections-and-connection-references.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Flows deploy as solution components; your pipeline binds connections and owner after import, or the flow exists but never runs correctly.
+Flows deploy as solution components. Your pipeline must bind connections and the owner after import, or the flow exists but never runs correctly.
 
 ```yaml
 # GitHub Actions
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoFlows.zip --settings-file ./deployment-settings/prod.json
+- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+  with:
+    environment-url: ${{ vars.DATAVERSE_URL }}
+    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+    solution-file: ./out/ContosoFlows.zip
+    use-deployment-settings-file: true
+    deployment-settings-file: ./deployment-settings/prod.json
 - run: pwsh ./scripts/assert-process-owner.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh   # licensed process-owner user owns/activates flows; check, don't assume
+  shell: pwsh   # licenced process-owner user owns and activates flows; check, don't assume
 ```
 
 ```yaml
 # Azure DevOps
 - task: PowerPlatformImportSolution@2
   inputs:
-    solutionFile: '$(Pipeline.Workspace)/release/ContosoFlows.zip'
-    deploymentSettingsFile: 'deployment-settings/prod.json'
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoFlows.zip'
+    UseDeploymentSettingsFile: true
+    DeploymentSettingsFile: '$(Pipeline.Workspace)/deployment-settings/prod.json'
 - pwsh: ./scripts/smoke-test-flows.ps1
   displayName: Smoke-test critical flows in target
   condition: succeeded()
 ```
 
-Key points: connector solutions import first; connection references resolve from your settings file while direct connections need consent+sharing prep per target; drafts don't travel — only published flows do, so publishing (in dev, before export) is a release step. A flow that imports green and runs as a departed maker's account is the failure this chapter exists to prevent.
+Import connector solutions first. Connection references resolve from your settings file, while direct connections still need consent and sharing prepared per target. Drafts don't travel; only published flows do, so publishing in development before export is a release step. A flow that imports green and runs as a departed maker's account is the failure this section exists to prevent.
 
 ## References and implementation resources
 

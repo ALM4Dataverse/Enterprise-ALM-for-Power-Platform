@@ -6,7 +6,7 @@ description: "Recover safely from a failed Power Platform deployment: weigh forw
 
 "Roll back the deployment" sounds reassuring, as if you can press undo and get exactly the environment you had before. In Dataverse deployments that's rarely true, because solutions, data and environment configuration each move in one direction.
 
-This page explains what recovery really offers, how to plan backups, retention and communication around it, and how ALM4Dataverse — the primary enterprise route this guide uses — implements recovery controls, comparing what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the wider picture of promotion, gates and approvals, see [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) and the [delivery pipeline overview](delivery-pipeline.md).
+Recovery offers more than a rollback button, so plan backups, retention and communication around it. For the wider picture of promotion, gates and approvals, see [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) and the [delivery pipeline overview](delivery-pipeline.md).
 
 ## Recovery is a set of options, not a rollback button
 
@@ -51,40 +51,38 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Recovery is a decision, not an undo button: forward-fix with a new build, restore
-from backup, or rebuild. In guided setup you can opt environments into backup
-checkpoints in `alm-config.psd1` (`deploymentAssurance.backup.environments`, off by default) — DEPLOY
-records them, IMPORT and BUILD validation never take one, and a checkpoint is not
-an automatic rollback. Retry the same build only after confirming the previous
-operation finished; hooks are repeatable because retries rerun them. Build tags,
-deployment pointers (`deployed/<environment>`), logs and preview reports are
-evidence, not backups; retention stays yours. See
-[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Recovery is a decision, not an undo button: forward-fix with a new build, restore from backup, or rebuild. In guided setup you can opt environments into backup checkpoints in `alm-config.psd1` (`deploymentAssurance.backup.environments`, off by default). DEPLOY records them; IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback.
+
+Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them. Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. See [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Recovery in custom pipelines is two capabilities you must build explicitly: a backup taken before mutation, and parsers of failure that stop you retrying blindly.
+Recovery in custom pipelines needs two capabilities you must build explicitly: a backup taken before mutation, and checks that stop you retrying blindly.
 
 ```yaml
 # Azure DevOps — backup before deploy, as its own gated step
-- task: PowerPlatformBackupEnvironment@2
-  inputs:
-    environmentUrl: '$(DATAVERSE_URL)'
-    backupLabel: 'predeploy-$(Build.BuildNumber)'
+- pwsh: pac admin backup --environment $(DATAVERSE_URL) --label "predeploy-$(Build.BuildNumber)"
 - task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip' }
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/Contoso.zip'
 ```
 
 ```yaml
 # GitHub Actions — prove the previous operation finished before any retry
-- run: |
-    # query solution history / async jobs for the target; exit non-zero while an import is pending
-    ./scripts/assert-no-pending-import.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+- run: ./scripts/assert-no-pending-import.ps1 -EnvironmentUrl $env:DATAVERSE_URL
   shell: pwsh
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./Contoso.zip
+- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+  with:
+    environment-url: ${{ vars.DATAVERSE_URL }}
+    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+    solution-file: ./Contoso.zip
 ```
 
-Be blunt about limits: neither snippet rolls anything back. Restores are separate operations with their own permissions and consequences, redeploying an older package doesn't reverse upgrades or data movement, and a timed-out import may still be running server-side. Forward-fix with a new build is usually the honest recovery — plan and rehearse it like one.
+Neither snippet rolls anything back. Restores are separate operations with their own permissions and consequences, redeploying an older package doesn't reverse upgrades or data movement, and a timed-out import may still be running server-side. Forward-fix with a new build is usually the honest recovery; plan and rehearse it like one.
 
 ## References and implementation resources
 

@@ -4,20 +4,20 @@ description: "How to package Power Platform custom connectors in a separate solu
 
 # Custom connectors and API integrations in ALM
 
-A custom connector wraps an API so that Power Apps, Power Automate, Copilot Studio agents and other Power Platform components can call it using a familiar connector experience. It holds an API definition, security settings and policies, and it is a solution component. That last point is where most delivery problems start: a custom connector is not just another file in an app package. It needs its own solution, its own deployment order and a deliberate plan for the parts that differ between environments.
+A custom connector wraps an API so that Power Apps, Power Automate, Copilot Studio agents and other Power Platform components can call it using a familiar connector experience. It holds an API definition, security settings and policies, and it is a solution component.
+
+That last point is where most delivery problems start: a custom connector is not just another file in an app package. It needs its own solution, its own deployment order and a deliberate plan for the parts that differ between environments.
 
 Get those right and custom connectors become ordinary managed dependencies. Get them wrong and imports fail with missing connectors, development endpoints leak into production, or every environment needs hand-editing after deployment.
-
-ALM4Dataverse is the guide's primary enterprise implementation route for custom connectors.
-Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
-native capability and what you would extend to match.
 
 ## Put custom connectors in their own solution
 
 > [!IMPORTANT]
 > **A custom connector belongs in a separate solution and must be deployed before any solution that uses it.** Microsoft's guidance is to import a separate solution containing only the custom connectors before importing the solution that contains the flows, apps or connection references that use them. Azure needs to register the connector before it can resolve a connection reference or flow that depends on it.
 
-The failure is predictable. If you package a custom connector in the same solution as a canvas app or cloud flow, the import of that combined solution tries to register the connector while it is also registering the flows or connection references. Azure may fail the import or refuse to start it. The same problem appears when a connection reference points to a connector that was never imported into the target environment.
+The failure is predictable. If you package a custom connector in the same solution as a canvas app or cloud flow, the import of that combined solution tries to register the connector while it is also registering the flows or connection references. Azure may fail the import or refuse to start it.
+
+The same problem appears when a connection reference points to a connector that was never imported into the target environment.
 
 Treat the connector provider solution as the owner of the connector:
 
@@ -64,11 +64,15 @@ Microsoft's current documentation supports environment variable references for c
 - **OAuth or Entra ID settings** use the target environment's application registration, client ID, secret and token endpoints. Separate app registrations per environment are safer than sharing one across all environments.
 - **API keys or other secrets** should be supplied through secret variables rather than stored in the connector definition or source control.
 
-Environment variables aren't supported in custom connector actions, triggers or policies. They configure the connector's host and security layer, not arbitrary operation inputs. If an operation needs an environment-specific query parameter, tenant identifier or policy value, pass it as an operation input from the calling app or flow using that application's own environment configuration, or use a stable façade such as Azure API Management with environment-specific backends. Don't hide environment values in the operation definition.
+Environment variables aren't supported in custom connector actions, triggers or policies. They configure the connector's host and security layer, not arbitrary operation inputs.
+
+If an operation needs an environment-specific query parameter, tenant identifier or policy value, pass it as an operation input from the calling app or flow using that application's own environment configuration, or use a stable façade such as Azure API Management with environment-specific backends. Don't hide environment values in the operation definition.
 
 ### Keep secrets in Key Vault
 
-For OAuth client secrets and API keys, create the environment variable with the **Secret** data type and an **Azure Key Vault** secret store reference. A secret environment variable with a plain Text data type isn't encrypted and shouldn't hold a client secret. The target environment's variable value should be a reference to a secret in that environment's Key Vault, not the secret itself, and the Dataverse service principal needs read access to the vault secret.
+For OAuth client secrets and API keys, create the environment variable with the **Secret** data type and an **Azure Key Vault** secret store reference. A secret environment variable with a plain Text data type isn't encrypted and shouldn't hold a client secret.
+
+The target environment's variable value should be a reference to a secret in that environment's Key Vault, not the secret itself, and the Dataverse service principal needs read access to the vault secret.
 
 That keeps secret material out of the solution, source control, build artefacts and deployment logs. Rotate client credentials deliberately, give each environment its own credentials where possible and record who owns renewing them.
 
@@ -112,38 +116,39 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Keep the connector in its own solution, listed first in `solutions` in
-`alm-config.psd1`, before every consuming solution — connector solutions deploy
-first by dependency order. In guided setup's environment-values editor, set the
-connector's host/security environment variables per target, and bind consumers'
-connection references to the target connections (for example
-`DataverseConnRef_<schema>` values or the JSON mapping). ALM4Dataverse creates no
-connections, grants no sharing and resaves nothing after deployment. See
-[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+Keep the connector in its own solution, listed first in `solutions` in `alm-config.psd1`, before every consuming solution; guided setup's solutions step adds them in that order and connector solutions deploy first. In guided setup's environment-values editor, set the connector's host and security environment variables per target. Bind consumers' connection references to target connections, either through `DataverseConnRef_<schema>` values or the JSON mapping.
+
+ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
 Order is the whole implementation: connector solution first, consumers after, with target values bound at import.
 
 ```yaml
-# GitHub Actions
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoConnector.zip
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip --settings-file ./deployment-settings/prod.json
+# GitHub Actions — connector solution first, consuming solution with rendered settings
+- run: |
+    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoConnector.zip --publish-changes
+    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip --settings-file ./deployment-settings/prod.json --publish-changes
+  shell: pwsh
 ```
 
 ```yaml
-# Azure DevOps
-- task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoConnector.zip' }
-  displayName: Connector solution first
+# Azure DevOps — connector first; consuming solution gets deployment settings
 - task: PowerPlatformImportSolution@2
   inputs:
-    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-    deploymentSettingsFile: 'deployment-settings/prod.json'
-  displayName: Consuming solution with bound connection references
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoConnector.zip'
+- task: PowerPlatformImportSolution@2
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    UseDeploymentSettingsFile: true
+    DeploymentSettingsFile: '$(Pipeline.Workspace)/release/prod-settings.json'
 ```
 
-Key points: keep the connector out of consuming solutions (one owner, one upgrade path); host/auth values are environment variables set per target, never in repo; and connections themselves — consent, sharing with the process owner — are environment preparation no import step performs. Smoke-test the API call in the target; import success proves only that the definition landed.
+Keep the connector out of consuming solutions so it has one owner and one upgrade path. Host and authentication values are environment variables set per target, never repository files. Connections themselves are environment preparation: create and consent to them, then share them with the process owner, because no import step does that. Smoke-test an API call in the target; a successful import proves only that the definition landed.
 
 ## References and implementation resources
 

@@ -13,8 +13,8 @@ The guide has six sections, plus a single start-here overview:
   ownership, environments and topology, solutions and branching, source control and
   repository structure, reviews, choosing Azure DevOps or GitHub, why ALM4Dataverse and
   how alternatives compare, alternatives and migration, and scaling across repositories.
-- **Delivery lifecycle** — the ALM4Dataverse stage-by-stage path from setup through
-  reproducible builds, release artefacts and pinning, target settings and identities,
+- **Delivery lifecycle** — the ALM4Dataverse stage-by-stage path from reproducible
+  builds through release artefacts and pinning, target settings and identities,
   data and hooks, testing and code-level checks, approvals, release cadence and recovery.
 - **Components and platforms** — playbooks for how each component or platform surface
   changes the release contract: solutions, connectors, plug-ins, web resources, Code
@@ -31,7 +31,9 @@ ALM4Dataverse is the primary enterprise implementation route this guide uses and
 recommends. Chapters start with the general explanation, best practice and trade-offs,
 then set out a short **Implementation with ALM4Dataverse** approach note — guided-setup
 path, options to set and the configuration underneath — linked to ALM4Dataverse's own
-documentation for configuration detail. Section landings explain the intent and reading order of each
+documentation for configuration detail. Each chapter then adds a brief
+**Implementing this in your own Azure DevOps or GitHub pipelines** section for custom
+provider pipelines. Section landings explain the intent and reading order of each
 part; reference pages are lookup material.
 
 Power Platform Pipelines and manual export/import don't fit enterprise ALM. Manual

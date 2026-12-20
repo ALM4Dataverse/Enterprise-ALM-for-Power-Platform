@@ -4,9 +4,11 @@ description: "How to separate Power Platform deployment, process-owner and runti
 
 # Deployment identities, authentication, and credential lifecycle
 
-Getting your artefact and its settings right isn't much use if the wrong identity deploys it or owns the flows afterwards. In Power Platform ALM you're dealing with several identities at once: the person or pipeline doing the deployment, the application identity the pipeline authenticates as, the licensed user that owns and activates cloud flows, and sometimes a managed identity that plug-ins use at runtime. Mix them up and you get flows owned by a service principal, environments nobody can confidently rebuild, or an expiring secret that takes a pipeline down without a single source change.
+Getting your artefact and its settings right isn't much use if the wrong identity deploys it or owns the flows afterwards. In Power Platform ALM you're dealing with several identities at once: the person or pipeline doing the deployment, the application identity the pipeline authenticates as, the licensed user that owns and activates cloud flows, and sometimes a managed identity that plug-ins use at runtime.
 
-This page explains the identities involved, the authentication methods available to pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation. For target settings and secret resolution, see [Environment-specific settings, connections, and secrets](settings-and-secrets.md). For how each target's connections are created, shared and mapped, see [Connections and connection references in ALM](connections-and-connection-references.md).
+Mix them up and you get flows owned by a service principal, environments nobody can confidently rebuild, or an expiring secret that takes a pipeline down without a single source change.
+
+The identities involved, the authentication methods available to pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation are all part of the same design. For target settings and secret resolution, see [Environment-specific settings, connections, and secrets](settings-and-secrets.md). For how each target's connections are created, shared and mapped, see [Connections and connection references in ALM](connections-and-connection-references.md).
 
 ## Identities for deployment, ownership, and runtime
 
@@ -50,7 +52,9 @@ Use a distinct application identity and process owner per environment to limit b
 
 Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
 
-Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only the secrets each stage needs, because its shared actions never enumerate all repository secrets. Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
+Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only the secrets each stage needs, because its shared actions never enumerate all repository secrets.
+
+Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
 
 ## Rotation, revocation, and lifecycle
 
@@ -82,47 +86,41 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+One application identity per environment deploys; one licensed process-owner user per environment owns runtime processes. Guided setup's authentication step can create or reuse the app registration and service connection, prefers workload identity federation on both providers (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root).
 
-One application identity per environment deploys; one licensed process-owner user
-per environment owns runtime processes. Guided setup's authentication step can
-create or reuse the app registration and service connection (workload identity
-federation preferred on both providers; Azure DevOps clients use the default
-ALM4Dataverse task, GitHub uses OIDC), warns when identities are reused across
-environments, and can place the service account in a named business unit (blank
-means root). Plug-in runtime identities are patched per target at deployment.
-Identity choices are recorded in `alm-config.psd1`; provisioning environments, connections and principals stays yours. See
-[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+Plug-in runtime identities are patched per target at deployment. Identity choices are recorded in `alm-config.psd1`; provisioning environments, connections and principals stays yours. See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Identities are pipeline inputs: service connections on Azure DevOps, OIDC/secrets on GitHub. The snippets differ; the rule doesn't — one identity per environment, federation over secrets, deployment identity never approves itself.
+Identities are pipeline inputs: service connections on Azure DevOps, app credentials or OIDC on GitHub. The rule is the same either way: one identity per environment, federation over secrets, and a deployment identity that never approves itself.
 
 ```yaml
-# GitHub Actions — OIDC federation, permissions scoped to the job
-permissions: { id-token: write, contents: read }
+# GitHub Actions — one protected environment per target, app credentials from its secrets
 jobs:
   deploy:
     environment: PROD
+    runs-on: windows-latest
     steps:
-      - uses: azure/login@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      # pac / import steps now authenticate as the federated identity
+          environment-url: ${{ vars.DATAVERSE_URL }}
+          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+          solution-file: ./release/ContosoCore.zip
 ```
 
 ```yaml
-# Azure DevOps — service connection per target, selected per job
+# Azure DevOps — service connection per target, selected per stage
 steps:
 - task: PowerPlatformImportSolution@2
   inputs:
-    environmentUrl: '$(DATAVERSE_URL)'
-    serviceConnection: 'PowerPlatform-PROD'   # WIF where the connection type supports it
-    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
 ```
 
-Admit the sharp edges: Microsoft's Build Tools task auth supports client secrets where workload identity federation is unavailable, so Azure pipelines may need the connection-variables dance (or a secret you rotate) to federate downstream tools. And the process owner is a licensed user, not this identity — pipelines that confuse the two produce flows that never activate.
+Microsoft's Build Tools tasks authenticate with client secrets in task mode, so an Azure DevOps pipeline that cannot use workload identity federation must rotate a secret. The process owner is a separate licensed user, not the deployment identity; confusing the two produces flows that never activate.
 
 ## References and implementation resources
 

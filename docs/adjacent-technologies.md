@@ -4,11 +4,13 @@ description: "Why Power Platform ALM manages Fabric and Power BI, Azure infrastr
 
 # Adjacent technologies in enterprise ALM
 
-A real Power Platform system rarely consists of Dataverse solutions alone. It usually depends on other Microsoft cloud services and community tools: a Microsoft Fabric workspace or Power BI semantic model behind the reports, an Azure Key Vault or Function App behind a plug-in, a SharePoint site or provisioning template behind a document process, and provider automation that deploys them all. They aren't Dataverse solution components, but they're common in real-world Power Platform systems. Leaving them outside ALM doesn't make them safer; it just creates a second, undocumented release process. This section covers them together so you can version, build, promote and verify them through the same enterprise routes as your solutions.
+A real Power Platform system rarely consists of Dataverse solutions alone. It usually depends on other Microsoft cloud services and tools: a Microsoft Fabric workspace or Power BI semantic model behind the reports, an Azure Key Vault or Function App behind a plug-in, a SharePoint site or provisioning template behind a document process.
 
-Some of these technologies are Microsoft cloud services outside Power Platform proper; Power BI belongs to the wider Microsoft Power Platform and Fabric family and has its own workspace-based lifecycle. Either way, they sit outside the Dataverse solution-file model. They're included here because the application depends on them, not because they are alternative delivery approaches. ALM4Dataverse is the primary enterprise implementation route this guide uses and recommends for them too, with custom Azure DevOps pipelines and custom GitHub Actions workflows compared on native capability and what you'd extend to match.
+None of these are Dataverse solution components. Leaving them outside ALM doesn't make them safer; it creates a second, undocumented release process. Version, build, promote and verify them through the same enterprise lifecycle as your solutions, so the audit trail runs to the edge of the application.
 
 ## What belongs in this section
+
+Power BI belongs to the wider Microsoft Power Platform and Fabric family and has its own workspace-based lifecycle. Fabric, Azure and SharePoint each have their own deployment unit and transaction boundary. They are covered here because the application depends on them and they ship with it, not because they replace the solution route.
 
 These guides cover technologies that aren't Dataverse solution components but commonly travel with a Power Platform application release:
 
@@ -28,9 +30,11 @@ The [delivery pipeline](delivery-pipeline.md) and [components and platforms](com
 
 ## Tools and building blocks
 
-There's no shortage of Microsoft and community tools for these services. Pick a small set that fits your route, pin it and give every tool one clear job. The main building blocks are the Fabric CLI and `fabric-cicd` for Fabric and Power BI, Azure CLI and Bicep or Terraform for Azure infrastructure, and PnP provisioning templates with PnP PowerShell for SharePoint. The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
+One runner or small set takes the place of many copies; pick a small set that fits your route, pin it and give every tool one clear job. The main building blocks are the Fabric CLI and `fabric-cicd` for Fabric and Power BI, Azure CLI and Bicep or Terraform for Azure infrastructure, and PnP provisioning templates with PnP PowerShell for SharePoint.
 
-Provider tasks, actions and community tools are building blocks, but assembling them into a separate bespoke pipeline in every application repository creates many large, drifting pipelines to maintain. ALM4Dataverse's shared implementation and pinned `ref` model is what scales consistent lifecycle behaviour for adjacent technologies across many repositories; [scaling across repositories](scaling-across-repositories.md) covers that challenge in depth.
+The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
+
+Provider tasks, actions and community tools are building blocks. Assembling them into a separate pipeline in every repository creates many drifting pipelines to maintain. [Scaling across repositories](scaling-across-repositories.md) explains how a shared implementation pinned to one `ref` keeps adjacent delivery consistent.
 
 ## References and implementation resources
 

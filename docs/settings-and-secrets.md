@@ -4,19 +4,21 @@ description: "How Power Platform environment-specific settings, values and secre
 
 # Environment-specific settings, values and secrets
 
-Your release artefact should be the same everywhere. Your application can't be. Flows need environment-specific connections and endpoints, variable values differ between development and production, and some of those values are secrets that must never travel inside the artefact. Deployment settings bridge one immutable artefact and many targets.
+Your release artefact should be the same everywhere. Your application cannot be. Flows need environment-specific connections and endpoints, variable values differ between development and production, and some of those values are secrets that must never travel inside the artefact. Deployment settings bridge one immutable artefact and many targets.
 
-This chapter explains the layers of target configuration, where environment-specific values come from, how deployment settings files work, how precedence and validation behave before an import changes anything, and how secrets and manual prerequisites are handled. For deployment identities, see [Deployment identities and credential lifecycle](deployment-identities.md). For creating and mapping target connections, see [Connections and connection references](connections-and-connection-references.md).
+Target configuration has layers: where environment-specific values come from, how deployment settings files work, how precedence and validation behave before an import changes anything, and how secrets and manual prerequisites are handled. For deployment identities, see [Deployment identities and credential lifecycle](deployment-identities.md). For creating and mapping target connections, see [Connections and connection references](connections-and-connection-references.md).
 
 ## Why target configuration needs a separate contract
 
-Environment-specific configuration fails in predictable ways: a package or settings file embeds a development URL, connection ID or secret that reaches production; a connection reference binds to the wrong connection or lacks consent; a new environment variable is missing from target values so import fails midway; or plaintext settings, logs or artefacts retain credentials.
+Environment-specific configuration fails in predictable ways. A package or settings file embeds a development URL, connection ID or secret that reaches production. A connection reference binds to the wrong connection or lacks consent. A new environment variable is missing from target values, so the import fails midway. Plaintext settings, logs or artefacts retain credentials.
 
-Connection references and environment variable definitions travel in a solution, but their target bindings and values generally can't. The solution moves, the values don't. Creating connections and granting consent remain environment administration. Keeping definitions in source and supplying values at deployment time makes a build reproducible without leaking development values into production.
+Connection references and environment variable definitions travel in a solution, but their target bindings and values generally cannot. The solution moves; the values do not. Creating connections and granting consent remain environment administration.
+
+Keeping definitions in source and supplying values at deployment time makes a build reproducible without leaking development values into production.
 
 ## Three layers of target configuration
 
-Target configuration isn't one shared settings file. It's three inputs that combine at deployment time.
+Target configuration is not one shared settings file. It is three inputs that combine at deployment time.
 
 ![Three configuration sources resolving into one effective target configuration](assets/diagrams/configuration-layers.svg)
 
@@ -24,9 +26,9 @@ Target configuration isn't one shared settings file. It's three inputs that comb
 
 The **source-controlled baseline** holds solution definitions, variable defaults, settings keys, asset definitions, organisation-setting maps and security rules. It describes what the application expects, not which environment it lives in.
 
-The **environment overlay** supplies connection IDs, variable values, process-owner identity and environment settings for one target, in CI environment-scoped configuration such as GitHub environment variables or an Azure DevOps variable group, not Git.
+The **environment overlay** supplies connection IDs, variable values, process-owner identity and environment settings for one target. It lives in CI environment-scoped configuration such as GitHub environment variables or an Azure DevOps variable group, not in Git.
 
-The **runtime identity and secrets** layer adds the Dataverse application user and roles plus the pipeline credential; secrets stay in the secret store and reach only jobs that need them.
+The **runtime identity and secrets** layer adds the Dataverse application user and roles plus the pipeline credential. Secrets stay in the secret store and reach only the jobs that need them.
 
 Resolving these layers in order, validating them and applying them at the right deployment step produces the effective target configuration.
 
@@ -43,11 +45,15 @@ Resolving these layers in order, validating them and applying them at the right 
 | Organisation and Power Platform settings | Pre- and post-deployment maps | Dataverse or Power Platform APIs | Via placeholders | Post-deployment maps restore tightened settings |
 | Security assignments and Dynamics 365 apps | Rules and minimum versions | Principals and roles must exist; apps installed or upgraded | No | No principal creation; app install cannot be rolled back |
 
-A **connection reference** is a solution component pointing to a connection; deployment supplies the target **connection ID**, not the Dataverse `connectionreference` record ID. The **process owner** is a licensed Dataverse user owning and activating flows, not the import identity. For creating, sharing and mapping target connections, see [Connections and connection references](connections-and-connection-references.md).
+A **connection reference** is a solution component pointing to a connection. Deployment supplies the target **connection ID**, not the Dataverse `connectionreference` record ID. The **process owner** is a licensed Dataverse user who owns and activates flows, not the import identity.
 
-Import validates that referenced connections are usable by the connection reference owner, so target connections must belong to or be shared with the identity owning deployed processes. Supplying a connection ID neither creates nor shares a connection; plan connections, sharing, users, teams, roles and Key Vault access as provisioning.
+Import validates that referenced connections are usable by the connection reference owner, so target connections must belong to, or be shared with, the identity that owns deployed processes. Supplying a connection ID neither creates nor shares a connection. Plan connections, sharing, users, teams, roles and Key Vault access as provisioning.
 
-**Give every value class one home.** Before choosing a mechanism, decide where each class of value lives, because the home determines who can change it, how that change is reviewed and audited, how it rotates, and what happens when two copies disagree. Provider configuration is pipeline-managed and secret-capable, but invisible in a Git review. A repository file is reviewable and portable, but it lives in Git history forever and must never hold a secret. A central secret store rotates properly and controls access, at the cost of another dependency every deployment must reach. Any of those can be the right single source of truth for a given class; two homes for the same value in the same environment guarantee drift, because nothing reconciles them at deployment time. The implementation sections below show how ALM4Dataverse encodes whichever choice you make — the choice itself is the design decision.
+**Give every value class one home.** Decide where each class of value lives before choosing a mechanism. The home decides who can change the value, how the change is reviewed, how it rotates, and what happens when two copies disagree.
+
+Provider configuration is pipeline-managed and can hold secrets, but a reviewer cannot see it in a pull request. A repository file is reviewable and portable, but it stays in Git history and must never hold a secret. A central secret store rotates properly and controls access, at the cost of a dependency every deployment must reach.
+
+Any of these can be the right home for a given class. Two homes for the same value in one environment guarantee drift, because nothing reconciles them at deployment time.
 
 ## Deployment settings files
 
@@ -71,30 +77,32 @@ Microsoft's deployment settings format is a JSON file that pre-populates connect
 }
 ```
 
-The example uses reserved placeholders; real values are the connection reference schema name, a target connection ID from **Data > Connections**, and the matching connector ID. Generated files usually start empty.
+The example uses reserved placeholders. Real values are the connection reference schema name, a target connection ID from **Data > Connections**, and the matching connector ID. Generated files usually start empty.
 
 > [!WARNING]
 > **Deployment settings files are plaintext.** Keep the keys-and-defaults template in Git,
 > render target values and secrets at deployment time, and validate every key before import.
 
-The format is explicit, per-solution, validated during import and easy to diff. It covers only connection references and environment variables: process ownership, connection sharing, organisation and Power Platform settings, security assignments, app prerequisites and infrastructure are outside scope. A common pattern keeps a keys-and-defaults template in Git, renders the target file at deployment, and validates every key before import. The populated file must never be committed, uploaded as a workflow artefact, or printed to logs.
+The format is explicit, per-solution, validated during import and easy to diff. It covers only connection references and environment variables. Process ownership, connection sharing, organisation and Power Platform settings, security assignments, app prerequisites and infrastructure are outside its scope.
+
+A common pattern keeps a keys-and-defaults template in Git, renders the target file at deployment, and validates every key before import. The populated file must never be committed, uploaded as a workflow artefact, or printed to logs.
 
 ## Precedence and validation at deployment
 
-Resolution should be predictable: the artefact supplies structure and defaults, the target overlay supplies values, and secrets supply sensitive values at runtime. An explicit target value overrides a solution default; existing values change only when deployment supplies one, and omitting a key needn't clear it. Missing placeholder variables fail unless a filter supplies a default. Ownership and security assignments are explicit steps, not inferred from packages.
+Resolution should be predictable. The artefact supplies structure and defaults, the target overlay supplies values, and secrets supply sensitive values at runtime. An explicit target value overrides a solution default. Existing values change only when deployment supplies one, and omitting a key need not clear it. Missing placeholder variables fail unless a filter supplies a default. Ownership and security assignments are explicit steps, not inferred from packages.
 
 ![Configuration inputs from the artefact, target overlay and runtime identity resolved into an effective target configuration, validated, then applied before dependency-ordered solution import](assets/diagrams/deployment-configuration-flow.svg)
 
 *Figure 2. Configuration resolution checks the baseline, target overlay, and identity before the deployment applies settings or imports solutions.*
 
-Validate early; a half-failed deployment has already changed something. Discovery confirms every connection reference and variable has a target value; identity checks confirm the application user, roles, process owner, connections, sharing and Power Platform API permissions are usable. Import validates references against target connections; later steps verify principals and setting types.
+Validate early; a half-failed deployment has already changed something. Discovery confirms that every connection reference and variable has a target value. Identity checks confirm that the application user, roles, process owner, connections, sharing and Power Platform API permissions are usable. Import validates references against target connections; later steps verify principals and setting types.
 
 > [!TIP]
 > **Validate before importing.** Resolve the effective configuration first and confirm every
 > connection reference, environment variable, process owner, role and prerequisite is usable
 > before a partial deployment can change the target.
 
-Validation isn't atomic: import, app installation, settings, hooks and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success isn't functional acceptance. In ALM4Dataverse, the preview Environment Analysis report compares supplied values privately without writing secret values to its report.
+Validation is not atomic. Import, app installation, settings, hooks and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success is not functional acceptance. In ALM4Dataverse, the preview Environment Analysis report compares supplied values privately without writing secret values to its report.
 
 ## Secrets, manual prerequisites and evidence
 
@@ -102,9 +110,9 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 **Keep secrets out of artefacts, settings files and logs.** Never package credentials, tokens or private keys. Treat deployment settings as sensitive and review what reaches build logs, artefacts and reports. Use reserved or synthetic values in examples.
 
-**Document manual prerequisites.** Record connections, consent, application users, process owners and other steps automation doesn't create, with an owner, rotation or expiry cadence and a recovery procedure. Authentication modes and credential lifecycle are covered in [Deployment identities and credential lifecycle](deployment-identities.md).
+**Document manual prerequisites.** Record connections, consent, application users, process owners and other steps automation does not create, with an owner, rotation or expiry cadence and a recovery procedure. Authentication modes and credential lifecycle are covered in [Deployment identities and credential lifecycle](deployment-identities.md).
 
-**Record evidence without values.** Capture which settings and identities were applied where, and which settings template version was used, without writing secret values or unnecessary personal data into deployment records. A trail you can audit shouldn't become a second copy of your secrets.
+**Record evidence without values.** Capture which settings and identities were applied where, and which settings template version was used, without writing secret values or unnecessary personal data into deployment records. A trail you can audit should not become a second copy of your secrets.
 
 ## Pitfalls and controls
 
@@ -123,57 +131,28 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+Guided setup discovers the environment variables and connection references in your selected solutions and collects a value for each target. Sensitive values go to provider secrets; `alm-config.psd1` and the artefact hold none.
 
-In guided setup's environment-values editors, values are discovered from the
-selected solutions and collected per target — sensitive ones into provider secrets,
-none into `alm-config.psd1` or artefacts. Deployment validates resolved settings
-and identity before changing anything, binds connection references by name
-(`DataverseConnRef_<schema>` first, JSON mapping overriding), and applies process
-ownership per target (for example `DataverseServiceAccountUpn`, overridable per
-solution). Where a value class lives is configurable in Advanced setup:
-`environmentValueSources` with provider (default), repository-file variables, or
-Key Vault secrets — choose by provenance and rotation. See
-[environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+Deployment resolves and validates the full set before it changes anything, binds connections by schema name, and applies the process owner per target. Where a value lives is a setting: provider variables by default, a repository file for reviewable non-secrets, or Key Vault for rotation. See [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-The custom-pipeline version of target binding is a deployment-settings file rendered per target, passed to import — never committed populated.
+Target binding in a custom pipeline is a deployment-settings file rendered per target and passed to import. The file is generated from the solution, filled from provider variables at run time, and never committed or uploaded.
 
 ```yaml
 # Azure DevOps
 - task: PowerPlatformImportSolution@2
   inputs:
-    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-    deploymentSettingsFile: 'deployment-settings/$(Build.EnvironmentName).json'
-    # secrets/connection IDs arrive via variable group, rendered into the file at runtime
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-$(EnvironmentName)'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    UseDeploymentSettingsFile: true
+    DeploymentSettingsFile: '$(Pipeline.Workspace)/settings/$(EnvironmentName).json'
 ```
 
-```yaml
-# GitHub Actions
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    solution-file: ./ContosoCore.zip
-    use-deployment-settings-file: true
-    deployment-settings-file: ./deployment-settings/prod.json
-```
+GitHub Actions uses `microsoft/powerplatform-actions/import-solution@<full-commit-sha>` with `environment-url`, `solution-file`, `use-deployment-settings-file` and `deployment-settings-file`. Generate the keys-and-defaults template with `pac solution create-settings`, keep that template in Git, and render values into the target copy in a step that never echoes them.
 
-The settings JSON itself — keys and safe defaults in Git, connection IDs/values substituted per target by a step that never logs them:
-
-```json
-{
-  "EnvironmentVariables": [
-    { "SchemaName": "contoso_APIEndpoint", "Value": "https://api.example.com" }
-  ],
-  "ConnectionReferences": [
-    { "LogicalName": "contoso_sharedsharepointonline_abc12",
-      "ConnectionId": "<target-connection-id>",
-      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline" }
-  ]
-}
-```
-
-Admit the boundary: this format covers connection references and environment variables only. Process ownership, organisation settings, security assignments and secrets need your own steps around the import — that assembly work is the route's real cost.
+The format covers connection references and environment variables only. Process ownership, organisation settings, security assignments and secrets need your own steps around the import. That assembly is the route's real cost.
 
 ## References and implementation resources
 

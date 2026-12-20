@@ -4,18 +4,9 @@ description: "How to release standard, enhanced and code-based Power Pages sites
 
 # Power Pages sites in ALM
 
-Power Pages sites need their own delivery path because their content and configuration
-live in different places depending on the site model. Standard data model sites exchange
-files with PAC CLI and environment-specific deployment profiles; enhanced data model sites
-store solution-aware tables and move as managed solutions with environment variables and
-connection references; single-page-application (SPA) code sites combine a Node.js build
-with a solution component and a separate upload step. Standard data model sites can't use
-solution-based ALM at all; enhanced data model sites and SPA code sites move as solution
-components, but still need environment values, activation or upload steps and verification.
+Power Pages sites need their own delivery path because their content and configuration live in different places depending on the site model. Standard data model sites exchange files with PAC CLI and environment-specific deployment profiles. Enhanced data model sites store solution-aware tables and move as managed solutions with environment variables and connection references. Single-page-application (SPA) code sites combine a Node.js build with a solution component and a separate upload step.
 
-ALM4Dataverse is the primary enterprise implementation route this guide uses for Power Pages
-sites. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
-native capability and what you would extend to match.
+Standard data model sites can't use solution-based ALM at all. Enhanced data model sites and SPA code sites move as solution components, but still need environment values, activation or upload steps and verification.
 
 ## Site models and release paths
 
@@ -59,7 +50,9 @@ Deleting something in a live site is not the moment to find out what was in the 
 **Build code sites with pinned tooling.** For a code site, keep the project and lockfile
 in Git, build with a pinned Node.js version, and choose whether the built site is promoted
 as site components in a Dataverse solution or uploaded with `pac pages upload-code-site`
-after the solution is deployed. Define `powerpages.config.json` (`siteName`,
+after the solution is deployed.
+
+Define `powerpages.config.json` (`siteName`,
 `compiledPath`, `defaultLandingPage` and optional `bundleFilePatterns` to clean stale
 hashed bundles), avoid hand-editing deployed output and supply environment endpoints
 through runtime values.
@@ -74,39 +67,36 @@ the site actually works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-File-based sites are top-level `classicPowerPagesSites` entries in
-`alm-config.psd1`, added in guided setup's classic Power Pages step (name, path,
-development `websiteId`, optional `modelVersion`, per-environment
-`deploymentProfiles` profile names). Export downloads each site; deployment
-uploads to the mapped profile. Sites already managed as solution components
-need no entry. Code sites are listed per solution under `codeSites`: BUILD
-compiles them and DEPLOY uploads the bundle after publishing (PAC CLI 1.44 or
-later); no profiles exist, so environment values stay runtime-only. Activate a
-new upload before the next. See
-[classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
+File-based sites are top-level `classicPowerPagesSites` entries in `alm-config.psd1`, added in guided setup's classic Power Pages step: name, path, development `websiteId`, optional `modelVersion`, and per-environment `deploymentProfiles` profile names. Export downloads each site; deployment uploads to the mapped profile. Sites already managed as solution components need no entry.
+
+Code sites are listed per solution under `codeSites`, discovered by guided setup's component-mappings editor. BUILD compiles them and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version. They have no profile files, so environment values stay runtime-only. Activate a new upload before the next. See [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Classic sites and code sites take different pipeline paths; mixing the mental models is the common failure.
+Classic sites and code sites take different pipeline paths. Mixing the two models is the common failure.
 
 ```yaml
-# GitHub Actions — classic site: download in dev workflow, upload per profile in deploy
-- run: pac pages download --environment $env:DATAVERSE_URL --solution-prefix contoso --path ./sites
+# GitHub Actions — classic site: download in the dev workflow, upload per profile in deploy
+- run: pac pages download --environment $env:DATAVERSE_URL --webSiteId $env:WEBSITE_ID --path ./sites/ContosoPortal --overwrite
   if: github.event_name == 'workflow_dispatch'
-- run: pac pages upload --path ./sites/ContosoPortal --deployment-profileName prod
-  # deployment profile (per-target values) lives in the site definition, reviewed in Git
+- run: pac pages upload --environment $env:DATAVERSE_URL --path ./sites/ContosoPortal --deploymentProfile prod
+  shell: pwsh
 ```
 
 ```yaml
-# Azure DevOps — code site: build, package in solution, upload after publish
+# Azure DevOps — code site: build, pack in the solution, upload after publishing
 - script: npm ci && npm run build
 - task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoSite.zip' }
-- script: pac pages upload-code-site --path ./dist --targetSite $(TargetSiteId)
-  displayName: Upload compiled code site (activate it before any next upload)
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoSite.zip'
+    PublishWorkflows: true
+- pwsh: pac pages upload-code-site --rootPath ./powerpages/contoso --compiledPath ./dist --siteName ContosoPortal
+  displayName: Upload compiled code site, then activate it before any next upload
 ```
 
-Key points: classic sites honour deployment profiles — keep per-target values there, not edited into files; code sites have no profiles, so environment values must be runtime configuration. Activate new uploads before repeating, or you accumulate inactive duplicate sites. Enhanced-model sites managed as solution components need neither step — just import order.
+Classic sites use deployment profiles, so keep per-target values and `${OS.VARIABLE}` placeholders in the reviewed profile files rather than editing source per environment. Code sites have no profiles, so environment values must be runtime configuration. Activate a new upload before repeating, or you accumulate inactive duplicate sites. Enhanced-model sites managed as solution components need neither step, only the right import order and environment values.
 
 ## References and implementation resources
 

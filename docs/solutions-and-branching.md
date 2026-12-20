@@ -4,7 +4,9 @@ description: "How to design Power Platform solutions for deployment, manage inst
 
 # Designing Power Platform solutions and branching models
 
-Solutions are where most Power Platform ALM arguments start. Split into several solutions or keep one? Managed or unmanaged downstream? What moves between environments: a branch, a merge or a build? Write the answers down and the release path becomes boring. This page covers how customisations are divided into Dataverse solutions and how the solution artefact behaves on install, update and upgrade. Branching and promotion models are covered separately in [Branching and promotion models](branching-and-promotion-models.md), because in Power Platform they are really environment models. [Power Platform environments, roles and topology](environment-topology.md) covers which environments exist and what each is for.
+Solutions are where most Power Platform ALM arguments start. Split into several solutions or keep one? Managed or unmanaged downstream? What moves between environments: a branch, a merge or a build? Write the answers down and the release path becomes boring.
+
+Customisations are divided into Dataverse solutions, and the solution artefact behaves differently on install, update and upgrade. Branching and promotion models are covered separately in [Branching and promotion models](branching-and-promotion-models.md), because in Power Platform they are really environment models. [Power Platform environments, roles and topology](environment-topology.md) covers which environments exist and what each is for.
 
 ## Designing solutions for deployment
 
@@ -25,7 +27,9 @@ You can't import a managed solution into the environment containing its originat
 
 ### Publisher, prefix and ownership
 
-Every solution has a publisher that owns its components. Create a meaningful custom publisher and prefix before creating metadata. Once a component enters a managed environment through a publisher, it can't be changed in place; moving between publishers usually means deleting and recreating components, risking data loss. One publisher per application keeps layering flexible. If publishers coexist, avoid extending each other's components in both directions, which creates a circular dependency where neither solution can be uninstalled. See [Managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm).
+Every solution has a publisher that owns its components. Create a meaningful custom publisher and prefix before creating metadata. Once a component enters a managed environment through a publisher, it can't be changed in place; moving between publishers usually means deleting and recreating components, risking data loss.
+
+One publisher per application keeps layering flexible. If publishers coexist, avoid extending each other's components in both directions, which creates a circular dependency where neither solution can be uninstalled. See [Managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm).
 
 ### Splitting or combining solutions
 
@@ -96,47 +100,38 @@ Branching and promotion models decide where work lives, how it's reviewed and wh
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Solutions are declared in dependency order in `alm-config.psd1`, normally added
-in guided setup's solutions step. Export captures their development state into Git
-with version increments; the build packs managed and unmanaged forms from reviewed
-source; deployment installs the managed form downstream unless a solution sets
-unmanaged deployment (for example `deployUnunmanaged = $true` for a solution that
-must stay editable), applying that target's connections, values and ownership.
-Import always installs unmanaged. Branch mapping and promotion models:
-[branching and promotion models](branching-and-promotion-models.md).
+Solutions are declared in dependency order in `alm-config.psd1`, normally in guided setup's solutions step. Export captures their development state into Git with version increments, and BUILD packs both managed and unmanaged forms from reviewed source. Deployment installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, for a solution that must stay editable.
+
+Either way it applies that target's connections, values and ownership. Import always installs unmanaged. Branch mapping and promotion models are covered in [branching and promotion models](branching-and-promotion-models.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The shape is identical on both providers; only the task/action names differ.
+Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The task names differ between providers; the shape is the same.
 
 ```yaml
-# Azure DevOps (essentials)
+# Azure DevOps — export, pack and check one solution
 steps:
 - task: PowerPlatformToolInstaller@2
-  inputs: { version: '<pinned-pac-version>' }
 - task: PowerPlatformExportSolution@2
   inputs:
-    solutionPrefix: contoso_
-    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-DEV'
+    SolutionName: ContosoCore
+    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+    Managed: false
 - task: PowerPlatformPackSolution@2
   inputs:
-    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/Contoso'
-    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
-    packType: Managed
+    SolutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
+    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip'
+    SolutionType: Managed
 - task: PowerPlatformChecker@2
-  inputs: { solutionFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip', failOnPowerAppsCheckerAnalysisError: true }
+  inputs:
+    PowerPlatformSPN: 'PowerPlatform-DEV'
+    FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip'
+    RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
 ```
 
-```yaml
-# GitHub Actions (essentials)
-- uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
-  with: { pac-version-override: '<pinned-pac-version>' }
-- run: pac solution export --environment $env:DATAVERSE_URL --name Contoso --managed false --zipfile ./out/Contoso.zip
-- uses: microsoft/powerplatform-actions/pack-solution@<full-commit-sha>
-  with: { solution-folder: ./solutions/Contoso, solution-zip-file: ./out/Contoso.zip }
-```
-
-Deployment then imports the packed managed zip in solution dependency order, applying your deployment-settings file per target. Version increments, collision protection and same-version skip behaviour are yours to enforce — the tasks just move zip files.
+On GitHub Actions the same steps are `pac solution export`, the `pack-solution` action or `pac solution pack`, and `pac solution check`. Deployment then imports the packed managed zip in solution dependency order, applying your deployment-settings file per target. Version increments, collision protection and the same-version skip are yours to enforce: the tasks only move zip files.
 
 ## References and implementation resources
 

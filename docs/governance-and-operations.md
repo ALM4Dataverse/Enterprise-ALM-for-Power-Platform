@@ -6,7 +6,7 @@ description: "Govern Power Platform identities, environments and data, run multi
 
 Securing the release pipeline answers who can deploy. It doesn't answer what exists in each environment, who can reach it, or what happens when something drifts. That's the job of governance and operations, and the two have to agree: a tightly locked pipeline deploying into an open environment still leaves the business exposed.
 
-This chapter covers the platform side of ALM security. It looks at identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. The Implementation with ALM4Dataverse section shows how to apply these controls with ALM4Dataverse, the primary enterprise route this guide uses, and the capability comparison sets out what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
+The platform side of ALM security covers identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
 
 ## Govern identities, environments and data
 
@@ -22,7 +22,9 @@ The controls below matter because each one changes what a deployment can do. Rea
 
 **Environment groups and rules** let a policy published on a group lock the corresponding setting across member environments, so environment administrators can't override it locally. **Managed environments** unlock sharing limits, extended backup retention, solution checker enforcement and environment groups. They complement deliberate environment and identity design; they don't replace it.
 
-**Data loss prevention (DLP) policies** define which connectors can be used together and can restrict endpoints. They interact with ALM in both directions. A solution that adds a connector outside policy might import successfully but then fail at runtime for users, so validate against target policies before release. A tightened policy can break a production app or flow without any deployment at all, so treat policy changes as operational changes with communication and testing.
+**Data loss prevention (DLP) policies** define which connectors can be used together and can restrict endpoints. They interact with ALM in both directions. A solution that adds a connector outside policy might import successfully but then fail at runtime for users, so validate against target policies before release.
+
+A tightened policy can break a production app or flow without any deployment at all, so treat policy changes as operational changes with communication and testing.
 
 Auditing should cover both administration and data access. Dataverse auditing records changes and access where it's enabled, with configurable retention, whilst Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Use both alongside provider logs so an investigator can connect a pipeline approval to the identity that changed an environment.
 
@@ -58,15 +60,9 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Assignment configuration (`securityAssignments` in `alm-config.psd1`, edited in
-guided setup's security-assignments step) applies roles, column security profiles
-and owner-team membership per target after data and hooks, creating no principals;
-broad `Replace` rules are warned, Entra group teams preferred. Optional preview
-comparison reports drift and assignment changes read-only — scheduled analysis is
-opted in per branch/environment during setup — and opt-in assurance
-(`deploymentAssurance.preflight`/`verification`, off by default) adds evidence
-around DEPLOY. Tenant policy, backups, branch policies and lifecycle stay yours.
-See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+Security assignments are configuration. Guided setup's security-assignments step writes `securityAssignments` in `alm-config.psd1`, and deployment applies roles, column security profiles and owner-team membership per target after data and hooks. It creates no principals. Prefer Entra group teams, and treat broad replace rules as a warning sign.
+
+Optional preview comparison reports drift and assignment changes read-only; scheduled analysis is opted in per branch and environment during setup. Opt-in deployment assurance adds preflight and verification evidence around DEPLOY and is off by default. Tenant policy, backups, branch policies and environment lifecycle stay yours. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -80,22 +76,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - run: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-        shell: pwsh   # your code: roles/profiles/teams per target, no principal creation
+        shell: pwsh   # your code: roles, profiles and teams per target, no principal creation
 ```
 
-```yaml
-# Azure DevOps — deployment job bound to the governed environment
-- deployment: DeployProd
-  environment: PROD
-  strategy:
-    runOnce:
-      deploy:
-        steps:
-        - pwsh: ./assignments/apply-security-assignments.ps1
-          displayName: Apply security assignments after data and hooks
-```
+Azure DevOps expresses the same step as a `pwsh` task inside a `deployment` job bound to `environment: PROD`. Prefer Entra group teams, whose membership is managed in Entra ID and stays outside any pipeline. Warn loudly on broad replace-style assignment rules.
 
-Key points: prefer Entra group teams (membership managed in Entra ID, outside any pipeline); warn loudly on broad Replace-style assignment rules; and admit Microsoft tenant policy — Conditional Access, DLP, environment groups, audit retention — is configured in admin centres no YAML reaches. Drift comparison equivalent to Environment Analysis is a reporting job you build from snapshots; schedule it, don't improvise it during incidents.
+Microsoft tenant policy is the limit: Conditional Access, DLP, environment groups and audit retention are configured in admin centres no YAML reaches. Drift comparison equivalent to Environment Analysis is a reporting job you build from snapshots. Schedule it; do not improvise it during an incident.
 
 ## References and implementation resources
 

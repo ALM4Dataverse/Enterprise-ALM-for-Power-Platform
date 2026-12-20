@@ -4,23 +4,25 @@ description: "Source control and repository structure for Power Platform teams: 
 
 # Source control and repository structure
 
-Source control gives Power Platform work durable history—who changed what, when and which version was released—and gives makers, developers and platform teams a shared place to collaborate. In my experience it's the first habit that makes everything else in application lifecycle management (ALM) possible. But a repository only helps you if it holds the right things, in a layout your pipeline and reviewers can actually work with. I've seen repositories fail review not because Git was the wrong tool, but because it held the wrong files in the wrong shape.
+Source control gives Power Platform work durable history: who changed what, when, and which version was released. It also gives makers, developers and platform teams a shared place to collaborate. It is the first habit that makes everything else in application lifecycle management (ALM) possible.
 
-It's necessary but not sufficient, though: a Git commit doesn't validate a package, resolve a production connection, enforce an approval or prove a deployment succeeded. Get the boundary wrong and you'll spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is sitting in your secret scanning alerts. This page covers that boundary: what belongs in Git, unpacked source versus packed artefacts, repository layouts and shared implementation trade-offs. It then sets out the implementation with ALM4Dataverse, the guide's primary enterprise implementation route, and compares what custom Azure DevOps pipelines and GitHub Actions workflows would have to add to match.
+A repository only helps if it holds the right things, in a layout your pipeline and reviewers can work with. Repositories usually fail review because they hold the wrong files in the wrong shape, not because Git was the wrong tool.
 
-Branch protection, approvals and secrets hygiene live in [branches, reviews, and repository hygiene](branches-and-reviews.md); provider fit lives in [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md); the portfolio view is in [scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
+Git is necessary but not sufficient. A commit does not validate a package, resolve a production connection, enforce an approval or prove a deployment succeeded. Get the boundary wrong and you spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is in your secret scanning alerts.
+
+That boundary is what belongs in Git: unpacked source versus packed artefacts, repository layouts, and the shared implementation trade-off. Branch protection and secrets hygiene live in [branches, reviews, and repository hygiene](branches-and-reviews.md); provider fit lives in [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md); the portfolio view is in [scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
 ## Why source control is not enough
 
-A common misconception is that connecting an environment to Git turns delivery into a controlled release process. Git records intent and history, but delivery still needs a build that turns source into an immutable package, identities and settings for each target, validation and approval gates, and evidence of what reached which environment.
+A common misconception is that connecting an environment to Git turns delivery into a controlled release process. Git records intent and history. Delivery still needs a build that turns source into an immutable package, identities and settings for each target, validation and approval gates, and evidence of what reached which environment.
 
 ![Source control sequence from maker edit and export through pull request review, numbered artefact build, deployment with target settings and returned evidence](assets/diagrams/source-control-sequence.svg)
 
 *Figure 1. Source control captures and reviews change, while separate pipeline and environment stages turn that change into a deployable, auditable release.*
 
-Figure 1 shows what Git doesn't supply. Export or unpack must be repeatable, review needs configured branch protection, the build must be reproducible and retained, and deployment must use the exact built artefact rather than re-exporting the environment. Three failure modes show why a commit alone isn't a release:
+Figure 1 shows what Git does not supply. Export or unpack must be repeatable, review needs configured branch protection, the build must be reproducible and retained, and deployment must use the exact built artefact rather than re-exporting the environment. Three failure modes show why a commit alone is not a release:
 
-- **Unreviewed changes.** A maker edits a shared environment after the release build; Git keeps the earlier commit while the environment moves on.
+- **Unreviewed changes.** A maker edits a shared environment after the release build. Git keeps the earlier commit while the environment moves on.
 - **Mutable or unattached packages.** A team replaces a zip under the same name and version, or commits to a branch no pipeline watches.
 - **Environment values in Git.** Connection IDs, URLs or test credentials are committed temporarily, then persist in history or reach the wrong environment.
 
@@ -28,7 +30,7 @@ Source control anchors a core [ALM principle](principles.md): a reviewable, vers
 
 ## What belongs in Git, and what does not
 
-A Power Platform repository contains unpacked solution definitions, configuration, deployment metadata, data definitions, hooks and documentation. It shouldn't contain secrets, build output or environment state; the boundary is about reproducibility, review and security.
+A Power Platform repository contains unpacked solution definitions, configuration, deployment metadata, data definitions, hooks and documentation. It should not contain secrets, build output or environment state. The boundary is about reproducibility, review and security.
 
 | Item | Store in Git? | Where it belongs and why |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ A Power Platform repository contains unpacked solution definitions, configuratio
 | Build artefacts, `bin/`, `obj/`, `node_modules/`, logs, reports | No | Keep packages in the artefact store or release system; add `.gitignore` for generated output. |
 | Terraform state, backups, deployment history, customer data | No | Use approved remote backends and platform backups. Git tags record identity, not recoverable data. |
 
-Test each file: would a reviewer need the diff to approve the release, and is it safe for every target? If not, keep it in protected CI configuration or an environment. The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/#what-never-goes-in-the-repository) applies this rule in ALM4Dataverse.
+Test each file with two questions: would a reviewer need the diff to approve the release, and is it safe for every target? If not, keep it in protected CI configuration or an environment. The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/#what-never-goes-in-the-repository) applies this rule in ALM4Dataverse.
 
 > [!WARNING]
 > **Exported data is repository content.** Treat configuration data and asset exports as
@@ -53,7 +55,7 @@ Test each file: would a reviewer need the diff to approve the release, and is it
 
 ## Unpacked solution source versus packed artefacts
 
-A Dataverse solution is distributed as a compressed `.zip` file. It's what Dataverse imports, but it's poor for review because structure is buried in XML or archive entries. **Unpacking** decomposes the package into Git-tracked files; **packing** rebuilds it. Managed and unmanaged packaging determines whether the result is editable in a target.
+A Dataverse solution is distributed as a compressed `.zip` file. Dataverse imports the zip, but it is poor for review because structure is buried in XML or archive entries. **Unpacking** decomposes the package into Git-tracked files; **packing** rebuilds it. Managed and unmanaged packaging determines whether the result is editable in a target.
 
 | Layout | Typical files | Strengths and limits |
 | --- | --- | --- |
@@ -65,7 +67,7 @@ Native Git integration always writes YAML and stores canvas app `.pa.yaml` sourc
 Practical rules follow from the pack and unpack boundary:
 
 - **Treat `solutions/` as generated output.** In ALM4Dataverse, EXPORT recreates `solutions/` from development, so hand edits are lost on the next export. Review pull-request diffs, but customise in Dataverse or through build mappings.
-- **Don't commit both managed and unmanaged packages.** Build managed packages from one source; committing both invites drift and obscures what deployed. [Building and validating a release](build-process.md) covers packaging.
+- **Do not commit both managed and unmanaged packages.** Build managed packages from one source. Committing both invites drift and obscures what deployed. [Building and validating a release](build-process.md) covers packaging.
 - **Increment solution versions deliberately.** Changed content needs a new version. EXPORT increments versions and BUILD guards content collisions; see [version increments](https://alm4dataverse.github.io/stable/usage/exporting-changes/#version-increments) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 - **Handle binaries and canvas apps consciously.** Build assemblies and bundles from source where possible. Azure DevOps has an effective single-file Git limit around 17 MB, so large canvas apps or assemblies can fail; split components. With Git integration, publish canvas apps before committing and avoid hand-editing `.pa.yaml` when code components exist.
 
@@ -93,26 +95,23 @@ Only versioned source belongs in Git. The CI provider holds protected values and
 
 ## Scaling across many repositories and projects
 
-Starting from one template and copying it into each application repository feels cheap, but it creates a portfolio of large, divergent pipeline codebases. Each copy carries its own copy of provider glue, packaging logic, deployment settings handling, approvals and security configuration. A provider task or action upgrade, a dependency patch or a security fix then has to be repeated and verified in every repository, often differently. Controls and evidence drift between teams, and scarce platform expertise is spent maintaining duplicates and chasing inconsistencies rather than improving one delivery path.
+Starting from one template and copying it into each application repository feels cheap, but it creates a portfolio of large, divergent pipeline codebases. Each copy carries its own provider glue, packaging logic, deployment settings handling, approvals and security configuration. A provider task or action upgrade, a dependency patch or a security fix then has to be repeated and verified in every repository, often differently.
 
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds the delivery intent, `solutions/` holds exported solution source, `assets/`, `data/` and `hooks/` hold the application's assets, versioned configuration records and hooks, and the generated callers are small workflows or pipelines that reference the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and tested once, and ownership is explicit: platform and shared maintainers own the shared templates, scripts, actions and their upgrades and security fixes, while application teams own their configuration, solutions, data, assets, hooks and provider controls. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers repository topology, shared-version rollout and ownership at portfolio scale. [Branches, reviews, and repository hygiene](branches-and-reviews.md) covers branch protection and review controls.
+Controls and evidence drift between teams, and scarce platform expertise goes on maintaining duplicates instead of improving one delivery path.
+
+ALM4Dataverse keeps each application repository thin. `alm-config.psd1` holds the delivery intent, `solutions/` holds exported solution source, `assets/`, `data/` and `hooks/` hold the application's content, and the generated callers are small workflows or pipelines that reference the shared implementation by `repository` and `ref`.
+
+One shared implementation is upgraded deliberately and tested once. Ownership is explicit: platform maintainers own the shared templates, scripts, actions and their upgrades and security fixes, while application teams own their configuration, solutions, data, assets, hooks and provider controls. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers repository topology, shared-version rollout and ownership at portfolio scale.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-
-Layout is set at setup: guided setup discovers or creates the standard layout —
-export-owned solution source, configuration, data/assets and hooks you own, and
-small generated callers — all declared in `alm-config.psd1`. Keep target values,
-secrets and generated output out of source, and treat the generated folders as
-machine-managed. The layout contract is in
-[application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution
-boundaries are in [solutions and branching](solutions-and-branching.md).
+Layout is set at setup. Guided setup discovers or creates the standard layout — export-owned solution source, configuration, data, assets and hooks you own, and small generated callers — all declared in `alm-config.psd1`. Keep target values, secrets and generated output out of source, and treat the generated folders as machine-managed. The layout contract is in [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution boundaries are in [solutions and branching](solutions-and-branching.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-In your own pipelines the repository layout does the work: checkout, pack from unpacked source, publish the artefact — and nothing target-specific ever enters the build inputs.
+In your own pipelines the repository layout does the work: checkout, pack from unpacked source, publish the artefact. Nothing target-specific ever enters the build inputs.
 
 ```yaml
 # GitHub Actions — build from source, publish once
@@ -129,17 +128,9 @@ jobs:
         with: { name: ContosoCore, path: ./out/ContosoCore.zip }
 ```
 
-```yaml
-# Azure DevOps — same shape, task dialect
-steps:
-- task: PowerPlatformToolInstaller@2
-  inputs: { version: '<pinned-pac-version>' }
-- script: pac solution pack --folder $(Build.SourcesDirectory)/solutions/ContosoCore --zipfile $(Build.ArtifactStagingDirectory)/ContosoCore.zip --packagetype Managed
-- publish: $(Build.ArtifactStagingDirectory)/ContosoCore.zip
-  artifact: ContosoCore
-```
+Azure DevOps expresses the same shape with `PowerPlatformToolInstaller@2`, a `pac solution pack` script step and a `publish` step.
 
-The discipline that makes this safe is layout, not syntax: generated output, secrets and target values stay out of the packed folders, and anything the build reads must be committed or downloaded pinned.
+The discipline that makes this safe is layout, not syntax. Generated output, secrets and target values stay out of the packed folders, and anything the build reads must be committed or downloaded pinned.
 
 ## References and implementation resources
 

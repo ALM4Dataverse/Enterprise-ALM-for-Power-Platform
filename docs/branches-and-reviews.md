@@ -4,13 +4,15 @@ description: "How to protect Power Platform release branches with reviews, appro
 
 # Power Platform branches, reviews, and repository hygiene
 
-In my experience, a repository only protects your releases if the path into production is guarded. That means deciding which branches can deploy, who can merge into them, who can approve a release, and where credentials live. Get those right and review becomes a routine part of delivery. Leave them to good intentions and someone will eventually push straight to the branch that feeds production.
+A repository only protects your releases if the path into production is guarded. That means deciding which branches can deploy, who can merge into them, who can approve a release, and where credentials live. Get those right and review becomes a routine part of delivery. Leave them to good intentions and someone will eventually push straight to the branch that feeds production.
 
-This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the guide's primary enterprise implementation route. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
+Branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository are the practical controls. They also scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
 
 ## Branches, reviews, and protecting the release path
 
-Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built. Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [solutions and branching](solutions-and-branching.md) page explains how each model pairs branches with development environments and how changes merge; the [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the models supported by ALM4Dataverse.
+Release branches need configured controls. Decide which branches may trigger deployment and who may merge into them. A common model uses feature branches for isolated work and a protected integration or production branch whose commits are reviewed and built.
+
+Teams in shared environments often export to `develop` and merge to `main` through a pull request; teams with isolated environments can export feature branches and merge through PRs. The [solutions and branching](solutions-and-branching.md) page explains how each model pairs branches with development environments and how changes merge; the [branching strategies guide](https://alm4dataverse.github.io/stable/usage/branching-strategies/) describes the models supported by ALM4Dataverse.
 
 | Control | GitHub | Azure DevOps |
 | --- | --- | --- |
@@ -45,7 +47,11 @@ The [release supply chain page](release-supply-chain.md) covers pipeline supply-
 Both providers offer mature Git workflows, pull requests, branch protections, CI runners,
 environments with plan differences, and ALM4Dataverse support. The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compare details, and [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) covers the full comparison of runner limits, approval behaviour, storage, self-hosted runners and tenant constraints.
 
-In short, choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor; ALM4Dataverse setup expects a shared Entra tenant, and free hosted jobs have a 60-minute limit. Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation; private repositories need a plan with environments, and independent required-reviewer approvals generally need GitHub Enterprise Cloud. Don't migrate source control just to adopt a framework: both providers are supported by ALM4Dataverse, and migration carries cost in history, policies, integrations and identities.
+Choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor. ALM4Dataverse setup expects a shared Entra tenant, and free hosted jobs have a 60-minute limit.
+
+Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments, and independent required-reviewer approvals generally need GitHub Enterprise Cloud.
+
+Do not migrate source control just to adopt a framework. Both providers are supported by ALM4Dataverse, and migration carries cost in history, policies, integrations and identities.
 
 ## A repository decision checklist
 
@@ -68,52 +74,40 @@ The [environment topology page](environment-topology.md) covers environment layo
 
 ## Scaling controls across many repositories
 
-Protecting one repository is manageable by hand; protecting dozens of application repositories with a copied or bespoke pipeline in each is not. Copies of workflow or pipeline definitions diverge as teams adapt them, so provider and plugin upgrades, action or task version bumps and security fixes must be repeated and verified in every repository. Review rules, approval gates, secret handling and deployment evidence also drift, making it hard to show that the same controls apply everywhere, while scarce platform and security expertise is spent reviewing near-duplicates instead of improving the shared path.
+Protecting one repository is manageable by hand. Protecting dozens of application repositories, each with a copied or bespoke pipeline, is not. Copies of workflow or pipeline definitions diverge as teams adapt them, so provider and plugin upgrades, action or task version bumps and security fixes have to be repeated and verified in every repository.
 
-ALM4Dataverse keeps each application repository thin, holding `alm-config.psd1`, solution source under `solutions/`, its `assets/`, `data/` and `hooks/`, and small generated callers pinned by `repository` and `ref` to one shared implementation. Branch policies and provider controls remain explicit at each repository, while the shared implementation is upgraded deliberately once and rolled out by updating pinned versions. Ownership is deliberately split: platform and shared maintainers own the shared templates, scripts, actions and cross-repository security controls, while application teams own their configuration, solution source, data, assets, hooks and repository-level policies. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) explores this operating model in depth.
+Review rules, approval gates, secret handling and deployment evidence drift as well. It becomes hard to show that the same controls apply everywhere, and scarce platform and security expertise goes on reviewing near-duplicates instead of improving the shared path.
+
+ALM4Dataverse keeps each application repository thin. It holds `alm-config.psd1`, solution source under `solutions/`, its `assets/`, `data/` and `hooks/`, and small generated callers pinned by `repository` and `ref` to one shared implementation. Branch policies and provider controls remain explicit at each repository, while the shared implementation is upgraded deliberately once and rolled out by updating pinned versions.
+
+Ownership is deliberately split. Platform maintainers own the shared templates, scripts, actions and cross-repository security controls. Application teams own their configuration, solution source, data, assets, hooks and repository-level policies. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) explores this operating model in depth.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Protection lives in the provider, configured after guided setup writes
-`alm-config.psd1` and the generated callers: protected release branches, required
-reviews, required BUILD status checks, and environment approvals or locks. Review
-generated callers, hooks and shared-reference changes like application code.
-Where a plan cannot enforce reviewers, ordered manual gates record sequence
-without independent approval — say so plainly. Model choice:
-[branching and promotion models](branching-and-promotion-models.md); limits:
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Protection lives in the provider, configured after guided setup writes `alm-config.psd1` and the generated callers. Protect release branches, require reviews and build status checks, and attach approvals or locks to deployment environments. Review generated callers, hooks and shared-reference changes like application code. Where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval; say so plainly. Model choice: [branching and promotion models](branching-and-promotion-models.md); limits: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Reviews and protection are provider configuration first, pipeline second. In your own pipelines, make BUILD a required check and protect the files that can change code execution.
+Reviews and protection are provider configuration first, pipeline second. In your own pipelines, make the build a required check and protect the files that can change code execution.
 
 ```yaml
-# GitHub Actions — rulesets are UI/API configuration; the workflow side is the required check
-on:
-  pull_request:
-  push:
-    branches: [main]
+# GitHub Actions — a pull-request check that packs and checks the solution
+on: [pull_request]
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@<full-commit-sha>
-      # pack + checker; mark this job required in the branch ruleset
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
 ```
 
-```yaml
-# Azure DevOps — build validation branch policy points at this pipeline
-trigger: [main]
-pr: [main]
-steps:
-- script: pac solution pack --folder solutions/ContosoCore --zipfile out.zip --packagetype Managed
-  displayName: Pack (must pass build validation to merge)
-```
+Mark that job as a required check in the branch ruleset. Azure DevOps uses a branch policy whose build validation runs the same pack and check steps.
 
-Be honest about the gaps: neither file creates the protection itself — branch policies, CODEOWNERS coverage for workflows/hooks/config, and required reviewers are settings you apply and audit. And on GitHub, push-triggered builds validate the pushed commit, not the PR merge result; if you need merge-result validation, add a separate pull-request workflow.
+Neither file creates the protection itself. Branch policies, CODEOWNERS coverage for workflows, hooks and configuration, and required reviewers are settings you apply and audit. On GitHub, push-triggered builds validate the pushed commit, not the pull-request merge result; add a separate pull-request workflow if you need merge-result validation.
 
 ## References and implementation resources
 

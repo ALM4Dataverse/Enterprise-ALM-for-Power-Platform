@@ -4,7 +4,9 @@ description: "Manage Microsoft Copilot Studio agents in enterprise ALM: solution
 
 # Microsoft Copilot Studio agents and harness lifecycle in ALM
 
-Copilot Studio agents change often: instructions, knowledge sources, tools, skills, workflows and the AI model can change behaviour without a table or app change. Treat each change as a release: make it in development, prove it with evaluations, and promote the same tested solution. This chapter covers the agent release lifecycle; the harness and model behaviours that change how a normal solution behaves are covered in [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md).
+Copilot Studio agents change often: instructions, knowledge sources, tools, skills, workflows and the AI model can change behaviour without a table or app change. Treat each change as a release: make it in development, prove it with evaluations, and promote the same tested solution.
+
+The harness and model behaviours that change how a normal solution behaves are covered in [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md).
 
 Copilot Studio agents are not Copilot Managed Runtime (CMR) apps. Agents are authored in Copilot Studio and promoted as solution components; CMR apps use Microsoft-managed hosting, Git-backed builds and the `ms` CLI. For a CMR app, start with [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
 
@@ -20,7 +22,7 @@ Define the release unit before you build anything:
 - **Connections and configuration** — environment variables for settings and secrets, connection references for target connections, and custom connectors in their own solution imported first.
 - **Channels, authentication, sharing and telemetry** — largely environment-specific and not fully solution-aware; plan post-deployment steps or automation.
 
-Harness and model choice changes what a release contains and how it behaves — including read-only managed agents, harness upgrades that create new agents, and model changes that act as releases. [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers those lifecycle behaviours; this chapter covers the release path itself.
+Harness and model choice changes what a release contains and how it behaves — including read-only managed agents, harness upgrades that create new agents, and model changes that act as releases. [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers those lifecycle behaviours; the release path itself follows.
 
 Environments, solutions and the choice between solution-level and agent-definition source control are covered in [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md).
 
@@ -56,7 +58,7 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 - **Create a regression test set.** Use Agent Evaluation in Copilot Studio to build sets from CSV, AI-generated questions or your own cases. Use **Answer quality**, **Meaning match**, **Tool use** and **Custom**, rerun the same set after each change and compare.
 - **Evaluate with a realistic identity.** Each run uses a selected user profile with that user's knowledge, tools and connections; a test profile must match target users' access or passing results hide permission and connection failures.
 - **Keep the evidence.** Each run records the test set, user profile, date and results; export and store them with the release record.
-- **Automate the gate where it pays.** Agent Evaluation has an API, so release automation can trigger runs and attach results. Microsoft's Copilot Agent Kit offers an Agent Review Pipeline that runs deterministic and AI-driven checks, scores the agent and approves or rejects a deployment against a threshold; its AI stages consume Copilot credits. Evaluations and AI review consume Copilot Credits as described above, so estimate cost before large suites or gating every deployment.
+- **Automate the gate where it pays.** Agent Evaluation has an API, so release automation can trigger runs and attach results. Microsoft's Copilot Agent Kit offers an Agent Review Pipeline that runs deterministic and AI-driven checks, scores the agent and approves or rejects deployment against a threshold. Its AI stages consume Copilot credits, so estimate cost before large suites or gating every deployment.
 
 A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
@@ -64,25 +66,19 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-List the agent solution in `alm-config.psd1` after any custom connector solution
-(added in guided setup's solutions step), keep development source unmanaged, and
-check for periods in topic names before export. Attachment-name repair is on by
-default (`workarounds.agentFileAttachmentPaths = $true`) on versions that
-understand it — pinned older refs don't get it. Configuration data and bounded
-hooks cover repeatable settings; publishing, authentication, channels and
-sharing stay runbook steps, and some harnesses leave managed agents read-only.
-ALM4Dataverse authors and evaluates nothing. See
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+List the agent solution in `alm-config.psd1` after any custom connector solution, added in guided setup's solutions step, and keep development source unmanaged. Check for periods in topic names before export. Attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it; pinned older refs don't get it.
+
+Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only. ALM4Dataverse authors and evaluates nothing. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Agents deploy as solutions through either provider's import step; everything agent-specific after import is runbook work your pipeline should sequence explicitly.
+Agents deploy as solutions through either provider's import step. Everything agent-specific after import is runbook work your pipeline should sequence explicitly.
 
 ```yaml
 # GitHub Actions
 - run: |
-    if (Select-String -Path ./solutions/ContosoAgent/**/*.yml -Pattern '^name:.*\.') { throw 'Topic name contains a period - export will fail' }
-    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoAgent.zip
+    if (Get-ChildItem ./solutions/ContosoAgent -Recurse -Filter *.yml | Select-String -Pattern '^name:.*\.') { throw 'Topic name contains a period - export will fail' }
+    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoAgent.zip --publish-changes
   shell: pwsh
 - run: ./scripts/publish-agent.ps1 -EnvironmentUrl $env:DATAVERSE_URL   # your runbook step: publish, auth, channels
   shell: pwsh
@@ -91,13 +87,14 @@ Agents deploy as solutions through either provider's import step; everything age
 ```yaml
 # Azure DevOps
 - task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip' }
-- task: PowerPlatformPublishCustomizations@2
-  inputs: { environmentUrl: '$(DATAVERSE_URL)' }
-  displayName: Publish customizations, then run channel smoke tests
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip'
+    PublishWorkflows: true
 ```
 
-Key points: keep dev source unmanaged and connectors first; expect attachment-name issues on older tooling (repair when your PAC version supports it); and treat evaluation as a gate with evidence — export the results into the release record, because the portal won't retain them for you forever. Channels, sharing and authentication settings are per-target steps: list them in the job, don't improvise them after go-live.
+Keep development source unmanaged and connectors first. Expect attachment-name issues on older tooling and repair them once your PAC version supports it. Treat evaluation as a gate with evidence: export the results into the release record, because the portal doesn't keep them forever. Channels, sharing and authentication are per-target steps, so list them in the job rather than improvising after go-live.
 
 ## Release checklist for agent releases
 

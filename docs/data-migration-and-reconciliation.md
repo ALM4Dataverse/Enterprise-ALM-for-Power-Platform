@@ -6,7 +6,7 @@ description: "Plan safe Dataverse data movement, migration and reconciliation wi
 
 Once a release carries more than solution metadata, hard questions start. Should a reference row be declarative or a script? What happens if a job times out halfway through? Who owns the exported JSON, the hook script and the state in your repository? And how do you move business records into production with evidence users and auditors trust?
 
-This chapter covers safe data movement alongside a release, then planning, rehearsal, cutover and reconciliation for migration. ALM4Dataverse is the primary route; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared at the end. For packaging configuration data, assets and hooks, see [data, configuration and hooks in a release](data-assets-hooks.md).
+Moving data safely alongside a release is one job. Planning, rehearsal, cutover and reconciliation for a migration are another. For packaging configuration data, assets and hooks, see [data, configuration and hooks in a release](data-assets-hooks.md).
 
 ## Declarative, imperative or external ETL
 
@@ -44,7 +44,9 @@ Retry safety asks what happens if a step runs twice or stops between steps. Upse
 
 Configuration data is still data. Before exporting a table, decide who owns it, why each column is needed, whether it holds personal information and how long it stays in repository history; prefer synthetic values in tests and examples.
 
-Assets are executable deployment content. Hook scripts, templates and portal files can change environments using pipeline credentials, so restrict write access, review changes like code, pin dependencies and keep credentials out. Exported JSON, Terraform state, variable files and build output can hold sensitive values; filename filters are not a substitute for keeping secrets out of Git. Assign every data set, module, template and hook an owner, test approach and recovery responsibility.
+Assets are executable deployment content. Hook scripts, templates and portal files can change environments using pipeline credentials, so restrict write access, review changes like code, pin dependencies and keep credentials out. Exported JSON, Terraform state, variable files and build output can hold sensitive values; filename filters are not a substitute for keeping secrets out of Git.
+
+Assign every data set, module, template and hook an owner, test approach and recovery responsibility.
 
 Migration extracts, mappings, exception registers and reconciliation reports need the same care: code can live in source control, but records must not. Keep large or sensitive datasets out of Git, solutions, artefacts and logs, restrict access to migration outputs and agree retention.
 
@@ -56,7 +58,9 @@ Data movement spans more than a one-off migration. Classify what is moving:
 - **Business data** is the records users create and maintain: accounts, contacts, cases, orders, projects, activities, notes and attachments. It belongs in a migration or integration process with its own owner, mapping, cutover plan and reconciliation.
 - **Ongoing integrations** keep systems synchronised after go-live. They are not a one-way migration and should not be scheduled as a cutover job.
 
-A release may contain all three, with different jobs, failure modes and evidence. Configuration data usually travels with deployment; business data rarely can. Migration sits beside ALM rather than inside a solution package: schema and configuration arrive through solutions, while business records arrive through a process with its own scope, source control, rehearsal and evidence. A release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred.
+A release may contain all three, with different jobs, failure modes and evidence. Configuration data usually travels with deployment; business data rarely can. Migration sits beside ALM rather than inside a solution package: schema and configuration arrive through solutions, while business records arrive through a process with its own scope, source control, rehearsal and evidence.
+
+A release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred.
 
 ## Plan the migration before choosing a tool
 
@@ -97,6 +101,7 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 | Declarative migration engine such as Migration4Dataverse | Reviewable migration definitions run as a separate, rehearsed step with checkpoints and captured row errors | Check maturity and connector coverage first; run it as its own evidenced step, not a deployment hook |
 
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts out of permanent hooks: hooks run during validation, import and retries.
+
 Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
 ## Implementation with ALM4Dataverse
@@ -104,36 +109,32 @@ Whether a migration survives contact with production data is decided in rehearsa
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-In guided setup, configure `data` entries (or convert a Configuration Migration
-schema into them) for configuration records — natural keys, column selection and
-deletion behaviour are set per entry in `alm-config.psd1`. A migration hook handles
-only bounded schema-transition movement during upgrade, guarded on target and
-schema state; design knowing an unstaged single-solution upgrade may finish first.
-Large or regulated movement stays a separate rehearsed process around the release
-with its own reconciliation, and dedicated engines are external steps, not hooks.
-Preview comparison shows identifiers and changed columns only. Mechanics:
-[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+In guided setup, configure `data` entries (or convert a Configuration Migration schema into them) for configuration records. Natural keys, column selection and deletion behaviour are set per entry in `alm-config.psd1`. A migration hook handles only bounded schema-transition movement during upgrade, guarded on target and schema state; design it knowing an unstaged single-solution upgrade may finish first.
+
+Large or regulated movement stays a separate rehearsed process around the release with its own reconciliation, and dedicated engines are external steps, not hooks. Preview comparison shows identifiers and changed columns only. Mechanics: [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pipelines orchestrate migration; they don't make it safe. The honest custom shape is: rehearse in a disposable target, cut over in a job with the environment locked, reconcile with queries whose output becomes evidence.
+Pipelines orchestrate migration; they do not make it safe. Rehearse in a disposable target, cut over in a job with the environment locked, then reconcile with queries whose output becomes evidence.
 
 ```yaml
-# GitHub Actions — rehearsal is a separate workflow run against a scratch environment
-- run: pac data import --environment $env:DATAVERSE_URL --schema-file ./schemas/customers.xml --data-directory ./data/customers
-- run: pwsh ./reconciliation/check-counts.ps1   # exits non-zero on mismatch; publish its report
+# GitHub Actions — rehearsal is a separate run against a scratch environment
+- run: pac data import --environment $env:DATAVERSE_URL --data ./data/customers.zip
+- run: pwsh ./reconciliation/check-counts.ps1   # exits non-zero on mismatch
 ```
 
 ```yaml
-# Azure DevOps — same steps, environment-locked deployment job
+# Azure DevOps — environment lock is the freeze mechanism; reconcile as evidence
 - job: Cutover
-  environment: PROD   # approvals/locks here are your freeze mechanism
+  environment: PROD   # approvals and exclusive lock live here
   steps:
-  - task: PowerPlatformImportData@2
-    inputs: { solutionFile: '$(Pipeline.Workspace)/release.zip' }
+  - pwsh: pac data import --environment $(DATAVERSE_URL) --data ./data/customers.zip
+  - pwsh: ./reconciliation/check-counts.ps1
+  - publish: ./evidence
+    artifact: reconciliation
 ```
 
-Admit the complexity plainly: schema-transition movement during upgrades, natural-key matching, idempotent reruns and deletion semantics are application logic no task absorbs for you. Keep one-off migration scripts out of permanent deployment hooks, version the schemas/mappings like code, and treat reconciliation output as a release artefact — counts agreeing is the *start* of proof, not the proof.
+Both snippets assume `pac` is already authenticated as the pipeline identity from an earlier step. Schema-transition movement during upgrades, natural-key matching, idempotent reruns and deletion semantics are application logic no task absorbs for you. Keep one-off migration scripts out of permanent deployment hooks, version schemas and mappings like code, and treat reconciliation output as a release artefact. Counts agreeing is the start of proof, not the proof.
 
 ## References and implementation resources
 

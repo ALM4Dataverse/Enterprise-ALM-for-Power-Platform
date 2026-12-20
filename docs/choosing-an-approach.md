@@ -4,7 +4,9 @@ description: "When a custom Power Platform ALM route is justified, how alternati
 
 # Alternatives, coexistence and migration
 
-ALM4Dataverse on Azure DevOps or GitHub Actions is the primary route this guide uses and recommends; [why ALM4Dataverse, and how alternatives compare](approach-comparison.md) sets out that case and the enterprise boundaries that rule out Power Platform Pipelines and manual export and import as enterprise delivery routes. This page covers what sits around that decision: platform requirements that constrain any route, when a custom provider route is justified, how different routes coexist, and how to leave one without losing your application or its history.
+ALM4Dataverse on Azure DevOps or GitHub Actions is the primary route this guide uses and recommends; [why ALM4Dataverse, and how alternatives compare](approach-comparison.md) sets out that case and the enterprise boundaries that rule out Power Platform Pipelines and manual export and import as enterprise delivery routes.
+
+What sits around that decision matters: platform requirements that constrain any route, when a custom provider route is justified, how different routes coexist, and how to leave one without losing your application or its history.
 
 ## Platform requirements and boundaries
 
@@ -19,9 +21,15 @@ For ALM4Dataverse and the custom provider alternatives, confirm:
 
 ## When a custom provider route is justified
 
-A custom Azure DevOps pipeline or custom GitHub Actions workflow is a valid choice when you need a control or integration ALM4Dataverse doesn't provide and have the platform engineering capacity to own the ALM layer. Typical justifications include compliance or approval semantics the provider supports but the framework doesn't model, integration with an established engineering or change process, unusual data or infrastructure needs beyond built-in hooks, or a tenant, cloud or provider boundary outside ALM4Dataverse's tested scope.
+A custom Azure DevOps pipeline or custom GitHub Actions workflow is a valid choice when you need a control or integration ALM4Dataverse doesn't provide and have the platform engineering capacity to own the ALM layer.
 
-It's an engineering product your team owns. To match ALM4Dataverse, you build and maintain branch-to-environment mapping and configuration validation; build-once package numbering, dependency ordering, manifests and dependency locks; target-settings rendering and connection, environment value, process owner and identity handling; ordered data, Fabric, Azure infrastructure, SharePoint and hook steps with retry safety; drift comparison and evidence reporting; and setup and upgrade tooling for shared templates, callers and pinned tools. Provider plans, tenant boundary design and who maintains each script, connection and credential also stay with you.
+Typical justifications include compliance or approval semantics the provider supports but the framework doesn't model, integration with an established engineering or change process, unusual data or infrastructure needs beyond built-in hooks, or a tenant, cloud or provider boundary outside ALM4Dataverse's tested scope.
+
+It's an engineering product your team owns.
+
+It's an engineering product your team owns. To match ALM4Dataverse, you build and maintain branch-to-environment mapping and configuration validation; build-once package numbering, dependency ordering, manifests and dependency locks; target-settings rendering and connection, environment value, process owner and identity handling; ordered data, Fabric, Azure infrastructure, SharePoint and hook steps with retry safety; drift comparison and evidence reporting; and setup and upgrade tooling for shared templates, callers and pinned tools.
+
+Provider plans, tenant boundary design and who maintains each script, connection and credential also stay with you.
 
 ![Decision path comparing manual delivery, Power Platform Pipelines, provider-native pipelines, custom pipelines, and ALM4Dataverse based on review needs, scope, provider capacity and ownership](assets/diagrams/approach-decision-path.svg)
 
@@ -87,37 +95,45 @@ Move the source of truth first, then a non-production target, then production. F
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Introduce it on one application first: run guided setup, review the preview —
-`alm-config.psd1`, generated callers and the shared `repository`/`ref` pin (use a
-release tag, not a moving branch, for the trial) — store target values
-provider-side, then prove a repeated deployment and a recovery exercise while the
-old path stays frozen for that application. Widen only when both work. Exit and
-coexistence costs are yours to judge; boundaries are in
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and routes are
-compared in [approaches compared](approach-comparison.md).
+Introduce ALM4Dataverse on one application first. Run guided setup, review the preview — `alm-config.psd1`, generated callers and the shared `repository`/`ref` pin, using a release tag rather than a moving branch for the trial — and store target values provider-side.
+
+Then prove a repeated deployment and a recovery exercise while the old path stays frozen for that application. Widen only when both work. Exit and coexistence costs are yours to judge; boundaries are in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and routes are compared in [approaches compared](approach-comparison.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-A custom route is a build-your-own version of the skeleton in [approaches compared](approach-comparison.md). The migration advice is identical on both providers: prove it on one application, keep the old path frozen while you test repeated deployment and recovery, then widen.
+A custom route is a build-your-own version of the skeleton in [approaches compared](approach-comparison.md). The migration advice is the same on both providers: prove it on one application, keep the old path frozen while you test repeated deployment and recovery, then widen.
 
 ```yaml
-# GitHub Actions — the shape of a deliberate custom caller
+# GitHub Actions — a deliberate custom caller
 on: [push]
 jobs:
   build:
     runs-on: windows-latest
     permissions: { contents: read, id-token: write }
     steps:
-      - script: echo "Pack, check and publish artefact steps go here"
+      - uses: actions/checkout@<full-commit-sha>
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
   deploy:
     needs: build
     environment: TEST
     runs-on: windows-latest
     steps:
-      - script: echo "Import artefact with per-target settings go here"
+      - uses: actions/download-artifact@<full-commit-sha>
+        with: { name: ContosoCore, path: ./release }
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+        with:
+          environment-url: ${{ vars.DATAVERSE_URL }}
+          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+          solution-file: ./release/ContosoCore.zip
 ```
 
-Key points rather than a fantasy of completeness: coexistence means both paths existing briefly with one frozen — say which is authoritative per application. Exit means the reverse: source and settings are yours already (that's the point of solution-based ALM), so leaving means replacing pipeline logic, not rescuing applications. Budget the pipeline code as a product: upgrades, pin updates and evidence formats are yours forever in this route.
+On Azure DevOps the same shape uses `PowerPlatformPackSolution@2`, an artefact publish, then a deployment job whose `environment: TEST` carries the approval and a `PowerPlatformImportSolution@2` step.
+
+Coexistence means both paths exist briefly with one frozen; state which is authoritative per application. Exit is the reverse: source and settings are yours already, so leaving means replacing pipeline logic, not rescuing applications. Budget the pipeline code as a product: upgrades, pin updates and evidence formats are yours for as long as the route runs.
 
 ## References and implementation resources
 

@@ -4,9 +4,13 @@ description: "Playbooks for how Power Platform components and platforms change t
 
 # Components and platforms
 
-The delivery lifecycle pages describe the shared path from reviewed source to a production environment. This section explains how specific components and platform surfaces change that path. A canvas app, a compiled plug-in, a Power Page, a desktop flow and a Copilot Managed Runtime app all need source control, a build, target settings, approval and evidence, but each has its own authoring model, source format, deployment order, runtime dependency or verification step. These playbooks stop you from treating every release as if it were just a solution file.
+A canvas app, a compiled plug-in, a Power Page, a desktop flow and a Copilot Managed Runtime app all need source control, a build, target settings, approval and evidence. Each also has its own authoring model, source format, deployment order, runtime dependency or verification step.
 
-They are not a second pipeline. Each playbook shows where a component or platform tests the shared release contract and what you must add or verify for that surface. Use them alongside the [delivery lifecycle](delivery-pipeline.md), not instead of it. They divide into two broad groups: core solution and solution artefacts, which live mainly inside Dataverse solutions and follow solution packaging and ordering rules; and apps, flows and agents, which add their own projects, runtimes, publication models or hosting services on top of, or alongside, solutions.
+The [delivery lifecycle](delivery-pipeline.md) sets out the shared path from reviewed source to a production environment. These playbooks show how specific components and platform surfaces change that path, so you don't treat every release as if it were just a solution file.
+
+They are not a second pipeline. Each playbook shows where a component or platform tests the shared release contract and what you must add or verify for that surface. Use them alongside the delivery lifecycle, not instead of it.
+
+They divide into two broad groups: core solution and solution artefacts, which live mainly inside Dataverse solutions and follow solution packaging and ordering rules; and apps, flows and agents, which add their own projects, runtimes, publication models or hosting services on top of, or alongside, solutions.
 
 ## Core solution and solution artefacts
 
@@ -36,7 +40,9 @@ These pages cover application surfaces with their own authoring tools, build pro
 
 Start with the relevant [delivery lifecycle](delivery-pipeline.md) stage. Then read the playbook for each component or platform in your solution. Each playbook explains the challenge, techniques that work across tools, ALM4Dataverse implementation guidance and implementing it in your own pipelines, so you can see what changes in source, build, deployment order, target configuration, testing and verification.
 
-When a solution combines several surfaces, apply the strictest ordering and verification rules that the combination needs. For example, a custom connector belongs in its own solution deployed before the apps and flows that use it, while a canvas app or cloud flow still depends on connection references and environment values supplied at deployment time. The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologies](adjacent-technologies.md) cover the non-solution content that often releases alongside these components.
+When a solution combines several surfaces, apply the strictest ordering and verification rules that the combination needs. For example, a custom connector belongs in its own solution deployed before the apps and flows that use it, while a canvas app or cloud flow still depends on connection references and environment values supplied at deployment time.
+
+The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologies](adjacent-technologies.md) cover the non-solution content that often releases alongside these components.
 
 ## References and implementation resources
 

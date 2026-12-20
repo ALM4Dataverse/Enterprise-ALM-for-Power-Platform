@@ -4,7 +4,9 @@ description: "The ALM4Dataverse delivery lifecycle: setup, build, artefacts, pin
 
 # Power Platform ALM delivery pipeline
 
-This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong. This section follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this guide uses and recommends.
+This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong.
+
+The delivery lifecycle below follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this guide uses and recommends.
 
 Every chapter adds the approach, guided-setup path, configuration and limits for its stage, plus how to build the equivalent in your own Azure DevOps or GitHub pipelines. Use the stages below in order when you're setting up a new delivery path, or jump straight to the stage that matches the problem in front of you.
 
@@ -48,9 +50,13 @@ Checks, gates and recovery plans prove that the build that was reviewed is the b
 
 ## How the stages connect
 
-The order matters. A build should be produced once and retained before anything is promoted. Target settings and identities are resolved for each environment before import, not baked into the package. Assets, hooks and mappings are applied in the right order around solution imports and customisation publishing. Checks happen before promotion where they can, and post-deployment smoke tests prove the result works. Approval gates sit before deployment, and recovery plans are tested before you need them.
+The order matters. A build should be produced once and retained before anything is promoted. Target settings and identities are resolved for each environment before import, not baked into the package.
 
-Scale changes who owns that pipeline code. A bespoke custom pipeline in one repository can be manageable, but dozens of repositories each with a copied or bespoke pipeline become many large codebases to maintain: controls and evidence drift, every tooling upgrade and security fix is repeated, and scarce platform expertise is duplicated. ALM4Dataverse keeps each application repository thin — configuration, unpacked solutions, optional assets, data and hooks, and small generated callers pinned to a shared repository and `ref` — so platform owners can upgrade one shared implementation deliberately across applications while application teams own their repositories, values and hooks. [Scaling ALM across repositories and projects](scaling-across-repositories.md) covers that challenge and ownership split in depth.
+Assets, hooks and mappings are applied in the right order around solution imports and customisation publishing. Checks happen before promotion where they can, and post-deployment smoke tests prove the result works. Approval gates sit before deployment, and recovery plans are tested before you need them.
+
+Scale changes who owns that pipeline code. A bespoke custom pipeline in one repository can be manageable. Dozens of repositories, each with a copied or bespoke pipeline, become many large codebases to maintain: controls and evidence drift, every tooling upgrade and security fix is repeated, and scarce platform expertise is duplicated.
+
+ALM4Dataverse keeps each application repository thin: configuration, unpacked solutions, optional assets, data and hooks, and small generated callers pinned to a shared repository and `ref`. Platform owners upgrade one shared implementation deliberately across applications while application teams own their repositories, values and hooks. [Scaling ALM across repositories and projects](scaling-across-repositories.md) covers that challenge and ownership split in depth.
 
 ## Related sections
 

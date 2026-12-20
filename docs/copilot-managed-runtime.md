@@ -4,7 +4,9 @@ description: "How Copilot Managed Runtime apps fit enterprise ALM: hosted govern
 
 # Copilot Managed Runtime apps in ALM
 
-Microsoft Copilot Managed Runtime (CMR) is Microsoft's managed hosting and governance foundation for apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK and CLI, or third-party builders. It became generally available in November 2026. Unlike a solution deployed into a Power Platform environment you operate, a CMR app runs on Microsoft-managed hosting, inherits Microsoft Entra sign-in and tenant policies, and appears in the Microsoft 365 admin centre inventory.
+Microsoft Copilot Managed Runtime (CMR) is Microsoft's managed hosting and governance foundation for apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK and CLI, or third-party builders. It became generally available in November 2026.
+
+Unlike a solution deployed into a Power Platform environment you operate, a CMR app runs on Microsoft-managed hosting, inherits Microsoft Entra sign-in and tenant policies, and appears in the Microsoft 365 admin centre inventory.
 
 For ALM, the important shift is that CMR apps are Git-backed software projects with builds, deployment targets, approvals and release history. They aren't Dataverse solutions, although a CMR app can connect to Dataverse and other connectors. Treat them as another application type in your enterprise delivery model, with their own build pipeline, identity, connection bindings and promotion gates.
 
@@ -32,7 +34,9 @@ In December 2026 Microsoft introduced preview **projects and ALM capabilities** 
 | **Deployment** | Promotion of a build to a target. Each attempt has a deployment ID; a submitted or running request isn't a successful deployment. |
 | **Approval** | Optional human review for a production deployment. An owner adds users or groups with `ms project add approval`; one approver's decision is sufficient. Review happens in the CMR portal or with `ms deployment approve`/`reject`. |
 
-Deployment targets and production all live within the same Power Platform environment and its governance boundary. A test target gives testers a separate deployed copy and play link; it doesn't create a separate environment, database, schema or data copy. Cross-environment deployment isn't supported in the current preview. External-artefact deployment isn't supported for projects or approvals, and deployment approvals aren't currently supported for apps with Fabric Rayfin dependencies. Projects and approvals aren't supported in sovereign clouds.
+Deployment targets and production all live within the same Power Platform environment and its governance boundary. A test target gives testers a separate deployed copy and play link; it doesn't create a separate environment, database, schema or data copy. Cross-environment deployment isn't supported in the current preview.
+
+External-artefact deployment isn't supported for projects or approvals, and deployment approvals aren't currently supported for apps with Fabric Rayfin dependencies. Projects and approvals aren't supported in sovereign clouds.
 
 Project delivery is CLI-driven — `ms` commands cover config upgrade, projects, targets, approvals and deployments — but the command catalogue is reference material, not release design: see the [CLI reference](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/ms-cli-command-reference).
 
@@ -44,7 +48,9 @@ Every CMR app uses one of three repository modes chosen at creation; changing mo
 - **Bring your own GitHub repository** uses `--repo <url>` with an organisation-owned repository on GitHub Enterprise Cloud (github.com or a `*.ghe.com` data-residency host) and the Microsoft Copilot Managed Runtime GitHub App installed. The platform still builds, scans and deploys; your GitHub branch policies and reviews apply. Personal repositories, GitHub Enterprise Server, Azure DevOps and other Git providers aren't supported.
 - **Bring your own build** uses `--repo none`. You build and upload the artefact yourself. External-artefact deployment is disabled by default, must be enabled through governance settings, and is intended for the app-only workflow, not projects or approvals.
 
-The inner loop is Git-native: commit and push, preview the pushed commit with `ms app play --mode preview --commit <sha>` (or let preview trigger a build), then deploy that exact commit. The CLI is `@microsoft/cmr-cli`, invoked as `ms`, and currently requires Node.js 24.11 or newer, Git 2.27 or newer and Git Credential Manager. End users need Power Apps Premium or Copilot Credits through a per-user spending policy that includes Copilot Managed Runtime; developer tooling doesn't itself grant runtime licensing.
+The inner loop is Git-native: commit and push, preview the pushed commit with `ms app play --mode preview --commit <sha>` (or let preview trigger a build), then deploy that exact commit.
+
+The CLI is `@microsoft/cmr-cli`, invoked as `ms`, and currently requires Node.js 24.11 or newer, Git 2.27 or newer and Git Credential Manager. End users need Power Apps Premium or Copilot Credits through a per-user spending policy that includes Copilot Managed Runtime; developer tooling doesn't itself grant runtime licensing.
 
 ## Connections, data and identity
 
@@ -58,42 +64,19 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare each app in `alm-config.psd1` under `cmrApps` (guided setup's
-**Configure Copilot Managed Runtime apps** step), with a stable `key` such as
-`customer-contacts`, optional `sourceNamePattern`, a `displayName` template like
-`Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and `deploymentMode = 'source'`
-or `'artifact'`. Export clones the source app to `cmr-apps/<key>`; deployment
-maps shared connections through one per-environment JSON variable
-(`CMR_CONNECTION_REF_<app-key>`), applies `roleAssignments` and per-environment
-overrides, and with `requiresDataverse = $false` runs against
-`POWER_PLATFORM_ENVIRONMENT_ID` instead. Projects, targets and approvals are not
-managed; comparison doesn't inspect overrides. Full contract:
-[Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
+Declare each app in `alm-config.psd1` under `cmrApps`, using guided setup's **Configure Copilot Managed Runtime apps** step. Each entry needs a stable `key` such as `customer-contacts`, a `displayName` template like `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode`: `source` or `artifact`.
+
+Export clones the source app to `cmr-apps/<key>`. Deployment maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` runs against `POWER_PLATFORM_ENVIRONMENT_ID` instead. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. Full contract: [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-This is a key-points chapter, because the honest custom-pipeline story for CMR apps is short: there is no equivalent of the shared implementation's cmrApps automation in provider primitives — you assemble pack/deploy yourself with the `ms` CLI, and several steps remain manual.
+No provider has a task equivalent to the shared CMR automation; you assemble the steps with the `ms` CLI and keep several manual prerequisites.
 
-```yaml
-# GitHub Actions — artifact mode sketch (check current ms CLI reference for exact flags)
-- run: |
-    npm ci
-    ms app pack
-  shell: pwsh
-- run: ms app deploy   # target app pre-created; service principals cannot create it in public cloud today
-```
+Wrap `ms` in a job pinned to the CLI version and Node.js 24.11 or newer. Read the build and deployment commands from the CLI reference for the version you pin, because preview commands change.
 
-```yaml
-# Azure DevOps — same shape, PowerShell task
-- pwsh: |
-    npm ci
-    ms app pack
-  displayName: Pack CMR app (pinned Node + CLI versions)
-- pwsh: ./scripts/deploy-cmr-app.ps1
-  displayName: Deploy via CMR API/CLI per environment (connections mapped per target)
-```
+Keep the artifact-mode target pre-created; service principals cannot create it in the public cloud today. Validate that every target connection ID exists and is shared before deployment, apply role assignments separately, and run the same steps on Azure DevOps through a `pwsh` task.
 
-Key points your pipeline must own: stable app keys and display-name templates per target, connection mapping validated before deploy (missing IDs fail), role assignments, and the pre-created artefact target workaround. Projects, deployment targets and approvals are preview platform features outside both providers' YAML — if you need them, that is portal/CLI runbook work, and claiming otherwise in a pipeline design is fiction.
+On both providers, gate production on the CMR approval rather than duplicating it in the pipeline; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
 
 ## Limits and release checklist
 

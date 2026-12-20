@@ -4,15 +4,19 @@ description: "Why Power Platform ALM foundations come before tooling: principles
 
 # Power Platform ALM foundations
 
-If you're working out how application lifecycle management (ALM) for Power Platform and Dynamics 365 should hang together, start here. Foundations are the decisions you make before you configure any pipeline. They cover who owns which control, where work happens, how solutions and branches fit together, what belongs in Git, how reviews protect changes, which provider and approach fit your constraints, and how you keep delivery manageable as the number of applications grows.
+If you're working out how application lifecycle management (ALM) for Power Platform and Dynamics 365 should hang together, start here. Foundations are the decisions you make before you configure any pipeline.
 
-It's tempting to start by picking a tool and wiring up an export and import. That usually produces a pipeline that works until the first awkward question: who can change production, which environment does this branch deploy to, where does this target URL live, and why does a rebuild here not match the build that was tested? Getting the foundations clear makes the delivery chapters much easier to apply, and it lets you compare tools fairly instead of arguing about preferences.
+They cover who owns which control, where work happens, how solutions and branches fit together, what belongs in Git, how reviews protect changes, which provider and approach fit your constraints, and how you keep delivery manageable as the number of applications grows.
+
+It's tempting to start by picking a tool and wiring up an export and import. That usually produces a pipeline that works until the first awkward question: who can change production, which environment does this branch deploy to, where does this target URL live, and why does a rebuild here not match the build that was tested?
+
+Getting the foundations clear makes the delivery chapters much easier to apply, and it lets you compare tools fairly instead of arguing about preferences.
 
 ## Start with principles and ownership
 
 Good delivery doesn't come from a tool. It comes from a handful of controls applied consistently, with someone accountable for each one.
 
-- [Principles and assessment](principles.md) introduces the control points behind trustworthy delivery, shows how ALM4Dataverse implements them and how custom Azure DevOps pipelines and custom GitHub Actions workflows compare on capability and extension. Start here if you're new to ALM or want to find the weakest control in something that already runs.
+- [Principles and assessment](principles.md) introduces the control points behind trustworthy delivery and shows how ALM4Dataverse implements them. Start here if you're new to ALM or want to find the weakest control in something that already runs.
 - [Assessing an existing process](assessing-an-existing-process.md) shows how to trace one recent change end to end, place the process on a maturity scale, and sequence the first fixes at the weakest control.
 
 ## Decide environments, solutions and branching
@@ -33,17 +37,19 @@ Source control records what you intended to build. It doesn't, on its own, turn 
 
 ## Choose an approach and plan for scale
 
-Fit depends on your team, constraints, provider investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends, because it supplies a shared, maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong provider primitives but require you to build and own the ALM layer to match.
+Fit depends on your team, constraints, provider investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends. It supplies a maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong provider primitives, but you build and own the ALM layer yourself.
 
-- [Approaches compared](approach-comparison.md) explains why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple managed single-solution or prototype cases may still use them, and what the custom provider routes give natively versus what you would have to extend to match ALM4Dataverse.
+- [Approaches compared](approach-comparison.md) explains where each route fits: why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple single-solution or prototype cases may still use them, and what custom provider pipelines give natively versus what you would have to build.
 - [Choosing an approach](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.
-- [Scaling across repositories](scaling-across-repositories.md) explains why copied or bespoke pipelines in many repositories become many large codebases to maintain, with drifting controls, repeated tooling upgrades and duplicated expertise, and how ALM4Dataverse keeps each application repository thin and pinned to one shared implementation.
+- [Scaling across repositories](scaling-across-repositories.md) explains why copied or bespoke pipelines in many repositories become large codebases to maintain, with drifting controls, repeated tooling upgrades and duplicated expertise, and how ALM4Dataverse keeps each application repository thin and pinned to one shared implementation.
 
 ## What to settle before moving on
 
-You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives, how solutions are split and whether a build can be promoted to more than one target. Choose whether you're adopting ALM4Dataverse or keeping or building a custom provider route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
+You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives and how solutions are split. Decide whether one build can be promoted to more than one target.
 
-Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md) turns them into a repeatable path from setup through build, deployment, testing, approval and recovery.
+Choose whether you're adopting ALM4Dataverse or keeping or building a custom provider route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
+
+Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md) turns them into a repeatable path from export through build, deployment, testing, approval and recovery.
 
 ## References and implementation resources
 

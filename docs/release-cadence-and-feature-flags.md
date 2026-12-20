@@ -4,9 +4,11 @@ description: "How to choose a sustainable release cadence and run release trains
 
 # Release cadence, release trains and feature flags
 
-Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together. Both are valid delivery models, but they solve different problems. A team that confuses them ends up either shipping unfinished features because deployment was easy, or holding up urgent fixes because the train wasn't due for a fortnight.
+Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together.
 
-This page covers the choices around release cadence and how release trains work when batching suits your team. Feature flags — decoupling deployment from release in Power Platform apps, flows and agents — are covered in [Feature flags in Power Platform ALM](feature-flags.md). The implementation and comparison sections later show how ALM4Dataverse, the guide's primary enterprise implementation route, applies these controls, and what custom Azure DevOps pipelines or GitHub Actions workflows would have to extend to match them. The aim is deliberate release control, not ceremony.
+Both are valid delivery models, but they solve different problems. A team that confuses them ends up either shipping unfinished features because deployment was easy, or holding up urgent fixes because the train wasn't due for a fortnight.
+
+Feature flags — decoupling deployment from release in Power Platform apps, flows and agents — have their own page: [Feature flags in Power Platform ALM](feature-flags.md). The choices around release cadence, and how release trains work when batching suits your team, are set out here. The aim is deliberate release control, not ceremony.
 
 ## Choose a cadence you can sustain
 
@@ -34,36 +36,38 @@ A healthy train has a small, explicit process:
 5. **Deploy and observe.** Deploy the approved build with the same target settings and env-specific configuration used in rehearsal, then watch smoke tests, monitoring and support channels during a defined hypercare period.
 6. **Close the loop.** Record what shipped, what was deferred, any exceptions and lessons for the next train. Update release notes and notify users.
 
-Release trains can hide risk if they become too large: six months of changes is hard to test, hard to roll back and likely to be postponed as a whole. Keep batches small, open the train often enough that waiting isn't painful, and keep an explicit emergency path for hotfixes. A hotfix doesn't mean bypassing review, testing or approval; it means a narrower change, expedited review and explicit acceptance of the reduced scope. If a change is urgent often enough that it always jumps the train, the cadence may be wrong.
+Release trains can hide risk if they become too large: six months of changes is hard to test, hard to roll back and likely to be postponed as a whole. Keep batches small, open the train often enough that waiting isn't painful, and keep an explicit emergency path for hotfixes.
+
+A hotfix doesn't mean bypassing review, testing or approval; it means a narrower change, expedited review and explicit acceptance of the reduced scope. If a change is urgent often enough that it always jumps the train, the cadence may be wrong.
 
 Don't use long-lived `dev`, `test` and `prod` branches to represent train stages. Keep source on trunk or short-lived branches, build once from the merged commit, and promote that build through environments. Tags and release records identify the train; environment branches create false merge conflicts and make production's source ambiguous.
 
-Deploying code and releasing behaviour are different events, with different risks and different owners. [Feature flags in Power Platform ALM](feature-flags.md) covers separating them safely — mechanisms, audience rules, expiry and rollback honesty — while this chapter covers the rhythm that decides when anything ships at all.
+Deploying code and releasing behaviour are different events, with different risks and different owners. [Feature flags in Power Platform ALM](feature-flags.md) covers separating them safely — mechanisms, audience rules, expiry and rollback honesty. The cadence decides when anything ships at all.
 
 ## Scaling release controls across repositories
 
-A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, provider and plugin upgrades and security fixes must be repeated across every copy, and release triggers, approval gates, hotfix admission and recorded flag state drift between applications. Release managers then chase inconsistent evidence across projects, and scarce platform expertise is spent maintaining divergent pipeline code instead of keeping the release path predictable.
+A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, provider and plugin upgrades and security fixes must be repeated across every copy. Release triggers, approval gates, hotfix admission and recorded flag state then drift between applications.
 
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions, while ownership is split between platform and shared maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers this operating model in depth.
+Release managers chase inconsistent evidence across projects, and scarce platform expertise goes on maintaining divergent pipeline code instead of keeping the release path predictable.
+
+ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions.
+
+Ownership is split between platform maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out this operating model.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Both rhythms ride the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered
-builds continuously, or select one at a train checkpoint using provider schedules,
-approvals and tags, with identity and approval evidence recorded. Cadence itself —
-admission, cutoff, hypercare, hotfix rules — is your team's documented decision,
-held in provider schedules and release records rather than invented in pipelines.
-Flag values are ordinary target configuration (see [feature flags](feature-flags.md)).
-Deployment behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Both rhythms ride the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered builds continuously, or select one at a train checkpoint using provider schedules, approvals and tags, with identity and approval evidence recorded.
+
+Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in provider schedules and release records rather than invented in pipelines. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes. Deployment behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Cadence is scheduling plus selection: the same artefact promoted continuously, or a chosen build deployed at train checkpoints. Both providers express this natively.
+Cadence is scheduling plus selection: promote the same artefact continuously, or deploy a chosen build at train checkpoints.
 
 ```yaml
-# GitHub Actions — nightly train candidate, manual promotion
+# GitHub Actions — scheduled train candidate, or dispatch a specific build to promote
 on:
   schedule: [{ cron: '0 2 * * 1-5' }]
   workflow_dispatch:
@@ -73,20 +77,42 @@ jobs:
     environment: PROD
     runs-on: windows-latest
     steps:
-      - script: echo "Download artefact from inputs.build_run_id, then import it"
+      - uses: actions/download-artifact@<full-commit-sha>
+        with:
+          name: ContosoCore
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+        with:
+          environment-url: ${{ vars.DATAVERSE_URL }}
+          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+          solution-file: ./ContosoCore.zip
 ```
 
 ```yaml
-# Azure DevOps — scheduled trigger with branch filters
+# Azure DevOps — scheduled train; the job promotes the named build, not a rebuild
 schedules:
 - cron: '0 2 * * 1-5'
   displayName: Nightly train
   branches: { include: [main] }
   always: true
 trigger: none
+steps:
+- task: DownloadBuildArtifacts@2
+  inputs:
+    artifactBuildId: $(trainBuildId)
+    artifactName: ContosoCore
+    downloadPath: $(Pipeline.Workspace)
+- task: PowerPlatformImportSolution@2
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/ContosoCore/ContosoCore.zip'
 ```
 
-Key points: hotfixes need their own expedited path through the same gates — a narrower change, not a bypass. And schedules are not safety controls: GitHub disables scheduled workflows after inactivity in some repositories, so a train that *must* run needs a human-owned dispatch habit behind it.
+Hotfixes need their own expedited path through the same gates: a narrower change, not a bypass. Schedules are not safety controls; GitHub disables scheduled workflows after inactivity in some repositories, so a train that must run needs a human-owned dispatch habit behind it.
 
 ## References and implementation resources
 

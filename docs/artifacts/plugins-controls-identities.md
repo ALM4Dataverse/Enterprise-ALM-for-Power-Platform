@@ -4,15 +4,7 @@ description: "How to build, sign, map and deploy plug-ins, code components and e
 
 # Plug-ins, custom controls and managed identities
 
-Compiled Dataverse components bring extra baggage to a release: language toolchains,
-package formats, signing requirements and registration metadata. And a plug-in that calls
-Azure resources may also depend on a Dataverse managed identity whose application and
-tenant IDs differ by environment. These aren't things to sort out by hand after a solution
-import. They belong in your build and deployment contract.
-
-ALM4Dataverse is the primary enterprise implementation route this guide uses for compiled
-components and managed identities. Custom Azure DevOps pipelines and custom GitHub Actions
-workflows are compared later on native capability and what you would extend to match.
+Compiled Dataverse components bring extra baggage to a release: language toolchains, package formats, signing requirements and registration metadata. A plug-in that calls Azure resources may also depend on a Dataverse managed identity whose application and tenant IDs differ by environment. These belong in your build and deployment contract, not in hand edits after a solution import.
 
 ## Why compiled components need deliberate packaging
 
@@ -33,10 +25,7 @@ again and again:
 
 ## Techniques that work across tools
 
-**Build from repository source.** Keep the project, package references and lockfiles in
-version control. Let the pipeline build assemblies, plug-in packages or control bundles
-from pinned inputs, then map only the required output into the solution package. If you
-can't rebuild it from the repository, can you really call it released?
+**Build from repository source.** Keep the project, package references and lockfiles in version control. Let the pipeline build assemblies, plug-in packages or control bundles from pinned inputs, then map only the required output into the solution package. If you can't rebuild an artefact from the repository, it isn't a reproducible release.
 
 **Record the mapping.** A mapping from repository build output to the unpacked solution
 destination makes the package reproducible and reviewable. Don't treat an unpacked `bin/`
@@ -61,16 +50,9 @@ deliberately.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-For a solution listed in `solutions`, declare component `mappings` in
-`alm-config.psd1` — guided setup's component-mappings editor discovers plug-ins
-and writes them. Each mapping sets a build command (executable and arguments,
-for example a pinned `dotnet build`) whose deterministic output is mapped into
-the package at BUILD. Managed identities are declared per solution
-(`managedIdentities` with the target `applicationId`; optional `tenantId` and
-certificate path for reporting): deployment patches the IDs per target and
-reports the federated credential each environment still needs. Older pinned
-versions may report the feature unsupported — upgrade first. See
-[adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+For a solution listed in `solutions`, declare component `mappings` in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Each mapping sets a build command with executable and arguments, for example a pinned `dotnet build`, whose deterministic output is mapped into the package at BUILD.
+
+Managed identities are declared per solution: `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. Deployment patches the IDs per target and reports the federated credential each environment still needs. Older pinned versions may report the feature unsupported; upgrade first. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -80,7 +62,9 @@ Compiled components follow a build-map-sign-pack order your pipeline enforces ex
 # GitHub Actions
 - run: dotnet build ./src/Contoso.Plugins -c Release
 - run: signtool sign /fd SHA256 /f ./cert.pfx /p $env:SIGNING_PASSWORD ./src/Contoso.Plugins/bin/Release/net462/Contoso.Plugins.dll
-  shell: pwsh   # certificate from Key Vault/CI secrets; never committed, never in the artefact
+  shell: pwsh
+  env:
+    SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
 - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
 ```
 
@@ -92,7 +76,7 @@ Compiled components follow a build-map-sign-pack order your pipeline enforces ex
   displayName: Sign plug-in assemblies after build, before packing
 ```
 
-Key points: map deterministic build output into unpacked solution source (SolutionPackager mappings or equivalent), keep bin/obj and local SDK folders out of the artefact, and patch per-target runtime identity values at deployment rather than baking application IDs into managed packages. Signing failures should fail the build — a wrongly signed deployment is a failed deployment discovered late.
+Map deterministic build output into unpacked solution source with SolutionPackager mappings or the platform equivalent. Keep `bin/`, `obj/` and local SDK folders out of the artefact, and patch per-target runtime identity values at deployment rather than baking application IDs into managed packages. Supply signing secrets from protected CI configuration. A signing failure should fail the build, because a wrongly signed deployment is a failed deployment discovered late.
 
 ## References and implementation resources
 

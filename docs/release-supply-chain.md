@@ -6,7 +6,9 @@ description: "Secure the Power Platform release supply chain with trust boundari
 
 Your release pipeline holds credentials that can change production, and approvers trust it to deploy what they reviewed. If someone can edit a workflow, a hook or a deployment configuration, they can often act with the same power as the deployment identity. That's why the pipeline is part of the security boundary, not just a tool inside it.
 
-**Application lifecycle management (ALM) security** has two sides. One is securing the delivery supply chain: source control, reviewers, pipeline definitions, identities, secrets, runners and artefacts. The other is governing what the pipeline may change in Power Platform and Dataverse: environment access, application users, connector policies, audit settings, retention and cost. Operations connects them by producing evidence, spotting drift and responding repeatably. This chapter covers the supply chain with ALM4Dataverse — the primary enterprise implementation route this guide uses — and compares what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively. For platform identities, environments, data, operating models and evidence, see [governance and operations](governance-and-operations.md); the [operations](operations.md) landing page connects both sides.
+**Application lifecycle management (ALM) security** has two sides. One is securing the delivery supply chain: source control, reviewers, pipeline definitions, identities, secrets, runners and artefacts. The other is governing what the pipeline may change in Power Platform and Dataverse: environment access, application users, connector policies, audit settings, retention and cost.
+
+Operations connects them by producing evidence, spotting drift and responding repeatably. The supply chain itself is covered here. For platform identities, environments, data, operating models and evidence, see [governance and operations](governance-and-operations.md); the [operations](operations.md) landing page connects both sides.
 
 ## Why the pipeline is part of the security boundary
 
@@ -87,42 +89,40 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's authentication step, prefer workload identity federation over
-client secrets, create per-environment identities (the setup warns until reused
-ones are separated), and pass only explicitly mapped secrets into each stage —
-Azure DevOps federation via the default ALM4Dataverse task, GitHub via OIDC.
-Generated job permissions (for example `contents: write` restricted per stage)
-are written into callers generated from `alm-config.psd1` for your review; packages snapshot shared scripts and
-the dependency lock, downloads are checksum-verified against published sums, and
-the stable pointer moves only after validation. Tenant governance stays yours.
-See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+In guided setup's authentication step, prefer workload identity federation over client secrets and create a separate identity for each environment. Setup warns until reused identities are separated. Pass only explicitly mapped secrets into each stage: Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC.
+
+Generated job permissions, such as `contents: write` restricted per stage, are written into callers generated from `alm-config.psd1` for your review. Packages snapshot shared scripts and the dependency lock, downloads are checksum-verified against published sums, and the stable pointer moves only after validation. Tenant governance stays yours. See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Supply-chain hardening is concrete in both dialects: least-privilege tokens, pinned everything, federated identities, and evidence published per run.
+Supply-chain hardening is concrete in both dialects: least-privilege tokens, pinned actions and tools, federated identities, and evidence published per run.
 
 ```yaml
-# GitHub Actions
-permissions: { contents: read, id-token: write }  # drop id-token where federation isn't used
+# GitHub Actions — declare permissions explicitly and pin by commit SHA
+permissions: { contents: read, id-token: write }  # drop id-token where federation is unused
 steps:
-- uses: actions/checkout@<full-commit-sha>          # SHA, not a moving tag
-- run: ./scripts/verify-sums.ps1 -Path ./tools     # checksum anything you download unpinned-by-feed
+- uses: actions/checkout@<full-commit-sha>
+- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+  with:
+    environment-url: ${{ vars.DATAVERSE_URL }}
+    solution-file: ./out/ContosoCore.zip
 ```
 
+On Azure DevOps, give each target its own service connection and review it like code. The import task signs in with that connection, and the connection's permissions decide what the job can reach:
+
 ```yaml
-# Azure DevOps — scope the service connection per environment, lock pipeline resources
 - task: PowerPlatformImportSolution@2
   inputs:
-    serviceConnection: 'PowerPlatform-PROD'  # one connection per target, reviewed like code
-    solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip'
-# protect the pipeline/branch in Azure DevOps settings; review extension versions as supply chain
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
 ```
 
-Details that matter: Dependabot (or equivalent) proposing pin updates as reviewed PRs beats silent auto-update; self-hosted agents must be isolated by trust level and never run untrusted PR code with deployment credentials; and publish checksums for artefacts you hand downstream. None of this is exotic — it is the boring accumulation that decides whether a compromised action becomes a production incident.
+Have an update bot propose pinned-version updates as reviewed pull requests rather than merging them silently. Isolate self-hosted agents by trust level and never run untrusted pull-request code on them with deployment credentials. Publish checksums for artefacts you hand downstream. None of this is exotic. It is the accumulation of boring controls that decides whether a compromised action becomes a production incident.
 
 ## References and implementation resources
 
-These references cover the provider-side controls behind this chapter; platform governance, audit and ALM4Dataverse operations references live in [governance and operations](governance-and-operations.md#references-and-implementation-resources).
+These references cover the provider-side controls behind the supply chain; platform governance, audit and ALM4Dataverse operations references live in [governance and operations](governance-and-operations.md#references-and-implementation-resources).
 
 ### Provider pipeline security and identity
 

@@ -4,7 +4,9 @@ description: "The ten Power Platform ALM anti-patterns that feel faster under pr
 
 # Power Platform ALM anti-patterns
 
-I've lost count of Power Platform projects showing the same handful of problems: a zip file on someone's desktop, a production environment only one person dares touch, a pipeline that rebuilds everything per stage. The teams aren't careless; they're busy, and the shortest path today usually wins. That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose cost lands later in a failed upgrade, an audit question or a Friday night incident.
+Power Platform projects keep showing the same handful of problems: a zip file on someone's desktop, a production environment only one person dares touch, a pipeline that rebuilds everything per stage. The teams aren't careless; they're busy, and the shortest path today usually wins.
+
+That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose cost lands later in a failed upgrade, an audit question or a Friday night incident.
 
 **ALM4Dataverse** is the primary enterprise route this guide recommends, and its shared export, build, deployment and import flow encodes several fixes below. Custom Azure DevOps pipelines and custom GitHub Actions workflows can reach the same controls, but your team builds and maintains the delivery layer. Use it to diagnose one real change through your process.
 
@@ -95,7 +97,9 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **What it costs.** A single solution suits a small one-team app, but as it grows imports slow, releases carry every change and one failed import hits everything. Uncontrolled splitting is sharper: circular dependencies can't install into a clean environment in any order, followed by layering conflicts and forgotten components.
 
-**How to spot and fix it.** Boundaries have no owner and fresh-environment imports fail on dependencies. Decide boundaries on purpose: one solution for small and medium one-team apps, or multiple with dedicated development environments when ownership, cadence or compliance differ. If you split, keep one publisher and prefix per app, keep tables together, never share one unmanaged component across solutions, maintain a dependency-ordered list, build on a managed base and test a fresh-environment install regularly.
+**How to spot and fix it.** Boundaries have no owner and fresh-environment imports fail on dependencies. Decide boundaries on purpose: one solution for small and medium one-team apps, or multiple with dedicated development environments when ownership, cadence or compliance differ.
+
+If you split, keep one publisher and prefix per app, keep tables together, never share one unmanaged component across solutions, maintain a dependency-ordered list, build on a managed base and test a fresh-environment install regularly.
 
 **How ALM4Dataverse prevents it.** The dependency-ordered list lives in the `solutions` array of `alm-config.psd1`: BUILD packs and DEPLOY installs in that order as one numbered build, so tags show what went out together. Ordering is a safety net, not a design fix: it doesn't choose publishers, untangle cycles or prevent overlapping unmanaged components.
 
@@ -137,7 +141,9 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Keep three questions separate, each with evidence and an owner: will the package import or upgrade, does the app behave as required, and did automation finish? Define post-deployment checks for versions and layers, connections and values, process ownership, data changes and key journeys. Automate smoke checks, record results against the build identity and make hooks repeat-safe.
 
-**How ALM4Dataverse prevents it.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact. None proves user journeys work: Solution Checker is static, validation isn't a reset, Environment Analysis doesn't simulate deployment, and no tests or UAT sign-off are supplied.
+**How ALM4Dataverse prevents it.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact.
+
+None proves user journeys work: Solution Checker is static, validation isn't a reset, Environment Analysis doesn't simulate deployment, and no tests or UAT sign-off are supplied.
 
 ### Solutions-only thinking
 

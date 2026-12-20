@@ -4,23 +4,23 @@ description: "How to manage Power Automate desktop flows and RPA in ALM: solutio
 
 # Power Automate desktop flows and RPA in ALM
 
-Desktop flows and robotic process automation (RPA) bring their own delivery problems to Power Platform. A cloud flow lives in Dataverse and calls connectors, but a desktop flow needs a Windows machine, a signed-in user session, installed applications and a runtime that can find the right screen elements at the right resolution. A solution package can carry the flow definition; it can't carry the machine or the condition it was recorded in.
+Desktop flows and robotic process automation (RPA) bring their own delivery problems to Power Platform. A cloud flow lives in Dataverse and calls connectors, but a desktop flow needs a Windows machine, a signed-in user session, installed applications and a runtime that can find the right screen elements at the right resolution.
 
-That doesn't make desktop flows unmanageable. It means the release contract has to cover the runtime as well as the flow. This page covers how desktop flows fit into solutions, how to promote them, what to prepare in each environment and how to verify an unattended run before trusting it with business work.
+A solution package can carry the flow definition; it can't carry the machine or the condition it was recorded in.
 
-ALM4Dataverse is the primary enterprise implementation route this guide uses for desktop flows.
-Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
-native capability and what you would extend to match.
+That doesn't make desktop flows unmanageable. It means the release contract has to cover the runtime as well as the flow: how desktop flows fit into solutions, how to promote them, what to prepare in each environment and how to verify an unattended run before trusting it with business work.
 
 ## What makes desktop flows different
 
-A desktop flow is a solution component, and a cloud flow that triggers it should be created in the same solution from the start. Microsoft's guidance is to create the cloud flow inside the solution because a cloud flow created outside a solution can't be added to one later. The solution should also contain the connection references used by the desktop flow and the cloud flow, so target environments can bind them to the right connections.
+A desktop flow is a solution component, and a cloud flow that triggers it should be created in the same solution from the start. Microsoft's guidance is to create the cloud flow inside the solution because a cloud flow created outside a solution can't be added to one later.
+
+The solution should also contain the connection references used by the desktop flow and the cloud flow, so target environments can bind them to the right connections.
 
 Two other features of desktop flows affect how you release them:
 
-- **The flow is stored as binaries.** In the newer v2 schema, a desktop flow can consist of several desktop flow binary components. Before exporting, use **Add required objects** in the solution and check the package with Solution Checker so missing binaries don't travel silently. The target environment should support the schema version you are deploying; v1 and v2 flows can coexist, but upgrading a managed desktop flow directly is blocked, and certain cross-schema upgrades need the existing managed solution removed first. Check the current schema guidance for your environment before planning an upgrade.
-- **The runtime is part of the release.** Unattended runs need a machine or machine group with the Power Automate machine runtime installed, enough unattended capacity for the concurrency you need, and a clean Windows session. Windows 10 and Windows 11 machines can't start an unattended run while another user session is open, even a locked one. Unattended runs use a remote desktop session at a resolution that can differ from the one used while recording, so screen size and layout are deployment concerns, not just authoring details.
-- **Credentials and sessions are sensitive.** Desktop flow connections bind a machine or machine group to a Windows account and its credentials. They are not ordinary connectors you can copy between environments. Prefer credentials stored in Azure Key Vault or another supported secret store, and use the run-owner and service-principal options where automation must run without a person signed in. Microsoft's support for creating service-principal desktop flow connections is narrower than for cloud connections and may require a direct API call rather than the web portal.
+- **The flow is stored as binaries.** In the newer v2 schema, a desktop flow can consist of several desktop flow binary components. Before exporting, use **Add required objects** in the solution and check the package with Solution Checker so missing binaries don't travel silently. The target environment should support the schema version you are deploying. v1 and v2 flows can coexist, but upgrading a managed desktop flow directly is blocked, and some cross-schema upgrades need the existing managed solution removed first.
+- **The runtime is part of the release.** Unattended runs need a machine or machine group with the Power Automate machine runtime installed, enough unattended capacity for the concurrency you need, and a clean Windows session. Windows 10 and Windows 11 machines can't start an unattended run while another user session is open, even a locked one. Unattended runs use a remote desktop session at a resolution that can differ from the one used while recording, so screen size and layout are deployment concerns.
+- **Credentials and sessions are sensitive.** Desktop flow connections bind a machine or machine group to a Windows account and its credentials. They aren't ordinary connectors you can copy between environments. Prefer credentials stored in Azure Key Vault or another supported secret store, and use the run-owner and service-principal options where automation must run without a person signed in. Microsoft's support for creating service-principal desktop flow connections is narrower than for cloud connections and may require a direct API call rather than the web portal.
 - **Review is harder.** Desktop flow logic is less readable in a source diff than a cloud flow or app. Treat recordings and scripts as code that needs naming, comments, input/output contracts and test cases. Pair the source review with a description of the UI steps, target application versions, test data and expected results.
 
 ## Design the solution and runtime together
@@ -34,7 +34,9 @@ Decide early where the runtime lives:
 - **Machine images** should be versioned and patched like infrastructure. Record the Windows version, Power Automate machine runtime version, target applications, add-ins, locale, time zone, display resolution and scripts that change them. A golden image that drifts between environments will produce intermittent selector failures that look like flow bugs.
 - **Shared services and secrets** belong in environment-specific configuration. Use environment variables and connection references at the cloud flow and solution layer, and pass target URLs, file paths, tenant names or mailbox names into the desktop flow as input parameters where the flow supports them. Don't hard-code a development server name or a user's desktop path inside the recorded steps.
 
-Machine groups add a useful scheduling abstraction: assign a desktop flow to a group and let Power Automate queue it on the next available machine. They also add a dependency. Moving a machine into a group breaks existing single-machine connections, so treat the group as the deployment target and update connections deliberately. Don't clone virtual machines after installing the machine runtime, and document how machines are registered, shared with the run identity and recreated after failure.
+Machine groups add a useful scheduling abstraction: assign a desktop flow to a group and let Power Automate queue it on the next available machine. They also add a dependency. Moving a machine into a group breaks existing single-machine connections, so treat the group as the deployment target and update connections deliberately.
+
+Don't clone virtual machines after installing the machine runtime, and document how machines are registered, shared with the run identity and recreated after failure.
 
 ## Promote desktop flows with the rest of the release
 
@@ -61,39 +63,38 @@ The usual pipeline checks need extensions for RPA:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Put the desktop flow, its calling cloud flow and their connection references in
-a solution listed in `alm-config.psd1`; guided setup discovers that solution's
-connection references and environment variables per target. Deployment applies
-them on import and activates processes under the licensed process owner.
-Readiness checks belong in read-only `preDeploy`/`postDeploy` hooks — repeatable,
-because validation and import rerun them. Machine runtime, machine groups,
-connections and unattended capacity remain environment preparation. See
-[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and
-[deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Put the desktop flow, its calling cloud flow and their connection references in a solution listed in `alm-config.psd1`. Guided setup's solutions step discovers that solution's connection references and environment variables per target. Deployment applies them on import and activates processes under the licensed process owner.
+
+Readiness checks belong in read-only `preDeploy` or `postDeploy` hooks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Admit the boundary up front: pipelines can deliver the flow solution and check readiness, but they cannot conjure machine runtime. That preparation is environment work your YAML can verify, not perform.
+Pipelines can deliver the flow solution and check readiness, but they can't install machine runtime or create a signed-in session. That preparation is environment work the pipeline can verify, not perform.
 
 ```yaml
 # GitHub Actions — verify readiness, deploy, then prove a run
 - run: pwsh ./scripts/assert-machine-groups.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh   # fails the release early if groups/machines/connections aren't ready
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoRpa.zip
+  shell: pwsh
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoRpa.zip --publish-changes
 - run: pwsh ./scripts/smoke-desktop-flow.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh   # prefer a real attended/unattended run over an import-success screenshot
+  shell: pwsh
 ```
 
 ```yaml
-# Azure DevOps — same shape; conditions keep verification after import
+# Azure DevOps — verify readiness, import, then smoke-test on a real machine group
+- pwsh: ./scripts/assert-machine-groups.ps1 -EnvironmentUrl $(DATAVERSE_URL)
+  displayName: Pre-flight machine group and connection check
 - task: PowerPlatformImportSolution@2
-  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoRpa.zip' }
-- pwsh: ./scripts/smoke-desktop-flow.ps1
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoRpa.zip'
+    PublishWorkflows: true
+- pwsh: ./scripts/smoke-desktop-flow.ps1 -EnvironmentUrl $(DATAVERSE_URL)
   displayName: Smoke-test desktop flow on a real machine group
-  condition: succeeded()
 ```
 
-Key points: connection consent and sharing, machine-group registration and signed-in sessions are target preparation with owners; screen-dependent flows fail differently per machine, so test on representative hardware. If your pipeline can't reach the machines (private network), run the verification job on a self-hosted agent in that network — and treat that agent's credential isolation as a supply-chain decision, because it now touches both worlds.
+Connection consent and sharing, machine-group registration and signed-in sessions are target preparation with named owners. Screen-dependent flows fail differently on different hardware, so test on representative machines. If the pipeline can't reach the machines because they sit in a private network, run the verification job on a self-hosted agent inside that network. That agent touches both worlds, so treat its credential isolation as a supply-chain decision.
 
 ## References and implementation resources
 

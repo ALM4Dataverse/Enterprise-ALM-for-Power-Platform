@@ -6,7 +6,7 @@ description: "Eleven principles for trustworthy Power Platform delivery and who 
 
 Most ALM failures in Power Platform and Dynamics 365 aren't caused by a missing pipeline step. They come from decisions nobody made explicit: who may change production, packages rebuilt differently per environment, connection references edited by hand after deployment. I've seen each end in an incident call where restoring an environment loses a day of business data.
 
-These principles are the control points that make a release trustworthy. ALM4Dataverse is the primary enterprise route and the shared implementation this guide uses; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on how they meet the same controls and what you'd extend to match. Use this page to design a process or compare routes fairly; to assess an existing one, follow [Assessing an existing process](assessing-an-existing-process.md). The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
+These principles are the control points that make a release trustworthy. Use them to design a process or to compare routes fairly; to assess an existing process, follow [Assessing an existing process](assessing-an-existing-process.md). The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
 
 ![Numbered control points for a trustworthy release, from source of truth through build, approval, deployment, evidence and recovery](assets/diagrams/alm-principles.svg)
 
@@ -42,7 +42,7 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 
 **Immutable and reproducible artefacts.** Build-once works only if the package can't be rewritten after success and is identified by more than a moving branch. Record the source commit, tool versions and inputs, pin what you control, and retain the promoted package so deployment never rebuilds. Floating CLI or dependency versions cause silent differences; [dependencies and pinning](dependencies-and-pinning.md) covers the controls.
 
-**Environment-specific settings outside source.** The same package must work with test connections in test and production connections in production. Connection references, variable values, process owners and secrets belong with the target or CI platform; a default template may live in source, but live credentials and tenant identifiers mustn't, and secrets committed to Git stay in history. See [settings and secrets](settings-and-secrets.md), [connections and connection references](connections-and-connection-references.md) and [deployment identities](deployment-identities.md).
+**Environment-specific settings outside source.** The same package must work with test connections in test and production connections in production. Connection references, variable values, process owners and secrets belong with the target or CI platform. A default template may live in source, but live credentials and tenant identifiers must not, and secrets committed to Git stay in history. See [settings and secrets](settings-and-secrets.md), [connections and connection references](connections-and-connection-references.md) and [deployment identities](deployment-identities.md).
 
 ### Automation, access and evidence
 
@@ -54,7 +54,9 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 
 **Observability and evidence.** A trustworthy process records source commit, build identity, validation results, approver, target, previous and new state, outcome and post-deployment health signals, which shortens incident diagnosis and supports improvement. Microsoft's [Well-Architected guidance on safe deployments](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) connects validation, progressive exposure and observable recovery. See [artefact management](artifact-management.md) and [governance and operations](governance-and-operations.md).
 
-**Honest recovery.** Redeploying an older package isn't a backup: it may not install over a newer solution, can't restore data deleted by an upgrade or migration, and may not remove components the failed release created. A recovery plan states what can be reversed, what needs a forward fix, what requires environment restore, the acceptable data loss, who authorises a restore and how it was tested. See [recovering from a failed deployment](recovery.md).
+**Honest recovery.** Redeploying an older package isn't a backup: it may not install over a newer solution, can't restore data deleted by an upgrade or migration, and may not remove components the failed release created.
+
+A recovery plan states what can be reversed, what needs a forward fix, what requires environment restore, the acceptable data loss, who authorises a restore and how it was tested. See [recovering from a failed deployment](recovery.md).
 
 ## One accountable owner per control
 
@@ -76,7 +78,9 @@ Principles without owners are wishes. Ownership means someone is accountable for
 
 ## Common anti-patterns and what they cost
 
-Anti-patterns stick around because they feel faster under pressure, then cost you in a failed import, an audit question or an incident. The ten common ones — editing production directly, desktop zip releases, rebuilding per environment, secrets in Git, giant solutions, unmanaged downstream, broad credentials, approval after deployment, import-as-success, solutions-only thinking — each trade a missing control for short-term convenience. Each has a full entry in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it.
+Anti-patterns stick around because they feel faster under pressure, then cost you in a failed import, an audit question or an incident. The ten common ones — editing production directly, desktop zip releases, rebuilding per environment, secrets in Git, giant solutions, unmanaged downstream, broad credentials, approval after deployment, import-as-success, solutions-only thinking — each trade a missing control for short-term convenience.
+
+Each has a full entry in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it.
 
 > [!WARNING]
 > **Look for the missing control, not just the tool.** A manual hotfix, an old zip or a
@@ -90,21 +94,16 @@ You can assess an existing process against these principles by tracing one real 
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-The principles become one shared delivery path. In guided setup you configure the
-application once — solutions, branches and environments, values, identities — and
-preview writes `alm-config.psd1` plus the generated callers for your review. The
-shared implementation is pinned in that file by `repository` and `ref` (choose a
-release tag for production); reviewed source then builds once into an immutable
-package, deployment binds each target's settings and connections, and tags, logs and
-reports evidence every step. Judgement, testing, backups and retention stay yours.
-Boundaries: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+The principles become one shared delivery path. In guided setup you configure the application once — solutions, branches and environments, values, identities — and preview writes `alm-config.psd1` plus the generated callers for your review. The shared implementation is pinned in that file by `repository` and `ref`; choose a release tag for production.
+
+Reviewed source then builds once into an immutable package. Deployment binds each target's settings and connections, and tags, logs and reports evidence every step. Judgement, testing, backups and retention stay yours. Boundaries: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Neither provider enforces ALM principles for you; both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is: protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs/artefacts retained as evidence.
+Neither provider enforces ALM principles for you. Both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs and artefacts retained as evidence.
 
 ```yaml
-# GitHub Actions — least-privilege job permissions are the one-line version of several principles
+# GitHub Actions — least-privilege job permissions are a one-line version of several principles
 permissions:
   contents: read
   id-token: write   # only jobs that federate to Entra should ask for this
@@ -113,10 +112,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@<full-commit-sha>
-      # pack once, publish the artefact, deploy that same artefact downstream
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
 ```
 
-On Azure DevOps the equivalents are branch policies with build validation, environment approvals and exclusive locks, and pipeline artefacts with retention aligned to your audit window. Everything beyond that skeleton — target settings rendering, connection binding, data and hook ordering, evidence production — is pipeline code you write and maintain. That is the honest price list; the principles are identical, only the maintenance changes hands.
+On Azure DevOps the equivalents are branch policies with build validation, environment approvals and exclusive locks, and pipeline artefacts with retention aligned to your audit window. Everything beyond that skeleton — rendering target settings, binding connection references, ordering data and hooks, producing evidence — is pipeline code you write and maintain.
 
 ## References and implementation resources
 

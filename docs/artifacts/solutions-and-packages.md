@@ -4,22 +4,11 @@ description: "How to package, version and promote Dataverse solutions through ma
 
 # Solutions and packages in ALM
 
-Here's the thing about a Dataverse solution: it's both a packaging unit and part of the
-target environment's deployment state. Its components define what your application is, but
-its managed or unmanaged state, version and installed layers decide what an import will
-actually change. So don't treat the solution package as the whole release. ALM has to
-treat it as one artefact among several, with its own version, build identity, dependency
-order and verification step.
-
-ALM4Dataverse is the primary enterprise route this guide uses for that contract. Custom
-Azure DevOps pipelines and custom GitHub Actions workflows are compared later on native
-capability and what you would extend to match.
+A Dataverse solution is both a packaging unit and part of the target environment's deployment state. Its components define what your application is, while its managed or unmanaged state, version and installed layers decide what an import actually changes. So don't treat the solution package as the whole release. ALM has to treat it as one artefact among several, with its own version, build identity, dependency order and verification step.
 
 ## What travels inside a solution
 
-Solutions carry metadata and behaviour, not the business records those components operate
-on. That catches people out. A solution can import perfectly and still leave you with an
-app that doesn't work because the rows it relies on aren't there.
+Solutions carry metadata and behaviour, not the business records those components operate on. That catches people out. A solution can import perfectly and still leave you with an app that doesn't work because the rows it relies on aren't there.
 
 | Content | In the solution? | Release responsibility |
 | --- | --- | --- |
@@ -69,18 +58,13 @@ path before you need it is time well spent.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's solutions step, list each solution by its unique name in
-dependency order in `alm-config.psd1`. Export captures development state and
-increments changed versions; BUILD packs managed and unmanaged forms; DEPLOY
-installs managed by default (`deployUnmanaged = $true` per solution chooses
-unmanaged instead), IMPORT always unmanaged. A same-version package is skipped,
-so changed content needs a version increment, and content claims fail the build
-when different content reuses a claimed version. Mapped build output joins the
-package at BUILD. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+In guided setup's solutions step, list each solution by its unique name in dependency order in `alm-config.psd1`. Export captures development state and increments changed versions, and BUILD packs managed and unmanaged forms. DEPLOY installs managed by default, with `deployUnmanaged = $true` per solution to choose unmanaged instead; IMPORT is always unmanaged.
+
+A same-version package is skipped, so changed content needs a version increment. Content claims fail the build when different content reuses a claimed version. Mapped build output joins the package at BUILD. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pack both forms from the same source, then let deployment choose per solution — the managed form downstream, unmanaged for development sync.
+Pack both forms from the same source, then let deployment choose per solution: managed downstream, unmanaged for development sync.
 
 ```yaml
 # GitHub Actions
@@ -95,12 +79,12 @@ Pack both forms from the same source, then let deployment choose per solution �
   inputs:
     solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
     solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    packType: Managed
+    SolutionType: Managed
 - publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
   artifact: ContosoCore
 ```
 
-Key point custom routes miss: version discipline. Export increments versions on change, same-version imports skip, and two builds claiming one version with different content must fail — implement that collision check yourself (hash the packed zip per version, fail on mismatch) rather than discovering it as a phantom deployment.
+Version discipline is yours to implement. Export increments versions on change and same-version imports skip, so hash each packed zip per version and fail the build on a mismatch. Two builds claiming one version with different content must not both reach a target, or the second silently deploys as a phantom change.
 
 ## References and implementation resources
 

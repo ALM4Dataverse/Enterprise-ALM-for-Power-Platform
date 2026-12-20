@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Power Platform Enterprise ALM Bible Markdown source."""
+"""Validate the Enterprise ALM for Power Platform guide Markdown source."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
 # Section landings and reference pages orient or catalogue rather than implement a
-# lifecycle stage, so they do not carry the chapter implementation/comparison contract.
+# lifecycle stage, so they do not carry the chapter implementation/own-pipelines contract.
 NON_CHAPTER_PAGES = {
     "overview.md",
     "foundations.md",

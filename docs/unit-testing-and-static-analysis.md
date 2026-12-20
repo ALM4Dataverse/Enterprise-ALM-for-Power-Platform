@@ -4,37 +4,47 @@ description: "Fast code-level checks for Dataverse plug-ins and clients: unit te
 
 # Unit testing, test doubles and static analysis for Dataverse code
 
-Some defects are cheapest to catch before the code ever leaves a developer machine: a plug-in that sets a field it shouldn't, a client that retrieves every column on every call, a connection string with a secret in it. Deployment validation can't find those quickly, because by the time a package reaches a validation environment you've paid for a build, an import and a round trip. This chapter covers the fast layer underneath [testing and validation](testing-validation.md): unit tests for compiled Dataverse code, the test doubles that make those tests possible without a live environment, and static analysis that flags known-bad patterns at compile time or package time.
+Some defects are cheapest to catch before the code leaves a developer machine: a plug-in that sets a field it should not, a client that retrieves every column on every call, a connection string with a secret in it. Deployment validation cannot find those quickly, because by the time a package reaches a validation environment you have paid for a build, an import and a round trip.
 
-None of it replaces integration testing against real Dataverse. It buys you a cheap answer to a narrow question — does this code do what the test says, and does it avoid the mistakes we can predict? — on every change, instead of discovering the same mistake in a shared validation environment.
+The fast layer underneath [testing and validation](testing-validation.md) covers unit tests for compiled Dataverse code, the test doubles that make those tests possible without a live environment, and static analysis that flags known-bad patterns at compile time or package time.
+
+None of it replaces integration testing against real Dataverse. It buys a cheap answer to a narrow question — does this code do what the test says, and does it avoid the mistakes we can predict? — on every change, instead of discovering the same mistake in a shared validation environment.
 
 ## Why code-level checks earn their keep
 
-A pull request gate only works if it tells the truth quickly. Environment-bound checks are essential, but they're slow, they contend for shared targets, and their failures are harder to read: was it the code, the target's data, a hook, or someone else's concurrent import? Code-level checks run in the build agent with no Dataverse connection, so a failure points at the change that caused it and the developer who can fix it is usually already looking at the pull request.
+A pull request gate only works if it tells the truth quickly. Environment-bound checks are essential, but they are slow, they contend for shared targets, and their failures are hard to read: was it the code, the target's data, a hook, or someone else's concurrent import?
 
-That speed changes what you can afford to check. If a check takes twenty minutes and depends on a shared environment, you'll run it nightly and read the results late. If it takes a minute, you run it on every commit, fix failures the same day, and keep the expensive environment tests for the questions only a real Dataverse can answer: security roles, query behaviour, throttling, plug-in registration and the actual import and upgrade path.
+Code-level checks run in the build agent with no Dataverse connection. A failure points at the change that caused it, and the developer who can fix it is usually already looking at the pull request.
+
+That speed changes what you can afford to check. A twenty-minute check that depends on a shared environment gets run nightly, and its results are read late. A one-minute check runs on every commit, and failures are fixed the same day. The expensive environment tests stay for the questions only a real Dataverse can answer: security roles, query behaviour, throttling, plug-in registration and the actual import and upgrade path.
 
 ## Test doubles for Dataverse code
 
-Dataverse ships no test framework for server-side code. Microsoft's own guidance points you at community frameworks that fake the Organization service so .NET tests can exercise a plug-in, custom workflow activity or client without a connection.
+Dataverse ships no test framework for server-side code. Microsoft's guidance points to community frameworks that fake the Organization service, so .NET tests can exercise a plug-in, custom workflow activity or client without a connection.
 
-The point of a test double is independence. A stub returns canned answers; a fake implements a simplified working version of the dependency; a mock additionally verifies the interactions your code made. For Dataverse work you want the second kind — a fake Organization service that actually stores records and evaluates queries, because your plug-in's behaviour depends on what the service gives back. Whatever you choose, the double must be hermetic: no network, no live environment, no shared state another suite can change mid-run, and no ordering against other tests. If the "unit" test needs a real org to behave, you've built an integration test with extra steps and lost the speed that justified it. Seed the double at the boundary — the service seam — rather than reaching inside your own code, and assert on behaviour and outcomes, not on which internal methods were called.
+The point of a test double is independence. A stub returns canned answers. A fake implements a simplified working version of the dependency. A mock also verifies the interactions your code made. For Dataverse work you want the second kind: a fake Organization service that stores records and evaluates queries, because your plug-in's behaviour depends on what the service returns.
+
+Whatever you choose, the double must be hermetic. No network, no live environment, no shared state that another suite can change mid-run, no ordering against other tests. If a unit test needs a real organisation to behave, it is an integration test with extra steps, and it has lost the speed that justified it.
+
+Seed the double at the service seam rather than reaching inside your own code, and assert on behaviour and outcomes, not on which internal methods were called.
 
 You have two realistic choices for the fake:
 
-- **Fake4Dataverse** is the ALM4Dataverse project's own fake, first released in December 2026. It implements the Organization service in memory — records, queries, pipeline hooks, roles — and can export metadata from a development environment into XML fixtures your tests load, so the fake's shape tracks a real environment without copying production data. Prefer its strict preset in CI: a double that silently answers whatever you ask is a stub flattering your code, whereas one that fails on unhandled requests tells you what your code actually assumes. Handler coverage and adapters are catalogued in its [documentation](https://alm4dataverse.github.io/fake4dataverse/); check them against the requests your code makes before adopting it.
-- **FakeXrmEasy** is the longer-established community option. It also mocks the server-side APIs for fast unit tests, and Microsoft doesn't support it either. If your team already has tests on it, the question is maintenance and coverage, not a forced migration.
+- **Fake4Dataverse** is the ALM4Dataverse project's own fake. It implements the Organization service in memory — records, queries, pipeline hooks, roles — and can export metadata from a development environment into XML fixtures your tests load. The fake's shape then tracks a real environment without copying production data. Prefer its strict preset in CI: a double that silently answers whatever you ask flatters your code, while one that fails on unhandled requests tells you what your code assumes.
+- **FakeXrmEasy** is the longer-established community option. It also mocks the server-side APIs for fast unit tests, and Microsoft does not support it either. If your team already has tests on it, the question is maintenance and coverage, not a forced migration.
 
-Pick by evidence, not fashion: which requests and messages your code actually uses, how completely each fake handles them, how it deals with metadata your code depends on, and whether the project is actively maintained. Both need a .NET test framework (xUnit, NUnit, MSTest or similar) around them; the fake replaces Dataverse, not your assertions.
+Pick by evidence: which requests and messages your code uses, how completely each fake handles them, how it deals with the metadata your code depends on, and whether the project is actively maintained. Fake4Dataverse's handler coverage and adapters are catalogued in its [documentation](https://alm4dataverse.github.io/fake4dataverse/); check them against the requests your code makes before adopting it.
+
+Both need a .NET test framework (xUnit, NUnit, MSTest or similar) around them. The fake replaces Dataverse, not your assertions.
 
 A good test in this style is dull on purpose:
 
 1. **Arrange** with fixture metadata and seeded records. Generate the metadata fixture from a development environment, commit it like code, and regenerate it when the schema changes. Never seed from production data.
-2. **Act** through the real code path: register your actual plug-in step against the fake context, or call the client code with the fake service, and let the pipeline hooks run.
-3. **Assert** on outcomes you can observe without a server: the records created or updated, the exceptions thrown, and the fake's operation log, which reads like a transcript of what your code tried to do.
+2. **Act** through the real code path. Register the actual plug-in step against the fake context, or call the client code with the fake service, and let the pipeline hooks run.
+3. **Assert** on outcomes you can observe without a server: records created or updated, exceptions thrown, and the fake's operation log, which reads like a transcript of what your code tried to do.
 
 > [!WARNING]
-> **A passing fake test proves your logic, not Dataverse.** A fake can't prove that a security role permits the operation, that a query performs acceptably, that the service honours its limits under load, or that a message behaves exactly as the real service behaves. Pair fast fake-based tests in every pull request with fewer integration tests against a real validation environment, as [testing and validation](testing-validation.md) describes.
+> **A passing fake test proves your logic, not Dataverse.** A fake cannot prove that a security role permits the operation, that a query performs acceptably, that the service honours its limits under load, or that a message behaves exactly as the real service does. Pair fast fake-based tests in every pull request with fewer integration tests against a real validation environment, as [testing and validation](testing-validation.md) describes.
 
 One caution on specifics: fake behaviour around unpublished records and solution layers was still settling in the first Fake4Dataverse release. Check the current version's documentation for edge cases like that instead of encoding an assumption in your tests, and re-check after you upgrade the package.
 
@@ -42,9 +52,15 @@ One caution on specifics: fake behaviour around unpublished records and solution
 
 Static analysis comes in two flavours for Dataverse code, and they catch different things.
 
-**Compile-time analysers** inspect your source while it builds. The ALM4Dataverse project's Roslyn analysers cover Dataverse plug-ins, custom workflow activities and .NET clients, targeting the mistakes that keep recurring in delivery — secrets in connection strings and plug-ins that store state between calls are the two worth promoting to errors first. Severities are configurable per rule category, so you can promote the rules that matter and leave the rest as warnings while you tune out false positives. The full rule list lives with the product documentation; what matters here is the pattern: a rule is a codified incident, bought once and enforced on every change. At the time of writing the analyser package had documentation published ahead of its NuGet release, so check its current availability before you wire it into a build as a blocking gate.
+**Compile-time analysers** inspect your source while it builds. The ALM4Dataverse project's Roslyn analysers cover Dataverse plug-ins, custom workflow activities and .NET clients. They target mistakes that keep recurring in delivery; secrets in connection strings and plug-ins that store state between calls are the two worth promoting to errors first.
 
-**Solution Checker** inspects the packed solution instead of your source. It runs Microsoft's best-practice rules over web resources, plug-in registrations, flows, workflow activities and Power Fx, and because it sees the package it can catch registration and component problems that source analysis never sees. What it can't do is read your logic: it won't tell you a plug-in mishandles the target entity, because by package time the reasoning is compiled away.
+Severities are configurable per rule category, so you can promote the rules that matter and leave the rest as warnings while you tune out false positives.
+
+A rule is a codified incident: bought once and enforced on every change. The full rule list lives with the product documentation. At the time of writing the analyser package had documentation published ahead of its NuGet release, so check current availability before wiring it into a build as a blocking gate.
+
+**Solution Checker** inspects the packed solution instead of your source. It runs Microsoft's best-practice rules over web resources, plug-in registrations, flows, workflow activities and Power Fx. Because it sees the package, it catches registration and component problems that source analysis never sees.
+
+What it cannot do is read your logic: it will not tell you that a plug-in mishandles the target entity, because by package time the reasoning is compiled away.
 
 | Check | Sees | Catches well | Misses |
 | --- | --- | --- | --- |
@@ -53,61 +69,51 @@ Static analysis comes in two flavours for Dataverse code, and they catch differe
 | Unit tests with a fake | Your code's behaviour against simulated Dataverse | Business logic, field handling, exception paths, pipeline interaction as you modelled it | Real security, real query semantics, throttling, import behaviour |
 | Deployment validation | The artefact in a real environment | Import and upgrade success, hook behaviour, target settings resolution | Whether users can complete their work |
 
-Use them as complements with different evidence, not as ranked substitutes. A rule promoted to an error in a compile-time analyser and a checker finding at the same severity are both reasonable pull-request gates; neither makes the unit tests redundant, because rules check patterns and tests check decisions.
+Use them as complements with different evidence, not as ranked substitutes. A rule promoted to an error in a compile-time analyser and a checker finding at the same severity are both reasonable pull-request gates. Neither makes the unit tests redundant, because rules check patterns and tests check decisions.
 
-Suppressions deserve the same review discipline as the code. A justified suppression states why the rule doesn't apply; a blanket suppression file is just a way of turning the gate off quietly. When a rule produces false positives often enough that everyone suppresses it, fix the rule configuration or drop the rule — a gate people route around teaches them to route around gates.
+Suppressions deserve the same review discipline as the code. A justified suppression states why the rule does not apply. A blanket suppression file is a quiet way of turning the gate off. When a rule produces false positives often enough that everyone suppresses it, fix the rule configuration or drop the rule. A gate people route around teaches them to route around gates.
 
 ## Keeping the gate fast and honest
 
-Order checks by cost and run the cheap ones everywhere. Analysers run during the build you were doing anyway. Fake-based unit tests should finish in seconds to a few minutes; if they creep up, look for tests that quietly depend on real environments, sleeps, or fixtures that rebuild the world per test. Snapshot isolation and per-test seeding keep parallel runs independent, which matters more as the suite grows. And keep the double at the boundary: test your code against a fake *service*, not against mocks of your own classes, or you'll end up verifying that your code calls itself.
+Order checks by cost and run the cheap ones everywhere. Analysers run during the build you were doing anyway. Fake-based unit tests should finish in seconds to a few minutes. If they creep up, look for tests that quietly depend on real environments, sleeps, or fixtures that rebuild the world per test.
 
-Treat fixtures as part of the change. When a table gains a column your code reads, the metadata fixture, the fake's handling and the test belong in the same pull request. If they drift, tests start passing against a Dataverse that doesn't exist — the expensive version of a false green.
+Snapshot isolation and per-test seeding keep parallel runs independent, which matters more as the suite grows. Keep the double at the boundary: test your code against a fake *service*, not against mocks of your own classes, or you end up verifying that your code calls itself.
 
-Resist promoting every rule to an error on day one. Start with the small set that prevents your recurring incidents, watch the warnings for a release or two, then tighten. A gate that blocks merges for noise will be bypassed within a month; a gate that blocks only real defects becomes the thing developers run locally before they push.
+Treat fixtures as part of the change. When a table gains a column your code reads, the metadata fixture, the fake's handling and the test belong in the same pull request. If they drift, tests start passing against a Dataverse that does not exist — the expensive version of a false green.
+
+Resist promoting every rule to an error on day one. Start with the small set that prevents your recurring incidents, watch the warnings for a release or two, then tighten. A gate that blocks merges for noise will be bypassed within a month. A gate that blocks only real defects becomes the thing developers run locally before they push.
 
 ## Implementation with ALM4Dataverse
+
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Your tests are application code and stay in source control. Wire them into the
-build through mapped build commands on the component's solution entry in
-`alm-config.psd1` (guided setup's component mappings editor creates the mapping),
-so a failing test or an error-level analyzer finding fails BUILD before packaging;
-static checking of the packed solution runs at the configured threshold as the
-second, package-level gate. Seed fake-service tests from metadata fixtures exported
-from a development environment — strict presets in CI, snapshots for parallel
-isolation — and keep integration tests against real Dataverse for what fakes
-cannot prove. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+Your tests are application code and stay in source control. Wire them into BUILD through a mapped build command on the component's solution entry in `alm-config.psd1`; guided setup's component-mappings editor creates the mapping. A failing test or an error-level analyser finding then fails the build before packaging.
+
+The packed solution is checked separately at the threshold you set. Seed fake-service tests from metadata fixtures exported from a development environment, use strict presets in CI, and keep integration tests against real Dataverse for what fakes cannot prove. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Code-level checks are ordinary build steps — which is exactly why custom pipelines handle them natively. The work is consistency: same severities, same test command, every repository.
+Code-level checks are ordinary build steps, so a custom pipeline handles them well. The work is consistency: the same test command and the same analyser severities in every repository.
 
 ```yaml
 # GitHub Actions
 - run: dotnet test ./src/Contoso.sln --configuration Release
-  # Roslyn analyzers run during build; promote proven rules via .editorconfig severities
+  # Roslyn analysers run during the build; set severities in .editorconfig
 ```
 
-```yaml
-# Azure DevOps
-- task: DotNetCoreCLI@2
-  inputs:
-    command: test
-    projects: '**/*.sln'
-    arguments: '--configuration Release'
-```
+The Azure DevOps equivalent is `DotNetCoreCLI@2` with `command: test`. Either way, fail the build on the test result, not on a log you read afterwards.
 
-Substantive details that decide whether this works: seed the fake Dataverse service from metadata exported from a development environment (commit the fixtures, regenerate them with schema changes — never production data); keep tests hermetic (no live environment, no sleeps, snapshot isolation for parallel runs); and treat analyzer suppressions like code — justified in review, or the gate quietly turns itself off. Package-time checking (Solution Checker task/action) complements, never replaces, these.
+Three details decide whether the gate stays useful. Seed the fake from metadata exported from a development environment, commit the fixtures, and regenerate them with schema changes. Keep tests hermetic: no live environment, no sleeps, snapshot isolation for parallel runs. Treat analyser suppressions like code — justified in review, or the gate quietly turns itself off. Solution Checker complements these checks; it does not replace them.
 
 ## References and implementation resources
 
-- [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) - Microsoft's guidance on unit testing server-side code and community test-double frameworks.
-- [Fake4Dataverse](https://alm4dataverse.github.io/fake4dataverse/) - the in-memory `IOrganizationService` fake from the ALM4Dataverse project: handler coverage, metadata fixtures, presets and adapters.
-- [FakeXrmEasy](https://github.com/DynamicsValue/fake-xrm-easy) - the established community fake for Dataverse server-side APIs.
-- [Dataverse analyzers](https://alm4dataverse.github.io/dataverse-analyzers/stable/) and [analyser rules](https://alm4dataverse.github.io/dataverse-analyzers/stable/rules/) - Roslyn rules for plug-ins, custom workflow activities and clients, with per-rule guidance and severities.
-- [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) - Microsoft's package-time static analysis rules and severities.
-- [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/), [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) and the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - component build mappings, browser-test configuration and checker configuration in ALM4Dataverse.
-- [Testing and validation](testing-validation.md) and [Tools and building blocks](tools-and-building-blocks.md) - where these checks sit in the wider test portfolio, and the catalogue entries for the tools named here.
+- [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) — Microsoft's guidance on unit testing server-side code and community test-double frameworks.
+- [Fake4Dataverse](https://alm4dataverse.github.io/fake4dataverse/) — the in-memory `IOrganizationService` fake from the ALM4Dataverse project: handler coverage, metadata fixtures, presets and adapters.
+- [FakeXrmEasy](https://github.com/DynamicsValue/fake-xrm-easy) — the established community fake for Dataverse server-side APIs.
+- [Dataverse analyzers](https://alm4dataverse.github.io/dataverse-analyzers/stable/) and [analyser rules](https://alm4dataverse.github.io/dataverse-analyzers/stable/rules/) — Roslyn rules for plug-ins, custom workflow activities and clients, with per-rule guidance and severities.
+- [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) — Microsoft's package-time static analysis rules and severities.
+- [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/), [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) and the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) — component build mappings, browser-test configuration and checker configuration in ALM4Dataverse.
+- [Testing and validation](testing-validation.md) and [Tools and building blocks](tools-and-building-blocks.md) — where these checks sit in the wider test portfolio, and the catalogue entries for the tools named here.
 
 ## Related reading
 

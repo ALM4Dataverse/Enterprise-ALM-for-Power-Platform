@@ -4,9 +4,13 @@ description: "Copilot Studio harnesses and model lifecycle in ALM: read-only man
 
 # Copilot Studio harnesses and model lifecycle
 
-An agent release has a dimension ordinary solutions don't: the harness and model underneath it. The same instructions, topics and tools can behave differently — cost differently, or stop being editable — when the harness changes, when Microsoft moves the default model, or when a managed agent opens read-only in the target. Treat harness and model as recorded parts of the release, reviewed and evaluated like any other change, and most of the surprises in this area become routine.
+An agent release has a dimension ordinary solutions don't: the harness and model underneath it. The same instructions, topics and tools can behave differently — cost differently, or stop being editable — when the harness changes, when Microsoft moves the default model, or when a managed agent opens read-only in the target.
 
-Choosing a harness is a matching exercise, not a feature-maximising one. Bounded, rule-based work rarely needs a reasoning-heavy harness's latency and credit consumption; long-running processes may need capabilities the standard harness lacks. Connected agents, shared components and knowledge-source support then constrain how far you can migrate piecemeal. This chapter covers those lifecycle behaviours. For the release path — environments, export, deployment, evaluation gates and checklists — see [Microsoft Copilot Studio agents and harness lifecycle in ALM](copilot-studio-agents.md). Copilot Studio agents are not [Copilot Managed Runtime apps](copilot-managed-runtime.md), which use a different hosting and deployment model.
+Treat harness and model as recorded parts of the release, reviewed and evaluated like any other change, and most of the surprises in this area become routine.
+
+Choosing a harness is a matching exercise, not a feature-maximising one. Bounded, rule-based work rarely needs a reasoning-heavy harness's latency and credit consumption; long-running processes may need capabilities the standard harness lacks. Connected agents, shared components and knowledge-source support then constrain how far you can migrate piecemeal.
+
+For the release path — environments, export, deployment, evaluation gates and checklists — see [Microsoft Copilot Studio agents and harness lifecycle in ALM](copilot-studio-agents.md). Copilot Studio agents are not [Copilot Managed Runtime apps](copilot-managed-runtime.md), which use a different hosting and deployment model.
 
 ## Harnesses, models, and lifecycle behaviours
 
@@ -16,7 +20,9 @@ A harness is the runtime layer between the model and agent configuration. Three 
 - **Microsoft Copilot harness** suits long-running, reasoning-heavy processes; building blocks are instructions, knowledge, tools, skills, workflows, MCP servers, connected agents and memory. It uses usage-based Copilot Credits for building, testing, evaluation and runtime; Dataverse for Teams environments don't support it.
 - **Customer Conversation harness** targets external voice and chat scenarios with multi-agent escalation and also uses Copilot Credits.
 
-The reasoning-heavy harness launched in 2026 as the **GitHub Copilot harness** and was renamed the **Microsoft Copilot harness** in October 2026. Older posts, screens and third-party guides still use the old name. Existing agents keep working with no capability or billing change, but record current and legacy names in architecture notes so nobody mistakes a rename for a new product. The Microsoft Copilot harness isn't the GitHub Copilot coding assistant and needs no GitHub Copilot subscription or GitHub administration; using the Copilot Studio CLI or MCP server from AI coding tools including GitHub Copilot CLI is an authoring path, not the runtime harness.
+The reasoning-heavy harness launched in 2026 as the **GitHub Copilot harness** and was renamed the **Microsoft Copilot harness** in October 2026. Older posts, screens and third-party guides still use the old name. Existing agents keep working with no capability or billing change, but record current and legacy names in architecture notes so nobody mistakes a rename for a new product.
+
+The Microsoft Copilot harness isn't the GitHub Copilot coding assistant and needs no GitHub Copilot subscription or GitHub administration. Using the Copilot Studio CLI or MCP server from AI coding tools including GitHub Copilot CLI is an authoring path, not the runtime harness.
 
 ### Managed agents can be read-only
 
@@ -24,7 +30,9 @@ On the Microsoft Copilot harness, an agent deployed in a managed solution that d
 
 ### Upgrading from the standard harness creates a new agent
 
-Upgrading a standard harness agent to the Microsoft Copilot harness creates a **new agent copy**, not an in-place update. Treat it as a migration release: add the new agent to the right solution and publisher, evaluate it against the original's core scenarios, plan channels, sharing, authentication, connections and telemetry separately, and keep the old agent available until the new one is proven. Agents created on the Microsoft Copilot harness can't be transferred back to the standard harness.
+Upgrading a standard harness agent to the Microsoft Copilot harness creates a **new agent copy**, not an in-place update. Treat it as a migration release: add the new agent to the right solution and publisher, evaluate it against the original's core scenarios, plan channels, sharing, authentication, connections and telemetry separately, and keep the old agent available until the new one is proven.
+
+Agents created on the Microsoft Copilot harness can't be transferred back to the standard harness.
 
 ### Connected agents and feature gaps
 
@@ -46,23 +54,20 @@ When Copilot Studio moves an agent to a new default model, Microsoft currently l
 
 ### Evaluation and billing
 
-Evaluations and AI-based review consume Copilot Credits or Copilot Studio messages. The Microsoft Copilot harness charges usage-based credits for building, testing and evaluation, not only end-user conversations; standard harness agents keep the existing licensing model. Large evaluation suites and mandatory AI review on every commit are a cost decision, so distinguish smoke checks from full regression suites. Agent Evaluation results are kept for 89 days, so export them with release evidence.
+Evaluations and AI-based review consume Copilot Credits or Copilot Studio messages. The Microsoft Copilot harness charges usage-based credits for building, testing and evaluation, not only end-user conversations; standard harness agents keep the existing licensing model.
+
+Large evaluation suites and mandatory AI review on every commit are a cost decision, so distinguish smoke checks from full regression suites. Agent Evaluation results are kept for 89 days, so export them with release evidence.
 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The agent solution deploys through the normal path (listed in `alm-config.psd1`
-in guided setup's solutions step); harness and model are not configuration the
-framework manages. Record current and legacy harness names, model and evaluation
-results with the release, and treat a harness upgrade as a migration: new agent
-copy in the right solution, evaluated against the original, channels and sharing
-planned separately, old agent kept until proven. Managed agents that open
-read-only are fixed in the source environment and rebuilt. Parent chapter:
-[Copilot Studio agents](copilot-studio-agents.md).
+The agent solution deploys through the normal path, listed in `alm-config.psd1` in guided setup's solutions step; harness and model are not configuration the framework manages. Record current and legacy harness names, model and evaluation results with the release.
+
+Treat a harness upgrade as a migration: new agent copy in the right solution, evaluated against the original, channels and sharing planned separately, old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. Parent chapter: [Copilot Studio agents](copilot-studio-agents.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-No pipeline on either provider understands harnesses — that is the honest starting point. What your YAML can do is force the evidence into existence at the gate.
+Neither provider knows what a harness is. Your pipeline can still refuse to release unless the harness, model and evaluation evidence are recorded.
 
 ```yaml
 # GitHub Actions — record harness/model and require evaluation evidence
@@ -77,10 +82,10 @@ No pipeline on either provider understands harnesses — that is the honest star
 - pwsh: |
     if (-not (Test-Path ./evidence/evaluation-results.json)) { throw 'Evaluation evidence missing' }
     Write-Host "##[section]Harness: $env:AGENT_HARNESS / Model: $env:AGENT_MODEL"
-  displayName: Require harness/model record + evaluation evidence
+  displayName: Require harness/model record and evaluation evidence
 ```
 
-Key points: a harness upgrade is a migration release (new agent copy, evaluated, old agent kept until proven) — your pipeline should treat harness/model changes like breaking changes in the diff, because behaviour *is* the change. And when the platform moves a default model, the 30-day stay window is a release-calendar item, not a pipeline feature anyone sells you.
+A harness upgrade is a migration release: new agent copy, evaluated, old agent kept until proven. Treat harness or model changes in a diff like breaking changes, because behaviour is the change. When the platform moves a default model, the 30-day stay window is a release-calendar item you track and act on.
 
 ## References and implementation resources
 

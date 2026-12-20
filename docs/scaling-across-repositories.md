@@ -4,21 +4,18 @@ description: "How enterprise Power Platform ALM scales from one repository to ma
 
 # Scaling ALM across repositories and projects
 
-One application repository is easy to look after. Ten, fifty or a few hundred application
-repositories change the problem. At that scale, the biggest challenge isn't the first
-release; it's keeping every repository consistent while tools, providers, platform
-features and security requirements keep moving. A separate bespoke pipeline in each
-repository turns every improvement into a migration project and every team into a
-maintainer of its own small framework. ALM4Dataverse is designed for this scale: each
-application repository stays thin and declarative, while one shared implementation is
-versioned, reviewed and upgraded deliberately.
+One application repository is easy to look after. Ten, fifty or a few hundred change the problem. At that scale the biggest challenge isn't the first release; it's keeping every repository consistent while tools, providers, platform features and security requirements keep moving.
+
+A separate bespoke pipeline in each repository turns every improvement into a migration project and every team into a maintainer of its own small framework. ALM4Dataverse is designed for this scale: each application repository stays thin and declarative, while one shared implementation is versioned, reviewed and upgraded deliberately.
 
 ## Why copied pipelines stop scaling
 
 **Every copy becomes a separate codebase.** A custom Azure DevOps YAML pipeline or GitHub
 Actions workflow that covers export, packaging, deployment settings, data, hooks,
 checks and approvals is a substantial piece of engineering. Copy it into twenty
-repositories and you own twenty evolving codebases. The copies start similar and drift
+repositories and you own twenty evolving codebases.
+
+The copies start similar and drift
 when one team adds a retry, another upgrades a task version and a third works around a
 platform quirk. Within a year nobody can safely change one without reviewing all of
 them.
@@ -67,13 +64,17 @@ tests, a release history and dependency pins. ALM4Dataverse is that shared
 implementation. Its application repositories hold `alm-config.psd1`, `solutions/`,
 optional data and assets, hooks and generated callers; the shared automation repository
 holds the reusable export, build, deployment and validation logic and is pinned by
-`repository` and `ref`. Azure DevOps setup imports a copy of the shared repository into
+`repository` and `ref`.
+
+Azure DevOps setup imports a copy of the shared repository into
 the project; GitHub workflows reference the public shared repository directly.
 
 That separation changes the maintenance economics. Fixing a deployment-settings bug or
 adding Fabric workspace support is one reviewed change in the shared implementation.
 Applications adopt it by updating a pinned reference and regenerating or reviewing their
-callers, in their own time and through their own approval process. An application team
+callers, in their own time and through their own approval process.
+
+An application team
 still owns its solutions, hooks, configuration, identities and release approvals, but it
 doesn't own a private copy of the Power Platform ALM engine.
 
@@ -88,7 +89,9 @@ repository, you have reintroduced the problem.
 
 **Version the shared implementation per repository.** Pinning a release tag or commit
 means one application can adopt a new shared version while another waits for a change
-window. Treat the pin as a reviewed dependency update, not a floating latest. Read the
+window. Treat the pin as a reviewed dependency update, not a floating latest.
+
+Read the
 [upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) and
 [updating guidance](https://alm4dataverse.github.io/stable/usage/updating/) before
 moving the pin, and let the shared template version check catch callers that need
@@ -98,7 +101,9 @@ safe across many teams.
 **Separate platform ownership from application ownership.** Give the shared
 implementation a named platform or ALM owner responsible for security review, tests,
 dependency pins, release notes and a compatibility policy. Application teams own their
-configuration, solutions, data, hooks, environment mappings and release evidence. Agree
+configuration, solutions, data, hooks, environment mappings and release evidence.
+
+Agree
 who fixes a failing deployment: is it an application configuration problem or a shared
 implementation defect? A clear boundary avoids both a central bottleneck and unmanaged
 local forks.
@@ -111,7 +116,9 @@ validation instead of hand-editing configuration.
 
 **Handle exceptions in configuration or hooks, not forks.** Teams will have genuine
 variations: extra data steps, a special asset, a different retry policy. Cover them with
-configuration, assets and hooks that are reviewed and packaged with the application. A
+configuration, assets and hooks that are reviewed and packaged with the application.
+
+A
 fork of the shared implementation should be a last resort with an owner and a path back
 to the main shared version; otherwise every fork becomes another big, different thing to
 maintain.
@@ -141,24 +148,19 @@ with no shared standards.
 <span id="how-alm4dataverse-approaches-this"></span>
 
 
-Every application repository runs guided setup once, then stays thin: its own
-`alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus
-generated callers pinned by the same `repository` and `ref`. Platform owners change
-that pin deliberately; each repository regenerates callers when upgrade notes
-require it (for example with the setup `-ApplyConfig` flow), reviews the diff, and
-rolls out on its own schedule. Application teams never copy the shared pipelines.
-Upgrade mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+Every application repository runs guided setup once, then stays thin: its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated callers pinned by the same `repository` and `ref`. Platform owners change that pin deliberately; each repository regenerates callers when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule.
+
+Application teams never copy the shared pipelines. Upgrade mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Scale is won or lost on sharing mechanism, and both providers have one: templates on Azure DevOps, reusable workflows on GitHub. Use them or don't scale.
+Scale depends on the sharing mechanism each provider offers: templates on Azure DevOps and reusable workflows on GitHub. Without one of them, every repository becomes its own copy.
 
 ```yaml
 # Azure DevOps — one shared template, thin per-repo callers
-# in the shared template repository:
+# shared template repository: templates/build.yml
 steps:
 - task: PowerPlatformToolInstaller@2
-  inputs: { version: '<pinned-pac-version>' }
 - script: pac solution pack --folder $(Build.SourcesDirectory)/solutions/$(solutionName) --zipfile out.zip --packagetype Managed
 # per application repository:
 extends:
@@ -180,7 +182,7 @@ jobs:
       environment: PROD
 ```
 
-Key points: pin the shared ref (tag or SHA) in every caller and upgrade it as a reviewed dependency change; keep per-application files to configuration and callers. The failure mode to admit openly: the moment teams copy the template instead of extending it, you have N pipelines to upgrade again — governance, not YAML, is what prevents it.
+Pin the shared reference in every caller and upgrade it as a reviewed dependency change. Keep per-application files to configuration and callers. The mechanism only holds while teams extend the template instead of copying it; that is a governance choice, not a YAML feature.
 
 ## References and implementation resources
 

@@ -54,10 +54,10 @@ integration, ebook builder and publishing workflows live in
   the guide chapters for the concepts. If a guide addition needs more than an approach
   note, write the detail in ALM4Dataverse docs first (or link the page that already
   carries it) instead of expanding the chapter.
-- Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives
-  compared on capability and extension effort only. Explain what provider primitives they
-  give natively for a topic and what a team would have to build or maintain to reach
-  ALM4Dataverse's approach. They are not parallel implementation manuals.
+- Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives.
+  Explain what provider primitives they give natively and what a team would have to
+  build or maintain. The own-pipelines section is brief and provider-specific, with real
+  snippets where they help; it is not a parallel tutorial.
 - Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
   comparison and context only, never implementation sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison

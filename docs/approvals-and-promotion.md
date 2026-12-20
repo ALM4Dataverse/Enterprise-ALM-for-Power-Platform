@@ -6,7 +6,9 @@ description: "Promote one immutable Power Platform build through ordered environ
 
 Every deployment changes an environment people depend on, so you need two clear answers before it runs: *Should this change reach this environment?* and *Is the package that arrives the same package that was reviewed?* Approval answers the first and promotion answers the second.
 
-Get them right and every gate blocks a specific failure and leaves evidence behind. Get them wrong and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works. This page covers build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong, with ALM4Dataverse implementation guidance. For how these controls fit with recovery, see [Recovering from a failed Power Platform deployment](recovery.md) and the [delivery pipeline overview](delivery-pipeline.md).
+Get them right, and every gate blocks a specific failure and leaves evidence behind. Get them wrong, and you end up approving a branch, rebuilding after review, or treating a green pipeline as proof that the app works.
+
+The sections below cover build promotion, risk-based gates, release freezes and hotfixes, and what to do when deployment execution goes wrong. For how these controls fit with recovery, see [Recovering from a failed Power Platform deployment](recovery.md) and the [delivery pipeline overview](delivery-pipeline.md).
 
 ## Promote one build through ordered environments
 
@@ -20,7 +22,9 @@ The central rule is **build once, deploy the same artefact to every target**. Th
 | Connection references and variables | Schema names and solution defaults | Target connection IDs and environment-variable values |
 | Build identity | Version, source commit, run ID, and provenance | Not changed after the build |
 
-Rebuilding between environments breaks the link between an approval and its content. A fresh dependency, tool download, configuration file, or commit can change what reaches production. Promotion works best when the approver sees an exact build identity and the pipeline deploys only that identity, not "the latest build from the branch". Tags and pointers identify what was deployed but can't reconstruct a deleted package, so retention is part of promotion. For the build that creates the package, see [Building and validating a Power Platform release](build-process.md). For artefact contents, storage and retention, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md).
+Rebuilding between environments breaks the link between an approval and its content. A fresh dependency, tool download, configuration file, or commit can change what reaches production. Promotion works best when the approver sees an exact build identity and the pipeline deploys only that identity, not "the latest build from the branch".
+
+Tags and pointers identify what was deployed but cannot reconstruct a deleted package, so retention is part of promotion. For the build that creates the package, see [Building and validating a Power Platform release](build-process.md). For artefact contents, storage and retention, see [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md).
 
 ## Design gates that match the risk
 
@@ -86,26 +90,23 @@ After deployment, verify installed solution versions, connection references, env
 
 ## Scaling promotion controls across many applications
 
-Promotion controls become harder to trust as the number of application repositories and projects grows. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Provider and plugin upgrades and security fixes must then be repeated across every copy, gate configuration and evidence drift between applications, and scarce platform and release-engineering expertise is spent maintaining divergent pipeline code instead of one controlled path.
+Promotion controls become harder to trust as application repositories and projects grow. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Provider and plugin upgrades and security fixes must then be repeated across every copy, and gate configuration and evidence drift between applications.
 
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform and shared maintainers upgrade deliberately, while application teams own their configuration, solution content and provider-level approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers the portfolio operating model in more depth.
+ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`.
+
+Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform maintainers upgrade deliberately. Application teams own their configuration, solution content and provider-level approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out the portfolio operating model.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-DEPLOY promotes the exact build identity through the branch's ordered
-environments in `alm-config.psd1`, without rebuilding. In guided setup, choose the
-approval mode per target: provider environment approvals/checks (Azure DevOps
-approvers team, or GitHub required reviewers where the plan enforces them), or
-manual stage ordering for plans that cannot — which records order for the same
-build without independent approval. Name the build explicitly; a blank selector
-choosing "latest" is how the wrong artefact ships. Preview comparison before
-promotion gates nothing. Mechanics: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+DEPLOY promotes the exact build identity through the branch's ordered environments in `alm-config.psd1`, without rebuilding. Guided setup's environments and approval choices record the approval mode per target: provider environment approvals or checks (Azure DevOps approvers, or GitHub required reviewers where the plan enforces them), or manual stage ordering for plans that cannot.
+
+Manual ordering records sequence for the same build without independent approval. Always name the build explicitly; a blank selector choosing "latest" ships the wrong artefact. Preview comparison gates nothing. Mechanics: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Promotion is pipeline structure: one artefact, ordered stages, approvals attached to environments rather than embedded in jobs.
+Promotion is pipeline structure: one artefact, ordered stages, and approvals attached to environments rather than embedded in jobs.
 
 ```yaml
 # Azure DevOps — approval lives on the environment resource
@@ -120,7 +121,10 @@ stages:
         deploy:
           steps:
           - task: PowerPlatformImportSolution@2
-            inputs: { solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip' }
+            inputs:
+              authenticationType: PowerPlatformSPN
+              PowerPlatformSPN: 'PowerPlatform-PROD'
+              SolutionInputFile: '$(Pipeline.Workspace)/release/Contoso.zip'
 ```
 
 ```yaml
@@ -131,10 +135,13 @@ jobs:
     environment: PROD        # required reviewers/wait timers are environment settings
     runs-on: windows-latest
     steps:
-      - run: pac solution import --environment $env:DATAVERSE_URL --path ./Contoso.zip
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+        with:
+          environment-url: ${{ vars.DATAVERSE_URL }}
+          solution-file: ./Contoso.zip
 ```
 
-Admit the plan-shaped hole: where GitHub cannot enforce reviewers, manual dispatch ordering is *not* independent approval — restrict who can dispatch, edit workflows or move tags, and record the limitation where approvers will see it. Name the exact build in every promotion; a "latest" selector makes approval theatre.
+Where a GitHub plan cannot enforce reviewers, manual dispatch ordering is not independent approval. Restrict who can dispatch, edit workflows or move tags, and record that limitation where approvers will see it. Name the exact build in every promotion; a "latest" selector makes approval theatre.
 
 ## References and implementation resources
 

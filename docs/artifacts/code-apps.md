@@ -4,15 +4,7 @@ description: "How to version, build, choose a publish method for, package and re
 
 # Power Apps Code Apps in ALM
 
-A Power Apps Code App combines a front-end code project with Power Platform metadata. You
-can package it into a Dataverse solution before import, or publish it separately after the
-solution is in place. Either workflow needs pinned dependencies, deterministic build
-output and an explicit rule for which publishing method a release uses. Pick that rule
-once and stick to it.
-
-ALM4Dataverse is the primary enterprise implementation route this guide uses for Code Apps.
-Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
-native capability and what you would extend to match.
+A Power Apps Code App combines a front-end code project with Power Platform metadata. You can package it into a Dataverse solution before import, or publish it separately after the solution is in place. Either workflow needs pinned dependencies, deterministic build output and an explicit rule for which publishing method a release uses. Pick that rule once and stick to it.
 
 ## Why Code Apps need an explicit release contract
 
@@ -40,12 +32,9 @@ app into the solution package before import or pushes the built app after soluti
 and publishing. Document the choice, test retries and keep one method per release. Mixing
 the two is how you end up with a release nobody can reproduce.
 
-**Know which CLI publishes the app.** Microsoft's current code-app ALM guidance publishes
-with the npm-based Power Apps CLI (`pa app push --solution-id <solution-id>`). The Power
-Platform CLI `pac code push` command is still in preview and Microsoft says it will be
-replaced by the Power Apps CLI in a future release. ALM4Dataverse's
-alternative publish route still runs pac code push, so pin and authorise the
-tool your chosen release path actually calls.
+**Know which CLI publishes the app.** Microsoft's current code-app ALM guidance publishes with the npm-based Power Apps CLI: `pa app push --solution-id <solution-id>`. The Power Platform CLI `pac code push` command is still in preview and Microsoft says it will be replaced by the Power Apps CLI in a future release.
+
+ALM4Dataverse's alternative publish route still runs `pac code push`, so pin and authorise the tool your chosen release path actually calls.
 
 **Build in the pipeline and map only required files.** Build with pinned Node.js and
 dependencies in CI, validate that the project includes its Power Platform configuration,
@@ -61,19 +50,13 @@ environment, you want to know before users do.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-On the solution entry in `alm-config.psd1`, list each Code App project under
-`codeApps`; guided setup's component mappings discover the project and write the entry.
-BUILD installs from the lockfile with the configured `nodeVersion` and runs the
-build; set `codeAppPublishMethod = 'solution'` (the default) to patch output into
-the existing solution component before import, or `'pac'` to push after import —
-the latter needs a Power Platform API role Dataverse roles don't grant. Runtime
-secret-looking files are rejected as a safety net only. Parallel builds run under
-`build.parallel` / `build.maxParallel` where paths allow. See
-[adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
+On the solution entry in `alm-config.psd1`, list each Code App project under `codeApps`; guided setup's component mappings discover the project and write the entry. BUILD installs from the lockfile with the configured `nodeVersion`, runs the build, and either patches the output into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or pushes it after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
+
+Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow. Runtime secret-looking files are rejected as a safety net only. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Code Apps in custom pipelines follow whichever publish method you choose — pick one per solution because mixing them is how releases become unreproducible.
+Code Apps in custom pipelines follow whichever publish method you choose. Pick one per solution, because mixing them is how releases become unreproducible.
 
 ```yaml
 # GitHub Actions — patch built files into the solution component, then pack
@@ -86,14 +69,15 @@ Code Apps in custom pipelines follow whichever publish method you choose — pic
 ```
 
 ```yaml
-# Azure DevOps — alternative: push after import with the Power Apps CLI route
+# Azure DevOps — push after import with the Power Apps CLI route
 - script: npm ci && npm run build
-- script: npx pa app push --solution-id $(SolutionId)
+- script: pa app push
+  env:
+    PA_CLI_SOLUTION_ID: $(SolutionId)
   displayName: Push built app (needs Power Platform API RBAC role, not just Dataverse roles)
-  condition: eq(variables['codeAppPublishMethod'], 'pac')
 ```
 
-Key points: pin Node and dependencies; include only declared build output (runtime/secret files screened out is a safety net, not detection); and smoke-test the deployed app opening against the target environment. The preview `pac code push` route exists — pin whichever tool you actually call.
+Pin Node and dependencies, include only declared build output, and smoke-test the deployed app against the target environment. The preview `pac code push` route also exists; pin whichever tool you call.
 
 ## References and implementation resources
 

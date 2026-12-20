@@ -4,85 +4,35 @@ description: "How to version, build and deploy workspace-scoped Microsoft Fabric
 
 # Microsoft Fabric and Power BI in ALM
 
-Real-world Power Platform systems rarely stop at Dataverse. They show insight through
-Power BI reports and semantic models, and increasingly use Microsoft Fabric notebooks,
-lakehouses, warehouses and data pipelines to prepare the data behind them. Those items
-are workspace-scoped and have their own source format, Git integration, deployment tools
-and permissions. They aren't Dataverse solution components, so a solution import won't
-publish them. Managing them as release artefacts alongside solutions gives you one
-reviewed source, one build identity and one approval trail.
+Real-world Power Platform systems rarely stop at Dataverse. They show insight through Power BI reports and semantic models, and increasingly use Microsoft Fabric notebooks, lakehouses, warehouses and data pipelines to prepare the data behind them. Those items are workspace-scoped and have their own source format, Git integration, deployment tools and permissions.
 
-This chapter covers workspace-scoped Fabric and Power BI items stored in Fabric Git
-format, such as `.pbip` projects or workspace items committed as `<ItemName>.<ItemType>`
-folders. Power BI components stored inside Dataverse solutions remain solution components
-and follow [Solutions and packages](../artifacts/solutions-and-packages.md).
+They aren't Dataverse solution components, so a solution import won't publish them. Managing them as release artefacts alongside solutions gives you one reviewed source, one build identity and one approval trail.
+
+Workspace-scoped Fabric and Power BI items stored in Fabric Git format, such as `.pbip` projects or workspace items committed as `<ItemName>.<ItemType>` folders, need their own release path. Power BI components stored inside Dataverse solutions remain solution components and follow [Solutions and packages](../artifacts/solutions-and-packages.md).
 
 ## Why Fabric and Power BI need a release path
 
-Workspace deployment has its own failure modes. Most of them appear when a team treats
-the live workspace as the source of truth and asks a person to republish it.
+Workspace deployment has its own failure modes. Most of them appear when a team treats the live workspace as the source of truth and asks a person to republish it.
 
-- **Target values leak into item definitions.** Workspace IDs, lakehouse and warehouse
-  IDs, connection IDs and endpoint settings point at development unless they're replaced
-  per environment at deployment time.
-- **Deployment publishes definitions, not data.** Lakehouse, warehouse and SQL data,
-  shortcuts, connections, schedules, refresh, row-level security members and some
-  permissions aren't deployed with the item definitions. A green deployment doesn't prove
-  the report shows current or correct data.
-- **Clean-up is destructive.** Removing items that no longer exist in source can delete
-  work from a shared workspace. Orphan removal needs an explicit item-type scope and a
-  workspace dedicated to the repository.
-- **Git integration isn't a delivery pipeline by itself.** Connecting a workspace to Git
-  captures source changes, but it doesn't give you build-once artefacts, approvals or
-  evidence. Built-in Fabric deployment pipelines add stages and deployment history, but
-  may not fit your custom gates or the way you release Dataverse solutions and other
-  assets together.
-- **Identity and tenant settings are separate from Dataverse.** The deployment identity
-  needs Contributor access to each target workspace, and a Fabric administrator must allow
-  service principals to call Fabric public APIs. Creating workspaces or connections
-  automatically needs additional tenant settings.
+- **Target values leak into item definitions.** Workspace IDs, lakehouse and warehouse IDs, connection IDs and endpoint settings point at development unless they're replaced per environment at deployment time.
+- **Deployment publishes definitions, not data.** Lakehouse, warehouse and SQL data, shortcuts, connections, schedules, refresh, row-level security members and some permissions aren't deployed with the item definitions. A green deployment doesn't prove the report shows current or correct data.
+- **Clean-up is destructive.** Removing items that no longer exist in source can delete work from a shared workspace. Orphan removal needs an explicit item-type scope and a workspace dedicated to the repository.
+- **Git integration isn't a delivery pipeline by itself.** Connecting a workspace to Git captures source changes, but it doesn't give you build-once artefacts, approvals or evidence. Built-in Fabric deployment pipelines add stages and deployment history, but may not fit your custom gates or the way you release Dataverse solutions and other assets together.
+- **Identity and tenant settings are separate from Dataverse.** The deployment identity needs Contributor access to each target workspace, and a Fabric administrator must allow service principals to call Fabric public APIs. Creating workspaces or connections automatically needs additional tenant settings.
 
 ## Techniques that work across tools
 
-**Keep Fabric Git-format source in the application repository.** Save Power BI projects
-as PBIP folders, or connect the development workspace to Git and commit its
-`<ItemName>.<ItemType>` folders. Review semantic model and report changes like application
-code. Edit in a development workspace, not production. Fabric Git integration or a
-deliberate export step brings source into the repository; the first ALM4Dataverse release
-doesn't export Fabric items automatically.
+**Keep Fabric Git-format source in the application repository.** Save Power BI projects as PBIP folders, or connect the development workspace to Git and commit its `<ItemName>.<ItemType>` folders. Review semantic model and report changes like application code. Edit in a development workspace, not production. Fabric Git integration or a deliberate export step brings source into the repository; ALM4Dataverse doesn't export Fabric items automatically.
 
-**Keep definitions apart from environment values.** Store only workspace labels,
-repository paths, item scopes and variable names in shared configuration. Supply target
-workspace GUIDs and parameter values from each target's provider variables or secrets.
-With fabric-cicd conventions, `parameter.yml` uses `$ENV:NAME` tokens and the target
-environment name selects the right mappings. Every environment that deploys the workspace,
-including a BUILD validation environment when it deploys Fabric content, needs those
-values.
+**Keep definitions apart from environment values.** Store only workspace labels, repository paths, item scopes and variable names in shared configuration. Supply target workspace GUIDs and parameter values from each target's provider variables or secrets. With fabric-cicd conventions, `parameter.yml` uses `$ENV:NAME` tokens and the target environment name selects the right mappings. Every environment that deploys the workspace, including a BUILD validation environment when it deploys Fabric content, needs those values.
 
-**Pin the tools and build once.** Pin the Fabric CLI (`ms-fabric-cli`), the `fabric-cicd`
-package where you call it directly, and the Python runtime. Validate workspace folders,
-item scopes and parameter files during BUILD, package the folders into the release
-artefact and deploy that exact artefact. Never export or regenerate workspace content in a
-deployment stage.
+**Pin the tools and build once.** Pin the Fabric CLI (`ms-fabric-cli`), the `fabric-cicd` package where you call it directly, and the Python runtime. Validate workspace folders, item scopes and parameter files during BUILD, package the folders into the release artefact and deploy that exact artefact. Never export or regenerate workspace content in a deployment stage.
 
-**Order workspace deployment deliberately.** Deploy prerequisite Azure or Dataverse
-artefacts, solutions, configuration data and apps first, then publish the workspace
-definitions, then run verification. Data loads, scheduled refresh and semantic model
-refresh stay separate operational steps. In ALM4Dataverse, Fabric workspaces deploy after
-solutions, data, Power Pages and CMR apps and before post-deployment hooks.
+**Order workspace deployment deliberately.** Deploy prerequisite Azure or Dataverse artefacts, solutions, configuration data and apps first, then publish the workspace definitions, then run verification. Data loads, scheduled refresh and semantic model refresh stay separate operational steps. In ALM4Dataverse, Fabric workspaces deploy after solutions, data, Power Pages and CMR apps and before post-deployment hooks.
 
-**Validate scope and destructive settings before changing the target.** Check parameter
-tokens and workspace GUIDs before invoking the CLI. Keep `unpublish` off unless the
-workspace is dedicated to this repository and `itemTypes` is explicit. Review item-type
-scope when adding notebooks, data pipelines or lakehouses so a deployment doesn't publish
-or remove more than intended.
+**Validate scope and destructive settings before changing the target.** Check parameter tokens and workspace GUIDs before invoking the CLI. Keep `unpublish` off unless the workspace is dedicated to this repository and `itemTypes` is explicit. Review item-type scope when adding notebooks, data pipelines or lakehouses so a deployment doesn't publish or remove more than intended.
 
-**Verify the result separately from the deployment.** After deployment, check that the
-expected items exist, that parameters and connections resolve to the target, that
-permissions and row-level security are correct, and that data refresh and key reports
-work for a representative user. Record the source commit, build identity, workspace
-target, tool version, item scope and variable names in evidence; never record secret
-values.
+**Verify the result separately from the deployment.** After deployment, check that the expected items exist, that parameters and connections resolve to the target, that permissions and row-level security are correct, and that data refresh and key reports work for a representative user. Record the source commit, build identity, workspace target, tool version, item scope and variable names in evidence; never record secret values.
 
 ## Tools and building blocks
 
@@ -103,38 +53,44 @@ Microsoft and community tools used across the guide.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare workspaces in `alm-config.psd1` under `fabric.workspaces` (guided
-setup's **Configure Power BI and Fabric workspaces** step): each entry sets
-`name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target
-GUID (for example `FABRIC_WORKSPACE_SALES`), optional `itemTypes`,
-`parameterFile` and `unpublish` (default `$false` — keep it off unless removal is
-scoped). Pin the tool with `fabricCliVersion` (for example `1.9.0`). BUILD
-packages the folders; DEPLOY publishes definitions after solutions and data,
-before `postDeploy` hooks, passing the environment name for `$ENV:` parameters.
-Only public cloud is verified; comparison lists folders, not live workspaces.
-See [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
+Declare workspaces in `alm-config.psd1` under `fabric.workspaces`, or use guided setup's **Configure Power BI and Fabric workspaces** step. Each entry sets `name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target GUID (for example `FABRIC_WORKSPACE_SALES`), optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped). Pin the tool with `fabricCliVersion` to an exact version.
+
+BUILD validates and packages the workspace folders. DEPLOY publishes definitions after solutions and data and before `postDeploy` hooks, passing the environment name for `$ENV:` parameters. Only public cloud is verified, and comparison lists folders rather than live workspaces. See [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Fabric publishing is a script step with a pinned tool — substantively simple, operationally fiddly about workspaces and parameters.
+Publishing a Fabric workspace is a pinned CLI and a deployment configuration file. Provider variables supply the target workspace and the environment name that selects parameter mappings.
 
 ```yaml
-# GitHub Actions
-- run: |
-    fab deploy $env:FABRIC_WORKSPACE_SALES --items ./fabric/sales --target_env $env:ALM_ENVIRONMENT_NAME
-  shell: pwsh   # verify current fab CLI flags; pin the CLI version in the step before it
+# GitHub Actions — Azure CLI sign-in, then fab deploy the reviewed workspace folders
+permissions: { id-token: write, contents: read }
+steps:
+  - uses: azure/login@<full-commit-sha>
+    with:
+      client-id: ${{ vars.AZURE_CLIENT_ID }}
+      tenant-id: ${{ vars.AZURE_TENANT_ID }}
+      subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  - run: |
+      pip install ms-fabric-cli==1.9.0
+      fab auth login --azure-cli
+      fab deploy --config ./fabric/config.yml --target_env $env:ALM_ENVIRONMENT_NAME --force
+    shell: pwsh
 ```
 
 ```yaml
-# Azure DevOps
-- pwsh: |
-    fab deploy $env:FABRIC_WORKSPACE_SALES --items ./fabric/sales --target_env $env:ALM_ENVIRONMENT_NAME
-  displayName: Publish Fabric workspace definitions (not data)
-- pwsh: ./scripts/verify-workspace-items.ps1
-  displayName: Verify published items (comparison does not compare live workspaces)
+# Azure DevOps — AzureCLI@2 authenticates, fab deploy publishes the same artefact
+- task: AzureCLI@2
+  inputs:
+    azureSubscription: 'Fabric-Deploy'
+    scriptType: ps
+    scriptLocation: inlineScript
+    inlineScript: |
+      pip install ms-fabric-cli==1.9.0
+      fab auth login --azure-cli
+      fab deploy --config ./fabric/config.yml --target_env $env:ALM_ENVIRONMENT_NAME --force
 ```
 
-Key points: workspace GUIDs and `$ENV:` parameter values are per-target provider variables, never repository files; `unpublish`/orphan removal stays off unless scoped deliberately; and the deployment identity needs tenant permission to call Fabric APIs plus Contributor on each workspace. Admit the boundary in the job name: definitions publish here — data loads, refresh schedules and row-level security are separate steps with their own evidence.
+Workspace GUIDs and `$ENV:` parameter values come from provider variables, never repository files. Keep `unpublish` and orphan removal off unless the workspace is dedicated to the repository and `itemTypes` is explicit. The deployment identity needs Contributor on each workspace plus the tenant setting that lets service principals call Fabric APIs. Deployment publishes definitions only: data loads, refresh schedules and row-level security are separate steps with their own evidence.
 
 ## References and implementation resources
 
