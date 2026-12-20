@@ -35,7 +35,6 @@ jobs:
           test -f docs/assets/diagrams/approach-landscape.svg
           test -f docs/assets/diagrams/build-artifact-lineage.svg
           test -f docs/assets/diagrams/configuration-layers.svg
-          test -f docs/assets/diagrams/custom-pipeline-map.svg
           test -f docs/assets/diagrams/environment-topology.svg
           test -f docs/assets/diagrams/branching-single-main.svg
           test -f docs/assets/diagrams/branching-develop-main.svg
