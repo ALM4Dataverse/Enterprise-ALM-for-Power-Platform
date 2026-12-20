@@ -63,7 +63,7 @@ A dataflow that isn't monitored fails silently: stale data, wrong numbers, and n
 Put it together and the pattern writes itself:
 
 1. **Author in development** in an unmanaged solution, with the destination tables added to the solution by hand. Test a full refresh there.
-2. **Deploy the solution unmanaged** to the target (`deployUnmanaged` for that solution, or an import-style deployment), through a user-capable deployment identity — not a service principal.
+2. **Deploy the solution unmanaged** to the target (unmanaged for that solution, or an import-style deployment), through a user-capable deployment identity — not a service principal.
 3. **Immediately edit the dataflow in the maker portal**: fix every connection's credentials, reapply incremental refresh, repair links to other dataflows, publish.
 4. **Refresh and reconcile**: run a first refresh, check counts and business assertions against expectations ([migration rehearsal and reconciliation](migration-rehearsal-and-reconciliation.md)), then schedule.
 5. **Monitor as operations**: dedicated service-account ownership, failure notifications, periodic refresh-history review.
@@ -73,7 +73,15 @@ Yes, that deliberately deploys an unmanaged solution downstream — normally an 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Include the dataflow and its destination tables in a solution listed in `alm-config.psd1`; for that solution set `deployUnmanaged` so DEPLOY installs it unmanaged, then complete the maker-portal connection edit, first refresh and scheduling as the release runbook (above) — ALM4Dataverse deliberately does not pretend those steps away. Two constraints shape the pipeline: application-user/service-principal deployment identities can't deploy dataflows, so that stage needs a user-capable identity strategy tested in your targets; and the loaded data is recreated by refresh, not carried in the artefact (`data` entries remain for configuration, not bulk loads — see [data migration and reconciliation](data-migration-and-reconciliation.md)). Put the failure-notification flow in the solution too, so monitoring deploys with the dataflow. See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Put the dataflow and the custom tables it loads into a solution in the
+application configuration, deploy that solution unmanaged, and finish the release
+in the maker portal: edit connections, reapply incremental refresh and linked
+connections, publish, run a first refresh and reconcile it. That human-in-the-loop
+step is not a gap in the tooling — the platform offers no bindable connection
+mechanism for dataflows, and pipeline identities cannot deploy them, so the
+deployment stage for such solutions needs a user-capable path, proven in a test
+target. The notification flow that watches refreshes travels in the solution.
+See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Capability and extension comparison
 

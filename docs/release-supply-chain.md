@@ -87,23 +87,15 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Review the generated provider setup against your policy instead of assuming it matches.
-
-ALM4Dataverse prefers workload identity federation over client secrets, creates
-per-environment application identities, warns on reused identities or service
-accounts, and passes only explicitly mapped secrets into each stage. On Azure DevOps
-that federation default depends on the `ALM4DataverseSetConnectionVariables@1` task;
-Microsoft's Build Tools mode is client-secret only. Setup rotates credentials on
-request and warns about expiring or shared secrets. Packages snapshot shared scripts
-and the dependency lock, setup downloads are checksum-verified, a release only moves
-the stable pointer after validation passes, and upstream changes arrive as pull
-requests to review — never silent updates.
-
-Tenant governance stays yours: Conditional Access, DLP, environment groups, backups
-and branch policies are provider and tenant configuration, not framework promises.
-See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/),
-[GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and
-[Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/).
+Trust is engineered at setup: federation preferred over stored secrets,
+per-environment identities, secrets mapped explicitly into only the stages that
+need them, and warnings when identities are reused or credentials near expiry.
+Builds snapshot the shared scripts and lock, downloads are checksum-verified, the
+stable pointer advances only after validation, and shared changes arrive as
+reviewable pull requests — generated permissions still deserve your policy review.
+Tenant governance above all of it remains yours. See
+[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
+[GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/).
 
 ## Capability and extension comparison
 

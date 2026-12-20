@@ -76,9 +76,13 @@ ALM4Dataverse keeps each application repository thin, holding `alm-config.psd1`,
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse works alongside provider branch policies and environment controls rather than replacing them. EXPORT writes solution source and increments versions into an application branch; branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, and setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
-
-Approvals use provider environment controls, Git tags and release records preserve deployment history, and optional Solution Checker analysis and deployment validation add checks before promotion. Review generated callers and shared-version updates in `alm-config.psd1` like application code. The manual gate-tag mode records order, not independent approval, required-reviewer approvals depend on your GitHub plan, and Azure DevOps setup expects the organisation and Dataverse environments to share an Entra tenant. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Reviews live in the provider, where they belong: protected branches, required
+checks and environment approvals guard the path, while the shared build supplies
+the evidence those comparisons need — a numbered package from a reviewed commit,
+validation results, deployment records. Generated callers, hooks and shared
+references are changes like any other: reviewed, diffed, pinned. Branch patterns
+are in [branching and promotion models](branching-and-promotion-models.md);
+provider limits are in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
 

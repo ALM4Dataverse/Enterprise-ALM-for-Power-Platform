@@ -53,7 +53,13 @@ These principles are a direction, not a free lunch. Smaller boundaries increase 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives an assessment something to inspect: build tags and manifests name the exact source behind a package, deployment records show which build reached which target under whose approval, Solution Checker reports and **PREVIEW** Environment Analysis expose drift, and the `alm4d` CLI validates configuration and plans operations before they run. Trace a change through those records and the gaps announce themselves — a target deployed from a branch tip rather than the built artefact, values that exist only in a variable group nobody reviews, a promotion with no approval record. The tooling supplies evidence; the judgement about risk, sequencing and what to fix first stays yours, and no report makes an unowned control owned.
+Assessment needs evidence, and the delivery path produces it as a by-product:
+build identity tied to a commit, deployment history naming what reached each target
+under whose approval, checker and validation reports, and preview comparison
+showing drift. Planning and validation commands let you interrogate configuration
+before you judge it. None of that assigns ownership or sequences fixes for you —
+the maturity judgement, and the courage to fix the weakest control first, remain
+yours. The controls being assessed are in [principles](principles.md).
 
 ## Capability and extension comparison
 

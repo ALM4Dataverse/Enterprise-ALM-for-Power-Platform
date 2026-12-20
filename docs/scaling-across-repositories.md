@@ -140,27 +140,14 @@ with no shared standards.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse scales through the application-repository plus shared-repository model.
-Every application repository contains `alm-config.psd1`, unpacked solutions, optional
-data and assets, hooks and small generated callers. Those callers pass the configuration
-to the shared repository identified by `repository` and `ref`; the shared implementation
-owns EXPORT, BUILD, DEPLOY, IMPORT, COMPARE, validation, setup helpers and the PowerShell
-hooks runtime. On Azure DevOps, setup imports the shared repository into the project; on
-GitHub, workflows can call the public shared repository's actions directly, or an
-organisation can maintain its own pinned copy or fork when policy requires it.
-
-Treat a shared-reference change as a reviewed dependency update in each application
-repository. Run `setup-azdo.ps1 -ApplyConfig` or `setup-github.ps1 -ApplyConfig` where
-the upgrade notes require regenerated callers, review the diff, and let the shared
-template version validation fail stale callers. Use guided setup and the `alm4d` CLI to
-create consistent configuration across repositories and to validate it before committing.
-Keep application-specific variations in configuration, assets and hooks; don't fork the
-shared repository without a named owner and a route back to the shared version. For
-commands and configuration details, see the
-[application repository concept](https://alm4dataverse.github.io/stable/concepts/application-repository/),
-[updating an application](https://alm4dataverse.github.io/stable/usage/updating/),
-[re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup)
-and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Scale comes from refusing to copy the pipeline. Every application repository
+stays thin — its own configuration, solutions, data, assets and hooks — and pins
+one shared implementation by repository and reference. Platform owners maintain
+that implementation and review changes once; application teams own their content
+and environment choices. A shared-reference update is therefore a reviewed
+dependency change in each repository: regenerate callers where upgrade notes
+require it, review the diff, roll out deliberately. See
+[versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Capability and extension comparison
 

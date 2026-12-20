@@ -71,17 +71,14 @@ The first table compares delivery capabilities; the second compares operating ch
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse is the reference implementation these comparisons measure against: a thin
-application repository pinned by `repository` and `ref` to one shared implementation
-that owns the setup, generated callers and lifecycle operations, while your team owns
-configuration, values, assets and hooks. Platform owners upgrade that shared
-implementation deliberately; application teams never copy it. Where a team needs a
-control it doesn't provide, [why Power Platform Pipelines may fit better](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines)
-and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) say plainly where
-the boundary lies — Environment Analysis is **PREVIEW** and may be incomplete or
-incorrect. The chapters linked from [source control and repository structure](repository-structure.md)
-and [tools and building blocks](tools-and-building-blocks.md) cover each capability
-in the depth this comparison deliberately avoids.
+Measured against the custom routes, ALM4Dataverse is the maintained, shared version
+of the delivery layer this guide teaches: source in Git, one build, ordered
+promotion, target binding, data and hooks in sequence, evidence retained. Your
+repository stays thin and pinned; the shared implementation is upgraded
+deliberately, once, for every application. What it does not do — your identities,
+tests, backups, policies and judgement — is stated in
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), including that
+its comparison feature is preview and may be incomplete or incorrect.
 
 ## Capability and extension comparison
 

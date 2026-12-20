@@ -51,11 +51,14 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse treats recovery as a forward-fix and restore decision, not automated undo. Its guidance states that deploying an older build isn't guaranteed to reverse solution downgrades, removed components, unmanaged layers, or data migrations. Retry guidance is conservative: confirm the previous Dataverse operation finished, resolve pending upgrades or conflicts, and rerun the same build. Hooks are expected to be repeatable, and redeploying may skip a same-version solution import while still running hooks, activation, and publishing.
-
-Records supporting audit and recovery are build versions and source tags, `deployed/<environment>` pointers, GitHub predecessor gate tags in manual mode, provider run logs, and Environment Analysis reports. They show what was deployed where and in what order; they aren't backups and can't reconstruct a deleted artefact. Retention settings and Release cleanup determine whether an older build remains available, which [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) treats as yours to own.
-
-The optional `alm4d` CLI exposes deployment, approval, environment setting, and comparison requests through the provider's authorisation model; see [approval commands](https://alm4dataverse.github.io/stable/cli/approval/), [DEPLOY commands](https://alm4dataverse.github.io/stable/cli/deploy/), [COMPARE commands](https://alm4dataverse.github.io/stable/cli/compare/), and [environment commands](https://alm4dataverse.github.io/stable/cli/environment/).
+Recovery is a decision made before you need it: forward-fix with a new build,
+restore from backup, or rebuild — because redeploying an older package does not
+undo upgrades, removed components or data movement, and a retry only makes sense
+once the previous operation is known to have finished. Hooks are expected to be
+repeatable precisely because retries rerun them while same-version imports may be
+skipped. Build tags, deployment pointers, logs and comparison reports are your
+evidence trail, not backups; retention is yours to align with recovery windows.
+Retry and recovery behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Capability and extension comparison
 

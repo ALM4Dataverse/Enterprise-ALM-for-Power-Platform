@@ -50,22 +50,13 @@ template applied, not that the site works.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-SharePoint PnP template sets are configured through the top-level `sharepointpnp` setting.
-Each set names a repository folder and optionally overrides the site URL variable,
-defaulting to `SHAREPOINT_SITE_URL`. EXPORT writes an XML template file in each configured
-set folder unless the set disables export; BUILD packages the configured paths
-automatically and requires every set folder to contain at least one top-level XML file.
-DEPLOY applies configured templates in order using PnP PowerShell with the target site URL
-and authentication context supplied by CI.
-
-Guided setup includes a **Configure SharePoint PnP templates** editor for template set
-paths and URL variable names. It stores variable names, not site URLs or credentials.
-PnP.PowerShell 3.4.0 or later is required for the supported authentication flow, and the
-Entra application needs the appropriate SharePoint permissions.
-
-See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/),
-the [setup editor](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
-[SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
+Template sets are declared in configuration as repository folders plus the name
+of the per-target site URL variable — URLs and credentials never enter source.
+Export refreshes the templated XML unless a set opts out, the build packages the
+folders (each must contain XML), and deployment applies them in order under the
+CI-supplied identity. Module version and site permissions are prerequisites, not
+details to discover mid-deployment. Behaviour and boundaries:
+[SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
 
 ## Capability and extension comparison
 

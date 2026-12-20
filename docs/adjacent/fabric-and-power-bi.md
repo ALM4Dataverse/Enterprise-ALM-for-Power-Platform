@@ -69,7 +69,7 @@ deployment stage.
 artefacts, solutions, configuration data and apps first, then publish the workspace
 definitions, then run verification. Data loads, scheduled refresh and semantic model
 refresh stay separate operational steps. In ALM4Dataverse, Fabric workspaces deploy after
-solutions, data, Power Pages and CMR apps and before `postDeploy` hooks.
+solutions, data, Power Pages and CMR apps and before post-deployment hooks.
 
 **Validate scope and destructive settings before changing the target.** Check parameter
 tokens and workspace GUIDs before invoking the CLI. Keep `unpublish` off unless the
@@ -103,20 +103,14 @@ Microsoft and community tools used across the guide.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare workspaces in the top-level `fabric.workspaces` configuration; BUILD validates
-and packages their item folders automatically, and DEPLOY, IMPORT and BUILD validation
-publish them with the pinned Fabric CLI after solutions and data, before `postDeploy`
-hooks. Keep `unpublish` off unless orphan removal is deliberate and scoped. Workspace
-IDs and `$ENV:` parameter values live in each target's provider configuration — never
-in source — and guided setup and the `alm4d fabric` commands manage the declarations.
-Only the public cloud is verified, and deployment publishes definitions, not data,
-connections or permissions.
-
-Environment Analysis lists packaged item folders but reports workspaces as not
-compared. The lifecycle, prerequisites and boundaries are in
-[deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/); the editor is
-in [Fabric setup](https://alm4dataverse.github.io/stable/setup/fabric.md) and the keys in the
-[configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#power-bi-and-fabric-workspaces).
+Workspace content is declared in configuration and travels as folders: the build
+validates and packages them, deployment publishes definitions with the pinned
+Fabric CLI after solutions and data, before post-deployment hooks. Workspace
+identifiers and parameter values are target configuration held provider-side,
+never in source, and orphan removal stays off unless deliberately scoped.
+Definitions publish without data, connections or permissions, and preview
+comparison lists folders without comparing live workspaces. Lifecycle and limits:
+[deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
 ## Capability and extension comparison
 

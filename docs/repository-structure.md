@@ -101,14 +101,13 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds th
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) keeps `solutions/` for EXPORT-managed source, `alm-config.psd1` for setup and delivery intent, `data/` for versioned configuration records, and generated workflows or pipelines as small callers into shared code.
-
-- **EXPORT owns solution folders.** EXPORT writes unpacked source and increments changed solution versions, so hand edits under `solutions/` don't survive the next export. Use source mappings for built components; see [Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/).
-- **Generated callers stay generated.** APPLY-CONFIG creates workflow or pipeline files from `alm-config.psd1`; edit configuration, commit and regenerate. See [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [updating](https://alm4dataverse.github.io/stable/usage/updating/). `repository` and `ref` pin the shared source and its branch, tag or commit; GitHub can use the public shared repository directly or a fork, while Azure DevOps setup imports a copy.
-- **Target values stay out of source.** See [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) for where credentials, connection IDs, environment-variable values and process owners live.
-- **Format is a deliberate choice.** The documented layout uses XML under `solutions/<unique-name>/`. If the organisation standardises on YAML, verify that the chosen pipeline, mappings and hooks support it before migrating.
-
-ALM4Dataverse doesn't replace branch policies, testing or backups; configure reviewers and status checks in Azure DevOps branch policies or GitHub rulesets. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+Your repository holds the reviewed ingredients — solution source, configuration,
+data, assets and hooks — plus small generated callers into the shared
+implementation. Nothing target-specific belongs in it, because the same source must
+build one package for every environment. The layout that keeps export-owned trees,
+hand-owned content and generated files from fighting each other is described in
+[application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution
+boundaries themselves are in [solutions and branching](solutions-and-branching.md).
 
 ## Capability and extension comparison
 

@@ -44,7 +44,14 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse doesn't evaluate flags at runtime, roll out percentages or retire them for you. What it does is carry flag *values* like other target configuration: environment variables and declarative configuration data deploy per environment with the build, and a production flag change made as its own controlled deployment leaves approval and deployment evidence showing who changed what. If flags live in a Dataverse configuration table, package their definitions like other configuration data, restrict write access, enable auditing, and treat production flips as operational changes with a record. See [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) and [Environment-specific settings, connections, and secrets](settings-and-secrets.md).
+There is no runtime flag service to deploy: flag values are ordinary target
+configuration, carried per environment like settings through the normal deployment,
+so flipping one in production can itself be a controlled, evidenced deployment.
+That framing is the point — a flag change deserves the same review and record as
+any other production change, its definitions travel like configuration data, and
+retiring it is a normal solution change. What ALM4Dataverse will not do is
+evaluate percentages, audit flips or delete dead flags for you. See
+[settings and secrets](settings-and-secrets.md).
 
 ## Capability and extension comparison
 

@@ -54,20 +54,13 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports simple web resources and bundled front-end output through component
-`mappings` on a solution entry. Set `type` to `FileToFile`, `Folder` or `FileToPath`
-(matching SolutionPackager mapping types), point `source` at the build output and declare a
-`buildCommand` with the executable, arguments and optional working directory. BUILD runs the
-command and maps the generated file or folder into the unpacked solution destination, so the
-managed package contains the reviewed output without a separate upload step.
-
-Guided setup can discover a front-end project and help create the mapping. Keep
-`node_modules` and unrelated build output out of the artefact; dependencies are installed
-from the lockfile when the configured build command runs. See
-[Adding Dataverse components: Web Resources](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources),
-[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
-[The `mappings` configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and
-[Build processing](https://alm4dataverse.github.io/stable/config/alm-config/#build-processing).
+Front-end projects are built by the build from locked dependencies, and their
+generated output is mapped into the solution package — deployment then needs no
+separate upload step, and the managed package contains the reviewed output.
+Guided discovery can create the mapping for a recognised project. Keep node
+modules and stray generated files out of the artefact; the build installs from
+the lockfile rather than trusting whatever is lying around. See
+[adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
 ## Capability and extension comparison
 

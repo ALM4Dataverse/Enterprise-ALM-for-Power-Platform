@@ -89,22 +89,14 @@ You can assess an existing process against these principles by tracing one real 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse encodes these principles in shared configuration and generated callers:
-EXPORT keeps reviewed source in the branch; BUILD produces one immutable numbered
-package from the reviewed commit, with optional Solution Checker and deployment
-validation; DEPLOY promotes that exact build with target settings, connections,
-identities, data, hooks and adjacent artefacts in dependency order, installing managed
-packages by default; IMPORT synchronises development from source and stays off
-production paths. Tags, deployment records, reports and **PREVIEW** Environment
-Analysis supply the evidence trail. Each application repository stays thin and pins the
-shared implementation, so platform owners upgrade one codebase deliberately while
-application teams own their repositories and values — see
-[scaling across repositories](scaling-across-repositories.md).
-
-The framework supplies no judgement or operating model: branch policies, functional
-testing, backups and recovery, identity scoping, retention and hook safety stay with
-your team. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and
-[deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+The eleven principles become one shared delivery path. A reviewed commit in Git is
+the only source of truth, the build turns it into a single immutable package, and
+deployment carries that package — never a rebuild — through ordered targets while
+binding each target's own values, connections and identities at the last responsible
+moment. Records at every step (tags, logs, reports, preview comparison) are the
+evidence these controls happened. Owning the judgement around them stays human:
+policies, testing, recovery and retention are yours. Boundaries:
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
 

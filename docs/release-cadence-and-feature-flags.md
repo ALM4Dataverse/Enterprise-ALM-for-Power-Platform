@@ -50,9 +50,12 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports both release rhythms: promote one numbered build continuously, or deploy a selected build at a release-train checkpoint using provider schedules, approvals and tags. BUILD records the build identity and source tag, and DEPLOY promotes that identity with approval evidence. Flag values travel as environment variables and configuration data under the same controls; the flag discipline itself is covered in [Feature flags in Power Platform ALM](feature-flags.md).
-
-It doesn't choose your cadence, hold your trains or make your go/no-go judgement: scheduling, admission criteria, hypercare and hotfix acceptance stay with your team. For configuration delivery, see [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md) and [Environment-specific settings, connections, and secrets](settings-and-secrets.md). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
+The same numbered build serves both rhythms: continuous promotion as changes
+land, or a selected build deployed at a train checkpoint under provider schedules
+and approvals, with build identity and approval evidence recorded throughout.
+Cadence itself — admission, cutoff, hypercare, hotfix acceptance — is a team
+decision the framework records but does not make. Behaviour toggles are separate
+target configuration, covered in [feature flags](feature-flags.md).
 
 ## Capability and extension comparison
 

@@ -123,9 +123,14 @@ Record which target, solution version, connection references, connection IDs and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup discovers connection references and environment variables in the selected solutions and accepts target values per environment. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
-
-ALM4Dataverse doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment identities](deployment-identities.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Connection references inside solutions resolve, at deployment, to connections that
+already exist and are shared in the target. Setup finds the references and values
+involved from the selected solutions and collects them per environment; deployment
+then binds them during import and reports what was applied — without writing
+secret values anywhere. Creating connections, consenting and sharing them are
+environment preparation with a named owner, before the pipeline runs. Prerequisites
+in [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/); identities in
+[deployment identities](deployment-identities.md).
 
 ## Capability and extension comparison
 

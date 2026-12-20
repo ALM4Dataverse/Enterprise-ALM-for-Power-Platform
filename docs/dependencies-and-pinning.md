@@ -136,22 +136,14 @@ upgrade.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare tool and dependency versions in configuration — PAC CLI, PowerShell modules,
-packages and runtimes — and name the shared automation repository by `repository` and
-`ref`. BUILD resolves them, snapshots the shared scripts and writes the dependency
-lock; deployment jobs use that packaged lock, so a version change affects the next
-build, never an older artefact. Move the shared pin deliberately with `alm4d`
-(keep following the branch, upgrade to a release, or pin a fixed version) and
-re-read upstream changes at each move. The Toolbox setup tool models the same
-discipline: pinned to one checksum-verified ALM4Dataverse release, updated only by a
-new tool release. Setup downloads carry published checksums, and a release only moves
-the stable pointer after validation passes.
-
-Generated permissions and pins still need review, and hosted images and external
-feeds change outside the framework's control. See
-[runtime dependencies](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/),
-[versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and
-[updating](https://alm4dataverse.github.io/stable/usage/updating/).
+Versions that shape a build are declared once in configuration and frozen into
+the artefact's lock, alongside a snapshot of the shared scripts deployment will
+run. The shared implementation is itself a pinned dependency — by repository and
+reference — moved only by explicit choice, with downloads verified and the stable
+pointer advancing only after validation passes. That makes every release
+reproducible and every upgrade a reviewed event; hosted images and external feeds
+still drift, which is why deployments promote artefacts, not rebuilds. Policy and
+mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Capability and extension comparison
 

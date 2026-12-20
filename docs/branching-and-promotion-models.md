@@ -106,7 +106,13 @@ Branch and environment patterns stay consistent when each application repository
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`, with credentials and target settings configured per branch in advance. Setup supports the main-only, main-and-develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/); configure a hotfix stream the same way. EXPORT writes source to the mapped branch and IMPORT rebuilds environments from source, so environments stay disposable and recreatable from Git. Optional build validation mutates a shared environment, so serialise runs or give streams separate targets. ALM4Dataverse doesn't choose your branch model, create or reset environments, merge source or enforce branch policies — those stay with your team and provider controls. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Each stream gets its own development environment, mapped from its branch in
+configuration, so unfinished work in one unmanaged layer cannot leak into another
+stream's export. Export writes to the mapped branch; import rebuilds a development
+environment from source when you need a clean one. Hotfixes travel the same gates
+on a narrower path, and merges happen in Git pull requests — never by importing one
+environment over another. Patterns and setup:
+[branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Capability and extension comparison
 

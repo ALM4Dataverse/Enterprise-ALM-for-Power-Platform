@@ -86,11 +86,13 @@ Move the source of truth first, then a non-production target, then production. F
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-When introducing ALM4Dataverse alongside an existing route, prove it on one solution or application first: configure `alm-config.psd1`, review the generated callers and the shared `repository` and `ref` pin, record target values in provider variables and secrets, and leave the old path frozen for that solution while you test a repeated deployment and recovery exercise.
-
-Setup writes branches, development and BUILD validation environments, ordered deployment targets, `solutions`, optional data and assets, modules, Fabric workspaces, PnP templates and hooks. It discovers connection references and environment variables and stores non-sensitive target values in provider variables and sensitive values in provider secrets; `alm4d` commands edit and validate configuration and manage values and plans. Managed environments aren't required for target deployment; approvals use Azure DevOps environment controls or GitHub environment reviewers where the plan supports them, with manual gate tags recording stage order rather than independent approval. **PREVIEW** Environment Analysis adds a read-only comparison before deployment and may be incomplete or incorrect.
-
-ALM4Dataverse is an opinionated framework, not a managed service. Your team still owns identities, secrets, branch policies, tests, backups, hooks, retention and shared-version upgrades. Weigh [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) before adopting it; [tools and building blocks](tools-and-building-blocks.md) catalogues the tasks, actions and CLIs it composes. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) covers route alternatives and simpler cases.
+Adoption is incremental by design: configure the shared implementation for one
+application, review what setup generates, store its target values provider-side,
+and prove a repeated deployment — plus a recovery exercise — before widening the
+rollout. The old path stays frozen for that application until the new one earns
+its place. Route boundaries and exit costs are yours to judge;
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) states what the
+framework will and will not carry for you.
 
 ## Capability and extension comparison
 

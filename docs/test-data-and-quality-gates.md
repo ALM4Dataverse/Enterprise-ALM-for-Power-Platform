@@ -58,7 +58,14 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Seed data through the mechanisms that already travel with your release: declarative `data` entries for configuration and reference rows, Configuration Migration Tool schemas (guided setup can convert one into declarative entries), target-aware hooks, and `pac data` or a pinned PowerShell module such as `Rnwood.Dataverse.Data.PowerShell` for scripted seeding. Keep generation target-aware so shared hooks skip sample data in production, as [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) describes. BUILD validation runs the normal deployment, hooks included, against its validation environment — serialise shared use or give branches separate targets, and remember a baseline deployment doesn't reset or downgrade anything. Gate placement is configuration, not code edits: Playwright tests can run at `preExport`, `preDeploy` or `postDeploy`, and opt-in deployment assurance puts read-only preflight before mutation and verification after it. The checker, Environment Analysis and merge-gate mechanics are covered in [testing and validation](testing-validation.md).
+Test data travels with the release or is generated on purpose: declarative
+entries, target-aware hooks, schemas converted from configuration-migration
+tooling, or scripted loads pinned into the build — seeded only where they belong,
+never sample data in production. Branches get their own validation environments
+or share them serially, because a baseline deployment updates in place and resets
+nothing. Gates are placed by cost and risk: fast checks block merges, slower ones
+guard promotion, and a failed gate sends you back to source, not to a retry. See
+[writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) for target-aware seeding.
 
 ## Capability and extension comparison
 

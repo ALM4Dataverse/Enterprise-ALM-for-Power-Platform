@@ -94,20 +94,14 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` declares
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-BUILD produces one numbered package from a commit; DEPLOY promotes that exact build
-identity — by name, never a drifting "latest" — through the branch's ordered
-environments without rebuilding. Gates are provider-native: Azure DevOps stage
-approvals and checks, or GitHub environment protection with reviewers where the plan
-supports it. Where a GitHub plan cannot enforce reviewers, `manual-gate-tag` mode
-records stage order for the same build; be honest that order is not independent
-approval, and restrict who can edit workflows or move tags accordingly. See
-[GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations).
-
-Optional COMPARE adds **PREVIEW** read-only drift and impact analysis before promotion;
-it changes nothing and does not gate DEPLOY. Selector mechanics and the deployment
-step order are in [deploying](https://alm4dataverse.github.io/stable/usage/deploying/). ALM4Dataverse creates no
-environments, tests nothing for you and guarantees no recovery — approvals, evidence
-and recovery drills remain yours.
+Promotion moves one identified build through ordered environments; it never
+rebuilds it en route. Approvals and checks are the provider's — environment gates
+on Azure DevOps, protected environments on GitHub where the plan enforces
+reviewers — and where a plan cannot enforce them, manual stage ordering records
+sequence honestly without pretending to be independent approval. Preview
+comparison before promotion is evidence only and gates nothing. Environments,
+test execution and recovery remain yours to provide and rehearse. Step order and
+selection mechanics: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Capability and extension comparison
 

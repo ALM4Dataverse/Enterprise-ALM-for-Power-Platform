@@ -123,22 +123,14 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup discovers each selected solution's connection references and environment
-variables and collects values per environment — development, optional BUILD validation
-and every target — warning on missing required values without showing saved secrets.
-Values stay out of `alm-config.psd1` and generated files: connection references resolve
-to target connection IDs and environment variables to target values by documented
-naming and precedence, sensitive values travel as explicitly mapped secrets, and the
-process owner is resolved per target. Missing placeholder values fail deployment
-before anything changes.
-
-Where each value class lives is configurable: provider storage (the recommended
-default), a repository file for variables, or Azure Key Vault for secrets, with
-per-environment overrides — chosen by provenance, review and rotation, as above.
-Reserved names are rejected and Key Vault values are masked. See
-[environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/),
-[Dataverse runtime values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) and
-[GitHub secrets mapping order](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases).
+Definitions travel in source; values do not. Setup discovers what the selected
+solutions need and collects each target's values before anything deploys —
+sensitive ones into provider secret storage, none of them into configuration files
+or artefacts. Deployment resolves the whole effective configuration and validates
+it and the deployment identity before touching the target, so a missing value
+fails early and cleanly. Where each class of value lives (provider stores by
+default, or repository/Key Vault sources) is a deliberate per-class choice. See
+[environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
 
 ## Capability and extension comparison
 

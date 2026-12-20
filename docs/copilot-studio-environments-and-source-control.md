@@ -25,7 +25,7 @@ Use the same solution rules as other Power Platform artefacts: work in unmanaged
 Copilot Studio also supports source control at two levels:
 
 - **Solution-level source control.** Dataverse Git integration connects a development environment's solutions to Azure DevOps or GitHub. This suits low-code teams that already work in solutions and use pull requests at solution level.
-- **Agent-definition source control.** The Copilot Studio extension for Visual Studio Code clones an agent to local YAML files with IntelliSense and validation. The Copilot Studio CLI (`Microsoft.Agents.Hosting.Cli`, invoked as `msagent`, in preview) lets pro-code teams create or pull an agent into a local workspace, keep definitions and workflows in Git, review file differences and deploy to named development, test and production targets. `msagent deployment create` saves a target, `msagent agent deploy` uploads the definition to the cloud draft (add `--publish` to make it available to users), `msagent agent eval run` evaluates the draft, and `msagent agent pull` brings cloud edits back. The CLI is distinct from the CMR `ms` CLI.
+- **Agent-definition source control.** The Copilot Studio extension for Visual Studio Code clones an agent to local YAML files with IntelliSense and validation. The Copilot Studio CLI (`Microsoft.Agents.Hosting.Cli`, invoked as `msagent`, in preview) lets pro-code teams create or pull an agent into a local workspace, keep definitions and workflows in Git, review file differences and deploy to named development, test and production targets. `msagent deployment create` saves a target, `msagent agent deploy` uploads the definition to the cloud draft; publish it explicitly to make it available to users, `msagent agent eval run` evaluates the draft, and `msagent agent pull` brings cloud edits back. The CLI is distinct from the CMR `ms` CLI.
 
 These options fail differently. The Visual Studio Code extension pushes directly to the cloud agent, so push only from an agreed current branch. The CLI updates the cloud draft; it doesn't reach users until the agent is published. Decide what is authoritative: if authors can still edit in Copilot Studio, pull cloud changes before new work or stale local files will overwrite them.
 
@@ -34,7 +34,14 @@ Keep secrets, token caches, machine-specific registration files, private convers
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-List the agent solution in `alm-config.psd1` after any custom connector solution, keep development source unmanaged in a custom solution with your publisher as preferred, and let the numbered build carry the agent definition downstream. Because `msagent` doesn't yet support unattended service-principal deployment, the ALM4Dataverse pipeline — like Power Platform Build Tools or GitHub Actions — is the delivery route for CI/CD, with publishing, authentication and channel steps owned in the runbook. ALM4Dataverse doesn't create environments, set knowledge-source policies, or decide what's authoritative between cloud and local definitions; those remain your team's explicit choices, recorded before the first release rather than rediscovered during the first incident.
+Delivery runs through the solution pipeline — the definition CLI cannot yet
+deploy unattended as a service principal — with the agent in a custom preferred
+solution, environments separated by type and knowledge-source policy checked in
+every stage. The decision ALM4Dataverse cannot make for you is authority: cloud
+authoring, solution Git and local definition files must have one declared source
+of truth, or the next sync quietly overwrites someone's work. Canon, traps and
+runbook boundaries are in the parent chapter,
+[Copilot Studio agents](copilot-studio-agents.md).
 
 ## Capability and extension comparison
 

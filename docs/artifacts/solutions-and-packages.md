@@ -69,25 +69,14 @@ path before you need it is time well spent.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps each configured solution in `solutions` in dependency order and treats
-the build as one immutable artefact. EXPORT copies configured solutions from the development
-environment, detects changes and updates solution versions through a reserved version
-scheme. BUILD packs both managed and unmanaged packages and records the build identity.
-DEPLOY selects the managed or unmanaged package through the solution's `deployUnmanaged`
-setting (default `$false`) and reports what was deployed, while IMPORT always selects
-unmanaged packages. A same-version package is skipped unless the version changes, so a retry
-leaves the target alone.
-
-Unpacked source stays reviewable by default, with mapped build output supplied during BUILD.
-Solution Checker can run from the build workflow and its report can accompany the artefact.
-See [Solutions and Solution Checker in guided setup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/),
-[Exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/),
-[Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/),
-[Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) and the
-[`solutions` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
-Environment Analysis previews installed solution versions, component differences and
-unassessed areas before deployment, so you can see what's about to change before you pull
-the trigger.
+Each configured solution is packed, in dependency order, into managed and
+unmanaged forms inside the one build artefact. Deployment installs the managed form
+by default — per solution, unmanaged instead where chosen — import always installs
+unmanaged for development synchronisation, and export increments versions when
+content changes so a same-version skip can never silently swallow a change.
+Mapped outputs are built from source and folded into the package at build time,
+and static checking can run over the packed result. Mechanics:
+[building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Capability and extension comparison
 

@@ -22,7 +22,7 @@ Every piece of content has a shape and lifecycle. **Declarative configuration** 
 | Repeatability | Keys match; upserts; deletes reversed | Author designs idempotency and order | Integration keys; workflow manages order |
 | Fit boundary | Small rows the app needs | Release-specific transitions and custom work | Continuous data, migrations, warehouse loads |
 
-The boundary is not absolute. Declarative approaches still need identity design: primary keys differ between environments, so use natural keys and explicit matching, and omit cyclic lookups on the first pass. The `data` setting supports `idProperties`, `matchOn`, `ignoreProperties`, `noUpdateColumns` and deletion markers; see [version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/#use-natural-keys).
+The boundary is not absolute. Declarative approaches still need identity design: primary keys differ between environments, so use natural keys and explicit matching, and omit cyclic lookups on the first pass. Declarative entries support natural-key matching, column selection and explicit deletion behaviour; see [version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/#use-natural-keys).
 
 ## Ordering, idempotency and retry safety
 
@@ -103,20 +103,14 @@ Whether a migration survives contact with production data is decided in rehearsa
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Inside a release, ALM4Dataverse offers two bounded mechanisms: declarative `data`
-entries for configuration and reference records, and the `dataMigrations` hook for
-old-to-new schema movement during an upgrade — guarded on target, schema version and
-migration state, and designed knowing a single-solution unstaged upgrade may complete
-before the hook runs. Neither is a one-off business cutover. Large, historical or
-regulated migrations stay a separate, rehearsed process around the release with their
-own reconciliation evidence; a dedicated engine such as Migration4Dataverse is that
-separate step, never an in-release hook.
-
-Environment Analysis reports record identifiers and changed columns, not row values,
-and never runs hooks — it is a pointer for verification, not reconciliation. Entry
-semantics and ordering are in
-[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/); hook
-staging and caveats are in [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+Inside a release, data movement stays bounded: declarative entries carry
+configuration and reference records, and a guarded migration hook handles narrow
+schema-transition movement while old and new components coexist. Everything larger
+— historic volumes, cross-system loads, regulated cutovers — is a separate
+rehearsed process with its own reconciliation and sign-off, positioned around the
+release rather than hidden inside deployment hooks. Preview comparison can point
+at changed records; it never proves them. Seeding and migration mechanics:
+[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Capability and extension comparison
 

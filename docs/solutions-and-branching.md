@@ -95,9 +95,13 @@ Branching and promotion models decide where work lives, how it's reviewed and wh
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Solutions are listed by unique name in dependency order in the `solutions` array of `alm-config.psd1`. Deployment installs managed packages by default, allows `deployUnmanaged` per solution, and applies target connections, environment values, process ownership and security assignments. IMPORT uses unmanaged packages, and optional build validation updates a shared environment in place; managed environments aren't required. EXPORT increments changed solution versions and BUILD guards content collisions, while DEPLOY decides install, update or upgrade from the target's installed state and records the result. See the [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#solutions), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-Branch-to-environment mapping, hotfix streams and merge discipline are covered in [Branching and promotion models](branching-and-promotion-models.md). ALM4Dataverse doesn't choose solution boundaries; those stay with your team. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Solutions are the transport unit, declared in dependency order in the application
+configuration. Export captures their development state into Git with version
+increments; the build packs managed and unmanaged forms from that reviewed source;
+deployment installs the managed form downstream (unmanaged only where a solution
+explicitly chooses it) and records the result. How branches isolate work and builds
+are promoted is the sibling chapter's subject:
+[branching and promotion models](branching-and-promotion-models.md).
 
 ## Capability and extension comparison
 

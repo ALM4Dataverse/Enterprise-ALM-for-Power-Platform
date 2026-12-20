@@ -58,20 +58,15 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declarative `securityAssignments` apply roles, column security profiles and owner-team
-membership after data and hooks; it creates no users, teams, roles or connections, and
-broad `Replace` or default-team rules carry warnings. Optional COMPARE reports drift
-and assignment changes read-only (**PREVIEW** — treat results as incomplete or
-potentially incorrect), and opt-in deployment assurance adds preflight and verification
-evidence around DEPLOY. The `alm4d` CLI and project dashboard support the operations
-around both. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
-[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/) and
-[configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
-
-The limits are the point: ALM4Dataverse does not configure Conditional Access, DLP,
-environment groups, backups, branch policies or Dataverse roles, and does not guarantee
-recovery. Tenant policy and environment lifecycle remain yours, as
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) sets out.
+Deployment-time controls are automated; tenant-wide governance is not.
+Assignment configuration applies roles, profiles and team membership per target
+after data and hooks, creating no principals. Preview comparison and opt-in
+assurance checks produce drift and verification evidence without side effects.
+Everything around that — conditional access, data-loss policies, environment
+groups, backups, branch policies, audit retention — stays with your tenant
+administrators, and the framework says so rather than implying otherwise. See
+[security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
 

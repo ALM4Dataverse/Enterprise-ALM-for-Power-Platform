@@ -74,9 +74,13 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-A canvas app is a solution component, so list its solution in `alm-config.psd1` in dependency order and list any custom connector solution it uses first.
-
-Source format is the page-specific trap. Current Microsoft guidance supports canvas app `.msapp` components in the YAML solution source-control format, while ALM4Dataverse's documented default layout uses XML under `solutions/<unique-name>/`. Confirm that your ALM4Dataverse release, mappings and hooks support YAML canvas source before placing a canvas app on that path; otherwise keep canvas apps on a YAML-capable Git integration/pipeline route and promote them alongside the solution release. See [repository structure](repository-structure.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+A canvas app is a solution component, so it rides the ordinary solution
+lifecycle: list its solution in dependency order, connector solutions first, and
+let export, build and deployment carry it. The one trap is source format —
+confirm your release, mappings and hooks genuinely support the format you choose
+before committing canvas apps to it; otherwise keep them on a format-capable
+source-control route promoted alongside the solution release. See
+[repository structure](repository-structure.md) for layout consequences.
 
 ## Capability and extension comparison
 

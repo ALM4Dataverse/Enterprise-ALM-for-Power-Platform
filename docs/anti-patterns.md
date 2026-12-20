@@ -59,7 +59,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Look for unmanaged layers downstream and differences no release explains. Make managed the default outside development, reconcile existing changes through source and managed deployment, and remove unmanaged customisations on a copy first. Track exceptions with an owner and expiry, restrict downstream write access, and use managed environments and drift comparison where allowed.
 
-**How ALM4Dataverse prevents it.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. `deployUnmanaged` makes an exception explicit. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
+**How ALM4Dataverse prevents it.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. Unmanaged deployment is an explicit per-solution exception. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
 
 ## Source, build and boundary integrity
 
@@ -85,7 +85,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Keep the template and defaults in Git, move target values to environment-scoped stores (GitHub variables and secrets, or Azure DevOps variable groups and service connections), render settings at deployment and validate keys before import. Prefer workload identity federation, rotate remaining secrets with an overlap, enable secret scanning and push protection, and revoke leaks immediately.
 
-**How ALM4Dataverse prevents it.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, maps connection references with `DataverseConnRef_*` variables, passes sensitive values through each stage's `secrets-json`, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
+**How ALM4Dataverse prevents it.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, binds connection references per target, passes sensitive values only to the stages that need them, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
 
 ### One giant solution or uncontrolled splitting
 
@@ -149,7 +149,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Map the whole application, classify each component and decide its mechanism: solutions for what they can carry, reference data with natural keys, deployment settings and identities, assets, hooks and mappings, Azure infrastructure, SharePoint templates, Power Pages and verification. For each item pick an owner, a source of truth, a deployment order and a verification step.
 
-**How ALM4Dataverse prevents it.** Extend `alm-config.psd1` beyond `solutions` with `data`, `assets`, `hooks`, `modules`, `classicPowerPagesSites`, `sharepointpnp` and `securityAssignments`. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
+**How ALM4Dataverse prevents it.** Extend the application configuration beyond solutions with data, assets, hooks, modules, sites, templates and assignments. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
 
 ## What they have in common
 

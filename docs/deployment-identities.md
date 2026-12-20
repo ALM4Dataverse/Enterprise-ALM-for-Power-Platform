@@ -50,7 +50,7 @@ Use a distinct application identity and process owner per environment to limit b
 
 Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
 
-Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only needed secrets through `secrets-json`, because its shared actions never enumerate all repository secrets. Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
+Provider permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only the secrets each stage needs, because its shared actions never enumerate all repository secrets. Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
 
 ## Rotation, revocation, and lifecycle
 
@@ -82,21 +82,15 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse's pattern is one application identity per environment for deployment
-and one licensed process owner per environment for runtime ownership. Guided setup
-creates or reuses the app registration, service connection and application user where
-permitted, warns when identities are reused across environments, and can place the
-service account in a named business unit. On Azure DevOps the default
-`ALM4DataverseSetConnectionVariables@1` task makes workload identity federation the
-normal route; Microsoft's Build Tools mode is client-secret only. Plug-in managed
-identities are configured per solution with their application ID replaced per
-environment and the federated credential values your target still needs reported back.
-
-Setup creates no environments, connections, principals or packages, and pipelines
-neither create users nor grant sharing — provisioning stays with your team. Modes,
-reuse warnings and rotation are in
-[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
-[Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/).
+Deployment and runtime ownership are kept apart: an application identity per
+environment performs the deployment, a licensed user per environment owns the
+running processes. Setup creates or reuses those identities where permitted,
+prefers federation over stored secrets — the default Azure DevOps task is what
+makes federation work there — and warns until reused identities are separated.
+Plug-in runtime identities are patched per target at deployment, with the
+credential work each target still owns reported back. Environments, connections
+and principals themselves are provisioned by you. See
+[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Capability and extension comparison
 

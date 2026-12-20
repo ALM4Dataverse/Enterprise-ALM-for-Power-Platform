@@ -61,18 +61,13 @@ The usual pipeline checks need extensions for RPA:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Put the desktop flow, its calling cloud flow and their connection references in a solution
-that builds and deploys through the normal release path; guided setup discovers the
-solution's connection references and environment variables per target. ALM4Dataverse can
-run `preDeploy` and `postDeploy` hooks for readiness checks, but keep hooks read-only and
-repeatable because they also run during validation and import.
-
-It doesn't install the machine runtime, register machines or machine groups, create or share
-desktop flow connections, or guarantee unattended capacity. Those remain environment
-preparation and runbook steps. See
-[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/),
-[deploying](https://alm4dataverse.github.io/stable/usage/deploying/), and
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Desktop flows travel in solutions with their calling cloud flows and connection
+references, deploying through the normal path; setup discovers their target
+values per environment. Readiness can be probed with read-only deployment hooks,
+kept repeatable because validation and import rerun them. Everything the flow
+needs at runtime — machine groups, signed-in sessions, connections, unattended
+capacity — is environment preparation the pipeline can check but not provide.
+See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) for the order hooks run in.
 
 ## Capability and extension comparison
 

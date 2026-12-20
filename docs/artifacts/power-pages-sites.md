@@ -74,20 +74,13 @@ the site actually works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-File-based sites are top-level `classicPowerPagesSites` entries: EXPORT downloads each
-configured site from development, and DEPLOY uploads it to the profile mapped for the
-target environment. Sites already managed as solution components need no entry.
-Single-page-application code sites are listed per solution: BUILD compiles the project
-and packages only its configuration and output, and DEPLOY uploads the compiled site
-after solutions are published (PAC CLI 1.44 or later). Code sites have no deployment
-profiles, so keep environment-specific values out of the bundle and read them at
-runtime; activate a newly uploaded site before the next upload. Parallel code-project
-builds are fine where paths allow — uploads sharing one target stay sequential.
-
-Editor behaviour and key semantics are in
-[classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) and the
-[configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#classic-power-pages-sites); see
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
+File-based sites are configured as top-level entries with a deployment profile
+per target; sites already managed as solution components simply travel with their
+solution and need no entry. Code sites belong to a solution: the build compiles
+them, deployment uploads the compiled bundle after publishing, and since they have
+no profiles, environment values must be read at runtime, not baked in. Activate a
+fresh upload before the next, and keep uploads sequential — they share one target.
+Editor and keys: [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
 ## Capability and extension comparison
 

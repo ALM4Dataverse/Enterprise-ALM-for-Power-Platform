@@ -61,27 +61,15 @@ deliberately.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds mapped components during BUILD from repository-relative paths. For a solution listed in `solutions`, declare `mappings` for plug-in assemblies,
-plug-in packages or other
-unpacked solution files, with a build command and deterministic output mapped into the
-package. Guided setup can discover plug-ins and create the mapping, then test the result in a
-validation environment.
-
-For managed identities, a solution can declare `managedIdentities` entries with a `name`
-matching the Dataverse `managedidentity` record, the target `applicationId`, optional
-`tenantId`, `certificatePath` for federated credential reporting and optional `component`
-details. The record must be bound to the signed plug-in package or assembly in the solution.
-Deployment patches the exported application and tenant IDs before import, then reports the
-federated identity credential issuer, audience and subject each target still needs. Managed
-identity deployment is available in v1.37.1 and later supported releases and supported moving
-branches; earlier fixed versions report configured `managedIdentities` entries as
-unsupported, so upgrade before using it. ALM4Dataverse doesn't create Azure resources,
-federated identity credentials or Azure role assignments.
-
-See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/),
-[Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/),
-[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and
-[`managedIdentities`](https://alm4dataverse.github.io/stable/config/alm-config/#managed-identities).
+Compiled components are built from source and mapped into their solution's
+package during the build, so what ships is exactly what the repository built —
+signing included, with secrets supplied by CI, never packaged. Runtime identities
+for plug-ins are supplied per target at deployment: the deployment patches the
+target's application and tenant values and reports the federated credential each
+environment still needs, while creating Azure resources and assignments stays
+outside. Guided mapping discovery prepares the wiring; older pinned versions may
+not support it, so upgrade first. See
+[plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/).
 
 ## Capability and extension comparison
 

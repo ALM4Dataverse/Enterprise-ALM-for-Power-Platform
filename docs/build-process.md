@@ -24,7 +24,7 @@ A build only works as well as the inputs it resolves. These are the four that ma
 | --- | --- | --- |
 | Source commit | Selected branch, tag, or commit SHA | Fixes reviewed source, projects, assets, and hooks |
 | Application configuration | Application manifest or `alm-config.psd1` over shared defaults | Declares solutions, mappings, assets, hooks, checks and pinned tools |
-| Solution source and mapped projects | `solutions/<name>/` and mapped build projects (such as `buildCommand` projects in ALM4Dataverse) | Packed into managed and unmanaged archives |
+| Solution source and mapped projects | `solutions/<name>/` and mapped build projects in ALM4Dataverse | Packed into managed and unmanaged archives |
 | Data, assets, and tool pinning | Configured paths, hook output, shared ref, modules, NuGet, PAC CLI, Node.js, CLIs | Copied or resolved into the artefact and lock |
 
 Builds run on branch pushes, manual runs, or an export dispatch on GitHub Actions. A failed build only blocks merges if you've configured a build validation branch policy on Azure DevOps or a required status check on GitHub. Watch out for the generated GitHub workflow: it triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or a merge queue. See [BUILD as a merge gate](https://alm4dataverse.github.io/stable/usage/building-releases/#use-build-as-a-merge-gate).
@@ -41,7 +41,7 @@ These stages are typical of any Power Platform build. ALM4Dataverse implements t
 
 1. **Resolve source and configuration.** Check out the commit, load the application manifest or configuration (in ALM4Dataverse, `alm-config.psd1` merged over shared defaults), and fail early on invalid version lines, missing assets or unknown solutions.
 2. **Prepare pinned tooling.** Install PAC CLI, modules, NuGet packages, Node.js for code apps or sites, and configured CLIs.
-3. **Run mapped commands.** Run mapped build commands, such as ALM4Dataverse `buildCommand` entries, to compile, bundle, sign or generate content before packing.
+3. **Run mapped commands.** Run mapped build commands, such as ALM4Dataverse's mapped build entries, to compile, bundle, sign or generate content before packing.
 4. **Pack both package types.** Produce managed and unmanaged zips in dependency order using derived mappings.
 5. **Run optional checks.** When enabled, static analysis fails the build on findings at or above your configured threshold.
 6. **Claim and validate.** Record version or content claims after checks pass, then optionally deploy a baseline and candidate to the validation environment using normal deployment and hooks.
@@ -106,22 +106,14 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The generated BUILD caller packs solutions in dependency order from `alm-config.psd1`,
-runs mapped build commands, snapshots the shared deployment scripts, and writes the
-dependency lock and build metadata. Later jobs deploy the packaged scripts and lock,
-so a tooling change affects the next build, never an older artefact — and deployment
-never rebuilds.
-
-Two quirks catch people out. BUILD excludes maintenance paths (such as `.github/`,
-`docs/`, `scripts/` and `setup/`) from the artefact, so a hook kept only there fails
-at deployment with "hook script not found": move shared hooks into a packaged folder
-and rebuild. Independent Code App and code-site projects may build concurrently where
-their paths don't conflict; uploads that share one target stay sequential.
-
-Checker, validation-environment and version-identity mechanics are in
-[building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
-[Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/); dependency declaration is in
-[runtime dependencies](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/).
+The build is where reviewed source becomes a releasable thing: dependencies are
+resolved in dependency order, mapped projects compile from source, solutions pack
+into managed and unmanaged forms, and the result — scripts, lockfile, metadata —
+is frozen as one immutable artefact. Deployment consumes that artefact exactly;
+it never rebuilds, so what was validated is what ships. Anything deployment will
+execute must have been deliberately packaged from reviewed source, and independent
+code projects may compile concurrently where their outputs don't collide. Detail:
+[building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Capability and extension comparison
 

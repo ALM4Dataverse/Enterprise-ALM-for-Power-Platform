@@ -85,11 +85,13 @@ When several applications and projects share a tenant, repeating topology decisi
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse connects to existing environments and doesn't create, copy or reset them ([glossary](glossary.md)). Branches map to development targets by convention, such as `main` to `Dev-main` and `feature/<name>` to `Dev-feature/<name>`; setup supports the main-only, main and develop, and feature-branch patterns in [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
-
-Managed environments aren't required, which leaves managed licensing and environment-group decisions to you. Setup expects the setup account, organisation and Dataverse environments in the same Entra tenant and uses the commercial public cloud for setup, with other clouds reachable through cloud selection. See [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-Because ALM4Dataverse doesn't provision, copy or reset environments, your team still owns creating the environment roles in the table, recording each environment's type, region, managed status and security group, granting access, and retiring branch environments and expired backups.
+Environments already exist; the framework connects to them on your terms.
+Configuration declares each branch's development environment, its optional
+validation environment and its ordered targets, so automation always knows where a
+change belongs and shared validation space is a deliberate, serialised choice rather
+than an accident. Creating, copying, resetting and licensing environments — and
+every tenant decision around them — stay outside. Branch conventions and limits:
+[branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Capability and extension comparison
 

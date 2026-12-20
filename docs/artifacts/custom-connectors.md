@@ -112,20 +112,14 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-List the separate custom connector solution before every consuming solution in `solutions`;
-EXPORT, BUILD and DEPLOY then carry it like any configured solution. Keep the connector out
-of consuming solutions. Guided setup discovers connection
-references and environment variables in selected solutions and accepts per-environment
-values: use them for the connector solution's host and security variables, and use the
-consuming solution's connection references for target connections. See
-[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/)
-and [deployment settings](https://alm4dataverse.github.io/stable/usage/deploying/).
-
-ALM4Dataverse doesn't create connections, configure connector sharing or role assignments, or
-resave custom connectors after deployment. Key Vault access, connections, sharing and smoke
-tests remain part of environment preparation and the runbook. Check
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-for the boundaries.
+A custom connector lives in its own solution, deployed before the apps, flows
+and agents that consume it, and carries through export, build and deployment like
+any configured solution. Setup discovers its environment variables and the
+consumers' connection references from the selected solutions and collects their
+target values; the connector's own host and security values are environment
+variables, never source. Creating and sharing actual connections, consent and
+smoke-testing the API remain environment preparation. See
+[configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Capability and extension comparison
 

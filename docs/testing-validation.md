@@ -79,22 +79,14 @@ In short, ALM proves a specific artefact can be built, moved and applied under d
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-BUILD runs PAC Solution Checker over the packed solutions at your threshold and can
-deployment-validate the artefact — hooks included — in a validation environment; both
-fail BUILD, and neither proves user behaviour. Make a failed BUILD block merges with a
-provider branch policy or ruleset. Optional COMPARE is **PREVIEW** read-only
-drift/impact analysis against the last deployed and proposed builds, selecting the same
-package DEPLOY would; confirmed drift fails the run, impact alone doesn't, and it never
-gates DEPLOY. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and
-[Environment Analysis](https://alm4dataverse.github.io/stable/usage/environment-analysis/).
-
-Opt-in deployment assurance adds read-only preflight before mutation and verification
-after it, receipts even on failure (**PREVIEW**); see
-[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/). Playwright runs your browser
-tests at `preExport`, `preDeploy` or `postDeploy` with per-environment account slots;
-COMPARE reports it configured but unassessed. See
-[adding UI tests](https://alm4dataverse.github.io/stable/usage/adding-ui-tests/). Unit tests, load tests and UAT remain
-yours — see [unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md).
+Checks sit where they are cheapest to be wrong. The build statically analyses the
+packed artefact against your threshold and can prove it imports by deploying it to
+a validation environment; preview comparison then shows drift and impact read-only
+— useful evidence, never a gate, and possibly incomplete. Opt-in assurance adds
+read-only checks before deployment mutates anything and verification after.
+Browser tests you author run at the deployment points you choose. None of this is
+functional proof: unit, integration, load and acceptance testing stay yours, in
+the layers [test data and gates](test-data-and-quality-gates.md) organises.
 
 ## Capability and extension comparison
 

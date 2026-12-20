@@ -58,28 +58,21 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse's experimental `cmrApps` automation (v1.41.0 and later) exports each app
-by its stable repository key into `cmr-apps/<key>`, records it in the build manifest in
-`artifact` or `source` deployment mode, and at DEPLOY reuses or creates the target app,
-maps shared connections per environment — missing or unexpected IDs fail — and applies
-role assignments plus per-environment overrides, app settings and configuration files
-resolved from target values. With `requiresDataverse = $false` the same path runs
-without Dataverse against `POWER_PLATFORM_ENVIRONMENT_ID`.
-
-Limits matter more than the mode list: ALM4Dataverse does not manage CMR projects,
-deployment targets or approval assignments, and Environment Analysis does not inspect
-per-environment overrides. In the public cloud a service principal cannot yet create
-an externally provided artefact target app (HTTP 502) — pre-create it and grant the
-pipeline identity Contributor. The full contract is in
-[Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/) and
-[guided setup](https://alm4dataverse.github.io/stable/setup/cmr/); responsibilities stay as
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) sets out.
+CMR apps are built artefacts, not solution components: declare each app in the
+application configuration, export it from development, build it once, and deploy
+it per target with shared connections mapped, settings resolved and role
+assignments applied — including from repositories with no Dataverse at all. What
+ALM4Dataverse does not touch is the hosted project layer: projects, deployment
+targets and approvals remain Microsoft's preview surface and your runbook, and
+comparison does not inspect per-environment overrides. One operational quirk:
+artefact target apps may need pre-creating by an identity the platform allows.
+Full contract: [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
 ## Capability and extension comparison
 
 ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match ALM4Dataverse's experimental `cmrApps` automation.
+would have to extend or build to match ALM4Dataverse's experimental CMR automation.
 Microsoft's CMR CLI (`ms`), API, platform-managed Git, external-artefact packs and preview
 projects give custom routes real building blocks, but they don't provide the configured
 export, manifest, dual-mode deployment, connection mapping and role-assignment contract that
@@ -99,7 +92,7 @@ portal review and target play links. Azure DevOps isn't a supported bring-your-o
 provider, external-artefact deployment must be enabled through governance settings and is
 disabled by default, projects and approvals don't accept external artefacts, approvals aren't
 supported for Fabric Rayfin dependencies and projects and approvals aren't supported in
-sovereign clouds. Matching the ALM4Dataverse `cmrApps` automation would mean building and
+sovereign clouds. Matching ALM4Dataverse's CMR automation would mean building and
 maintaining stable repository keys, source-name matching, display-name templates and desired
 state role assignments; cloning platform-managed repositories into a keyed application folder
 without nested Git metadata; recording the cloud, display name, deployment mode and
@@ -130,7 +123,7 @@ authentication for commands and workload identity patterns, and CMR projects add
 targets and production approvals that are separate from GitHub repository access and reviews.
 The external-artefact actions don't provide project deployments or approvals, and bringing
 your own GitHub repository isn't supported for Azure DevOps or GitHub Enterprise Server.
-Matching the ALM4Dataverse `cmrApps` automation would mean building and maintaining the same
+Matching ALM4Dataverse's CMR automation would mean building and maintaining the same
 repository-key export and clones, build manifest metadata, dual `artifact` and `source`
 deployment modes, per-app target connection mapping validation, desired-state role
 assignments, per-environment connection overrides, app settings and configuration files,
@@ -162,8 +155,8 @@ external-artefact deployment for projects or approvals.
 - [Configure shared connections](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/shared-connections) - shared connection proxy, `allowedActions` and deployment checks.
 - [Introducing ALM deployment targets, approvals, and projects](https://techcommunity.microsoft.com/blog/copilot-managed-runtime-blog/introducing-alm-deployment-targets-approvals-and-projects/4582420) and [Copilot Managed Runtime is now generally available](https://techcommunity.microsoft.com/blog/copilot-managed-runtime-blog/copilot-managed-runtime-is-now-generally-available-with-additional-new-preview-f/4571846) - Microsoft's announcements.
 - [Develop Copilot Studio agents with the CLI](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/agents/cli/) - preview `msagent` CLI for local agent definitions, source control and named deployment targets.
-- [ALM4Dataverse CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [environment values for Dataverse and CMR](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) - released v1.41.0 configuration and prerequisites.
-- [ALM4Dataverse v1.41.0 upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - CMR key and connection-variable breaking changes.
+- [ALM4Dataverse CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [environment values for Dataverse and CMR](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) - configuration and prerequisites.
+- [ALM4Dataverse upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - breaking-change history for CMR configuration.
 
 ## Related reading
 

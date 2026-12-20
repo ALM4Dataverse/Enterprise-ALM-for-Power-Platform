@@ -59,33 +59,20 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Security role and profile definitions travel inside solutions like any other component;
-`securityAssignments` only assigns existing principals per target. Optional
-`securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
-security after configured data and the `postDeploy` hook, so teams created by data or a
-hook exist before assignment rules run.
-
-The configuration supports adding roles, replacing direct roles in one business unit,
-removing listed roles, assigning column security profiles and adding users to owner teams.
-It doesn't create users, teams, roles, column security profiles or connections, and it
-doesn't remove a team, role or profile. Those remain environment administration.
-
-Prefer Entra group teams for stable membership; their membership is managed outside this
-configuration. Default and system-managed teams are rejected rather than modified, and
-deployment roles should avoid broad grants such as System Administrator. Guided setup
-includes a **Configure security assignments** editor, and Environment Analysis reports
-direct role, column security profile and owner-team differences while marking inherited
-membership as unassessed.
-
-See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
-[Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
-[`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
+Security role and profile definitions travel inside solutions like any other
+component; assignment configuration only applies existing principals per target,
+after data and hooks, so principals created by data or hooks already exist. It
+creates no users, teams, roles or connections, and broad replacement rules carry
+warnings. Prefer Entra group teams for stable membership. Comparison reports
+assignment differences while marking inherited membership unassessed. See
+[security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and its
+[setup editor](https://alm4dataverse.github.io/stable/setup/security-assignments/).
 
 ## Capability and extension comparison
 
 ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match the `securityAssignments` behaviour above. Both
+would have to extend or build to match that assignment behaviour. Both
 routes can carry role and team definitions as solution components, but neither provides
 target-specific assignment handling out of the box. See
 [Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,

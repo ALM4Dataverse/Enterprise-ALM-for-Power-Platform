@@ -51,7 +51,14 @@ Evaluations and AI-based review consume Copilot Credits or Copilot Studio messag
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse carries the agent as a solution through the same numbered build and ordered deployment as any other component, and records the build, approvals and deployment evidence around it. It doesn't manage harnesses or models, run evaluations, choose or migrate harnesses, or control Copilot Credit consumption — and it can't make a read-only managed agent editable downstream. What your process must add is the release record this chapter describes: harness (under current and legacy names), model, evaluation results and cost expectations attached to the build, with any harness upgrade handled as a migration release through the same gates. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+ALM4Dataverse carries the agent as a solution through the normal build and
+deployment; harness and model are recorded with the release, not managed by it.
+That division is the safety mechanism: a harness upgrade is a migration release
+evaluated and cut over deliberately, a model change is evaluated like any behaviour
+change, and a read-only managed agent is fixed in the source environment and
+redeployed — never patched in the target. Evaluation evidence travels with the
+release record beyond the platform's own retention. Parent chapter:
+[Copilot Studio agents](copilot-studio-agents.md).
 
 ## Capability and extension comparison
 

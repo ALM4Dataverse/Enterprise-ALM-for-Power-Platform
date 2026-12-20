@@ -75,21 +75,14 @@ rollback.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Configured `hooks` run at fixed lifecycle points around export, build and deployment,
-including `dataMigrations` for bounded schema-transition work between solution upgrade
-and later steps. Export hooks run from the source checkout; deployment hooks run from
-the immutable artefact with target context — so an artefact embeds its scripts, and a
-hook change needs a new BUILD. Listing a hook in configuration does not package it:
-add the script or its folder to `assets` or a `data` folder, kept outside folders
-BUILD excludes (a hook found only in an excluded path fails with "hook script not
-found"). Because hooks also run during validation, IMPORT and retries, each must be
-repeatable and verify target state before acting. Environment Analysis compares hook
-file content but never runs hooks and marks their effects unassessed.
-
-Stage catalogue, context contract and worked examples are in
-[writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
-[assets and hooks setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/) and the
-[`hooks` reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks).
+Hooks are extension points with pipeline credentials, so they are treated as
+code: reviewed in Git, packaged deliberately into the artefact — deployment hooks
+run from there, never from the working tree — and executed at fixed points around
+export, build and deployment. Because validation, import and retries execute them
+again, each hook must be repeatable and check target state before acting; a hook
+change therefore means a new build. Preview comparison reads hook files but never
+runs them, so their effects stay unassessed until a real deployment proves them.
+Authoring contract: [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Capability and extension comparison
 
@@ -111,9 +104,9 @@ PowerShell or other scripts between them. What isn't native is a Power Platform 
 the provider doesn't know which scripts belong to export, build or deployment stages, embed
 them in the immutable artefact, expose a manifest of their checksums, or warn when a listed
 script isn't packaged. Matching ALM4Dataverse would mean building and maintaining ordered
-hook stages such as `postExportSolution`, `preBuild`, `preDeploy`, `dataMigrations` and
-`postDeploy`; packaging scripts and dependencies into the artefact; resolving them from the
-artefact root; supplying target connection, environment, PAC and Azure context; keeping
+ordered hook stages around export, build and deployment, including bounded migration
+during upgrades; packaging scripts and dependencies into the artefact and resolving
+them from there; supplying target context; keeping
 script execution repeatable across build validation, validation deployments, import and
 retries; verifying target state before acting; capturing logs as evidence; and treating a
 hook change as requiring a new build. You would also own timeout handling, failure review

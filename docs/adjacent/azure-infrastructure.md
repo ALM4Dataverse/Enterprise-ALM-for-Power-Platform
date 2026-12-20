@@ -55,24 +55,13 @@ pipeline doesn't mean Azure quietly undid everything for you.
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare infrastructure in top-level `modules` entries with explicit type, path, scope and
-parameters. Parameters name CI environment variables rather than storing values in
-`alm-config.psd1`; optional parameters with declared defaults can be omitted when the
-variable is absent. Supply subscription, resource group and location values from the target
-environment, and list local module dependencies in `assets` so they are staged into the
-artefact.
-
-BUILD validates Bicep and runs Terraform init and validate, then records resolved tool
-versions in the artefact's dependency lock. DEPLOY runs configured modules before solution
-imports using Azure CLI or Terraform. Deployment isn't transactional, so failed runs can
-leave partial resource changes that need review before retrying. Environment Analysis
-performs plan-only infrastructure assessment, and files such as Terraform state, variable
-files and credential patterns are filtered from assets.
-
-See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/),
-[Configure Bicep and Terraform modules in guided setup](https://alm4dataverse.github.io/stable/setup/infrastructure-modules/),
-[Bicep and Terraform modules reference](https://alm4dataverse.github.io/stable/config/alm-config/#bicep-and-terraform-modules) and
-[Script dependencies](https://alm4dataverse.github.io/stable/config/alm-config/#script-dependencies).
+Infrastructure modules are declared in configuration with parameters that name
+CI variables instead of holding values, and local module dependencies travel as
+assets. The build validates them; deployment executes them before solution
+imports — deliberately not transactionally, so a failed run can leave partial
+resources to review before retrying. Preview comparison plans infrastructure
+without applying it, and state or credential files are filtered out of assets.
+Module mechanics: [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## Capability and extension comparison
 

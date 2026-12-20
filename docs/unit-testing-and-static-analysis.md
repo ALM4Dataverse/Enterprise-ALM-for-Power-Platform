@@ -68,11 +68,15 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supplies no unit-test framework or fake, and it doesn't pretend to: test authoring stays with your team, as [testing and validation](testing-validation.md) sets out. What it gives you is a build whose `buildCommand` mappings already compile your projects into solutions during BUILD. Run your .NET build and tests there — with analyser rules at the severities you've chosen — so a failing test or an error-level analyser finding fails BUILD before the artefact is packaged or validated. Keep the test projects and metadata fixtures in source control with the code they test; only the built plug-in assembly mapped into the solution travels in the artefact.
-
-Solution Checker is the package-time half of the same build. When `solutionCheck` is enabled, BUILD runs `pac solution check` over the packed solutions and fails at your configured threshold, complementing rather than repeating the source-level rules. For the UI layer, ALM4Dataverse's Playwright support runs browser tests against deployed applications at configurable points; that's end-to-end evidence against a real environment, covered in [testing and validation](testing-validation.md), and it doesn't replace these code-level checks.
-
-See [adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) for `buildCommand` mappings, the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) for `solutionCheck`, and [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) for the browser-test configuration.
+Your tests are application code, so they live in source control beside the code
+and run in the build: failures stop the artefact before it exists. Around them,
+static analysis works at two depths — compile-time rules over your source for the
+recurring mistakes, and package-time checking over the packed solution for
+registration and component problems — complementary evidence, neither a substitute
+for behaviour tests. Test doubles replace the Dataverse service with a hermetic
+fake seeded from exported metadata fixtures, so unit tests stay fast, parallel-safe
+and free of live environments; integration tests against real Dataverse remain the
+slower truth. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Capability and extension comparison
 
@@ -93,7 +97,7 @@ GitHub Actions natively provides pull-request workflows with required status che
 - [FakeXrmEasy](https://github.com/DynamicsValue/fake-xrm-easy) - the established community fake for Dataverse server-side APIs.
 - [Dataverse analyzers](https://alm4dataverse.github.io/dataverse-analyzers/stable/) and [analyser rules](https://alm4dataverse.github.io/dataverse-analyzers/stable/rules/) - Roslyn rules for plug-ins, custom workflow activities and clients, with per-rule guidance and severities.
 - [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) - Microsoft's package-time static analysis rules and severities.
-- [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/), [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) and the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - `buildCommand` mappings, browser-test configuration and `solutionCheck` in ALM4Dataverse.
+- [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/), [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) and the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - component build mappings, browser-test configuration and checker configuration in ALM4Dataverse.
 - [Testing and validation](testing-validation.md) and [Tools and building blocks](tools-and-building-blocks.md) - where these checks sit in the wider test portfolio, and the catalogue entries for the tools named here.
 
 ## Related reading

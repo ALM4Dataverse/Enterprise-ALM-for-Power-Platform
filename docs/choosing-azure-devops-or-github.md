@@ -30,7 +30,7 @@ ones that most often change an ALM4Dataverse design.
 
 | Decision | Azure DevOps | GitHub | Impact on ALM4Dataverse |
 | --- | --- | --- | --- |
-| Private deployment approvals | Environment approvals and checks are available without a separate premium approval plan | Private environments are not available on Free; Pro and Team add private environments, but required-reviewer rules and wait timers generally need Enterprise Cloud | On a GitHub plan without enforced reviewers, ALM4Dataverse's `manual-gate-tag` mode records stage order, not independent approval. Budget for an approver-capable plan or a separate gated process if separation of duties matters |
+| Private deployment approvals | Environment approvals and checks are available without a separate premium approval plan | Private environments are not available on Free; Pro and Team add private environments, but required-reviewer rules and wait timers generally need Enterprise Cloud | On a GitHub plan without enforced reviewers, manual stage ordering is used, which records stage order, not independent approval. Budget for an approver-capable plan or a separate gated process if separation of duties matters |
 | Free hosted job duration | **60 minutes** per job on the free private-project hosted tier, even with unused monthly minutes | **6 hours** per hosted job on any plan, including public repositories | A long import, upgrade or BUILD validation that deploys a baseline and candidate can exceed Azure DevOps's free 60-minute ceiling. Buy a paid parallel job or use a self-hosted agent |
 | Free monthly capacity | **1 concurrent hosted job** and **1,800 minutes/month** for private projects; the first **5 Basic users** are free | **2,000 minutes/month** of standard Linux minutes and **500 MB** shared Actions/Packages storage on Free; private repositories have a limited feature set | Allowances are shared across the organisation or billing account, not granted per repository or pipeline. Retries and failed runs consume minutes; retention settings control storage |
 | Paid capacity and seats | Basic is about $6/user/month after the first five users; a paid hosted parallel job is about $40/month with unlimited monthly minutes and a 6-hour job cap | Team is about $4/user/month with 3,000 minutes and 2 GB storage; Enterprise Cloud starts around $21/user/month with 50,000 minutes and 50 GB; extra Linux minutes cost about $0.006/minute and storage about $0.25/GB/month | Price the whole organisation, not one pipeline: seats, parallel jobs or extra minutes, artefact storage and any self-hosted machines all count. Paid GitHub seats do not automatically give independent deployment approvals |
@@ -64,7 +64,7 @@ repositories don't include private environments, and independent required-review
 on private environments generally need GitHub Enterprise Cloud. Pro and Team include
 private environments but not the independent required-reviewer approval behaviour many
 enterprise audit trails expect. ALM4Dataverse supports `environment-approval` where the
-plan provides it and `manual-gate-tag` otherwise; the latter records promotion order, not
+plan provides it and manual stage ordering otherwise; the latter records promotion order, not
 an independent approval, so label it honestly. If separation of duties is a requirement,
 price Enterprise Cloud or design an external approval gate instead of treating a team
 plan as sufficient.
@@ -125,20 +125,13 @@ committing to cross-tenant or free-tier designs.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Provider choice is a setup decision, not an architecture fork: the same thin
-application repository — configuration, solutions, data, assets and hooks, plus small
-callers pinned to the shared implementation — runs on either provider, with target
-values in provider variables and secrets and approvals in provider environments.
-Record the choice in configuration during setup; both flows generate the same core
-automation.
-
-What actually differs is plan-bounded provider behaviour: hosted job limits, enforced
-reviewers, runner minutes and storage. Decide the approval mode your plan can enforce
-(treat GitHub `manual-gate-tag` as recorded order, not independent approval, where
-reviewers aren't available), pin actions and tasks either way, and treat a provider
-or shared-version change as a reviewed delivery change. Current limits are in
-[provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and
-[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Either provider runs the same thin application repository and the same shared
+implementation; the choice is recorded once in configuration at setup and rarely
+needs revisiting. Decide it on what your plan actually enforces — job duration,
+reviewer requirements, runner and storage economics — because approval honesty
+depends on it: where reviewers cannot be enforced, ordering is recorded but must
+not be sold as independent approval. Current boundaries:
+[provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
 
 ## Capability and extension comparison
 

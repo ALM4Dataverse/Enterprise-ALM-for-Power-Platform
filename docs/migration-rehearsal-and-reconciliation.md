@@ -35,7 +35,14 @@ Review the report and exception register before go/no-go. After go-live, monitor
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Be clear about the boundary: ALM4Dataverse deploys the schema, configuration and code around a migration inside the release, and its declarative `data` and bounded `dataMigrations` hook handle in-release configuration and schema-transition movement. Rehearsal and cutover of business data are a separate, evidenced process around that release. If you use a dedicated engine such as [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/), its run history, checkpoints and captured row errors become part of the reconciliation evidence — retained with the release record, not left in a console. Environment Analysis can show identifiers and changed columns before deployment, but it is not a row-level reconciliation and never substitutes for the exception register. Rehearse against disposable or resettable targets; a shared validation environment that other work depends on is the wrong stage for a cutover rehearsal.
+Rehearsal runs the real sequence against a disposable or resettable target:
+known starting state, timed load at realistic volume, then layered checks — counts,
+keys, relationships, business assertions — with every exception owned in a register
+someone signs. ALM4Dataverse deploys the schema and configuration around that
+process; comparison previews and in-release data mechanisms support it but do not
+replace rehearsal or reconciliation. A dedicated engine's run history becomes
+release evidence. The planning side is in
+[data migration and reconciliation](data-migration-and-reconciliation.md).
 
 ## Capability and extension comparison
 

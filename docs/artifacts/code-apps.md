@@ -44,7 +44,7 @@ the two is how you end up with a release nobody can reproduce.
 with the npm-based Power Apps CLI (`pa app push --solution-id <solution-id>`). The Power
 Platform CLI `pac code push` command is still in preview and Microsoft says it will be
 replaced by the Power Apps CLI in a future release. ALM4Dataverse's
-`codeAppPublishMethod = 'pac'` route still runs `pac code push`, so pin and authorise the
+alternative publish route still runs pac code push, so pin and authorise the
 tool your chosen release path actually calls.
 
 **Build in the pipeline and map only required files.** Build with pinned Node.js and
@@ -61,25 +61,14 @@ environment, you want to know before users do.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse lets a solution entry list Code App project directories in `codeApps`. During
-BUILD and IMPORT it installs dependencies from the lockfile with `npm ci` using the
-configured `nodeVersion`, runs `npm run build` and includes only `power.config.json` and the
-configured build output in the artefact. Set `codeAppPublishMethod` to `'solution'` (the
-default) to patch the built files into the app's existing solution component before import
-(the app must already be a root component of that solution), or to `'pac'` to run
-`pac code push` after import and publishing; the `'pac'` method needs a suitable Power
-Platform API RBAC role, which Dataverse application-user roles alone don't grant. Guided
-component mappings can discover the Code App project and configure both values. Where
-several code projects don't share output paths or an npm workspace, BUILD compiles them
-concurrently under `build.parallel` / `build.maxParallel` (default 2).
-
-Runtime files matching environment, credential or private-key patterns are rejected during
-packaging, but filename rules aren't arbitrary secret-content detection; treat that check as
-a safety net rather than a guarantee. See
-[Adding Dataverse components: Power Apps Code Apps](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps),
-[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
-[Node.js for Code Apps](https://alm4dataverse.github.io/stable/config/alm-config/#nodejs-for-code-apps) and
-[`solutions`](https://alm4dataverse.github.io/stable/config/alm-config/#solutions).
+Declare the code project on its solution and the build compiles it from locked
+dependencies, patching the output into the app's existing solution component by
+default — so the app travels, versions and deploys with its solution — or pushing
+it afterwards through the separate tooling route, which demands a stronger API
+role. Independent code projects compile concurrently where outputs don't collide.
+Secret-looking files are screened out of packaging as a safety net, not a scanner.
+Guided mappings discover the project for you. See
+[adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
 
 ## Capability and extension comparison
 
@@ -98,7 +87,7 @@ targeting and service-principal authentication) publishes Code Apps; the preview
 `pac code push` command remains a possible route with planned deprecation. The provider has
 no native Code App project discovery, build-and-package contract or publish-method rule. To
 match ALM4Dataverse's approach you would have to build and maintain project discovery and
-configuration tooling; pinned `nodeVersion` setup, lockfile-driven dependency installation
+configuration tooling; pinned Node.js setup, lockfile-driven dependency installation
 and production build; selective packaging that includes only `power.config.json` and the
 configured build output while rejecting runtime environment, credential and private-key
 files as a safety net; a consistent choice between patching the existing app component

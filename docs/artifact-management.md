@@ -52,7 +52,7 @@ The **release or deployment identity** is what an operator selects when promotin
 | Primary use | Downstream test, validation, pre-production, and production targets | Development environments and source exports |
 | Effect of import | Adds or updates a managed layer; upgrade can remove components and data | Merges into the environment and can conflict with existing customisations |
 | Version behaviour | Same-version import is skipped unless an upgrade or holding workflow applies | Synchronises development source but is not a clean reset or three-way merge |
-| ALM4Dataverse default | Deployed by `DEPLOY` and build validation | Used by `IMPORT`; a solution can set `deployUnmanaged` |
+| ALM4Dataverse default | Deployed by `DEPLOY` and build validation | Used by `IMPORT`; a solution can choose unmanaged deployment |
 
 A self-contained artefact packages everything deployment needs: packed managed and unmanaged solutions, configuration keys and templates, configured assets and data, hook scripts, a snapshot of shared deployment scripts, a dependency lock, build metadata, optional managed identity certificate metadata and any Solution Checker reports. In ALM4Dataverse those include `alm-config.psd1`, the shared deployment script snapshot under `alm/` and `build-version.json`. Hooks run from the artefact, so every file they read must be packaged under `assets` or `data`.
 
@@ -94,18 +94,14 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-BUILD packages the reviewed commit — solutions, shared scripts and configuration,
-data, assets, dependency lock and build metadata — and later stages select that exact
-identity instead of rebuilding, applying target settings and recording what reached
-each environment. Promote by explicit identity, never a "latest" default: pointers
-such as `deployed/<environment>` support baseline selection and stage order, but they
-are not backups or rollback guarantees, and must not be moved or fabricated. Retention
-follows provider policy, aligned to your approval, audit and recovery windows.
-
-Version derivation, content claims, artefact layout and release cleanup rules are
-owned by [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
-[Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/); deployment selection and pointer
-semantics are in [deploying](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-tags).
+One artefact per build, identified exactly, promoted unchanged, retained as long
+as approvals, audit and recovery need it. Deployment selects it by identity —
+never by "latest" — applies the target's own settings, and records what landed
+where. Deployment pointers help choose baselines and sequence stages; they are
+evidence of identity, not backups, and an older package is not a guaranteed
+rollback. Layout, naming and cleanup rules:
+[building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
+[Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
 
 ## Capability and extension comparison
 

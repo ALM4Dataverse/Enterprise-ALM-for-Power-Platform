@@ -77,9 +77,13 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Cloud flows travel inside the configured solutions; list any custom connector solution before flow solutions that use them. Deployment applies target connections, environment values, process ownership and activation after import. Set the process-owner service account through `DataverseServiceAccountUpn`, or a per-solution `serviceAccountUpnConfigKey`; it must be a licensed Dataverse user with access to the flow's data and connections.
-
-ALM4Dataverse doesn't create or share connections, complete consent, author flow logic, run flow tests, manage drafts or monitor run history and alerts. Connections remain an environment prerequisite, and a target smoke test remains part of the release. See [connections and connection references](connections-and-connection-references.md), [environment-specific settings, connections, and secrets](settings-and-secrets.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Cloud flows are solution-aware: they travel inside the configured solutions,
+connector solutions first, and deployment binds their connections and environment
+values per target and activates them under a licensed process-owner user — a
+runtime identity deliberately separate from the deployment identity. Drafts,
+authoring and run history stay in the maker experience; the pipeline creates no
+connections, completes no consent and runs no flow tests, so a target smoke test
+closes every release. See [connections](connections-and-connection-references.md).
 
 ## Capability and extension comparison
 
