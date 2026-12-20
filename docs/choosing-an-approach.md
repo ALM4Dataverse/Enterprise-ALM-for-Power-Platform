@@ -86,6 +86,7 @@ Move the source of truth first, then a non-production target, then production. F
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Introduce it on one application first: run guided setup, review the preview —
 `alm-config.psd1`, generated callers and the shared `repository`/`ref` pin (use a
 release tag, not a moving branch, for the trial) — store target values
@@ -94,6 +95,29 @@ old path stays frozen for that application. Widen only when both work. Exit and
 coexistence costs are yours to judge; boundaries are in
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and routes are
 compared in [approaches compared](approach-comparison.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+A custom route is a build-your-own version of the skeleton in [approaches compared](approach-comparison.md). The migration advice is identical on both providers: prove it on one application, keep the old path frozen while you test repeated deployment and recovery, then widen.
+
+```yaml
+# GitHub Actions — the shape of a deliberate custom caller
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - script: echo "Pack, check and publish artefact steps go here"
+  deploy:
+    needs: build
+    environment: TEST
+    runs-on: windows-latest
+    steps:
+      - script: echo "Import artefact with per-target settings go here"
+```
+
+Key points rather than a fantasy of completeness: coexistence means both paths existing briefly with one frozen — say which is authoritative per application. Exit means the reverse: source and settings are yours already (that's the point of solution-based ALM), so leaving means replacing pipeline logic, not rescuing applications. Budget the pipeline code as a product: upgrades, pin updates and evidence formats are yours forever in this route.
 
 ## References and implementation resources
 

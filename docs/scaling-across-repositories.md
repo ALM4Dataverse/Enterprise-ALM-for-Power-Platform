@@ -140,6 +140,7 @@ with no shared standards.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Every application repository runs guided setup once, then stays thin: its own
 `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus
 generated callers pinned by the same `repository` and `ref`. Platform owners change
@@ -147,6 +148,39 @@ that pin deliberately; each repository regenerates callers when upgrade notes
 require it (for example with the setup `-ApplyConfig` flow), reviews the diff, and
 rolls out on its own schedule. Application teams never copy the shared pipelines.
 Upgrade mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Scale is won or lost on sharing mechanism, and both providers have one: templates on Azure DevOps, reusable workflows on GitHub. Use them or don't scale.
+
+```yaml
+# Azure DevOps — one shared template, thin per-repo callers
+# in the shared template repository:
+steps:
+- task: PowerPlatformToolInstaller@2
+  inputs: { version: '<pinned-pac-version>' }
+- script: pac solution pack --folder $(Build.SourcesDirectory)/solutions/$(solutionName) --zipfile out.zip --packagetype Managed
+# per application repository:
+extends:
+  template: templates/build.yml@shared-pipelines
+  parameters: { solutionName: ContosoCore }
+```
+
+```yaml
+# GitHub Actions — reusable workflow pinned by ref
+jobs:
+  build:
+    uses: your-org/shared-workflows/.github/workflows/build.yml@<release-tag>
+    with:
+      solution-name: ContosoCore
+  deploy-prod:
+    needs: build
+    uses: your-org/shared-workflows/.github/workflows/deploy.yml@<release-tag>
+    with:
+      environment: PROD
+```
+
+Key points: pin the shared ref (tag or SHA) in every caller and upgrade it as a reviewed dependency change; keep per-application files to configuration and callers. The failure mode to admit openly: the moment teams copy the template instead of extending it, you have N pipelines to upgrade again — governance, not YAML, is what prevents it.
 
 ## References and implementation resources
 

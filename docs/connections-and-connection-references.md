@@ -123,6 +123,7 @@ Record which target, solution version, connection references, connection IDs and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Connection references travel in solutions; target connections are supplied at
 deployment. In guided setup's environment-values editor, setup discovers each
 selected solution's references and collects the target connection ID per
@@ -132,6 +133,28 @@ bindings and identity before import and records what was applied without secrets
 Creating, consenting and sharing connections remain owned prerequisites. See
 [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and
 [settings and secrets](settings-and-secrets.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Connections are environment preparation; pipelines only bind references to them. Your import step needs the deployment-settings file (see settings chapter) with each reference mapped to a target connection ID — created and shared beforehand, owned by whoever the flow runs as.
+
+```yaml
+# GitHub Actions — validate before import: the reference's owner must be able to use each connection
+- run: |
+    # fail fast if a mapped connection is missing or unusable by the process owner
+    pac solution import --environment $env:DATAVERSE_URL --path ./ContosoCore.zip `
+      --settings-file ./deployment-settings/prod.json
+```
+
+```yaml
+# Azure DevOps — same binding via the import task
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    deploymentSettingsFile: 'deployment-settings/prod.json'
+```
+
+Key points: a connection ID is not a connection-reference record ID (using the record ID binds nothing); consent and sharing are interactive/OAuth work no YAML performs; and if import succeeds but the flow can't reach its connection at runtime, the cause is almost always sharing with the process owner, not the pipeline. Verify with a real flow run in the target — that's the gate that counts.
 
 ## References and implementation resources
 

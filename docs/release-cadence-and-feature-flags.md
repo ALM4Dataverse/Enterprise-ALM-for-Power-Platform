@@ -58,6 +58,36 @@ held in provider schedules and release records rather than invented in pipelines
 Flag values are ordinary target configuration (see [feature flags](feature-flags.md)).
 Deployment behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Cadence is scheduling plus selection: the same artefact promoted continuously, or a chosen build deployed at train checkpoints. Both providers express this natively.
+
+```yaml
+# GitHub Actions — nightly train candidate, manual promotion
+on:
+  schedule: [{ cron: '0 2 * * 1-5' }]
+  workflow_dispatch:
+    inputs: { build_run_id: { required: true } }
+jobs:
+  deploy:
+    environment: PROD
+    runs-on: windows-latest
+    steps:
+      - script: echo "Download artefact from inputs.build_run_id, then import it"
+```
+
+```yaml
+# Azure DevOps — scheduled trigger with branch filters
+schedules:
+- cron: '0 2 * * 1-5'
+  displayName: Nightly train
+  branches: { include: [main] }
+  always: true
+trigger: none
+```
+
+Key points: hotfixes need their own expedited path through the same gates — a narrower change, not a bypass. And schedules are not safety controls: GitHub disables scheduled workflows after inactivity in some repositories, so a train that *must* run needs a human-owned dispatch habit behind it.
+
 ## References and implementation resources
 
 - [Power Platform release plans](https://learn.microsoft.com/en-us/power-platform/release-plan/) and [Important changes coming in Power Platform](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) - planned platform waves, early access and deprecations to test before production.

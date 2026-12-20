@@ -136,6 +136,7 @@ upgrade.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Declare versions once: in guided setup's runtime and advanced editors (exact PAC,
 Node and CLI versions, module/package pins), and pin the shared implementation in
 `alm-config.psd1` by `repository` plus a release-tag `ref` such as `v1.49.0`.
@@ -144,6 +145,29 @@ that lock, so upgrades are deliberate, checksum-verified downloads — and the s
 pointer moves only after validation passes. Move the pin with `alm4d`
 (keep-floating, upgrade-to, pin-to) or the setup choices, and re-read upstream
 changes each time. Policy: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Pinning is mechanical once you decide the policy: every executable input gets an exact version or a full SHA, recorded in the artefact.
+
+```yaml
+# GitHub Actions — actions by SHA, PAC by exact version, lockfiles committed
+- uses: actions/checkout@<full-commit-sha>   # never @v4 alone for third-party actions
+- uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+  with: { pac-version-override: '1.44.0' }   # exact version that passed your tests
+- run: npm ci   # lockfile, not npm install
+```
+
+```yaml
+# Azure DevOps — task majors pinned, tool version explicit, extensions reviewed
+steps:
+- task: PowerPlatformToolInstaller@2
+  inputs: { version: '1.44.0' }
+- task: Npm@1
+  inputs: { command: ci }
+```
+
+Key points: update pins through reviewed pull requests (Dependabot proposes; you test and merge), record resolved versions in a manifest/lock published with the artefact, and treat shared-template updates as dependency changes. Hosted runner images still drift underneath you — pinning narrows the blast radius, it does not freeze the world.
 
 ## References and implementation resources
 

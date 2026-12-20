@@ -35,6 +35,7 @@ Review the report and exception register before go/no-go. After go-live, monitor
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Rehearse outside the release path: in guided setup give the branch its own
 BUILD validation environment (`validationEnvironment` in `alm-config.psd1`) or a
 disposable target, apply solutions and configuration, then run the timed load and
@@ -43,6 +44,37 @@ ALM4Dataverse deploys schema and configuration around the migration; a dedicated
 engine's run history becomes retained evidence, and preview comparison never
 substitutes for row-level proof. Cutover, freeze and sign-off discipline:
 [data migration and reconciliation](data-migration-and-reconciliation.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Rehearsal is a pipeline purpose, not a deployment step: same extract/transform/load against a disposable target, timed, then reconciliation queries whose output you keep.
+
+```yaml
+# GitHub Actions — rehearsal workflow on a scratch environment
+on: workflow_dispatch
+jobs:
+  rehearse:
+    runs-on: windows-latest
+    steps:
+      - run: ./scripts/restore-baseline.ps1          # known starting state, every time
+      - run: pac data import --environment $env:DATAVERSE_URL --schema-file ./schemas.xml --data-directory ./data
+      - run: pwsh ./reconciliation/assert-counts.ps1 # non-zero exit fails the rehearsal
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: reconciliation, path: ./evidence }
+```
+
+```yaml
+# Azure DevOps — lock the target during cutover, publish reconciliation as artefact
+- job: Cutover
+  environment: PROD
+  steps:
+  - script: pwsh ./reconciliation/assert-counts.ps1
+    displayName: Reconcile (fails the release on mismatch)
+  - publish: ./evidence
+    artifact: reconciliation
+```
+
+Key points, admitted: provisioning and resetting rehearsal targets is the expensive part and neither provider does it for you; the cutover clock (freeze, delta load, smoke tests, sign-off) is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan — a pipeline that hides that fact is worse than none.
 
 ## References and implementation resources
 

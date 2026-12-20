@@ -97,6 +97,29 @@ the dependency lock, downloads are checksum-verified against published sums, and
 the stable pointer moves only after validation. Tenant governance stays yours.
 See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Supply-chain hardening is concrete in both dialects: least-privilege tokens, pinned everything, federated identities, and evidence published per run.
+
+```yaml
+# GitHub Actions
+permissions: { contents: read, id-token: write }  # drop id-token where federation isn't used
+steps:
+- uses: actions/checkout@<full-commit-sha>          # SHA, not a moving tag
+- run: ./scripts/verify-sums.ps1 -Path ./tools     # checksum anything you download unpinned-by-feed
+```
+
+```yaml
+# Azure DevOps — scope the service connection per environment, lock pipeline resources
+- task: PowerPlatformImportSolution@2
+  inputs:
+    serviceConnection: 'PowerPlatform-PROD'  # one connection per target, reviewed like code
+    solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip'
+# protect the pipeline/branch in Azure DevOps settings; review extension versions as supply chain
+```
+
+Details that matter: Dependabot (or equivalent) proposing pin updates as reviewed PRs beats silent auto-update; self-hosted agents must be isolated by trust level and never run untrusted PR code with deployment credentials; and publish checksums for artefacts you hand downstream. None of this is exotic — it is the boring accumulation that decides whether a compromised action becomes a production incident.
+
 ## References and implementation resources
 
 These references cover the provider-side controls behind this chapter; platform governance, audit and ALM4Dataverse operations references live in [governance and operations](governance-and-operations.md#references-and-implementation-resources).

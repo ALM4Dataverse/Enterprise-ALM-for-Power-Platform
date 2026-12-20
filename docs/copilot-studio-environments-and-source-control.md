@@ -43,6 +43,26 @@ secrets, token caches and transcripts out of repositories. Environment creation,
 knowledge-source policy and trial expiry are yours to govern. Parent chapter:
 [Copilot Studio agents](copilot-studio-agents.md).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Delivery is solution import either way; the pipeline-relevant decisions are which definition source is authoritative and how it reaches the pipeline without interactive sign-in.
+
+```yaml
+# GitHub Actions — solution pipeline carries the definition; CLI authoring stays interactive
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoAgent.zip
+- run: ./scripts/publish-and-smoke.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip' }
+  displayName: Import agent solution (definition CLI has no unattended service-principal deploy yet)
+```
+
+Key points, admitted: the definition CLI (`msagent`) is an interactive authoring loop — pull cloud changes before local work or stale files overwrite them, keep secrets/transcripts/token caches out of Git, and review pull requests for behaviour (instructions, tools, permissions), not just file diffs. Until unattended deployment exists there, solution pipelines like these are the CI/CD path; say so in the runbook instead of scripting around an interactive sign-in.
+
 ## References and implementation resources
 
 - [Establish an application lifecycle management (ALM) strategy](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/alm) — environments, solutions, harness lifecycle, source control, testing and deployment tools.

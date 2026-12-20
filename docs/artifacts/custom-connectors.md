@@ -121,6 +121,30 @@ connection references to the target connections (for example
 connections, grants no sharing and resaves nothing after deployment. See
 [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Order is the whole implementation: connector solution first, consumers after, with target values bound at import.
+
+```yaml
+# GitHub Actions
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoConnector.zip
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip --settings-file ./deployment-settings/prod.json
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoConnector.zip' }
+  displayName: Connector solution first
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    deploymentSettingsFile: 'deployment-settings/prod.json'
+  displayName: Consuming solution with bound connection references
+```
+
+Key points: keep the connector out of consuming solutions (one owner, one upgrade path); host/auth values are environment variables set per target, never in repo; and connections themselves — consent, sharing with the process owner — are environment preparation no import step performs. Smoke-test the API call in the target; import success proves only that the definition landed.
+
 ## References and implementation resources
 
 - [Create custom connectors in solutions](https://learn.microsoft.com/en-us/connectors/custom-connectors/customconnectorssolutions) - solution custom connectors, import order, credential re-entry, role assignments and known limitations.

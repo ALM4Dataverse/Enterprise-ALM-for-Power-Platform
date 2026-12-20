@@ -82,6 +82,7 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 One application identity per environment deploys; one licensed process-owner user
 per environment owns runtime processes. Guided setup's authentication step can
 create or reuse the app registration and service connection (workload identity
@@ -91,6 +92,37 @@ environments, and can place the service account in a named business unit (blank
 means root). Plug-in runtime identities are patched per target at deployment.
 Identity choices are recorded in `alm-config.psd1`; provisioning environments, connections and principals stays yours. See
 [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Identities are pipeline inputs: service connections on Azure DevOps, OIDC/secrets on GitHub. The snippets differ; the rule doesn't — one identity per environment, federation over secrets, deployment identity never approves itself.
+
+```yaml
+# GitHub Actions — OIDC federation, permissions scoped to the job
+permissions: { id-token: write, contents: read }
+jobs:
+  deploy:
+    environment: PROD
+    steps:
+      - uses: azure/login@<full-commit-sha>
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # pac / import steps now authenticate as the federated identity
+```
+
+```yaml
+# Azure DevOps — service connection per target, selected per job
+steps:
+- task: PowerPlatformImportSolution@2
+  inputs:
+    environmentUrl: '$(DATAVERSE_URL)'
+    serviceConnection: 'PowerPlatform-PROD'   # WIF where the connection type supports it
+    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+```
+
+Admit the sharp edges: Microsoft's Build Tools task auth supports client secrets where workload identity federation is unavailable, so Azure pipelines may need the connection-variables dance (or a secret you rotate) to federate downstream tools. And the process owner is a licensed user, not this identity — pipelines that confuse the two produce flows that never activate.
 
 ## References and implementation resources
 

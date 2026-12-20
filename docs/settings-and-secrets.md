@@ -123,6 +123,7 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 In guided setup's environment-values editors, values are discovered from the
 selected solutions and collected per target — sensitive ones into provider secrets,
 none into `alm-config.psd1` or artefacts. Deployment validates resolved settings
@@ -133,6 +134,46 @@ solution). Where a value class lives is configurable in Advanced setup:
 `environmentValueSources` with provider (default), repository-file variables, or
 Key Vault secrets — choose by provenance and rotation. See
 [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+The custom-pipeline version of target binding is a deployment-settings file rendered per target, passed to import — never committed populated.
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    deploymentSettingsFile: 'deployment-settings/$(Build.EnvironmentName).json'
+    # secrets/connection IDs arrive via variable group, rendered into the file at runtime
+```
+
+```yaml
+# GitHub Actions
+- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+  with:
+    environment-url: ${{ vars.DATAVERSE_URL }}
+    solution-file: ./ContosoCore.zip
+    use-deployment-settings-file: true
+    deployment-settings-file: ./deployment-settings/prod.json
+```
+
+The settings JSON itself — keys and safe defaults in Git, connection IDs/values substituted per target by a step that never logs them:
+
+```json
+{
+  "EnvironmentVariables": [
+    { "SchemaName": "contoso_APIEndpoint", "Value": "https://api.example.com" }
+  ],
+  "ConnectionReferences": [
+    { "LogicalName": "contoso_sharedsharepointonline_abc12",
+      "ConnectionId": "<target-connection-id>",
+      "ConnectorId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline" }
+  ]
+}
+```
+
+Admit the boundary: this format covers connection references and environment variables only. Process ownership, organisation settings, security assignments and secrets need your own steps around the import — that assembly work is the route's real cost.
 
 ## References and implementation resources
 

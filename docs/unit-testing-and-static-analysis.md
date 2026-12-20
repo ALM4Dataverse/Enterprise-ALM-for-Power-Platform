@@ -78,6 +78,27 @@ from a development environment — strict presets in CI, snapshots for parallel
 isolation — and keep integration tests against real Dataverse for what fakes
 cannot prove. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Code-level checks are ordinary build steps — which is exactly why custom pipelines handle them natively. The work is consistency: same severities, same test command, every repository.
+
+```yaml
+# GitHub Actions
+- run: dotnet test ./src/Contoso.sln --configuration Release
+  # Roslyn analyzers run during build; promote proven rules via .editorconfig severities
+```
+
+```yaml
+# Azure DevOps
+- task: DotNetCoreCLI@2
+  inputs:
+    command: test
+    projects: '**/*.sln'
+    arguments: '--configuration Release'
+```
+
+Substantive details that decide whether this works: seed the fake Dataverse service from metadata exported from a development environment (commit the fixtures, regenerate them with schema changes — never production data); keep tests hermetic (no live environment, no sleeps, snapshot isolation for parallel runs); and treat analyzer suppressions like code — justified in review, or the gate quietly turns itself off. Package-time checking (Solution Checker task/action) complements, never replaces, these.
+
 ## References and implementation resources
 
 - [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) - Microsoft's guidance on unit testing server-side code and community test-double frameworks.

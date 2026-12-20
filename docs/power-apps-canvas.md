@@ -83,6 +83,33 @@ default layout is XML) before placing canvas apps on that path; otherwise keep
 them on a YAML-capable Git route promoted alongside. See
 [repository structure](repository-structure.md).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Canvas apps ride the solution pipeline like everything else; the pipeline-specific risk is source format, so verify it in CI rather than discovering it at pack time.
+
+```yaml
+# GitHub Actions
+- run: |
+    if (-not (Test-Path ./solutions/ContosoCanvas)) { throw 'Canvas solution source missing' }
+    pac solution pack --folder ./solutions/ContosoCanvas --zipfile ./out/ContosoCanvas.zip --packagetype Managed
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCanvas.zip --settings-file ./deployment-settings/prod.json
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformPackSolution@2
+  inputs:
+    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCanvas'
+    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCanvas.zip'
+    packType: Managed
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Build.ArtifactStagingDirectory)/ContosoCanvas.zip'
+    deploymentSettingsFile: 'deployment-settings/prod.json'
+```
+
+Key points: confirm your pack tooling genuinely supports the canvas source format you committed (YAML-based canvas components have tooling prerequisites) before building a release path on it; list connector solutions first; and smoke-test opening the published app per target — import success says nothing about the app loading its data.
+
 ## References and implementation resources
 
 - [Source code files for canvas apps (`.pa.yaml`)](https://learn.microsoft.com/en-us/power-apps/maker/canvas-apps/power-apps-yaml) - active source format, `.msapp` extraction, retired formats and limitations.

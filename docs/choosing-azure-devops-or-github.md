@@ -125,6 +125,7 @@ committing to cross-tenant or free-tier designs.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 The provider is chosen at the start of guided setup (or by recording `provider`
 in `alm-config.psd1`: Azure DevOps or GitHub) and then disappears — same thin
 repository, same shared implementation, values in that provider's environments and
@@ -132,6 +133,36 @@ variable groups. Decide on plan reality: hosted job limits, enforced reviewers,
 runner minutes and storage decide which approval mode is honest. Pin actions and
 tasks either way (`id-token: write` only where federation is used).
 Current limits: [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+The pipelines differ less than the plans behind them. The same build/deploy shape exists on both; what changes is which controls are enforceable without buying more plan.
+
+```yaml
+# GitHub Actions — environment protection decides deployability
+jobs:
+  deploy-prod:
+    environment: PROD   # required reviewers / wait timers are plan-dependent settings
+    runs-on: windows-latest
+    steps:
+      - script: echo "Import the built artefact"
+```
+
+```yaml
+# Azure DevOps — approvals and checks attach to the environment, included in most plans
+stages:
+- stage: DeployProd
+  jobs:
+  - deployment: DeployProd
+    environment: PROD
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Import steps go here"
+```
+
+Key points, honestly: Azure DevOps gives you environment approvals without a separate premium plan but caps free hosted jobs at 60 minutes — a long import or validation build can outgrow that. GitHub hosted jobs run hours long on every plan, but enforced private-repo reviewers generally need a paid plan; without them, manual ordering records sequence, not independent approval. Choose on those constraints and your existing investment, not on feature lists — the Power Platform steps are near-identical either way.
 
 ## References and implementation resources
 

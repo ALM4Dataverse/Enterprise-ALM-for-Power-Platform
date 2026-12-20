@@ -85,6 +85,29 @@ later); no profiles exist, so environment values stay runtime-only. Activate a
 new upload before the next. See
 [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Classic sites and code sites take different pipeline paths; mixing the mental models is the common failure.
+
+```yaml
+# GitHub Actions — classic site: download in dev workflow, upload per profile in deploy
+- run: pac pages download --environment $env:DATAVERSE_URL --solution-prefix contoso --path ./sites
+  if: github.event_name == 'workflow_dispatch'
+- run: pac pages upload --path ./sites/ContosoPortal --deployment-profileName prod
+  # deployment profile (per-target values) lives in the site definition, reviewed in Git
+```
+
+```yaml
+# Azure DevOps — code site: build, package in solution, upload after publish
+- script: npm ci && npm run build
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoSite.zip' }
+- script: pac pages upload-code-site --path ./dist --targetSite $(TargetSiteId)
+  displayName: Upload compiled code site (activate it before any next upload)
+```
+
+Key points: classic sites honour deployment profiles — keep per-target values there, not edited into files; code sites have no profiles, so environment values must be runtime configuration. Activate new uploads before repeating, or you accumulate inactive duplicate sites. Enhanced-model sites managed as solution components need neither step — just import order.
+
 ## References and implementation resources
 
 - [Overview of Power Pages ALM](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/portals-alm) and [Manage environment-specific values in Power Pages ALM](https://learn.microsoft.com/en-us/power-platform/alm/power-pages/environment-specific-values) - standard, enhanced and SPA code site models.

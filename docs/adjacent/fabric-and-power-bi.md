@@ -114,6 +114,28 @@ before `postDeploy` hooks, passing the environment name for `$ENV:` parameters.
 Only public cloud is verified; comparison lists folders, not live workspaces.
 See [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Fabric publishing is a script step with a pinned tool — substantively simple, operationally fiddly about workspaces and parameters.
+
+```yaml
+# GitHub Actions
+- run: |
+    fab deploy $env:FABRIC_WORKSPACE_SALES --items ./fabric/sales --target_env $env:ALM_ENVIRONMENT_NAME
+  shell: pwsh   # verify current fab CLI flags; pin the CLI version in the step before it
+```
+
+```yaml
+# Azure DevOps
+- pwsh: |
+    fab deploy $env:FABRIC_WORKSPACE_SALES --items ./fabric/sales --target_env $env:ALM_ENVIRONMENT_NAME
+  displayName: Publish Fabric workspace definitions (not data)
+- pwsh: ./scripts/verify-workspace-items.ps1
+  displayName: Verify published items (comparison does not compare live workspaces)
+```
+
+Key points: workspace GUIDs and `$ENV:` parameter values are per-target provider variables, never repository files; `unpublish`/orphan removal stays off unless scoped deliberately; and the deployment identity needs tenant permission to call Fabric APIs plus Contributor on each workspace. Admit the boundary in the job name: definitions publish here — data loads, refresh schedules and row-level security are separate steps with their own evidence.
+
 ## References and implementation resources
 
 - [Power BI and Fabric workspaces in ALM4Dataverse](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/usage/powerbi-fabric.md), [guided setup](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/setup/fabric.md), [configuration reference](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/config/alm-config.md#power-bi-and-fabric-workspaces) and [Fabric CLI commands](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/cli/fabric.md) - ALM4Dataverse support for workspace-scoped Power BI and Fabric deployment.

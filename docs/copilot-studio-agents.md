@@ -74,6 +74,31 @@ sharing stay runbook steps, and some harnesses leave managed agents read-only.
 ALM4Dataverse authors and evaluates nothing. See
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Agents deploy as solutions through either provider's import step; everything agent-specific after import is runbook work your pipeline should sequence explicitly.
+
+```yaml
+# GitHub Actions
+- run: |
+    if (Select-String -Path ./solutions/ContosoAgent/**/*.yml -Pattern '^name:.*\.') { throw 'Topic name contains a period - export will fail' }
+    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoAgent.zip
+  shell: pwsh
+- run: ./scripts/publish-agent.ps1 -EnvironmentUrl $env:DATAVERSE_URL   # your runbook step: publish, auth, channels
+  shell: pwsh
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip' }
+- task: PowerPlatformPublishCustomizations@2
+  inputs: { environmentUrl: '$(DATAVERSE_URL)' }
+  displayName: Publish customizations, then run channel smoke tests
+```
+
+Key points: keep dev source unmanaged and connectors first; expect attachment-name issues on older tooling (repair when your PAC version supports it); and treat evaluation as a gate with evidence — export the results into the release record, because the portal won't retain them for you forever. Channels, sharing and authentication settings are per-target steps: list them in the job, don't improvise them after go-live.
+
 ## Release checklist for agent releases
 
 Use this checklist for every agent release, and keep the evidence with the release record.

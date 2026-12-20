@@ -101,6 +101,7 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` holds th
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Layout is set at setup: guided setup discovers or creates the standard layout —
 export-owned solution source, configuration, data/assets and hooks you own, and
 small generated callers — all declared in `alm-config.psd1`. Keep target values,
@@ -108,6 +109,37 @@ secrets and generated output out of source, and treat the generated folders as
 machine-managed. The layout contract is in
 [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution
 boundaries are in [solutions and branching](solutions-and-branching.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+In your own pipelines the repository layout does the work: checkout, pack from unpacked source, publish the artefact — and nothing target-specific ever enters the build inputs.
+
+```yaml
+# GitHub Actions — build from source, publish once
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+        with: { pac-version-override: '<pinned-pac-version>' }
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
+```
+
+```yaml
+# Azure DevOps — same shape, task dialect
+steps:
+- task: PowerPlatformToolInstaller@2
+  inputs: { version: '<pinned-pac-version>' }
+- script: pac solution pack --folder $(Build.SourcesDirectory)/solutions/ContosoCore --zipfile $(Build.ArtifactStagingDirectory)/ContosoCore.zip --packagetype Managed
+- publish: $(Build.ArtifactStagingDirectory)/ContosoCore.zip
+  artifact: ContosoCore
+```
+
+The discipline that makes this safe is layout, not syntax: generated output, secrets and target values stay out of the packed folders, and anything the build reads must be committed or downloaded pinned.
 
 ## References and implementation resources
 

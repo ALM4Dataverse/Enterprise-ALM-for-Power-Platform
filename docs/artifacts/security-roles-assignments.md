@@ -69,6 +69,24 @@ not apply. It creates no principals; prefer Entra group teams, and preview
 comparison reports assignment differences while marking inherited membership
 unassessed. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Assignments are a post-import script step in either dialect — the pipeline applies what the solution shipped, per target, after data and hooks have created anything it depends on:
+
+```yaml
+# GitHub Actions
+- run: pwsh ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh   # your code: add/replace/remove roles, profiles, owner-team membership per target
+```
+
+```yaml
+# Azure DevOps
+- pwsh: ./assignments/apply-security-assignments.ps1
+  displayName: Apply security assignments (after data and postDeploy hook)
+```
+
+Key points: set actions explicitly per environment (add, replace-in-one-business-unit, remove, profile assign, owner-team add) with wildcard exclusions where a rule must not apply; prefer Entra group teams so membership is managed outside the pipeline; and verify with a least-privilege persona afterwards — assignment code that grants System Administrator to make the error go away has failed even when the step turns green.
+
 ## References and implementation resources
 
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Column security](https://learn.microsoft.com/en-us/power-platform/admin/field-level-security) - Dataverse security model.

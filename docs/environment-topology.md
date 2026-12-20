@@ -85,6 +85,7 @@ When several applications and projects share a tenant, repeating topology decisi
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Environments already exist; the framework connects to them on your terms. In
 guided setup's branch and environment step, map each branch to its development
 environment (`main` to `Dev-main` by convention), optionally name a separate BUILD
@@ -93,6 +94,50 @@ in `alm-config.psd1`. Shared validation environments must be serialised or split
 per stream, because validation updates them in place. Creating, copying, resetting
 and licensing environments stay outside. See
 [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Topology becomes pipeline structure: one stage (or job) per environment, with the branch-to-environment mapping spelled out in the YAML rather than remembered by the team.
+
+```yaml
+# Azure DevOps — stages per target, approvals on the production stage's environment
+stages:
+- stage: DeployTest
+  jobs:
+  - deployment: DeployTest
+    environment: TEST
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Import steps go here"
+- stage: DeployProd
+  dependsOn: DeployTest
+  jobs:
+  - deployment: DeployProd
+    environment: PROD   # approvals and locks live on the environment
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Import steps go here"
+```
+
+```yaml
+# GitHub Actions — the environment name carries the mapping; branch policies guard it
+jobs:
+  deploy-test:
+    environment: TEST
+    steps:
+      - script: echo "Import steps go here"
+  deploy-prod:
+    needs: deploy-test
+    environment: PROD
+    steps:
+      - script: echo "Import steps go here"
+```
+
+What this does not give you is environment provisioning: both files assume Dev/Test/Prod already exist with the right identities attached. Creating and recreating environments per branch is admin-centre/API work you orchestrate separately — admit it in the runbook rather than discovering it at first deployment.
 
 ## References and implementation resources
 

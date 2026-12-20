@@ -71,6 +71,30 @@ secret-looking files are rejected as a safety net only. Parallel builds run unde
 `build.parallel` / `build.maxParallel` where paths allow. See
 [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Code Apps in custom pipelines follow whichever publish method you choose — pick one per solution because mixing them is how releases become unreproducible.
+
+```yaml
+# GitHub Actions — patch built files into the solution component, then pack
+- run: |
+    npm ci
+    npm run build
+    Copy-Item ./dist/* ./solutions/ContosoApp/WebResources/ -Recurse -Force
+  shell: pwsh
+- run: pac solution pack --folder ./solutions/ContosoApp --zipfile ./out/ContosoApp.zip --packagetype Managed
+```
+
+```yaml
+# Azure DevOps — alternative: push after import with the Power Apps CLI route
+- script: npm ci && npm run build
+- script: npx pa app push --solution-id $(SolutionId)
+  displayName: Push built app (needs Power Platform API RBAC role, not just Dataverse roles)
+  condition: eq(variables['codeAppPublishMethod'], 'pac')
+```
+
+Key points: pin Node and dependencies; include only declared build output (runtime/secret files screened out is a safety net, not detection); and smoke-test the deployed app opening against the target environment. The preview `pac code push` route exists — pin whichever tool you actually call.
+
 ## References and implementation resources
 
 - [ALM for Power Apps Code Apps](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/how-to/alm) - supported lifecycle and publishing patterns.

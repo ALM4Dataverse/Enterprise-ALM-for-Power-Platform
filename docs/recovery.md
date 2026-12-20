@@ -61,6 +61,31 @@ deployment pointers (`deployed/<environment>`), logs and preview reports are
 evidence, not backups; retention stays yours. See
 [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Recovery in custom pipelines is two capabilities you must build explicitly: a backup taken before mutation, and parsers of failure that stop you retrying blindly.
+
+```yaml
+# Azure DevOps — backup before deploy, as its own gated step
+- task: PowerPlatformBackupEnvironment@2
+  inputs:
+    environmentUrl: '$(DATAVERSE_URL)'
+    backupLabel: 'predeploy-$(Build.BuildNumber)'
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip' }
+```
+
+```yaml
+# GitHub Actions — prove the previous operation finished before any retry
+- run: |
+    # query solution history / async jobs for the target; exit non-zero while an import is pending
+    ./scripts/assert-no-pending-import.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./Contoso.zip
+```
+
+Be blunt about limits: neither snippet rolls anything back. Restores are separate operations with their own permissions and consequences, redeploying an older package doesn't reverse upgrades or data movement, and a timed-out import may still be running server-side. Forward-fix with a new build is usually the honest recovery — plan and rehearse it like one.
+
 ## References and implementation resources
 
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments) — backup types, retention, restore restrictions, and post-restore behaviour.

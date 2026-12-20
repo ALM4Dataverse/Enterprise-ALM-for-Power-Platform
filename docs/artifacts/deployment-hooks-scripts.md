@@ -75,6 +75,7 @@ rollback.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Register hooks in `alm-config.psd1` under `hooks` at stages such as
 `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and
 `postDeploy`; guided setup's assets-and-hooks editor maintains stages and warns
@@ -84,6 +85,33 @@ excluded paths fails with "hook script not found". Deployment hooks run from the
 artefact with target context, are rerun by validation/import/retries, and must be
 repeatable and target-aware; set `skipWhenDataverseDisabled = $true` where a hook
 only applies with Dataverse. Authoring: [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Hooks in custom pipelines are just script steps — which is precisely the problem: nothing stops them running from the working tree, out of order, or unrepeatably. Your job is to impose the contract the shared route builds in.
+
+```yaml
+# GitHub Actions — run packaged hooks at the right points, fail loudly
+- run: pwsh ./out/hooks/pre-deploy.ps1
+  env:
+    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+  shell: pwsh
+  # $ErrorActionPreference='Stop' inside the script; a timeout is not proof the server stopped
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip
+- run: pwsh ./out/hooks/post-deploy.ps1
+```
+
+```yaml
+# Azure DevOps
+- pwsh: ./hooks/pre-deploy.ps1
+  displayName: Pre-deployment hook (packaged script, runs again in validation/retries)
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoCore.zip' }
+- pwsh: ./hooks/post-deploy.ps1
+  displayName: Post-deployment hook
+```
+
+Key points: package scripts into the artefact and execute that copy; make every hook repeatable and target-aware (validation, import and retries rerun them); treat hook changes as deployment changes requiring review and a new build. There is no automatic rollback when a hook half-applies — forward-fix is the plan.
 
 ## References and implementation resources
 

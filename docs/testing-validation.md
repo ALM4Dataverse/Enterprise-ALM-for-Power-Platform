@@ -91,6 +91,42 @@ even on failure. Browser tests you author run at chosen points
 yours. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and
 [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Your pipeline owns the gates the shared route builds for you: checker at a threshold, deployment validation into a disposable target, and test execution with published reports.
+
+```yaml
+# GitHub Actions — PR gate: check, test, and keep the evidence
+on: [pull_request]
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+        with: { pac-version-override: '<pinned-pac-version>' }
+      - run: pac solution check --path ./out.zip --outputDirectory ./reports
+      - run: ./tests/run-tests.ps1          # your unit/integration suite, fail-fast
+      - uses: actions/upload-artifact@<full-commit-sha>
+        if: always()
+        with: { name: checker-report, path: ./reports }
+```
+
+```yaml
+# Azure DevOps — build validation policy does the gating; the pipeline does the work
+trigger: [main]
+pr: [main]
+steps:
+- task: PowerPlatformChecker@2
+  inputs:
+    solutionFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
+    failOnPowerAppsCheckerAnalysisError: true
+- script: ./tests/run-tests.ps1
+  displayName: Run test suite (unit + integration)
+```
+
+Key points: deployment validation means importing the *same* artefact into a disposable environment and running its hooks — budget a target per stream or serialise shared use, because validation mutates in place. Drift comparison equivalent to Environment Analysis is bespoke reporting you build from environment snapshots; admit that in the design instead of pretending import success is comparison.
+
 ## References and implementation resources
 
 These official references map to the validation, testing and provider layers described above.

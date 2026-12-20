@@ -103,6 +103,7 @@ Whether a migration survives contact with production data is decided in rehearsa
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 In guided setup, configure `data` entries (or convert a Configuration Migration
 schema into them) for configuration records — natural keys, column selection and
 deletion behaviour are set per entry in `alm-config.psd1`. A migration hook handles
@@ -112,6 +113,27 @@ Large or regulated movement stays a separate rehearsed process around the releas
 with its own reconciliation, and dedicated engines are external steps, not hooks.
 Preview comparison shows identifiers and changed columns only. Mechanics:
 [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Pipelines orchestrate migration; they don't make it safe. The honest custom shape is: rehearse in a disposable target, cut over in a job with the environment locked, reconcile with queries whose output becomes evidence.
+
+```yaml
+# GitHub Actions — rehearsal is a separate workflow run against a scratch environment
+- run: pac data import --environment $env:DATAVERSE_URL --schema-file ./schemas/customers.xml --data-directory ./data/customers
+- run: pwsh ./reconciliation/check-counts.ps1   # exits non-zero on mismatch; publish its report
+```
+
+```yaml
+# Azure DevOps — same steps, environment-locked deployment job
+- job: Cutover
+  environment: PROD   # approvals/locks here are your freeze mechanism
+  steps:
+  - task: PowerPlatformImportData@2
+    inputs: { solutionFile: '$(Pipeline.Workspace)/release.zip' }
+```
+
+Admit the complexity plainly: schema-transition movement during upgrades, natural-key matching, idempotent reruns and deletion semantics are application logic no task absorbs for you. Keep one-off migration scripts out of permanent deployment hooks, version the schemas/mappings like code, and treat reconciliation output as a release artefact — counts agreeing is the *start* of proof, not the proof.
 
 ## References and implementation resources
 

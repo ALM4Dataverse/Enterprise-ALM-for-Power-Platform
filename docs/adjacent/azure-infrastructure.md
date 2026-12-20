@@ -66,6 +66,29 @@ non-transactionally, so review partial changes before retrying. Comparison plans
 only; state and credential files are filtered from assets. See
 [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Infrastructure as pipeline steps is the most conventional part of this guide — the complexity is ordering and partial failure, not syntax.
+
+```yaml
+# Azure DevOps — validate in build, deploy before solutions, expect partial failure
+- script: az bicep build --file ./infra/main.bicep
+  displayName: Validate Bicep
+- script: az deployment group create --resource-group $(ResourceGroup) --template-file ./infra/main.bicep --parameters @./infra/params/prod.json
+  displayName: Deploy infrastructure (not transactional with solution import)
+```
+
+```yaml
+# GitHub Actions — Terraform: init/validate/plan in build, apply in deploy (review the plan)
+- run: terraform init -input=false && terraform validate && terraform plan -out=tfplan
+  working-directory: ./infra
+- run: terraform apply -auto-approve tfplan
+  working-directory: ./infra
+  if: github.event_name == 'workflow_dispatch'   # apply is a deliberate human-triggered step in most teams
+```
+
+Key points: parameters name CI variables, values never live in config files; state lives in a protected remote backend with locking (never packaged, never in the artifact); Bicep/Terraform versions pinned like every other tool. And the admission: infrastructure-before-import ordering plus partial-failure review on retry is runbook discipline no task absorbs.
+
 ## References and implementation resources
 
 - [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview), [Bicep CLI deployment guide](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli) and [Bicep file structure](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file) - Bicep authoring and deployment.

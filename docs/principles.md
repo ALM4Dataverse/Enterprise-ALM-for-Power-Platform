@@ -89,6 +89,7 @@ You can assess an existing process against these principles by tracing one real 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 The principles become one shared delivery path. In guided setup you configure the
 application once — solutions, branches and environments, values, identities — and
 preview writes `alm-config.psd1` plus the generated callers for your review. The
@@ -97,6 +98,25 @@ release tag for production); reviewed source then builds once into an immutable
 package, deployment binds each target's settings and connections, and tags, logs and
 reports evidence every step. Judgement, testing, backups and retention stay yours.
 Boundaries: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Neither provider enforces ALM principles for you; both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is: protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs/artefacts retained as evidence.
+
+```yaml
+# GitHub Actions — least-privilege job permissions are the one-line version of several principles
+permissions:
+  contents: read
+  id-token: write   # only jobs that federate to Entra should ask for this
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      # pack once, publish the artefact, deploy that same artefact downstream
+```
+
+On Azure DevOps the equivalents are branch policies with build validation, environment approvals and exclusive locks, and pipeline artefacts with retention aligned to your audit window. Everything beyond that skeleton — target settings rendering, connection binding, data and hook ordering, evidence production — is pipeline code you write and maintain. That is the honest price list; the principles are identical, only the maintenance changes hands.
 
 ## References and implementation resources
 

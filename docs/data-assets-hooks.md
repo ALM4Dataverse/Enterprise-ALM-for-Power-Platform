@@ -74,6 +74,7 @@ Hooks are custom extension points that run at fixed moments in export, build or 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 The artefact is composite by design, configured in `alm-config.psd1` and edited
 in guided setup's data and assets-and-hooks steps. Declarative `data` entries
 apply configuration records after publishing, matched by natural keys
@@ -83,6 +84,35 @@ behaviour (`delete`, `deactivate` or `none`). Hooks run at fixed stages
 (`preBuild`, `preDeploy`, `postDeploy`, migration stage) from packaged assets —
 listing a hook packages nothing. Hook changes need a new build; there is no
 rollback. Entry semantics: [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Custom pipelines must assemble the composite artefact themselves: pack solutions, add data folders and hook scripts, then deploy in order — data after publish, hooks at their points, all from the packaged copy.
+
+```yaml
+# GitHub Actions — stage the artefact explicitly
+- run: |
+    mkdir out/data -Force | Out-Null
+    Copy-Item ./data/* ./out/data/ -Recurse
+    Copy-Item ./hooks ./out/hooks -Recurse   # listing a hook in config packages nothing by itself
+- run: pwsh ./out/hooks/pre-deploy.ps1 -Stage preDeploy
+  env:
+    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+- uses: actions/upload-artifact@<full-commit-sha>
+  with: { name: release, path: ./out }
+```
+
+```yaml
+# Azure DevOps — copy, run hooks, publish
+- task: CopyFiles@2
+  inputs: { SourceFolder: '$(Build.SourcesDirectory)/data', TargetFolder: '$(Build.ArtifactStagingDirectory)/data', Contents: '**/*' }
+- pwsh: ./hooks/pre-deploy.ps1
+  displayName: Run pre-deployment hooks (repeatable - validation and retries rerun them)
+- publish: '$(Build.ArtifactStagingDirectory)'
+  artifact: release
+```
+
+Key points: ordering and idempotency are yours — data after customisations publish, removals in reverse dependency order, hooks repeatable because validation/import/retries execute them too. Pin script module versions and record them with the artefact; a floating module is unreviewed code with deployment credentials. There is no rollback for a half-applied hook — design for forward-fix.
 
 ## References and implementation resources
 

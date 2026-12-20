@@ -63,6 +63,35 @@ give the `buildCommand` executable and arguments (for example a lockfile-driven
 separate upload. Keep `node_modules` out of the artefact. See
 [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Front-end builds are ordinary CI steps whose output must land inside the solution package — the mapping step is the part custom pipelines forget.
+
+```yaml
+# GitHub Actions
+- run: |
+    npm ci
+    npm run build
+    Copy-Item ./dist/* ./solutions/ContosoCore/WebResources/ -Recurse -Force
+  shell: pwsh
+- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+```
+
+```yaml
+# Azure DevOps
+- task: Npm@1
+  inputs: { command: ci }
+- script: npm run build
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)/dist'
+    TargetFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore/WebResources'
+    Contents: '**/*'
+  displayName: Map built web resources into solution source before packing
+```
+
+Key points: install from the lockfile (`npm ci`), commit source not output, exclude `node_modules` and stray generated files from the artefact, and keep runtime endpoints in configuration — a bundle with a development URL baked in deploys beautifully and fails quietly.
+
 ## References and implementation resources
 
 - [Create and edit web resources](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/create-edit-web-resources) - supported web resource types and limits.

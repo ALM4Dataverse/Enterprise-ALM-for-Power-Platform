@@ -103,6 +103,39 @@ build without independent approval. Name the build explicitly; a blank selector
 choosing "latest" is how the wrong artefact ships. Preview comparison before
 promotion gates nothing. Mechanics: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Promotion is pipeline structure: one artefact, ordered stages, approvals attached to environments rather than embedded in jobs.
+
+```yaml
+# Azure DevOps — approval lives on the environment resource
+stages:
+- stage: DeployProd
+  dependsOn: DeployTest
+  jobs:
+  - deployment: DeployProd
+    environment: PROD        # approvals, checks and locks configured on PROD
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerPlatformImportSolution@2
+            inputs: { solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip' }
+```
+
+```yaml
+# GitHub Actions — environment protection gates the job
+jobs:
+  deploy-prod:
+    needs: deploy-test
+    environment: PROD        # required reviewers/wait timers are environment settings
+    runs-on: windows-latest
+    steps:
+      - run: pac solution import --environment $env:DATAVERSE_URL --path ./Contoso.zip
+```
+
+Admit the plan-shaped hole: where GitHub cannot enforce reviewers, manual dispatch ordering is *not* independent approval — restrict who can dispatch, edit workflows or move tags, and record the limitation where approvers will see it. Name the exact build in every promotion; a "latest" selector makes approval theatre.
+
 ## References and implementation resources
 
 - [Define approvals and checks (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [Azure Pipelines environments](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) — approvals, checks, gates, deployment targets, and permissions.

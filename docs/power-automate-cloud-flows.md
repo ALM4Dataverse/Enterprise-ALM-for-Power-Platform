@@ -87,6 +87,30 @@ creates no connections, completes no consent and runs no flow tests — a target
 smoke test closes the release. See
 [connections](connections-and-connection-references.md).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Flows deploy as solution components; your pipeline binds connections and owner after import, or the flow exists but never runs correctly.
+
+```yaml
+# GitHub Actions
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoFlows.zip --settings-file ./deployment-settings/prod.json
+- run: pwsh ./scripts/assert-process-owner.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh   # licensed process-owner user owns/activates flows; check, don't assume
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/release/ContosoFlows.zip'
+    deploymentSettingsFile: 'deployment-settings/prod.json'
+- pwsh: ./scripts/smoke-test-flows.ps1
+  displayName: Smoke-test critical flows in target
+  condition: succeeded()
+```
+
+Key points: connector solutions import first; connection references resolve from your settings file while direct connections need consent+sharing prep per target; drafts don't travel — only published flows do, so publishing (in dev, before export) is a release step. A flow that imports green and runs as a departed maker's account is the failure this chapter exists to prevent.
+
 ## References and implementation resources
 
 - [Understand the benefits of solution-aware cloud flows](https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/understand-benefits-solution-aware-flows) - connections versus connection references, environment variables and ownership limits.

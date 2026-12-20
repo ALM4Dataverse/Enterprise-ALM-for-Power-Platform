@@ -94,6 +94,7 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Each build declared in `alm-config.psd1` is one immutable artefact selected downstream by exact identity —
 never "latest" — with metadata recording commit, versions, lock and contents.
 In guided setup, retention is provider policy; keep deployed builds and fixed
@@ -103,6 +104,34 @@ derivation, content claims, layout and GitHub cleanup rules (newest configured
 releases kept, pointer targets preserved) are documented in
 [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
 [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Artefact handling is where custom pipelines most often cheat — rebuilding per environment or promoting "latest". Both providers can select an exact prior run; make your deployment jobs do exactly that.
+
+```yaml
+# GitHub Actions — deploy a named run's artefact, never a rebuild
+- uses: actions/download-artifact@<full-commit-sha>
+  with:
+    name: ContosoCore
+    run-id: ${{ inputs.build_run_id }}
+    github-token: ${{ secrets.GITHUB_TOKEN }}
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./ContosoCore.zip
+```
+
+```yaml
+# Azure DevOps — download the specific pipeline run's artefact
+- task: DownloadBuildArtifacts@2
+  inputs:
+    artifactBuildId: $(buildRunId)
+    artifactName: ContosoCore
+    downloadPath: $(Pipeline.Workspace)
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/ContosoCore/ContosoCore.zip'
+```
+
+Key points: record build identity (commit, versions, lock) inside the artefact manifest you publish alongside it; align retention with approval/audit/recovery windows (GitHub Actions artefacts expire by default — Releases or external storage are the durable copy; Azure retention is policy-driven); and never let a deployment pointer double as a backup. Cleanup that deletes fixed baselines you still need is an operational decision — make it explicit in the pipeline, not default behaviour.
 
 ## References and implementation resources
 

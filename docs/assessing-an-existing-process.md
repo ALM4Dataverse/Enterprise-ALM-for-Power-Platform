@@ -53,6 +53,7 @@ These principles are a direction, not a free lunch. Smaller boundaries increase 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Assess from evidence, not interviews. Guided setup's preview and the project
 dashboard expose build identity tied to a commit, deployment history, approvers,
 checker/validation reports and preview drift — trace one recent change through
@@ -61,6 +62,28 @@ Opting environments into scheduled comparison during setup
 (`scheduledAnalysisEnvironments`) keeps that evidence current between assessments.
 None of it assigns ownership or sequences fixes: that judgement stays with you,
 against the controls in [principles](principles.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Assessment needs evidence, and both providers already emit most of it: run history, approvals, artefact records and audit logs. In your own pipelines, make assessment a query, not an excavation — every run should record commit, artefact identity, checker results and approver in one place you can read back.
+
+```yaml
+# GitHub Actions — publish the evidence bundle with every build
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with:
+          name: release-evidence-${{ github.run_id }}
+          path: |
+            reports/
+            build-manifest.json
+```
+
+```yaml
+# Azure DevOps — the same bundle as a pipeline artefact
+- publish: reports/
+  artifact: release-evidence-$(Build.BuildId)
+```
+
+Be honest about the limit: neither provider can tell you whether a production change was *right*. They can only show who approved what, which artefact moved, and whether checks ran. Tracing one change end to end — logs, artefacts, approvals, then the target's actual state — is a reporting exercise you assemble yourself; there is no snippet that scores maturity for you.
 
 ## References and implementation resources
 

@@ -78,6 +78,30 @@ so changed content needs a version increment, and content claims fail the build
 when different content reuses a claimed version. Mapped build output joins the
 package at BUILD. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Pack both forms from the same source, then let deployment choose per solution — the managed form downstream, unmanaged for development sync.
+
+```yaml
+# GitHub Actions
+- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore_unmanaged.zip --packagetype Unmanaged
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip
+```
+
+```yaml
+# Azure DevOps
+- task: PowerPlatformPackSolution@2
+  inputs:
+    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
+    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+    packType: Managed
+- publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+  artifact: ContosoCore
+```
+
+Key point custom routes miss: version discipline. Export increments versions on change, same-version imports skip, and two builds claiming one version with different content must fail — implement that collision check yourself (hash the packed zip per version, fail on mismatch) rather than discovering it as a phantom deployment.
+
 ## References and implementation resources
 
 - [Solution concepts for ALM](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) and [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) - managed and unmanaged packaging, upgrade and layering behaviour.

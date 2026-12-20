@@ -71,6 +71,7 @@ The first table compares delivery capabilities; the second compares operating ch
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 ALM4Dataverse is the maintained reference route: guided setup writes
 `alm-config.psd1` and generated callers pinned by `repository` and `ref` (a release
 tag for production), and the shared implementation owns setup, build-once packages,
@@ -79,6 +80,64 @@ Choose it when you want that layer maintained for you; choose a custom pipeline
 when you need a control it lacks and can own the layer yourself. Boundaries,
 including preview comparison limits:
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+A custom route is those primitives assembled into the same skeleton: export, pack once, check, deploy the artefact per target with settings bound, evidence published. Here is the skeleton on both providers, stripped of everything topic-specific chapters add:
+
+```yaml
+# GitHub Actions
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+        with: { pac-version-override: '<pinned-pac-version>' }
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out.zip --packagetype Managed
+      - uses: microsoft/powerplatform-actions/check-solution@<full-commit-sha>
+        with: { solution-file: ./out.zip }
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: release, path: ./out.zip }
+  deploy-prod:
+    needs: build
+    environment: PROD
+    runs-on: windows-latest
+    steps:
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+        with:
+          environment-url: ${{ vars.DATAVERSE_URL }}
+          solution-file: ./out.zip
+          use-deployment-settings-file: true
+          deployment-settings-file: ./deployment-settings/prod.json
+```
+
+```yaml
+# Azure DevOps (same skeleton, task dialect)
+trigger: [main]
+stages:
+- stage: Build
+  jobs:
+  - job: Build
+    steps:
+    - script: echo "Tool installer, pack, checker and publish steps go here"
+- stage: DeployProd
+  dependsOn: Build
+  jobs:
+  - deployment: DeployProd
+    environment: PROD
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerPlatformImportSolution@2
+            inputs:
+              solutionFile: '$(Pipeline.Workspace)/release/out.zip'
+              deploymentSettingsFile: 'deployment-settings/prod.json'
+```
+
+Everything this guide's chapters add on top — numbered identity, collision guards, dependency ordering across solutions, data/hooks sequencing, drift comparison, evidence bundles — is code and process you now own. That is the comparison in one screenful.
 
 ## References and implementation resources
 

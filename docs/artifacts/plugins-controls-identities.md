@@ -72,6 +72,28 @@ reports the federated credential each environment still needs. Older pinned
 versions may report the feature unsupported — upgrade first. See
 [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Compiled components follow a build-map-sign-pack order your pipeline enforces explicitly.
+
+```yaml
+# GitHub Actions
+- run: dotnet build ./src/Contoso.Plugins -c Release
+- run: signtool sign /fd SHA256 /f ./cert.pfx /p $env:SIGNING_PASSWORD ./src/Contoso.Plugins/bin/Release/net462/Contoso.Plugins.dll
+  shell: pwsh   # certificate from Key Vault/CI secrets; never committed, never in the artefact
+- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+```
+
+```yaml
+# Azure DevOps
+- task: DotNetCoreCLI@2
+  inputs: { command: build, projects: '**/*.csproj', arguments: '--configuration Release' }
+- script: signtool sign /fd SHA256 /f $(SigningCertificatePath) /p $(SigningPassword) $(System.DefaultWorkingDirectory)/src/**/Contoso.Plugins.dll
+  displayName: Sign plug-in assemblies after build, before packing
+```
+
+Key points: map deterministic build output into unpacked solution source (SolutionPackager mappings or equivalent), keep bin/obj and local SDK folders out of the artefact, and patch per-target runtime identity values at deployment rather than baking application IDs into managed packages. Signing failures should fail the build — a wrongly signed deployment is a failed deployment discovered late.
+
 ## References and implementation resources
 
 - [Write a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/write-plug-in) and [Register a plug-in](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/register-plug-in) - assembly and registration lifecycle.

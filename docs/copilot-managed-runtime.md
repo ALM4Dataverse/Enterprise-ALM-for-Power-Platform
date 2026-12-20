@@ -70,6 +70,31 @@ overrides, and with `requiresDataverse = $false` runs against
 managed; comparison doesn't inspect overrides. Full contract:
 [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+This is a key-points chapter, because the honest custom-pipeline story for CMR apps is short: there is no equivalent of the shared implementation's cmrApps automation in provider primitives — you assemble pack/deploy yourself with the `ms` CLI, and several steps remain manual.
+
+```yaml
+# GitHub Actions — artifact mode sketch (check current ms CLI reference for exact flags)
+- run: |
+    npm ci
+    ms app pack
+  shell: pwsh
+- run: ms app deploy   # target app pre-created; service principals cannot create it in public cloud today
+```
+
+```yaml
+# Azure DevOps — same shape, PowerShell task
+- pwsh: |
+    npm ci
+    ms app pack
+  displayName: Pack CMR app (pinned Node + CLI versions)
+- pwsh: ./scripts/deploy-cmr-app.ps1
+  displayName: Deploy via CMR API/CLI per environment (connections mapped per target)
+```
+
+Key points your pipeline must own: stable app keys and display-name templates per target, connection mapping validated before deploy (missing IDs fail), role assignments, and the pre-created artefact target workaround. Projects, deployment targets and approvals are preview platform features outside both providers' YAML — if you need them, that is portal/CLI runbook work, and claiming otherwise in a pipeline design is fiction.
+
 ## Limits and release checklist
 
 1. Decide whether the app is **project-backed** (Git repo, platform builds, targets and approvals) or **external-artefact** (build outside CMR with `repoType: none`). Don't mix them or expect project features in external-artefact mode.

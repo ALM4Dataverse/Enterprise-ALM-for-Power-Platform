@@ -60,6 +60,28 @@ planned separately, old agent kept until proven. Managed agents that open
 read-only are fixed in the source environment and rebuilt. Parent chapter:
 [Copilot Studio agents](copilot-studio-agents.md).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+No pipeline on either provider understands harnesses — that is the honest starting point. What your YAML can do is force the evidence into existence at the gate.
+
+```yaml
+# GitHub Actions — record harness/model and require evaluation evidence
+- run: |
+    "## Agent release`nHarness: $env:AGENT_HARNESS`nModel: $env:AGENT_MODEL" >> $env:GITHUB_STEP_SUMMARY
+    if (-not (Test-Path ./evidence/evaluation-results.json)) { throw 'Evaluation evidence missing' }
+  shell: pwsh
+```
+
+```yaml
+# Azure DevOps — same gate, build summary dialect
+- pwsh: |
+    if (-not (Test-Path ./evidence/evaluation-results.json)) { throw 'Evaluation evidence missing' }
+    Write-Host "##[section]Harness: $env:AGENT_HARNESS / Model: $env:AGENT_MODEL"
+  displayName: Require harness/model record + evaluation evidence
+```
+
+Key points: a harness upgrade is a migration release (new agent copy, evaluated, old agent kept until proven) — your pipeline should treat harness/model changes like breaking changes in the diff, because behaviour *is* the change. And when the platform moves a default model, the 30-day stay window is a release-calendar item, not a pipeline feature anyone sells you.
+
 ## References and implementation resources
 
 - [Harnesses in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview), [Compare Copilot Studio agent harnesses](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/choose-harness), [About agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/overview) and [FAQ for agents powered by the Microsoft Copilot harness](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/faqs-copilot-harness) - capabilities, connected-agent limits, lifecycle and billing.

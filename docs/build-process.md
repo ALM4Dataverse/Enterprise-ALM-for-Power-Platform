@@ -106,6 +106,7 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 BUILD packs solutions in dependency order from the reviewed commit per
 `alm-config.psd1`, runs mapped build commands, snapshots shared scripts and records
 the dependency lock and build metadata. Pin tool versions exactly in guided setup's
@@ -115,6 +116,47 @@ next build, never an older artefact. Anything deployment executes must be packag
 deliberately — maintenance folders are excluded — and independent code projects
 build concurrently where their paths allow. Detail:
 [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+This is the one chapter where the YAML *is* the implementation. Pack once, check, publish the artefact with its identity; deployment jobs only consume it.
+
+```yaml
+# GitHub Actions
+on: [push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+        with: { pac-version-override: '<pinned-pac-version>' }
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
+      - uses: actions/upload-artifact@<full-commit-sha>
+        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
+```
+
+```yaml
+# Azure DevOps
+trigger: [main]
+steps:
+- task: PowerPlatformToolInstaller@2
+  inputs: { version: '<pinned-pac-version>' }
+- task: PowerPlatformPackSolution@2
+  inputs:
+    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
+    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+    packType: Managed
+- task: PowerPlatformChecker@2
+  inputs:
+    solutionFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
+    failOnPowerAppsCheckerAnalysisError: true
+- publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+  artifact: ContosoCore
+```
+
+What you must add yourself: build numbering tied to the commit, a collision guard so two builds can't claim one solution version, deployment validation against a disposable environment, and lockfiles for every tool and package. The tasks move zips; the identity system is yours.
 
 ## References and implementation resources
 

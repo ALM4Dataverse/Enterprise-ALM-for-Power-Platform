@@ -106,6 +106,7 @@ Branch and environment patterns stay consistent when each application repository
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 In guided setup's branch step, map each branch to its development environment by
 convention (`feature/<name>` to `Dev-feature/<name>`), with credentials and target
 settings per branch — the mapping lives in `alm-config.psd1`. Export writes to the
@@ -114,6 +115,33 @@ disposable. Hotfixes branch from the release tag through the same gates, then
 merge back. Shared environments are reserved per stream and serialised, never
 treated as isolated. Patterns and editor behaviour:
 [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Branching models are mostly *not* YAML: they live in branch policies, rulesets and environment definitions, with the pipeline triggered per branch. What YAML expresses is the fan-out from branch to environment.
+
+```yaml
+# GitHub Actions — one workflow, environment derived from the branch
+on:
+  push:
+    branches: [main, 'feature/**', 'hotfix/**']
+jobs:
+  deploy:
+    environment: ${{ startsWith(github.ref_name, 'feature/') && 'DEV-feature' || 'TEST' }}
+    steps:
+      - script: echo "Export, build and deploy steps go here"
+```
+
+```yaml
+# Azure DevOps — path filters keep pipeline definitions themselves protected
+trigger:
+  branches: { include: [main, 'feature/*', 'hotfix/*'] }
+  paths: { exclude: [docs/**, '*.md'] }
+variables:
+- group: Environment-$(System.PullRequest.SourceBranch)  # naming varies; the point is per-branch values
+```
+
+Admit the complexity where it lives: per-feature *environments* are the expensive part, and neither file above creates one. Provisioning, licensing, seeding and retiring a Dev environment per branch is admin/API work around the pipeline — budget it, or your elegant branching YAML will serialise everyone onto one shared environment anyway.
 
 ## References and implementation resources
 

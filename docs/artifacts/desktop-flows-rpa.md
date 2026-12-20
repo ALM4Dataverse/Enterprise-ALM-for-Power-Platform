@@ -71,6 +71,30 @@ connections and unattended capacity remain environment preparation. See
 [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and
 [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Admit the boundary up front: pipelines can deliver the flow solution and check readiness, but they cannot conjure machine runtime. That preparation is environment work your YAML can verify, not perform.
+
+```yaml
+# GitHub Actions — verify readiness, deploy, then prove a run
+- run: pwsh ./scripts/assert-machine-groups.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh   # fails the release early if groups/machines/connections aren't ready
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoRpa.zip
+- run: pwsh ./scripts/smoke-desktop-flow.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh   # prefer a real attended/unattended run over an import-success screenshot
+```
+
+```yaml
+# Azure DevOps — same shape; conditions keep verification after import
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoRpa.zip' }
+- pwsh: ./scripts/smoke-desktop-flow.ps1
+  displayName: Smoke-test desktop flow on a real machine group
+  condition: succeeded()
+```
+
+Key points: connection consent and sharing, machine-group registration and signed-in sessions are target preparation with owners; screen-dependent flows fail differently per machine, so test on representative hardware. If your pipeline can't reach the machines (private network), run the verification job on a self-hosted agent in that network — and treat that agent's credential isolation as a supply-chain decision, because it now touches both worlds.
+
 ## References and implementation resources
 
 - [Introduction to use ALM for desktop flows](https://learn.microsoft.com/en-us/power-automate/desktop-flows/alm/alm-intro) - the end-to-end ALM path for cloud and desktop flows, service principal setup and deployment settings.

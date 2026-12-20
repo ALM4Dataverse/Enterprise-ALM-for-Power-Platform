@@ -62,6 +62,31 @@ and sets before applying anything. PnP.PowerShell 3.4.0+ pinned in
 `Sites.Selected` plus per-site access). See
 [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Templates apply through a script step; the pipeline's real work is identity — federation and SharePoint permissions prepared beforehand.
+
+```yaml
+# GitHub Actions — federation-first PnP session, variables from the environment
+permissions: { id-token: write, contents: read }
+jobs:
+  deploy:
+    environment: PROD
+    runs-on: windows-latest
+    steps:
+      - run: ./scripts/apply-sharepoint-templates.ps1 -SiteUrl $env:SHAREPOINT_SITE_URL
+        shell: pwsh   # your script: Connect-PnPOnline with federated/cert auth, then Invoke-PnPSiteTemplate
+```
+
+```yaml
+# Azure DevOps — service connection context, then the same script
+- pwsh: ./scripts/apply-sharepoint-templates.ps1 -SiteUrl $env:SHAREPOINT_SITE_URL
+  displayName: Apply PnP templates (module version pinned in the build lock)
+  env: { AZURE_CLIENT_ID: $(AZURE_CLIENT_ID), AZURE_TENANT_ID: $(AZURE_TENANT_ID) }
+```
+
+Key points: pin PnP.PowerShell (3.4.0 or later for renewable federation) in your lock; the Entra app needs `Sites.FullControl.All` — or `Sites.Selected` plus per-site access — consent granted before first deploy, Graph permissions only where handlers need them. Admit where it's fiddly: token-file refresh during long provisioning and per-site grants are preparatory runbook work; the YAML step is the easy part. Verify in the target site, because preview comparison lists template files without comparing the live site.
+
 ## References and implementation resources
 
 - [PnP PowerShell](https://pnp.github.io/powershell/), [Get-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Get-PnPSiteTemplate.html) and [Invoke-PnPSiteTemplate](https://pnp.github.io/powershell/cmdlets/Invoke-PnPSiteTemplate.html) - capture and apply provisioning templates.

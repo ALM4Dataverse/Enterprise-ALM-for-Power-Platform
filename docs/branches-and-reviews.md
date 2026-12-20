@@ -76,6 +76,7 @@ ALM4Dataverse keeps each application repository thin, holding `alm-config.psd1`,
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Protection lives in the provider, configured after guided setup writes
 `alm-config.psd1` and the generated callers: protected release branches, required
 reviews, required BUILD status checks, and environment approvals or locks. Review
@@ -84,6 +85,35 @@ Where a plan cannot enforce reviewers, ordered manual gates record sequence
 without independent approval — say so plainly. Model choice:
 [branching and promotion models](branching-and-promotion-models.md); limits:
 [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Reviews and protection are provider configuration first, pipeline second. In your own pipelines, make BUILD a required check and protect the files that can change code execution.
+
+```yaml
+# GitHub Actions — rulesets are UI/API configuration; the workflow side is the required check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      # pack + checker; mark this job required in the branch ruleset
+```
+
+```yaml
+# Azure DevOps — build validation branch policy points at this pipeline
+trigger: [main]
+pr: [main]
+steps:
+- script: pac solution pack --folder solutions/ContosoCore --zipfile out.zip --packagetype Managed
+  displayName: Pack (must pass build validation to merge)
+```
+
+Be honest about the gaps: neither file creates the protection itself — branch policies, CODEOWNERS coverage for workflows/hooks/config, and required reviewers are settings you apply and audit. And on GitHub, push-triggered builds validate the pushed commit, not the PR merge result; if you need merge-result validation, add a separate pull-request workflow.
 
 ## References and implementation resources
 

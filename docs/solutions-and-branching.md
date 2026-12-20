@@ -95,6 +95,7 @@ Branching and promotion models decide where work lives, how it's reviewed and wh
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+
 Solutions are declared in dependency order in `alm-config.psd1`, normally added
 in guided setup's solutions step. Export captures their development state into Git
 with version increments; the build packs managed and unmanaged forms from reviewed
@@ -103,6 +104,39 @@ unmanaged deployment (for example `deployUnunmanaged = $true` for a solution tha
 must stay editable), applying that target's connections, values and ownership.
 Import always installs unmanaged. Branch mapping and promotion models:
 [branching and promotion models](branching-and-promotion-models.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The shape is identical on both providers; only the task/action names differ.
+
+```yaml
+# Azure DevOps (essentials)
+steps:
+- task: PowerPlatformToolInstaller@2
+  inputs: { version: '<pinned-pac-version>' }
+- task: PowerPlatformExportSolution@2
+  inputs:
+    solutionPrefix: contoso_
+    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
+- task: PowerPlatformPackSolution@2
+  inputs:
+    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/Contoso'
+    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip'
+    packType: Managed
+- task: PowerPlatformChecker@2
+  inputs: { solutionFile: '$(Build.ArtifactStagingDirectory)/Contoso.zip', failOnPowerAppsCheckerAnalysisError: true }
+```
+
+```yaml
+# GitHub Actions (essentials)
+- uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
+  with: { pac-version-override: '<pinned-pac-version>' }
+- run: pac solution export --environment $env:DATAVERSE_URL --name Contoso --managed false --zipfile ./out/Contoso.zip
+- uses: microsoft/powerplatform-actions/pack-solution@<full-commit-sha>
+  with: { solution-folder: ./solutions/Contoso, solution-zip-file: ./out/Contoso.zip }
+```
+
+Deployment then imports the packed managed zip in solution dependency order, applying your deployment-settings file per target. Version increments, collision protection and same-version skip behaviour are yours to enforce — the tasks just move zip files.
 
 ## References and implementation resources
 

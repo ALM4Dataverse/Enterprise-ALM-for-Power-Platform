@@ -68,6 +68,35 @@ opted in per branch/environment during setup — and opt-in assurance
 around DEPLOY. Tenant policy, backups, branch policies and lifecycle stay yours.
 See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Governance in your own pipelines is configuration plus reporting you assemble: per-environment identities and approvals in the pipeline definition, assignment steps after import, and evidence exports scheduled like any other job.
+
+```yaml
+# GitHub Actions — environment protection is the governance control that ships in YAML
+jobs:
+  deploy-prod:
+    environment: PROD
+    runs-on: windows-latest
+    steps:
+      - run: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+        shell: pwsh   # your code: roles/profiles/teams per target, no principal creation
+```
+
+```yaml
+# Azure DevOps — deployment job bound to the governed environment
+- deployment: DeployProd
+  environment: PROD
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - pwsh: ./assignments/apply-security-assignments.ps1
+          displayName: Apply security assignments after data and hooks
+```
+
+Key points: prefer Entra group teams (membership managed in Entra ID, outside any pipeline); warn loudly on broad Replace-style assignment rules; and admit Microsoft tenant policy — Conditional Access, DLP, environment groups, audit retention — is configured in admin centres no YAML reaches. Drift comparison equivalent to Environment Analysis is a reporting job you build from snapshots; schedule it, don't improvise it during incidents.
+
 ## References and implementation resources
 
 These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Provider-side supply-chain and identity references live in [securing the release supply chain](release-supply-chain.md#references-and-implementation-resources).

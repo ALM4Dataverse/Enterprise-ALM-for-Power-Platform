@@ -84,6 +84,29 @@ prove it in a test target first. Loaded data is recreated by refresh, not carrie
 in the artefact; deploy the failure-notification flow in the solution too. See
 [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Key points only — and an admission: there is no YAML that fixes a dataflow's connections, because the platform offers no bindable mechanism (no connection references, no environment variables) and forbids service-principal deployment. Anyone selling a fully automated dataflow pipeline is overselling.
+
+```yaml
+# GitHub Actions — import unmanaged, then the manual step YAML cannot do
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoDataflows.zip
+  # requires a user-capable identity: application users/service principals cannot deploy dataflows
+# NEXT (runbook, maker portal): Dataflows -> Edit -> fix connection credentials -> publish -> first refresh
+```
+
+```yaml
+# Azure DevOps — same shape; keep the portal step in the job checklist, not in a comment nobody reads
+- task: PowerPlatformImportSolution@2
+  inputs: { solutionFile: '$(Pipeline.Workspace)/release/ContosoDataflows.zip' }
+  displayName: Import unmanaged (dataflow connections still to fix in maker portal)
+- pwsh: ./scripts/verify-dataflow-refresh.ps1
+  displayName: Verify first refresh + counts after portal edit
+  condition: succeeded()
+```
+
+What pipelines *can* do: deploy the unmanaged solution through an identity allowed to, gate the release on a verified first refresh (counts reconciled, from the refresh-history tables), and deploy the notification flow that alerts a human when refreshes fail. The connection edit itself stays a named person's portal task — budget it, evidence it, and don't let a green import step close the release.
+
 ## References and implementation resources
 
 - [Dataflows in solutions](https://learn.microsoft.com/en-us/power-query/dataflows/dataflow-solution-awareness) - solution-aware dataflows, updating connections after import, and the known limitations quoted above.

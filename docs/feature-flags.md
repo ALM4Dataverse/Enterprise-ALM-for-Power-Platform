@@ -53,6 +53,29 @@ controlled, evidenced deployment, with definitions packaged via `data` in
 retires nothing for you: ownership, both-path testing, expiry dates and the
 emergency-off path stay yours. See [settings and secrets](settings-and-secrets.md).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+There is no flag service to call from YAML: in your own pipelines a flag is target configuration you set at deployment and record as evidence.
+
+```yaml
+# GitHub Actions — per-environment flag values from environment variables
+- run: |
+    $settings = Get-Content ./deployment-settings/prod.json | ConvertFrom-Json
+    # flip the flag value in the rendered settings file; never commit the rendered copy
+    $settings.EnvironmentVariables[0].Value = $env:FEATURE_NEW_UI
+    $settings | ConvertTo-Json -Depth 5 | Set-Content ./deployment-settings/rendered.json
+```
+
+```yaml
+# Azure DevOps — variable group carries the flag per environment
+- task: PowerPlatformImportSolution@2
+  inputs:
+    solutionFile: '$(Pipeline.Workspace)/release/Contoso.zip'
+    deploymentSettingsFile: 'deployment-settings/$(EnvironmentName).json'
+```
+
+Key points: test both paths (the off path in a real target before you need it as a kill switch); keep flags independent of schema/data changes, which flags cannot roll back; give every flag an owner, an expiry release and an audit trail of flips. A flag nobody retires is permanent configuration debt with a YAML accent.
+
 ## References and implementation resources
 
 - [Environment variables overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment-time configuration that can carry environment-wide flag values.

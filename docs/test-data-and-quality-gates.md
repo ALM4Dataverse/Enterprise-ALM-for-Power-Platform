@@ -68,6 +68,36 @@ resets nothing. Place gates by cost: fast checks merge-blocking, slow checks
 before promotion, browser tests at configured points, preflight read-only before
 mutation. See [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
 
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Gate placement is pipeline structure: fast checks on every pull request, slow checks before promotion, read-only checks before anything mutates.
+
+```yaml
+# GitHub Actions — environment as the gate, reports published on failure
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - run: ./scripts/seed-test-data.ps1 -TargetEnvironment $env:TEST_URL   # deterministic, target-aware
+      - run: ./tests/run-integration.ps1
+      - uses: actions/upload-artifact@<full-commit-sha>
+        if: failure()
+        with: { name: gate-evidence, path: ./evidence }
+```
+
+```yaml
+# Azure DevOps — stage conditions keep slow gates after fast ones
+- stage: Verify
+  dependsOn: Build
+  jobs:
+  - job: IntegrationTests
+    steps:
+    - script: ./tests/run-integration.ps1
+      condition: succeeded()
+```
+
+Key points: seed data must be deterministic and isolated (unique prefixes per run, cleanup or disposable targets) — a gate whose failures are really collisions trains everyone to ignore it. Publish evidence per build identity, and make failures return to source: retrying the same artefact or editing the target until it passes destroys the signal the gate exists to provide.
+
 ## References and implementation resources
 
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments), [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) and [Reset an environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment) - disposable and recoverable test or validation targets.
