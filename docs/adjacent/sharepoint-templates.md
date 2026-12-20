@@ -27,12 +27,12 @@ Applying a template twice should repair drift, not undo someone's work. The fix 
 
 **Verify the site after provisioning.** Check pages, lists, permissions, web parts and external connections. Record the applied template version, target site and any manual prerequisites such as site creation or term store setup. A green pipeline only proves the template applied, not that the site works.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare template sets in `alm-config.psd1` under `sharepointpnp`, or use guided setup's **Configure SharePoint PnP templates** step. Each set needs a unique `name` and repository `path` and resolves its site URL from its own or the top-level `siteUrlEnvironmentVariable` (default `SHAREPOINT_SITE_URL`, supplied per target in provider configuration). Set `export = $false` to opt a set out of export.
+ALM4Dataverse handles SharePoint provisioning templates by packaging template sets at BUILD and applying them during DEPLOY after checking the module, federation and sets. Each set needs at least one top-level XML and is packaged automatically, with no `assets` repetition.
 
-BUILD packages the folders automatically, with no `assets` repetition, and requires at least one top-level XML per set. DEPLOY checks module, federation and sets before applying anything. Pin a PnP.PowerShell version that supports federated identity in `scriptDependencies`; the Entra app needs `Sites.FullControl.All`, or `Sites.Selected` plus per-site access. See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
+Each set needs to be added in guided setup's **Configure SharePoint PnP templates** step (or under `sharepointpnp` in `alm-config.psd1`), with a unique `name`, repository `path` and a site URL from its own or the top-level `siteUrlEnvironmentVariable` (default `SHAREPOINT_SITE_URL`, supplied per target). Set `export = $false` to opt a set out of export. Pin a PnP.PowerShell version that supports federated identity in `scriptDependencies`; the Entra app needs `Sites.FullControl.All`, or `Sites.Selected` plus per-site access. For more information see [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

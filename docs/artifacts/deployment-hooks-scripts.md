@@ -68,14 +68,13 @@ Because hooks run with pipeline credentials, a hook change alters deployment beh
 needs review. A failed hook can leave partial changes, and there's no general automatic
 rollback.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles hooks by running packaged scripts from the artefact with target context at the stages declared in `alm-config.psd1`. Validation, import and retries rerun them, so hooks must be repeatable and target-aware, and hook changes reach a deployment only in a new build. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse.
 
-Register hooks in `alm-config.psd1` under `hooks` at stages such as `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`; guided setup's assets-and-hooks editor maintains stages and warns about unpackaged scripts. Package every script and supporting file via `assets` (or a `data` folder), outside folders BUILD excludes, because a hook kept only in excluded paths fails with "hook script not found".
-
-Deployment hooks run from the artefact with target context. Validation, import and retries rerun them, so they must be repeatable and target-aware. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse, and remember that hook changes reach a deployment only in a new build. Authoring: [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+Each hook needs to be registered in guided setup's assets-and-hooks editor (or under `hooks` in `alm-config.psd1`) at stages such as `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`. Package every script and supporting file through `assets` (or a `data` folder), outside folders BUILD excludes; a hook kept only in excluded paths fails with "hook script not found". For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -47,12 +47,12 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 - **Keep operational kill switches separate from release flags.** A long-lived switch that disables an integration or expensive process is an operational control and needs an owner, documentation and regular testing. Don't mix it with rollout flags that are meant to be removed.
 - **Plan the rollback story.** Turning a flag off stops the new behaviour, but it doesn't undo records created, emails sent or data migrated while it was on. Decide how those side effects are handled, and keep forward-fix and environment recovery options ready.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-There is no runtime flag service here: a flag is target configuration. In guided setup's environment-values editor, set the flag's environment-variable value per target, or carry it as configuration data with its own rows, and let deployment apply it like any other value.
+ALM4Dataverse handles flags as target configuration, not a runtime flag service. At DEPLOY it applies the flag's environment-variable value per target, or carries it as configuration data with its own rows, and packages definitions through `data` in `alm-config.psd1`. A production flip then lands as a controlled, evidenced deployment.
 
-A production flip then lands as a controlled, evidenced deployment, with definitions packaged via `data` in `alm-config.psd1`. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. See [settings and secrets](settings-and-secrets.md).
+Each flag needs its value set in guided setup's environment-values editor (or in `alm-config.psd1`), or its rows added under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [settings and secrets](settings-and-secrets.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

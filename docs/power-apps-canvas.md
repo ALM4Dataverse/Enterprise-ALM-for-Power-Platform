@@ -72,13 +72,13 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 - Source control tools built around legacy XML unpacking may not support YAML canvas source; check pipeline compatibility before adopting them.
 - Large apps and component libraries can exceed repository or tool file-size limits; modularise or split them.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-A canvas app is a solution component. In guided setup's solutions step, list its solution in dependency order in `alm-config.psd1`, with any custom connector solution it uses first. Export, build and deployment then carry it like any other component.
+ALM4Dataverse handles canvas apps as solution components: EXPORT captures their solution, BUILD packs it, and DEPLOY installs it with target settings. Check the source format before choosing this path: Microsoft's current guidance points at YAML canvas components, while ALM4Dataverse's documented default layout is XML. Where your pipeline packs XML only, keep the canvas app on a YAML-capable Git route promoted alongside it.
 
-Confirm the source format before choosing this path. Microsoft's current guidance points at YAML canvas components, while ALM4Dataverse's documented default layout is XML. Where your pipeline packs XML only, keep the canvas app on a YAML-capable Git route promoted alongside it. See [repository structure](repository-structure.md).
+Each canvas app's solution needs to be listed in dependency order in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution it uses first. For more information see [repository structure](repository-structure.md) and [solutions and packages](artifacts/solutions-and-packages.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

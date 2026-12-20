@@ -112,13 +112,13 @@ The connector definition and its environment values are only half the configurat
 
 If several environments use the same custom connector, expect a separate connection and usually separate connector sharing per environment. A connector defined once should not mean one connection shared across development, test and production.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Keep the connector in its own solution, listed first in `solutions` in `alm-config.psd1`, before every consuming solution; guided setup's solutions step adds them in that order and connector solutions deploy first. In guided setup's environment-values editor, set the connector's host and security environment variables per target. Bind consumers' connection references to target connections, either through `DataverseConnRef_<schema>` values or the JSON mapping.
+ALM4Dataverse handles custom connectors by deploying their own solution first. List the connector solution before every consuming solution in `solutions` in `alm-config.psd1`; guided setup's solutions step adds them in that order. During DEPLOY it imports the connector solution, then binds consumers' connection references to target connections.
 
-ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+The connector needs target environment variable values for its host and security added in guided setup's environment-values editor, and consumers' connection references need `DataverseConnRef_<schema>` values or the JSON mapping. ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -42,13 +42,13 @@ solution component. A static migration script, template or helper file that depl
 runs outside solution import belongs in deployment assets and must be packaged explicitly.
 See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare bundled front-end output as component `mappings` on the solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one. Set the mapping type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and give the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build.
+ALM4Dataverse handles bundled front-end output by running the declared build command at BUILD and mapping the result into the package, with no separate upload.
 
-BUILD runs it and maps the result into the package, with no separate upload. Keep `node_modules` out of the artefact. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
+Each bundle needs to be declared as a component mapping on its solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one. Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and supply the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build. Keep `node_modules` out of the artefact. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

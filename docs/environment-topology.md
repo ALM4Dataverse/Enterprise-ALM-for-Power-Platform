@@ -76,13 +76,13 @@ When several applications share a tenant, repeating topology decisions and deliv
 
 ALM4Dataverse keeps each application repository thin. `alm-config.psd1` records its configuration, `solutions/` holds exported source, `assets/`, `data/` and `hooks/` hold application content, and small generated callers are pinned by `repository` and `ref` to one shared implementation. Platform maintainers own the shared implementation and its deliberate upgrades; application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Environments already exist; the framework connects to them on your terms. Guided setup's branch and environment step maps each branch to its development environment (`main` to `Dev-main`, by convention), optionally names a separate build-validation environment, and lists deployment targets in promotion order. All of it lives in `alm-config.psd1`.
+ALM4Dataverse handles environments by connecting to those you already have. Guided setup's branch and environment step maps each branch to its development environment (`main` to `Dev-main`, by convention), optionally names a separate build-validation environment, and lists deployment targets in promotion order; all of it lives in `alm-config.psd1`.
 
-Shared validation environments must be serialised or split per stream, because validation updates them in place. Creating, copying, resetting and licensing environments stay outside. See [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+Each environment you want to deploy to needs to be listed in guided setup's branch and environment step (or in `alm-config.psd1`) in promotion order. Shared validation environments must be serialised or split per stream, because validation updates them in place. Creating, copying, resetting and licensing environments stay outside. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

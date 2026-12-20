@@ -50,12 +50,12 @@ Workspace deployment has its own failure modes. Most of them appear when a team 
 [Tools and building blocks](../tools-and-building-blocks.md) catalogues the wider set of
 Microsoft and community tools used across the guide.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare workspaces in `alm-config.psd1` under `fabric.workspaces`, or use guided setup's **Configure Power BI and Fabric workspaces** step. Each entry sets `name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target GUID (for example `FABRIC_WORKSPACE_SALES`), optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped). Pin the tool with `fabricCliVersion` to an exact version.
+ALM4Dataverse handles Fabric and Power BI workspaces by packaging their folders at BUILD and publishing definitions during DEPLOY, after solutions and data and before `postDeploy` hooks. The environment name is passed to `$ENV:` parameters.
 
-BUILD validates and packages the workspace folders. DEPLOY publishes definitions after solutions and data and before `postDeploy` hooks, passing the environment name for `$ENV:` parameters. Only public cloud is verified, and comparison lists folders rather than live workspaces. See [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
+Each workspace needs to be added in guided setup's **Configure Power BI and Fabric workspaces** step (or under `fabric.workspaces` in `alm-config.psd1`), with a `name`, repository `path`, a `workspaceIdEnvironmentVariable` holding the target GUID, optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped). Pin the tool with `fabricCliVersion`. Only public cloud is verified, and comparison lists folders rather than live workspaces. For more information see [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

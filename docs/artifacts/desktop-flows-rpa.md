@@ -59,13 +59,13 @@ The usual pipeline checks need extensions for RPA:
 - **Queue, concurrency and maintenance.** Monitor queues and machine health, and check that maintenance windows don't clash with scheduled unattended runs. Document how stuck sessions, locked screens or missing UI elements are cleared, and make failed runs visible to someone who can act.
 - **Change control on the machine.** Application updates, browser updates and Windows patches can break selectors or change dialogs. Include machine images and target applications in the release notes and in regression tests, not only the Power Automate solution.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Put the desktop flow, its calling cloud flow and their connection references in a solution listed in `alm-config.psd1`. Guided setup's solutions step discovers that solution's connection references and environment variables per target. Deployment applies them on import and activates processes under the licensed process owner.
+ALM4Dataverse handles desktop flows inside the solution that carries them: BUILD packages the solution, and DEPLOY applies target connection values on import and activates processes under the licensed process owner.
 
-Readiness checks belong in read-only `preDeploy` or `postDeploy` hooks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+The desktop flow, its calling cloud flow and their connection references need to be in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers its connection references and environment variables per target. Readiness checks belong in read-only `preDeploy` or `postDeploy` hooks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

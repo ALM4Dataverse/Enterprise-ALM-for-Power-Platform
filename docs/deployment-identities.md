@@ -82,13 +82,13 @@ Also review certificate renewal for plug-in managed identities, Azure RBAC and P
 
 ALM4Dataverse guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings. It doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing. Custom pipelines leave all of that preparation to your own provisioning and setup steps.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-One application identity per environment deploys; one licensed process-owner user per environment owns runtime processes. Guided setup's authentication step can create or reuse the app registration and service connection, prefers workload identity federation on both providers (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root).
+ALM4Dataverse handles deployment and process-owner identities per environment: one application identity deploys and one licensed process-owner user owns runtime processes. Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on both providers (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root). At DEPLOY, plug-in runtime identities are patched per target.
 
-Plug-in runtime identities are patched per target at deployment. Identity choices are recorded in `alm-config.psd1`; provisioning environments, connections and principals stays yours. See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+Each environment needs its own identity and process owner added in guided setup's authentication step (or recorded in `alm-config.psd1`). Provisioning environments, connections and principals stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

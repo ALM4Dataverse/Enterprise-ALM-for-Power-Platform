@@ -78,12 +78,12 @@ Yes, that deliberately deploys an unmanaged solution downstream, normally an ant
 
 Keep the exception scoped: definitions stay reviewed in source control, target edits are connection-only, and every deployment repeats steps 3–5 as a checklist with evidence. If a future platform change makes dataflow connections bindable like other components, retire the exception and use the normal managed path.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Add the dataflow and its destination tables to a solution listed in `alm-config.psd1`; guided setup's solutions step discovers the solution. For that solution choose unmanaged deployment (`deployUnmanaged = $true`) so DEPLOY installs it unmanaged.
+ALM4Dataverse handles dataflows by deploying the solution that contains them, then leaving the target-side steps to you: edit connections in the maker portal, reapply incremental refresh and linked-dataflow connections, publish, refresh and reconcile before scheduling. Application users and service principals cannot deploy dataflows, so that stage needs a user-capable identity path; prove it in a test target first. Loaded data is recreated by refresh, not carried in the artefact.
 
-Then edit connections in the maker portal, reapply incremental refresh and linked-dataflow connections, publish, refresh and reconcile before scheduling. Application users and service principals cannot deploy dataflows, so that stage needs a user-capable identity path; prove it in a test target first. Loaded data is recreated by refresh, not carried in the artefact. Deploy the failure-notification flow in the solution too. See [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Each dataflow and its destination tables need to be in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers it. Choose `deployUnmanaged = $true` for that solution so DEPLOY installs it unmanaged, and deploy the failure-notification flow in the solution too. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

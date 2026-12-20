@@ -90,14 +90,13 @@ Move the source of truth first, then a non-production target, then production. F
 > artefacts through the agreed retention period, and remove old credentials only after a
 > repeated deployment and recovery check succeed.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles adoption one application at a time. Run guided setup, review the preview — `alm-config.psd1`, generated callers and the shared `repository`/`ref` pin, using a release tag rather than a moving branch for the trial — and store target values provider-side. Then prove a repeated deployment and a recovery exercise while the old path stays frozen for that application; widen only when both work.
 
-Introduce ALM4Dataverse on one application first. Run guided setup, review the preview — `alm-config.psd1`, generated callers and the shared `repository`/`ref` pin, using a release tag rather than a moving branch for the trial — and store target values provider-side.
-
-Then prove a repeated deployment and a recovery exercise while the old path stays frozen for that application. Widen only when both work. Exit and coexistence costs are yours to judge; boundaries are in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and routes are compared in [approaches compared](approach-comparison.md).
+Each application you bring in needs its own guided setup run and `alm-config.psd1`. Exit and coexistence costs are yours to judge. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/); routes are compared in [approaches compared](approach-comparison.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

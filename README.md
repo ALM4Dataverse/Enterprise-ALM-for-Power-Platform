@@ -29,9 +29,10 @@ The guide has six sections, plus a single start-here overview:
 
 ALM4Dataverse is the primary enterprise implementation route this guide uses and
 recommends. Chapters start with the general explanation, best practice and trade-offs,
-then set out a short **Implementation with ALM4Dataverse** approach note — guided-setup
-path, options to set and the configuration underneath — linked to ALM4Dataverse's own
-documentation for configuration detail. Each chapter then adds a brief
+then set out a short **Configuring in ALM4Dataverse** section — what ALM4Dataverse does
+during EXPORT, BUILD and DEPLOY, the guided-setup path, options to set and the
+configuration underneath — linked to ALM4Dataverse's own documentation for configuration
+detail. Each chapter then adds a brief
 **Implementing this in your own Azure DevOps or GitHub pipelines** section for custom
 provider pipelines. Section landings explain the intent and reading order of each
 part; reference pages are lookup material.

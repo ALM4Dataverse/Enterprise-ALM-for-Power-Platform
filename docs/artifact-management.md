@@ -104,14 +104,13 @@ To promote a build safely:
 
 Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed rollback: downgrades, removed components, unmanaged layers and data migrations can make reverse deployment unsafe. Retain artefacts and backups your tested recovery strategy needs; see the ALM4Dataverse [retry, redeploy and recovery guidance](https://alm4dataverse.github.io/stable/usage/deploying/#retry-redeploy-and-recovery) and [Approvals and promotion](approvals-and-promotion.md).
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles release artefacts by producing one immutable package per build at BUILD, selected downstream by exact identity rather than "latest". Metadata records commit, versions, lock and contents; pointers such as `deployed/<environment>` record identity, not backups, and an older package is not a guaranteed rollback.
 
-Each build declared in `alm-config.psd1` is one immutable artefact selected downstream by exact identity, never "latest", with metadata recording commit, versions, lock and contents. Guided setup writes the build and caller configuration; retention stays provider policy, so keep deployed builds and fixed baselines explicitly.
-
-Pointers such as `deployed/<environment>` record identity, not backups, and an older package is not a guaranteed rollback. Version derivation, content claims, layout and GitHub cleanup rules (newest configured releases kept, pointer targets preserved) are documented in [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+Each build needs to be declared in `alm-config.psd1` through guided setup's build and caller configuration. Retention stays provider policy, so keep deployed builds and fixed baselines explicitly. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

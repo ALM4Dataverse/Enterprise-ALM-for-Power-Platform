@@ -93,13 +93,13 @@ It is a poor fit for maker-only button deployment, for governance that forbids a
 
 Multi-solution builds, data, assets or hooks need ALM4Dataverse or a custom provider implementation built for them.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
 ALM4Dataverse is the maintained reference route. Guided setup writes `alm-config.psd1` and generated callers pinned by `repository` and `ref`; use a release tag in production.
 
-The shared implementation then owns build-once packaging, dependency-ordered deployment, target binding, data and hooks, and evidence on either provider. Choose it when you want that layer maintained for you. Choose a custom pipeline when you need a control it lacks and can own the layer yourself. Boundaries, including preview comparison limits, are in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+During EXPORT, BUILD and DEPLOY, the shared implementation owns build-once packaging, dependency-ordered deployment, target binding, data and hooks, and evidence on either provider. Choose it when you want that layer maintained for you; choose a custom pipeline when you need a control it lacks and can own the layer yourself. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

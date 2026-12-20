@@ -124,14 +124,13 @@ you update on purpose. A team that pins everything and never updates has traded 
 chain attack for unpatched vulnerabilities and a build that breaks during the first urgent
 upgrade.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles dependencies by recording exact PAC CLI, Node and CLI versions plus module and package pins, and pinning the shared implementation itself in `alm-config.psd1` by `repository` and a release-tag `ref`. At BUILD it resolves the pins, snapshots shared scripts and writes the lock; DEPLOY uses that lock, so upgrades are deliberate and checksum-verified, and the stable pointer moves only after validation passes.
 
-Guided setup's runtime and advanced editors record exact PAC CLI, Node and CLI versions plus module and package pins. The shared implementation itself is pinned in `alm-config.psd1` by `repository` and a release-tag `ref`.
-
-BUILD resolves the pins, snapshots shared scripts and writes the lock. Deployment uses that lock, so upgrades are deliberate and checksum-verified, and the stable pointer moves only after validation passes. Move the pin on purpose, with the `alm4d` commands or the setup choices, and read upstream changes each time. Policy: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+Each pin needs to be set in guided setup's runtime and advanced editors (or in `alm-config.psd1`). Move a pin on purpose, with the `alm4d` commands or the setup choices, and read upstream changes each time. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

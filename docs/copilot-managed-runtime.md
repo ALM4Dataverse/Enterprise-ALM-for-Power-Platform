@@ -60,13 +60,13 @@ Target connection IDs differ by environment. In the external-artefact workflow, 
 
 Service-principal permissions depend on environment type — Dataverse-enabled environments need an application user with broad roles, sandbox-SKU environments grant `EnvironmentAdmin` differently — and the app-creation and external-artefact governance settings must be enabled in the target. Those prerequisites are per-target provisioning, documented in Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions); prepare them before deployment, not during it.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare each app in `alm-config.psd1` under `cmrApps`, using guided setup's **Configure Copilot Managed Runtime apps** step. Each entry needs a stable `key` such as `customer-contacts`, a `displayName` template like `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode`: `source` or `artifact`.
+ALM4Dataverse handles Copilot Managed Runtime apps by cloning the source app to `cmr-apps/<key>` at EXPORT and deploying it at DEPLOY. Deployment maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` runs against `POWER_PLATFORM_ENVIRONMENT_ID` instead.
 
-Export clones the source app to `cmr-apps/<key>`. Deployment maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` runs against `POWER_PLATFORM_ENVIRONMENT_ID` instead. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. Full contract: [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
+Each app needs to be added in guided setup's **Configure Copilot Managed Runtime apps** step (or under `cmrApps` in `alm-config.psd1`), with a stable `key`, a `displayName` template such as `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode` of `source` or `artifact`. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. For more information see [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

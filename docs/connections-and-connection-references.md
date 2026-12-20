@@ -121,14 +121,13 @@ Record which target, solution version, connection references, connection IDs and
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
 - **Personal account owns the connection.** The flow works until the owning user leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles connection references through per-environment values supplied at deployment. In guided setup's environment-values editor, setup discovers each selected solution's references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores that ID provider-side, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
 
-Connection references travel in solutions; target connections are supplied at deployment. In guided setup's environment-values editor, setup discovers each selected solution's references and collects the target connection ID per environment: the ID from **Data → Connections**, never the reference record ID. That ID is stored provider-side, never in `alm-config.psd1`.
-
-Deployment validates the resolved bindings and identity before import and records what was applied without secrets. Creating, consenting and sharing connections remain owned prerequisites. See [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
+Each connection reference in a solution needs its target connection ID collected during guided setup. Creating, consenting and sharing connections remain owned prerequisites. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -59,13 +59,13 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 - Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments, and independent required-reviewer approvals generally need Enterprise Cloud.
 - **Do not migrate source control just to adopt a framework.** Migration carries cost in history, policies, integrations, identities and retraining. If a plan limit blocks the release process, compare a plan upgrade, a paid parallel job or a self-hosted runner with the cost of moving providers.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The provider is chosen at the start of guided setup, or recorded as `provider` in `alm-config.psd1`. After that it disappears: the same thin repository, the same shared implementation, values in that provider's environments and variable groups.
+ALM4Dataverse handles either provider through the same thin repository and shared implementation. The provider needs to be chosen at the start of guided setup (or recorded as `provider` in `alm-config.psd1`); after that it disappears as a difference, with values in that provider's environments and variable groups.
 
-Decide on plan reality. Hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. Current limits are in [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
+Decide on plan reality. Hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

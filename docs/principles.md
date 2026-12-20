@@ -89,14 +89,13 @@ Each has a full entry in the [anti-patterns section](anti-patterns.md), covering
 
 You can assess an existing process against these principles by tracing one real change end to end and placing it on a maturity scale: see [Assessing an existing process](assessing-an-existing-process.md). Fix the weakest control first; a staged plan beats a redesign.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse turns the principles into one shared delivery path. In guided setup you configure the application once — solutions, branches and environments, values, identities — and preview writes `alm-config.psd1` plus generated callers for review. The shared implementation is pinned in that file by `repository` and `ref`; choose a release tag for production.
 
-The principles become one shared delivery path. In guided setup you configure the application once — solutions, branches and environments, values, identities — and preview writes `alm-config.psd1` plus the generated callers for your review. The shared implementation is pinned in that file by `repository` and `ref`; choose a release tag for production.
-
-Reviewed source then builds once into an immutable package. Deployment binds each target's settings and connections, and tags, logs and reports evidence every step. Judgement, testing, backups and retention stay yours. Boundaries: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Reviewed source then builds once into an immutable package at BUILD, DEPLOY binds each target's settings and connections, and tags, logs and reports evidence every step. Each application needs its own `alm-config.psd1` created through guided setup. Judgement, testing, backups and retention stay yours. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

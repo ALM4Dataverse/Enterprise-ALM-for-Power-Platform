@@ -46,13 +46,13 @@ permissions separately for each target, and create each environment's federated 
 credential from the signing certificate and environment ID. Rotate and revoke credentials
 deliberately.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-For a solution listed in `solutions`, declare component `mappings` in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Each mapping sets a build command with executable and arguments, for example a pinned `dotnet build`, whose deterministic output is mapped into the package at BUILD.
+ALM4Dataverse handles plug-ins, custom controls and managed identities through solution and component configuration. At BUILD it runs each declared component build command — for example a pinned `dotnet build` — in a deterministic way and maps the output into the package. During DEPLOY it patches managed identity IDs per target and reports the federated credential each environment still needs.
 
-Managed identities are declared per solution: `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. Deployment patches the IDs per target and reports the federated credential each environment still needs. Older pinned versions may report the feature unsupported; upgrade first. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+Declare each component's mapping under `mappings` on its solution entry in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Managed identities are declared per solution under `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. Older pinned versions may report the feature unsupported; upgrade first. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -110,11 +110,11 @@ def main() -> int:
         if "## Capability and extension comparison" in text:
             errors.append(f"{rel}: contains removed capability comparison section")
         if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
-            if "## Implementation with ALM4Dataverse" not in text:
-                errors.append(f"{rel}: missing Implementation with ALM4Dataverse heading")
+            if "## Configuring in ALM4Dataverse" not in text:
+                errors.append(f"{rel}: missing Configuring in ALM4Dataverse heading")
             if 'id="how-alm4dataverse-approaches-this"' not in text:
                 errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
-            impl_start = text.find("## Implementation with ALM4Dataverse")
+            impl_start = text.find("## Configuring in ALM4Dataverse")
             impl_next = text.find("\n## ", impl_start + 1) if impl_start != -1 else -1
             impl_end = impl_next + 1 if impl_next != -1 else len(text)
             if impl_start != -1:
@@ -123,7 +123,7 @@ def main() -> int:
                     line
                     for line in impl_text.splitlines()
                     if "how-alm4dataverse-approaches-this" not in line
-                    and not line.startswith("## Implementation")
+                    and not line.startswith("## Configuring")
                 ]
                 impl_words = len(" ".join(impl_lines).split())
                 if impl_words > 150:

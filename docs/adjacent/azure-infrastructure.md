@@ -27,12 +27,12 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 
 **Order infrastructure relative to solutions.** Deploy prerequisites before solution import; run dependent Azure or DNS changes after as appropriate. Test reruns and partial failures, because Azure changes may already have applied when a later step fails. A failed pipeline doesn't mean Azure quietly undid everything for you.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Declare modules in `alm-config.psd1` under top-level `modules` entries, using guided setup's infrastructure-modules step. Each needs an explicit `type`, repository `path` and `scope`, with parameters naming CI environment variables rather than storing values in configuration. Parameters with declared defaults may be omitted when the variable is absent.
+ALM4Dataverse handles Azure infrastructure by validating modules with `az bicep` or Terraform init and validate at BUILD, then running them before solution imports during DEPLOY. List local module dependencies in `assets` so they stage into the artefact.
 
-List local module dependencies in `assets` so they stage into the artefact. BUILD validates Bicep with `az bicep` or Terraform init and validate, and records tool versions. DEPLOY runs modules before solution imports, non-transactionally, so review partial changes before retrying. Plan comparison is plans only; state and credential files are filtered from assets. See [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
+Each module needs to be added in guided setup's infrastructure-modules step (or under top-level `modules` in `alm-config.psd1`), with its `type`, repository `path` and `scope`. Parameters name CI environment variables rather than holding values; parameters with declared defaults may be omitted when the variable is absent. Deployments are non-transactional, so review partial changes before retrying. State and credential files are filtered from assets, and plan comparison covers plans only. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -47,13 +47,13 @@ Power Platform automatically backs up environments with a Dataverse database and
 - Record how to obtain and deploy a retained package during an incident, including who may deploy and approve outside normal hours.
 - Tell users, service desk, and data owners what changed and what is unavailable. After recovery, verify the environment, remove temporary access, and record follow-up actions.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Recovery is a decision, not an undo button: forward-fix with a new build, restore from backup, or rebuild. In guided setup you can opt environments into backup checkpoints in `alm-config.psd1` (`deploymentAssurance.backup.environments`, off by default). DEPLOY records them; IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback.
+ALM4Dataverse handles backup checkpoints only during DEPLOY: it records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them.
 
-Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them. Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. See [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Each environment you want checkpointed needs to be opted in during guided setup, recorded as `deploymentAssurance.backup.environments` in `alm-config.psd1` (off by default). Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. For more information see [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

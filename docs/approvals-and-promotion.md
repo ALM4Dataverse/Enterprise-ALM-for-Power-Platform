@@ -96,13 +96,13 @@ ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares
 
 Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform maintainers upgrade deliberately. Application teams own their configuration, solution content and provider-level approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out the portfolio operating model.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-DEPLOY promotes the exact build identity through the branch's ordered environments in `alm-config.psd1`, without rebuilding. Guided setup's environments and approval choices record the approval mode per target: provider environment approvals or checks (Azure DevOps approvers, or GitHub required reviewers where the plan enforces them), or manual stage ordering for plans that cannot.
+ALM4Dataverse handles promotion by deploying the exact build identity through the branch's ordered environments at DEPLOY, without rebuilding. Each environment needs to be added in guided setup's environments and approval choices (or under the branch's ordered environments in `alm-config.psd1`), with its approval mode: provider environment approvals or checks (Azure DevOps approvers, or GitHub required reviewers where the plan enforces them), or manual stage ordering for plans that cannot.
 
-Manual ordering records sequence for the same build without independent approval. Always name the build explicitly; a blank selector choosing "latest" ships the wrong artefact. Preview comparison gates nothing. Mechanics: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Manual ordering records sequence for the same build without independent approval. Always name the build explicitly; a blank selector choosing "latest" ships the wrong artefact. Preview comparison gates nothing. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

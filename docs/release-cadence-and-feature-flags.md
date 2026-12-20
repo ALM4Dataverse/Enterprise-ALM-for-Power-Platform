@@ -54,13 +54,13 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records 
 
 Ownership is split between platform maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out this operating model.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Both rhythms ride the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered builds continuously, or select one at a train checkpoint using provider schedules, approvals and tags, with identity and approval evidence recorded.
+ALM4Dataverse handles release rhythms through the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered builds continuously, or select one at a train checkpoint using provider schedules, approvals and tags, with identity and approval evidence recorded. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes.
 
-Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in provider schedules and release records rather than invented in pipelines. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes. Deployment behaviour: [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Each branch's build, deployment and release intent needs to be set in `alm-config.psd1` during guided setup. Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in provider schedules and release records rather than invented in pipelines. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

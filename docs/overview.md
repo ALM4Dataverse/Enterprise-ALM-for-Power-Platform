@@ -64,7 +64,7 @@ Azure DevOps includes environment approvals without a separate premium plan, but
 
 The guide has six sections plus this start-here page: foundations, the delivery lifecycle, component and platform playbooks, adjacent technologies, operations and security, and reference.
 
-Chapters teach the concept first: why it matters, how to decide, and what fails. A short **Implementation with ALM4Dataverse** section then gives the guided-setup path, the options to set and the configuration underneath, with links to ALM4Dataverse documentation for detail. A second short section shows how to build the same control in your own Azure DevOps or GitHub pipelines, including where the platform makes full automation unrealistic.
+Chapters teach the concept first: why it matters, how to decide, and what fails. A short **Configuring in ALM4Dataverse** section then describes what ALM4Dataverse does during EXPORT, BUILD and DEPLOY, the guided-setup path and options to set in `alm-config.psd1`, with links to ALM4Dataverse documentation for detail. A second short section shows how to build the same control in your own Azure DevOps or GitHub pipelines, including where the platform makes full automation unrealistic.
 
 Setup instructions live in ALM4Dataverse documentation, not here. Section landings explain intent and reading order; reference pages are lookup material.
 

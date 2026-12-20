@@ -54,13 +54,13 @@ forward fix, a tested restore or a recreation plan for recovery; see
 [Recovering from a failed Power Platform deployment](../recovery.md). Testing that restore
 path before you need it is time well spent.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's solutions step, list each solution by its unique name in dependency order in `alm-config.psd1`. Export captures development state and increments changed versions, and BUILD packs managed and unmanaged forms. DEPLOY installs managed by default, with `deployUnmanaged = $true` per solution to choose unmanaged instead; IMPORT is always unmanaged.
+ALM4Dataverse handles solutions by exporting their development state at EXPORT with version increments for changed content, then packing both managed and unmanaged forms at BUILD from reviewed source. At DEPLOY it installs managed by default, or unmanaged when a solution sets `deployUnmanaged = $true`; IMPORT always installs unmanaged. A same-version package is skipped, so changed content needs a version increment, and content claims fail the build when different content reuses a claimed version.
 
-A same-version package is skipped, so changed content needs a version increment. Content claims fail the build when different content reuses a claimed version. Mapped build output joins the package at BUILD. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+Each solution needs to be listed by its unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

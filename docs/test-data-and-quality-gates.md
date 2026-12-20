@@ -71,13 +71,13 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 > ship, the gate is costing time without buying control. Remove it, or replace it with one that
 > fails on something you actually fear.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Seed with what travels. Declarative `data` entries in `alm-config.psd1`, configured in guided setup's data step, carry natural keys, `dependsOn` ordering and `dataJobs.maxParallel`. Configuration Migration schemas convert into entries; target-aware hooks and pinned scripted loads handle the rest. Generate data per target and skip it in production.
+ALM4Dataverse handles test data and gates through what travels with a release. Declarative `data` entries carry natural keys, `dependsOn` ordering and `dataJobs.maxParallel`; target-aware hooks and pinned scripted loads handle the rest. A baseline deployment updates in place and resets nothing, so give validation its own environment or serialise shared use; place gates by cost, with fast checks blocking merges, slow checks before promotion and read-only preflight before anything mutates.
 
-In the branch step, give validation its own environment or serialise shared use. A baseline deployment updates in place and resets nothing. Place gates by cost: fast checks block merges, slow checks run before promotion, and preflight is read-only before anything mutates. See [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
+Each data entry needs to be configured in guided setup's data step (or in `alm-config.psd1`); Configuration Migration schemas convert into entries. Generate data per target and skip it in production. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

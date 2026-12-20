@@ -85,13 +85,13 @@ Artefacts are executable release content because they include deployment scripts
 | Runner trust | Hosted or isolated self-hosted runners | Microsoft-hosted or isolated self-hosted pools |
 | Artefact handling | Build once, retention, optional attestations | Pipeline artefacts, retention, packaged deployment scripts |
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's authentication step, prefer workload identity federation over client secrets and create a separate identity for each environment. Setup warns until reused identities are separated. Pass only explicitly mapped secrets into each stage: Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC.
+ALM4Dataverse handles pipeline supply chain controls through generated callers and pinned dependencies: job permissions such as `contents: write` restricted per stage are written into callers generated from `alm-config.psd1` for review; packages snapshot shared scripts and the dependency lock; downloads are checksum-verified against published sums; and the stable pointer moves only after validation.
 
-Generated job permissions, such as `contents: write` restricted per stage, are written into callers generated from `alm-config.psd1` for your review. Packages snapshot shared scripts and the dependency lock, downloads are checksum-verified against published sums, and the stable pointer moves only after validation. Tenant governance stays yours. See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+Each environment needs its own identity and explicitly mapped secrets added in guided setup's authentication step (or recorded in `alm-config.psd1`). Prefer workload identity federation over client secrets; Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC, and setup warns until reused identities are separated. Tenant governance stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

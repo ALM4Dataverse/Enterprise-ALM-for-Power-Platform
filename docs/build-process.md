@@ -110,14 +110,13 @@ Most build failures are design problems that show up late. The table pairs the c
 > audit and recovery windows, and retain named baseline builds needed for validation or
 > forward-fix work.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles builds by packing solutions in dependency order from the reviewed commit at BUILD per `alm-config.psd1`, running mapped build commands, snapshotting shared scripts and recording the dependency lock and build metadata. Deployment reads the packaged lock, so a change affects the next build, never an older artefact. Anything deployment executes must be packaged deliberately; maintenance folders are excluded, and independent code projects build concurrently where their paths allow.
 
-BUILD packs solutions in dependency order from the reviewed commit per `alm-config.psd1`, runs mapped build commands, snapshots shared scripts and records the dependency lock and build metadata. Guided setup's runtime and advanced editors pin exact tool versions, such as a specific PAC CLI version rather than `latest`.
-
-Deployment reads the packaged lock, so a change affects the next build, never an older artefact. Anything deployment executes must be packaged deliberately; maintenance folders are excluded. Independent code projects build concurrently where their paths allow. Detail: [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+Tool versions need to be pinned in guided setup's runtime and advanced editors (or in `alm-config.psd1`), using exact versions such as a specific PAC CLI version rather than `latest`. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

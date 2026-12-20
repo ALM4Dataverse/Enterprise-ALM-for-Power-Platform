@@ -82,12 +82,13 @@ ALM4Dataverse keeps each application repository thin. It holds `alm-config.psd1`
 
 Ownership is deliberately split. Platform maintainers own the shared templates, scripts, actions and cross-repository security controls. Application teams own their configuration, solution source, data, assets, hooks and repository-level policies. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) explores this operating model in depth.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles branch and review protection through the provider. After guided setup writes `alm-config.psd1` and the generated callers, protect release branches, require reviews and build status checks, and attach approvals or locks to deployment environments. Review generated callers, hooks and shared-reference changes like application code; where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval.
 
-Protection lives in the provider, configured after guided setup writes `alm-config.psd1` and the generated callers. Protect release branches, require reviews and build status checks, and attach approvals or locks to deployment environments. Review generated callers, hooks and shared-reference changes like application code. Where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval; say so plainly. Model choice: [branching and promotion models](branching-and-promotion-models.md); limits: [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+The repository details live in `alm-config.psd1` and the generated callers. For more information see [branching and promotion models](branching-and-promotion-models.md) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

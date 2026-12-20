@@ -82,13 +82,13 @@ Automation is bounded by what it observes. Being explicit about those bounds kee
 
 ALM proves a specific artefact can be built, moved and applied under defined conditions. It doesn't prove the business process is satisfied, partners behave correctly or production traffic will be healthy; that needs testing, monitoring and human judgement.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Checks run where they are cheapest to be wrong. In guided setup, enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch. The build then checks the packed artefact and can prove it imports, hooks included.
+ALM4Dataverse handles validation where it is cheapest: in guided setup, enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch. At BUILD it checks the packed artefact and can prove it imports, hooks included. Optional preview comparison shows drift and impact read-only and gates nothing; opt-in deployment assurance adds read-only preflight before any mutation and verification after, with receipts published even on failure.
 
-Optional preview comparison shows drift and impact read-only and gates nothing. Opt-in deployment assurance adds read-only preflight before any mutation and verification after, with receipts published even on failure. Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. See [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Each check you rely on needs to be enabled in guided setup's build and validation choices (or in `alm-config.psd1`). Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

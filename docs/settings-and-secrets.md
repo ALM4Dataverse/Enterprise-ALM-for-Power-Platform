@@ -127,13 +127,13 @@ Validation is not atomic. Import, app installation, settings, hooks and security
 | Subject mismatch, expired or exposed secret | Login fails after rename, expires silently, or leaks in logs | Document subjects, track expiry, prefer WIF, never echo secrets |
 | Repository values file drifts or holds secrets | Two sources of truth disagree at deployment, or credentials enter Git history | Keep secrets in the provider or Key Vault; separate values branch; never commit populated files |
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup discovers the environment variables and connection references in your selected solutions and collects a value for each target. Sensitive values go to provider secrets; `alm-config.psd1` and the artefact hold none.
+ALM4Dataverse handles target configuration by discovering the environment variables and connection references in your selected solutions and collecting a value for each target during guided setup. Sensitive values go to provider secrets; `alm-config.psd1` and the artefact hold none. At DEPLOY it resolves and validates the full set before changing anything, binds connections by schema name, and applies the process owner per target.
 
-Deployment resolves and validates the full set before it changes anything, binds connections by schema name, and applies the process owner per target. Where a value lives is a setting: provider variables by default, a repository file for reviewable non-secrets, or Key Vault for rotation. See [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+Each environment variable and connection reference needs a value for every target, added in guided setup's environment-values editor (or configured through a repository file or Key Vault instead of provider variables). For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

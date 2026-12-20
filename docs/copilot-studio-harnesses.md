@@ -58,12 +58,12 @@ Evaluations and AI-based review consume Copilot Credits or Copilot Studio messag
 
 Large evaluation suites and mandatory AI review on every commit are a cost decision, so distinguish smoke checks from full regression suites. Agent Evaluation results are kept for 89 days, so export them with release evidence.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-The agent solution deploys through the normal path, listed in `alm-config.psd1` in guided setup's solutions step; harness and model are not configuration the framework manages. Record current and legacy harness names, model and evaluation results with the release.
+ALM4Dataverse handles Copilot Studio harness changes through the solution that carries the agent: EXPORT captures it, BUILD packs it, and DEPLOY imports it. Harness and model are not configuration the framework manages. Record current and legacy harness names, model and evaluation results with the release.
 
-Treat a harness upgrade as a migration: new agent copy in the right solution, evaluated against the original, channels and sharing planned separately, old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. Parent chapter: [Copilot Studio agents](copilot-studio-agents.md).
+Each agent solution needs to be listed in guided setup's solutions step (or in `alm-config.psd1`). Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

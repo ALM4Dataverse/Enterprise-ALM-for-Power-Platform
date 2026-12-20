@@ -51,13 +51,13 @@ memberships and process-owner access in the target environment. Record what was 
 without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
 same thing as a permission that works.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Role and profile definitions travel inside solutions like any other component. Assignments are configured in `alm-config.psd1` under `securityAssignments` and edited in guided setup's **Configure security assignments** step. Each rule sets explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply.
+ALM4Dataverse handles security assignments by applying roles, column security profiles and owner-team membership per target at DEPLOY, after data and hooks. Role and profile definitions still travel inside solutions like any other component; ALM4Dataverse creates no principals, so prefer Entra group teams.
 
-ALM4Dataverse creates no principals; prefer Entra group teams. Preview comparison reports assignment differences while marking inherited membership unassessed. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+Each rule needs to be added in guided setup's **Configure security assignments** step (or under `securityAssignments` in `alm-config.psd1`). Rules set explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply. Preview comparison reports assignment differences while marking inherited membership unassessed. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

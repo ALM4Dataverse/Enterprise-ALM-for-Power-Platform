@@ -56,13 +56,13 @@ Useful measures include deployment frequency, lead time from merge to production
 > unexpected permission changes, confirmed drift and expiring credentials are more useful
 > than a large dashboard nobody reads.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Security assignments are configuration. Guided setup's security-assignments step writes `securityAssignments` in `alm-config.psd1`, and deployment applies roles, column security profiles and owner-team membership per target after data and hooks. It creates no principals. Prefer Entra group teams, and treat broad replace rules as a warning sign.
+ALM4Dataverse handles security assignments at DEPLOY by applying roles, column security profiles and owner-team membership per target, after data and hooks. It creates no principals; prefer Entra group teams, and treat broad replace rules as a warning sign. Optional preview comparison reports drift and assignment changes read-only, and opt-in deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
 
-Optional preview comparison reports drift and assignment changes read-only; scheduled analysis is opted in per branch and environment during setup. Opt-in deployment assurance adds preflight and verification evidence around DEPLOY and is off by default. Tenant policy, backups, branch policies and environment lifecycle stay yours. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+Each assignment rule needs to be added in guided setup's security-assignments step (or under `securityAssignments` in `alm-config.psd1`). Scheduled analysis is opted in per branch and environment during setup. Tenant policy, backups, branch policies and environment lifecycle stay yours. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

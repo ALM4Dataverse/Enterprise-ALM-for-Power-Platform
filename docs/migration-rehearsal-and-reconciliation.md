@@ -34,13 +34,12 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles migration rehearsal outside the release path: at BUILD it uses the branch's own validation environment (`validationEnvironment` in `alm-config.psd1`) or a disposable target you provide, and DEPLOY applies solutions and configuration around the migration. Reconcile counts, keys and business assertions into an owned exception register.
 
-Rehearse outside the release path. In guided setup, give the branch its own BUILD validation environment (`validationEnvironment` in `alm-config.psd1`) or use a disposable target, apply solutions and configuration, then run the timed load. Reconcile counts, keys and business assertions into an owned exception register.
-
-ALM4Dataverse deploys schema and configuration around the migration; a dedicated engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. Cutover, freeze and sign-off discipline: [data migration and reconciliation](data-migration-and-reconciliation.md).
+Each branch that rehearses needs its own validation environment added in guided setup's branch step (or as `validationEnvironment` in `alm-config.psd1`). A dedicated migration engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. For more information see [data migration and reconciliation](data-migration-and-reconciliation.md) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -63,13 +63,13 @@ clear the server-side cache if changes don't appear. Record which profile applie
 environment as release evidence. A successful import or upload doesn't tell you whether
 the site actually works.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-File-based sites are top-level `classicPowerPagesSites` entries in `alm-config.psd1`, added in guided setup's classic Power Pages step: name, path, development `websiteId`, optional `modelVersion`, and per-environment `deploymentProfiles` profile names. Export downloads each site; deployment uploads to the mapped profile. Sites already managed as solution components need no entry.
+ALM4Dataverse handles classic Pages sites by exporting them to files at EXPORT and uploading them to the target environment at DEPLOY. Each file-based site needs to be added in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`), with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`. Deployment uploads to the mapped profile; sites already managed as solution components need no entry.
 
-Code sites are listed per solution under `codeSites`, discovered by guided setup's component-mappings editor. BUILD compiles them and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version. They have no profile files, so environment values stay runtime-only. Activate a new upload before the next. See [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
+Code sites are listed per solution under `codeSites`, discovered by guided setup's component-mappings editor. BUILD compiles them and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version. They have no profile files, so environment values stay runtime-only; activate a new upload before the next. For more information see [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

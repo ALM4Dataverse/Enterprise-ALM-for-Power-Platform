@@ -46,13 +46,13 @@ settings in deployment configuration. Include a post-deployment smoke test that 
 app and exercises its connection to the target environment. If the app can't reach its
 environment, you want to know before users do.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-On the solution entry in `alm-config.psd1`, list each Code App project under `codeApps`; guided setup's component mappings discover the project and write the entry. BUILD installs from the lockfile with the configured `nodeVersion`, runs the build, and either patches the output into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or pushes it after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
+ALM4Dataverse handles Code Apps through the solution they belong to. At BUILD it installs from the lockfile with the configured `nodeVersion`, runs the build, and either patches the output into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or pushes it after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
 
-Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow. Runtime secret-looking files are rejected as a safety net only. See [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
+Each Code App project needs to be listed under `codeApps` on its solution entry in `alm-config.psd1`; guided setup's component mappings discover the project and write the entry. Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow, and runtime secret-looking files are rejected as a safety net only. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -119,13 +119,14 @@ intent distinct:
   `approach-comparison.md` and `choosing-an-approach.md`:
 
 ```markdown
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-General approach in 2-4 sentences, then the guided-setup path, the specific
-options/values to set (in `alm-config.psd1` underneath), topic quirks and limits,
-and links to ALM4Dataverse detail. Topic-specific options only — no catalogues,
-step sequences or code blocks.
+What ALM4Dataverse does during EXPORT, BUILD and DEPLOY, then: each item to process
+needs to be added in guided setup at the step or editor path (or the specific keys in
+`alm-config.psd1`). Topic quirks, limits and preview status. End with
+"For more information see <link>" to the ALM4Dataverse detail page. Topic-specific
+options only — no catalogues, step sequences or code blocks.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -140,14 +141,15 @@ so and give key points only.
   - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
     alone, technology-independent first: why it matters, how to decide, failure modes and
     best practice, with product names only where the technique needs an example. The
-    implementation section is a short approach note: aim for 60-120 words, with a hard
+    implementation section is a short configuration note: aim for 60-120 words, with a hard
     limit of 150 words including any code, and never longer than the general explanation.
-    It contains only (1) the general approach in 2-4 sentences, (2) the guided-setup path
-    (step or editor name), (3) the specific options/values to set for this topic, with
-    `alm-config.psd1` underneath, (4) topic quirks, limits and preview status, and
-    (5) links. Keep options topic-specific — a handful that matter, not catalogues,
-    naming schemes, step sequences, version histories, code samples longer than about
-    three lines, or anything beyond what a reader needs to configure this topic. The
+    It contains only (1) what ALM4Dataverse does during EXPORT, BUILD and DEPLOY in 1-3
+    sentences, (2) the guided-setup path (step or editor name) where each item to process
+    is added, (3) the specific options/values to set for this topic, with `alm-config.psd1`
+    underneath, (4) topic quirks, limits and preview status, and (5) a closing
+    "For more information see <link>". Keep options topic-specific — a handful that matter,
+    not catalogues, naming schemes, step sequences, version histories, code samples longer
+    than about three lines, or anything beyond what a reader needs to configure this topic. The
     full contract belongs in ALM4Dataverse product documentation
     (`https://alm4dataverse.github.io/stable/...` links), reached from the section.
     Setup walkthroughs belong there too, not in this guide: there is no setup chapter

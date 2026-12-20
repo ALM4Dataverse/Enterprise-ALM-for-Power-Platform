@@ -54,13 +54,13 @@ They do not replace testing either: a managed solution can deploy perfectly and 
 > [!TIP]
 > **Adopt in small steps.** Fix the weakest high-risk control first, add automation and gates only as the team can operate them, and review the release loop after each significant incident.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Assess from evidence, not interviews. Guided setup's preview and the project dashboard expose build identity tied to a commit, deployment history, approvers, checker and validation reports, and preview drift. Trace one recent change through `alm-config.psd1`, tags and records, and the weakest control becomes visible.
+ALM4Dataverse handles assessment evidence through guided setup's preview and the project dashboard, which expose build identity tied to a commit, deployment history, approvers, checker and validation reports, and preview drift. Trace one recent change through `alm-config.psd1`, tags and records, and the weakest control becomes visible.
 
-Opting environments into scheduled comparison during setup (`scheduledAnalysisEnvironments`) keeps that evidence current between assessments. None of it assigns ownership or sequences fixes. That judgement stays with you, against the controls in [principles](principles.md).
+Each environment you want kept under continuous evidence needs to be opted into scheduled comparison during setup, recorded as `scheduledAnalysisEnvironments` in `alm-config.psd1`. None of it assigns ownership or sequences fixes; that judgement stays with you, against the controls in [principles](principles.md). For more information see [Environment Analysis](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

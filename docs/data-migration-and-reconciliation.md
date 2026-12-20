@@ -104,14 +104,13 @@ Version extract queries, mappings, transformation code and import configuration 
 
 Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles configuration data through declarative `data` entries applied at DEPLOY, with natural keys, column selection and deletion behaviour set per entry. A migration hook handles only bounded schema-transition movement during upgrade, guarded on target and schema state; design it knowing an unstaged single-solution upgrade may finish first.
 
-In guided setup, configure `data` entries (or convert a Configuration Migration schema into them) for configuration records. Natural keys, column selection and deletion behaviour are set per entry in `alm-config.psd1`. A migration hook handles only bounded schema-transition movement during upgrade, guarded on target and schema state; design it knowing an unstaged single-solution upgrade may finish first.
-
-Large or regulated movement stays a separate rehearsed process around the release with its own reconciliation, and dedicated engines are external steps, not hooks. Preview comparison shows identifiers and changed columns only. Mechanics: [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+Each configuration record set needs to be added as a `data` entry in guided setup (or in `alm-config.psd1`), or converted from a Configuration Migration schema. Large or regulated movement stays a separate rehearsed process around the release with its own reconciliation, and dedicated engines are external steps, not hooks. Preview comparison shows identifiers and changed columns only. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

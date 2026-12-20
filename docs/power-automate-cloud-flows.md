@@ -75,13 +75,13 @@ Flows can cause real side effects on their first run: sending emails, posting to
 
 Remember the evaluation gap: a successful import or a green flow checker doesn't prove a scheduled or event-triggered flow will work at 2 a.m. or handle a real payload. Add target smoke tests and meaningful alerts.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Cloud flows travel inside the configured solutions. In `alm-config.psd1`, list any custom connector solution before flow solutions; guided setup's solutions step sets that order. Setup discovers connection references and environment variables per target.
+ALM4Dataverse handles cloud flows inside the configured solutions: at DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
 
-Deployment binds them on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release. See [connections](connections-and-connection-references.md).
+Each flow's solution needs to be listed in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it. Guided setup discovers connection references and environment variables per target. For more information see [connections](connections-and-connection-references.md) and [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

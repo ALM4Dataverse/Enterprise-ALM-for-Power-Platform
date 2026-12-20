@@ -62,13 +62,13 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 
 A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-List the agent solution in `alm-config.psd1` after any custom connector solution, added in guided setup's solutions step, and keep development source unmanaged. Check for periods in topic names before export. Attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it; pinned older refs don't get it.
+ALM4Dataverse handles Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it, and DEPLOY imports it. Keep development source unmanaged, and check for periods in topic names before export. Attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it; pinned older refs don't get it.
 
-Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only. ALM4Dataverse authors and evaluates nothing. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Each agent solution needs to be listed in `alm-config.psd1` after any custom connector solution, added in guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

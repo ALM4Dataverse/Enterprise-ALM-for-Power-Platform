@@ -95,14 +95,13 @@ A solution version tells Dataverse whether to install, update or upgrade; the bu
 
 Branching and promotion models decide where work lives, how it's reviewed and which package moves where — and in Power Platform they are inseparable from development environments, because the unmanaged layer lives in an environment, not a branch. [Branching and promotion models](branching-and-promotion-models.md) covers the strategies, merging rules and hotfix/feature isolation in depth.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles solutions and branches through the same dependency-ordered solution list: at EXPORT it captures their development state into Git with version increments; at BUILD it packs both managed and unmanaged forms from reviewed source; at DEPLOY it installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, applying that target's connections, values and ownership. IMPORT always installs unmanaged.
 
-Solutions are declared in dependency order in `alm-config.psd1`, normally in guided setup's solutions step. Export captures their development state into Git with version increments, and BUILD packs both managed and unmanaged forms from reviewed source. Deployment installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, for a solution that must stay editable.
-
-Either way it applies that target's connections, values and ownership. Import always installs unmanaged. Branch mapping and promotion models are covered in [branching and promotion models](branching-and-promotion-models.md).
+Each solution needs to be declared in dependency order in guided setup's solutions step (or in `alm-config.psd1`). For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [branching and promotion models](branching-and-promotion-models.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

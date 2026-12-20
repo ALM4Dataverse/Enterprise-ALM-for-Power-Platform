@@ -37,12 +37,12 @@ Keep secrets, token caches, machine-specific registration files, private convers
 
 `msagent` doesn't yet support service-principal deployment from CI/CD; Microsoft lists it as on the roadmap. Until then, use Power Platform Build Tools, GitHub Actions or your solution pipeline for unattended deployment. The CLI still requires interactive sign-in, environment access and licensing, and local edits or terminal tests don't bypass cloud billing, connectors or approvals.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's solutions step, create a custom solution with your publisher as preferred and list the agent solution in `alm-config.psd1` after connectors. Delivery then runs through the solution pipeline, because the definition CLI has no unattended service-principal deployment yet. Decide authority explicitly — cloud authoring, Dataverse Git integration, or local definition files — and keep secrets, token caches and transcripts out of repositories.
+ALM4Dataverse handles Copilot Studio agents through the normal solution pipeline, because the definition CLI has no unattended service-principal deployment yet. Decide authority explicitly — cloud authoring, Dataverse Git integration, or local definition files — and keep secrets, token caches and transcripts out of repositories.
 
-Environment creation, knowledge-source policy and trial expiry are yours to govern. Parent chapter: [Copilot Studio agents](copilot-studio-agents.md).
+Each agent solution needs to be listed in `alm-config.psd1` after connectors; in guided setup's solutions step, create a custom solution with your publisher as preferred. Environment creation, knowledge-source policy and trial expiry are yours to govern. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -103,11 +103,13 @@ ALM4Dataverse keeps each application repository thin. `alm-config.psd1` holds th
 
 One shared implementation is upgraded deliberately and tested once. Ownership is explicit: platform maintainers own the shared templates, scripts, actions and their upgrades and security fixes, while application teams own their configuration, solutions, data, assets, hooks and provider controls. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) covers repository topology, shared-version rollout and ownership at portfolio scale.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Layout is set at setup. Guided setup discovers or creates the standard layout — export-owned solution source, configuration, data, assets and hooks you own, and small generated callers — all declared in `alm-config.psd1`. Keep target values, secrets and generated output out of source, and treat the generated folders as machine-managed. The layout contract is in [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/); solution boundaries are in [solutions and branching](solutions-and-branching.md).
+ALM4Dataverse handles repository layout through guided setup, which discovers or creates the standard layout — export-owned solution source, configuration, data, assets and hooks you own, and small generated callers — all declared in `alm-config.psd1`. Keep target values, secrets and generated output out of source, and treat the generated folders as machine-managed.
+
+Each application repository needs one guided setup run to establish that layout and `alm-config.psd1`. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [solutions and branching](solutions-and-branching.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

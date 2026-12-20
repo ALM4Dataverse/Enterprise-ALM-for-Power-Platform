@@ -78,14 +78,13 @@ Deployment hooks also run during build deployment validation, validation deploym
 
 [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers lifecycle points, packaging, target awareness, retry and failure safety, testing and recovery. Start there for detailed hook design.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles configuration data, assets and hooks through one composite artefact. At BUILD it packages declared data, assets and hooks; at DEPLOY, declarative data entries match records on stable natural keys, apply in dependency order, and follow each entry's removal rule: delete, deactivate or leave alone. Hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration.
 
-The artefact is composite by design. Guided setup's data and assets-and-hooks steps write its `data`, `assets` and `hooks` entries into `alm-config.psd1`. Declarative data entries match records on stable natural keys, apply in dependency order, and declare what removal does: delete, deactivate or leave alone.
-
-Hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration. Listing a hook packages nothing, and a hook change needs a new build. Entry semantics are in [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+Each entry needs to be added in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

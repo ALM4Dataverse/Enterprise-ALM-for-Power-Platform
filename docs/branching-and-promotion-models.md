@@ -123,13 +123,13 @@ Branch and environment patterns stay consistent when each application repository
 
 ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares branch and target intent. `solutions/` and application assets, data and hooks carry its content. Small generated callers are pinned by `repository` and `ref` to one shared implementation, which platform maintainers upgrade deliberately while application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's branch step, map each branch to its development environment by convention — `feature/<name>` to `Dev-feature/<name>`, for example — and give each mapping its own credentials and target settings. The mapping lives in `alm-config.psd1`.
+ALM4Dataverse handles branch and environment mapping by convention: at EXPORT it writes to the branch mapped to the source environment, and at IMPORT it rebuilds that environment from source, so development environments stay disposable.
 
-Export writes to the mapped branch, and import rebuilds that environment from source, so development environments stay disposable. Hotfix branches start from the release tag, pass the same gates and merge back. A shared environment is reserved for one stream at a time and never treated as isolated. See [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+Each branch needs to be mapped in guided setup's branch step (or in `alm-config.psd1`) to its development environment — `feature/<name>` to `Dev-feature/<name>`, for example — with its own credentials and target settings. Hotfix branches start from the release tag, pass the same gates and merge back. A shared environment is reserved for one stream at a time and never treated as isolated. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

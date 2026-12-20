@@ -143,14 +143,13 @@ clearly owned repositories and list them in dependency order. Avoid both a singl
 repository that every team must coordinate through and hundreds of tiny repositories
 with no shared standards.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
+ALM4Dataverse handles many repositories with one shared implementation: each application repository runs guided setup once, then stays thin with its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated callers pinned by the same `repository` and `ref`. Application teams never copy the shared pipelines.
 
-Every application repository runs guided setup once, then stays thin: its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated callers pinned by the same `repository` and `ref`. Platform owners change that pin deliberately; each repository regenerates callers when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule.
-
-Application teams never copy the shared pipelines. Upgrade mechanics: [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+Platform owners change that pin deliberately; each repository regenerates callers when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
