@@ -39,6 +39,7 @@ Solutions carry schema and behaviour, not business records or every supporting s
 Checks, gates and recovery plans prove that the build that was reviewed is the build that reached the target and that you can respond when something goes wrong.
 
 - [Testing and validation](testing-validation.md) is the hub for what validation and testing prove, covering the test portfolio, test data, shared environments, Solution Checker, deployment validation and what ALM can't prove.
+- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md) covers the fast code-level layer underneath that hub: fake-based unit tests for plug-ins and clients, compile-time Roslyn analyzers and package-time Solution Checker as pull-request gates, and what each check can't prove.
 - [Approvals and promotion](approvals-and-promotion.md) covers promoting one build through ordered environments, approval gates, change windows, hotfixes, timeouts, retries and deployment evidence.
 - [Release cadence and feature flags](release-cadence-and-feature-flags.md) covers choosing cadence, running release trains and using feature flags safely.
 - [Recovery](recovery.md) covers backups, restore, disaster recovery, rollback limits and what evidence you need to retain and communicate.

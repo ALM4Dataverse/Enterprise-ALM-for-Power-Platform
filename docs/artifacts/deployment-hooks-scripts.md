@@ -89,7 +89,10 @@ available. An artefact embeds its scripts, so a hook change needs a new BUILD.
 Because deployment hooks also run during build deployment validation and import, a hook
 must expect repeated execution and verify target state before acting. Listing a hook
 script in configuration doesn't package it: add the script or its folder to `assets` or a
-`data` folder. Guided setup can edit hook stages and assets and warns about hooks that
+`data` folder. Maintenance folders such as `scripts/` and `.github/` are excluded from
+the artefact entirely, so a hook kept only there fails deployment with "hook script not
+found" — move shared hooks into a packaged folder such as `custom-hooks/` and rebuild.
+Guided setup can edit hook stages and assets and warns about hooks that
 aren't packaged. Environment Analysis compares hook file content but never runs hooks and
 marks their deployment effects unassessed — it can't tell you what a script will do to a
 target by reading it.

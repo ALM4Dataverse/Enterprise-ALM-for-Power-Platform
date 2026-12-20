@@ -136,7 +136,8 @@ solutions, data, Power Pages and CMR apps and before `postDeploy` hooks, with
 `workspaceIdEnvironmentVariable` values and `$ENV:` parameter variables in each target
 environment's provider configuration; guided setup and `alm4d fabric` commands manage
 the configuration, and `alm4d runtime set --kind fabric --version <version>` sets the
-CLI pin.
+CLI pin. Workspace-scoped deployment arrived with a shared-template update, so
+regenerating callers with `-ApplyConfig` is part of adopting it.
 
 Fabric deployment uses the existing pipeline identity with service-principal
 credentials, a federated token or GitHub OIDC, and refreshes federated assertions before

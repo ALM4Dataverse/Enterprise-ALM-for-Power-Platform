@@ -89,7 +89,9 @@ dependencies and builds the project with the configured `nodeVersion`, then incl
 `powerpages.config.json` and the compiled output in the artefact. DEPLOY uploads the compiled
 site with `pac pages upload-code-site` after solutions are published; code sites need PAC CLI
 1.44 or later. Code sites have no deployment profiles, so keep environment-specific values
-out of the compiled bundle and read them at runtime. Activate a newly uploaded site before the
+out of the compiled bundle and read them at runtime. BUILD can compile several code-site
+projects concurrently where their paths allow, but uploads stay sequential because they
+share one target site. Activate a newly uploaded site before the
 next upload; repeated uploads to an inactive site can create additional inactive sites.
 
 See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/),

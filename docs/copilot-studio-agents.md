@@ -125,6 +125,8 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 
 Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for build and deployment. List the agent solution in `alm-config.psd1` after any custom connector solution and keep development source unmanaged. Configuration data and bounded hooks can cover repeatable deployment settings, but keep agent-specific post-deployment steps in the runbook. Check for topic names containing a period before EXPORT because Copilot Studio blocks export of those agents.
 
+One PAC CLI quirk is worth knowing before it bites at import: attachment file names that contain spaces or reserved characters arrive percent-encoded, PAC CLI decodes them, and the import then fails looking for a file under the decoded name. EXPORT, BUILD and DEPLOY repair those names (`workarounds.agentFileAttachmentPaths`, on by default since v1.48.0), gated to versions that understand the workaround — if you pin an older shared ref, the repair isn't there to save you.
+
 ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, manage models, publish channels, set sharing or manual authentication, configure Application Insights or Direct Line, or create connections. Agents on the Microsoft Copilot harness may also open read-only in managed targets, so changes belong in the source environment and a new build. It doesn't replace Copilot Studio's lifecycle limits such as trial expiry, model-change windows or evaluation retention; see the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison

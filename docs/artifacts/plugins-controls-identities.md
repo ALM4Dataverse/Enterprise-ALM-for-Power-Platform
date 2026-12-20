@@ -48,6 +48,8 @@ stage, supply the certificate and password from protected CI secrets, and keep t
 key out of source and artefacts. Then verify the signed result in a disposable
 environment rather than straight in production.
 
+**Test the code before the package.** Run plug-in logic against a fake Dataverse service in unit tests and apply compile-time analyser rules for the recurring patterns — stateless plug-ins, depth checks, filtering attributes — instead of discovering them through a failed registration or a throttled production call. [Unit testing, test doubles and static analysis](../unit-testing-and-static-analysis.md) covers the pattern and its limits.
+
 **Treat identities as environment configuration.** Keep the managed identity record and
 component binding versioned inside the solution. Supply the application ID, signing
 certificate details and other environment-specific values at deployment, grant Azure

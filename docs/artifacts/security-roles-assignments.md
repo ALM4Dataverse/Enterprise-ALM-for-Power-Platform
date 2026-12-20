@@ -125,7 +125,7 @@ non-sensitive evidence of what was assigned.
 - [Business units](https://learn.microsoft.com/en-us/power-platform/admin/create-edit-business-units) and [Teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - business-unit scope and team types.
 - [Microsoft Entra groups and group membership](https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups) and [Group teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - stable membership managed outside Dataverse.
 - [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) - programmatic assignment operations.
-- [Rnwood.Dataverse.Data.PowerShell](https://github.com/rnwood/Dataverse.Data.PowerShell) - PowerShell record and association operations.
+- [Rnwood.Dataverse.Data.PowerShell](https://alm4dataverse.github.io/powershell/v4.1.1/) - PowerShell record and association operations.
 - [Power Platform release supply chain security](../release-supply-chain.md) - supply-chain and permission review practices.
 
 ## Related reading

@@ -15,7 +15,7 @@ The guide has six sections, plus a single start-here overview:
   how alternatives compare, alternatives and migration, and scaling across repositories.
 - **Delivery lifecycle** — the ALM4Dataverse stage-by-stage path from setup through
   reproducible builds, release artefacts and pinning, target settings and identities,
-  data and hooks, testing, approvals, release cadence and recovery.
+  data and hooks, testing and code-level checks, approvals, release cadence and recovery.
 - **Components and platforms** — playbooks for how each component or platform surface
   changes the release contract: solutions, connectors, plug-ins, web resources, Code
   Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot Studio agents and

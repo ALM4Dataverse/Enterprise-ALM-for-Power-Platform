@@ -71,7 +71,9 @@ default) to patch the built files into the app's existing solution component bef
 (the app must already be a root component of that solution), or to `'pac'` to run
 `pac code push` after import and publishing; the `'pac'` method needs a suitable Power
 Platform API RBAC role, which Dataverse application-user roles alone don't grant. Guided
-component mappings can discover the Code App project and configure both values.
+component mappings can discover the Code App project and configure both values. Where
+several code projects don't share output paths or an npm workspace, BUILD compiles them
+concurrently under `build.parallel` / `build.maxParallel` (default 2).
 
 Runtime files matching environment, credential or private-key patterns are rejected during
 packaging, but filename rules aren't arbitrary secret-content detection; treat that check as

@@ -64,6 +64,16 @@ hooks and generated callers; the shared repository holds the reusable implementa
 is pinned by `repository` and `ref`. Treat an upgrade of that shared reference as a reviewed
 dependency change.
 
+Guided setup is version-aware: it reads the shared version your configuration names and
+offers to keep that fixed version, upgrade and pin to a newer one, or keep following a
+moving branch, with preview refusing settings the selected version can't understand. The
+`alm4d` CLI exposes the same choices (`--pin-to`, `--upgrade-to`, `--keep-floating`) for
+scripted setup; see [dependencies and pinning](dependencies-and-pinning.md). On Windows, the
+ALM4Dataverse Setup and Dashboard tool for Power Platform ToolBox and XrmToolBox runs the
+same guided setup from a pinned, checksum-verified release, with a preview-before-apply
+gate and no automatic rollback if apply fails part-way. That's an onboarding route, not a
+deployment mechanism; see [tools and building blocks](tools-and-building-blocks.md).
+
 The configured operations map to the release lifecycle:
 
 - **EXPORT** writes configured solutions and optional data or sites from development into a
@@ -88,8 +98,11 @@ ordered deployment targets in configuration. Guided setup discovers connection r
 and environment variables in selected solutions and accepts values for each target:
 non-sensitive values go to provider variables and sensitive values to provider secrets.
 Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service
-connection; the extension supports workload identity federation (WIF) and client secret,
-while Build Tools task mode supports client secret only. GitHub uses environment variables
+connection; the default `ALM4DataverseSetConnectionVariables@1` task supports workload
+identity federation (WIF) and client secret, while Build Tools task mode supports client
+secret only. Since v1.41.0, `environmentValueSources` can instead read target values from a
+repository file or Azure Key Vault; see [settings and secrets](settings-and-secrets.md#how-alm4dataverse-approaches-this).
+GitHub uses environment variables
 and explicitly mapped secrets passed through each stage's `secrets-json` input, with OIDC
 or an application secret according to the generated workflow.
 

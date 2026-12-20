@@ -94,6 +94,7 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 | Dataverse Web API, SDK or `pac` scripts | Controlled transformations, upserts using alternate keys, orchestrating business logic and retries | Team owns throttling, batching, errors, retries and performance; plug-ins slow large loads |
 | Dataflows, Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, network access, mapping, error rows, monitoring and data residency add design work |
 | Dual-write or integration platform | Ongoing synchronisation with Finance and Operations or another system | Not a one-off migration; sequencing, ownership and conflicts must be designed |
+| Declarative migration engine such as Migration4Dataverse | Reviewable migration definitions run as a separate, rehearsed step with checkpoints and captured row errors | Check maturity and connector coverage first; run it as its own evidenced step, not a deployment hook |
 
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts out of permanent hooks: hooks run during validation, import and retries.
 
@@ -135,7 +136,7 @@ ALM4Dataverse treats the release as a composite artefact and provides two data-m
 
 **Hooks caveats.** Deployment hooks also run during build deployment validation, IMPORT and retried deployments, and skipping an unchanged solution import does not skip surrounding hooks. A timeout does not prove the server stopped. Hooks are trusted PowerShell you own, with no automatic rollback; package every script through `assets` or a data folder, declare extra modules in `scriptDependencies` so they are version-locked with the build, and rebuild after a hook change. Environment Analysis never runs hooks and marks their effects unassessed.
 
-Keep large, one-off or regulated migrations in a separate process with their own reconciliation and approval evidence; ALM4Dataverse deploys the schema, configuration and code around that release. It does not replace ETL, master data management or end-to-end tests. See [data, configuration and hooks in a release](data-assets-hooks.md), [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+Keep large, one-off or regulated migrations in a separate process with their own reconciliation and approval evidence; ALM4Dataverse deploys the schema, configuration and code around that release. It does not replace ETL, master data management or end-to-end tests. A separate declarative migration engine such as [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/) fits that slot — its `.m4d` definitions, named connections and run history are reviewable and resumable — but treat it as an externally evidenced migration with its own reconciliation sign-off, not as an in-release hook, and check its current maturity limits before any production use. See [data, configuration and hooks in a release](data-assets-hooks.md), [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
 > [!TIP]
 > **Use the simplest mechanism that fits.** Use declarative data for small structured rows, a hook only for release-specific logic and external integration for large or continuous movement.
@@ -159,6 +160,7 @@ GitHub Actions provides workflows, environments with protection rules and review
 - [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [pre-populate connection references and environment variables](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — target configuration outside migration code.
 - [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions.
 - [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/), [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — `data`, hooks, deployment sequence and limits.
+- [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/) — the declarative `.m4d` migration engine, its CLI, connectors and current maturity warnings.
 
 ## Related reading
 
