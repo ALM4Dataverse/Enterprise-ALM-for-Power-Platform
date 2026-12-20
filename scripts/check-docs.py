@@ -109,6 +109,22 @@ def main() -> int:
                 errors.append(f"{rel}: missing Custom GitHub Actions workflow comparison heading")
             if 'id="how-alm4dataverse-approaches-this"' not in text:
                 errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
+            impl_start = text.find("## Implementation with ALM4Dataverse")
+            impl_end = text.find("## Capability and extension comparison", impl_start)
+            if impl_start != -1 and impl_end != -1:
+                impl_lines = [
+                    line
+                    for line in text[impl_start:impl_end].splitlines()
+                    if "how-alm4dataverse-approaches-this" not in line
+                    and not line.startswith("## Implementation")
+                ]
+                impl_words = len(" ".join(impl_lines).split())
+                if impl_words > 250:
+                    errors.append(
+                        f"{rel}: implementation section {impl_words} words (expected <=250)"
+                    )
+                if any(line.lstrip().startswith("```") for line in impl_lines):
+                    errors.append(f"{rel}: implementation section contains a code block")
         if "## References and implementation resources" not in text:
             errors.append(f"{rel}: missing References and implementation resources heading")
         if "## Related reading" not in text:
