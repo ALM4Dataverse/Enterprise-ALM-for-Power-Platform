@@ -4,15 +4,7 @@ description: "How to build, review, map and deploy Dataverse web resources and b
 
 # Web resources and bundled front-end assets
 
-Web resources are solution components, sure, but the files shipped in a solution are often
-generated from a larger front-end project. Source files, dependencies and build output can
-drift apart unless the pipeline produces the bundle deterministically and maps only the
-reviewed output into the solution. Uploading whatever happens to be on a developer's laptop
-isn't a release process.
-
-ALM4Dataverse is the primary enterprise implementation route this book uses for building and
-mapping web resources. Custom Azure DevOps pipelines and custom GitHub Actions workflows are
-compared later on native capability and what you would extend to match.
+Web resources are solution components, but the files shipped in a solution are often generated from a larger front-end project. Source files, dependencies and build output can drift apart unless the pipeline produces the bundle deterministically and maps only the reviewed output into the solution. Uploading whatever happens to be on a developer's laptop isn't a release process.
 
 ## Why web resources need a repeatable build
 
@@ -50,65 +42,44 @@ solution component. A static migration script, template or helper file that depl
 runs outside solution import belongs in deployment assets and must be packaged explicitly.
 See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse builds bundled front-end output for you. At BUILD it runs the declared build command and maps the result into the package, with no separate upload.
 
-ALM4Dataverse supports simple web resources and bundled front-end output through component
-`mappings` on a solution entry. Set `type` to `FileToFile`, `Folder` or `FileToPath`
-(matching SolutionPackager mapping types), point `source` at the build output and declare a
-`buildCommand` with the executable, arguments and optional working directory. BUILD runs the
-command and maps the generated file or folder into the unpacked solution destination, so the
-managed package contains the reviewed output without a separate upload step.
+To configure this, declare each bundle as a component mapping on its solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one.
 
-Guided setup can discover a front-end project and help create the mapping. Keep
-`node_modules` and unrelated build output out of the artefact; dependencies are installed
-from the lockfile when the configured build command runs. See
-[Adding Dataverse components: Web Resources](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources),
-[Guided component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/),
-[The `mappings` configuration](https://alm4dataverse.github.io/stable/config/alm-config/#solutions) and
-[Build processing](https://alm4dataverse.github.io/stable/config/alm-config/#build-processing).
+Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and supply the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build. Keep `node_modules` out of the artefact. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
-## Capability and extension comparison
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
-are compared here on native capability: what the provider and Microsoft's Power Platform
-tooling supply for this topic, and what you would have to build and maintain to match the
-ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for
-the provider tasks, actions and community tools involved.
+Front-end builds are ordinary CI steps whose output must land inside the solution package. The mapping step is the part custom pipelines forget.
 
-### Custom Azure DevOps pipeline
+```yaml
+# GitHub Actions
+- run: |
+    npm ci
+    npm run build
+    Copy-Item ./dist/* ./solutions/ContosoCore/WebResources/ -Recurse -Force
+  shell: pwsh
+- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+```
 
-Azure DevOps provides pipeline steps for Node toolchain setup, dependency installation and
-production builds, plus variable groups, Key Vault-backed groups, environments with
-approvals, service connections and pipeline artefacts, while Power Platform Build Tools and
-the Power Platform CLI pack the solution using SolutionPackager mapping types. Nothing in the
-provider declares which build command produces which web resource or enforces that mapping
-happens during BUILD. To match the ALM4Dataverse baseline you would have to build and
-maintain declarative component mapping entries for each solution, with mapping type, source
-path, build command and working directory; validation that dependencies install from the
-lockfile with a pinned Node.js version and that generated output maps deterministically into
-the unpacked solution destination; repository or artefact hygiene checks that keep
-`node_modules`, source maps, test files and development API URLs out of the package; guided
-project discovery and mapping generation in your setup tooling; and retained build evidence
-plus a target load, cache-busting and authentication smoke check.
+```yaml
+# Azure DevOps
+- task: Npm@1
+  inputs: { command: ci }
+- script: npm run build
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)/dist'
+    TargetFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore/WebResources'
+    Contents: '**/*'
+  displayName: Map built web resources into solution source before packing
+```
 
-### Custom GitHub Actions workflow
-
-GitHub Actions provides Node setup and dependency/build steps, artefacts, environments with
-protection rules and reviewers (depending on plan), variables and secrets, OpenID Connect
-federation, reusable workflows and composite actions, while Microsoft's Power Platform
-Actions pack solutions. It has no native declaration mapping front-end build output into a
-solution component during BUILD. To match the ALM4Dataverse baseline you would have to build
-and maintain the same mapping configuration and build-command handling, pinned Node.js and
-lockfile validation, deterministic output mapping, artefact hygiene checks excluding
-`node_modules`, source maps, tests and development endpoints, setup discovery that creates
-mappings, retained build logs and checksums, and post-deployment verification with a real
-user in the target that checks browser console output, authenticated API calls, cache-busting
-and runtime configuration. You also own action pinning, plan-aware approval gates and
-maintenance of your reusable workflows and scripts.
+Install from the lockfile (`npm ci`), commit source rather than output, and exclude `node_modules` and stray generated files from the artefact. Keep runtime endpoints in configuration: a bundle with a development URL baked in deploys beautifully and fails quietly.
 
 ## References and implementation resources
 

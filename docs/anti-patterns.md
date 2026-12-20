@@ -4,9 +4,11 @@ description: "The ten Power Platform ALM anti-patterns that feel faster under pr
 
 # Power Platform ALM anti-patterns
 
-I've lost count of Power Platform projects showing the same handful of problems: a zip file on someone's desktop, a production environment only one person dares touch, a pipeline that rebuilds everything per stage. The teams aren't careless; they're busy, and the shortest path today usually wins. That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose cost lands later in a failed upgrade, an audit question or a Friday night incident.
+Power Platform projects keep showing the same handful of problems: a zip file on someone's desktop, a production environment only one person dares touch, a pipeline that rebuilds everything per stage. The teams aren't careless; they're busy, and the shortest path today usually wins.
 
-**ALM4Dataverse** is the primary enterprise route this book recommends, and its shared export, build, deployment and import flow encodes several fixes below. Custom Azure DevOps pipelines and custom GitHub Actions workflows can reach the same controls, but your team builds and maintains the delivery layer. Use it to diagnose one real change through your process.
+That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose cost lands later in a failed upgrade, an audit question or a Friday night incident.
+
+**ALM4Dataverse** is the primary enterprise route this guide recommends, and its shared export, build, deployment and import flow encodes several fixes below. Custom Azure DevOps pipelines and custom GitHub Actions workflows can reach the same controls, but your team builds and maintains the delivery layer. Use it to diagnose one real change through your process.
 
 ## The ten anti-patterns at a glance
 
@@ -35,7 +37,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Look for standing write access, unmanaged layers above managed ones and no approval record. Remove standing write access, keep break-glass admin access time-bound, and make a controlled hotfix path faster: branch from released source, build one package, check, approve, deploy and merge back. Reconcile production edits through source, remove the unmanaged layer on a copy and deploy managed.
 
-**How ALM4Dataverse prevents it.** EXPORT writes source to a branch, BUILD creates a numbered package and DEPLOY installs managed by default; IMPORT syncs development only. Hotfixes through the same callers keep tags and build identities visible. Preview Environment Analysis can surface drift but may be incomplete; removing standing access and designing the hotfix process stay with you.
+**How ALM4Dataverse prevents it.** EXPORT writes source to a branch, BUILD creates a numbered package and DEPLOY installs managed by default; IMPORT syncs development only. Hotfixes through the same generated workflow and pipeline files keep tags and build identities visible. Preview Environment Analysis can surface drift but may be incomplete; removing standing access and designing the hotfix process stay with you.
 
 ### Desktop zip releases
 
@@ -47,7 +49,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Zips live in chat, email or desktops and last month's package is missing. Stop emailing files: keep source in one repository, released packages in one place with a named owner, and a record of what went where. Then require reviewed pull requests, build a numbered immutable package from the commit, promote it, retain it and record which build reached each environment.
 
-**How ALM4Dataverse prevents it.** EXPORT writes unpacked source to a branch, BUILD packs a numbered package and DEPLOY promotes that exact build identity rather than a hand-supplied zip. On GitHub the archive attaches to a prerelease Release to survive Actions expiry. Treat imports bypassing generated callers as exceptions to reconcile.
+**How ALM4Dataverse prevents it.** EXPORT writes unpacked source to a branch, BUILD packs a numbered package and DEPLOY promotes that exact build identity rather than a hand-supplied zip. On GitHub the archive attaches to a prerelease Release to survive Actions expiry. Treat imports bypassing generated workflow and pipeline files as exceptions to reconcile.
 
 ### Unmanaged customisations downstream
 
@@ -59,7 +61,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Look for unmanaged layers downstream and differences no release explains. Make managed the default outside development, reconcile existing changes through source and managed deployment, and remove unmanaged customisations on a copy first. Track exceptions with an owner and expiry, restrict downstream write access, and use managed environments and drift comparison where allowed.
 
-**How ALM4Dataverse prevents it.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. `deployUnmanaged` makes an exception explicit. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
+**How ALM4Dataverse prevents it.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. Unmanaged deployment is an explicit per-solution exception. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
 
 ## Source, build and boundary integrity
 
@@ -85,7 +87,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Keep the template and defaults in Git, move target values to environment-scoped stores (GitHub variables and secrets, or Azure DevOps variable groups and service connections), render settings at deployment and validate keys before import. Prefer workload identity federation, rotate remaining secrets with an overlap, enable secret scanning and push protection, and revoke leaks immediately.
 
-**How ALM4Dataverse prevents it.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, maps connection references with `DataverseConnRef_*` variables, passes sensitive values through each stage's `secrets-json`, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
+**How ALM4Dataverse prevents it.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, binds connection references per target, passes sensitive values only to the stages that need them, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
 
 ### One giant solution or uncontrolled splitting
 
@@ -95,7 +97,9 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **What it costs.** A single solution suits a small one-team app, but as it grows imports slow, releases carry every change and one failed import hits everything. Uncontrolled splitting is sharper: circular dependencies can't install into a clean environment in any order, followed by layering conflicts and forgotten components.
 
-**How to spot and fix it.** Boundaries have no owner and fresh-environment imports fail on dependencies. Decide boundaries on purpose: one solution for small and medium one-team apps, or multiple with dedicated development environments when ownership, cadence or compliance differ. If you split, keep one publisher and prefix per app, keep tables together, never share one unmanaged component across solutions, maintain a dependency-ordered list, build on a managed base and test a fresh-environment install regularly.
+**How to spot and fix it.** Boundaries have no owner and fresh-environment imports fail on dependencies. Decide boundaries on purpose: one solution for small and medium one-team apps, or multiple with dedicated development environments when ownership, cadence or compliance differ.
+
+If you split, keep one publisher and prefix per app, keep tables together, never share one unmanaged component across solutions, maintain a dependency-ordered list, build on a managed base and test a fresh-environment install regularly.
 
 **How ALM4Dataverse prevents it.** The dependency-ordered list lives in the `solutions` array of `alm-config.psd1`: BUILD packs and DEPLOY installs in that order as one numbered build, so tags show what went out together. Ordering is a safety net, not a design fix: it doesn't choose publishers, untangle cycles or prevent overlapping unmanaged components.
 
@@ -137,7 +141,9 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Keep three questions separate, each with evidence and an owner: will the package import or upgrade, does the app behave as required, and did automation finish? Define post-deployment checks for versions and layers, connections and values, process ownership, data changes and key journeys. Automate smoke checks, record results against the build identity and make hooks repeat-safe.
 
-**How ALM4Dataverse prevents it.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact. None proves user journeys work: Solution Checker is static, validation isn't a reset, Environment Analysis doesn't simulate deployment, and no tests or UAT sign-off are supplied.
+**How ALM4Dataverse prevents it.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact.
+
+None proves user journeys work: Solution Checker is static, validation isn't a reset, Environment Analysis doesn't simulate deployment, and no tests or UAT sign-off are supplied.
 
 ### Solutions-only thinking
 
@@ -149,7 +155,7 @@ I've lost count of Power Platform projects showing the same handful of problems:
 
 **How to spot and fix it.** Map the whole application, classify each component and decide its mechanism: solutions for what they can carry, reference data with natural keys, deployment settings and identities, assets, hooks and mappings, Azure infrastructure, SharePoint templates, Power Pages and verification. For each item pick an owner, a source of truth, a deployment order and a verification step.
 
-**How ALM4Dataverse prevents it.** Extend `alm-config.psd1` beyond `solutions` with `data`, `assets`, `hooks`, `modules`, `classicPowerPagesSites`, `sharepointpnp` and `securityAssignments`. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
+**How ALM4Dataverse prevents it.** Extend the application configuration beyond solutions with data, assets, hooks, modules, sites, templates and assignments. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
 
 ## What they have in common
 
@@ -165,14 +171,14 @@ Pick an application that matters and trace one recent change from request to pro
 
 Focus on the weakest high-risk control rather than redesigning everything. [Principles and assessment](principles.md) places the process on a maturity scale, [principles and ownership](principles.md) explains the controls, and [approaches compared](approach-comparison.md) compares the routes; the [delivery pipeline](delivery-pipeline.md) leads to the detail behind each fix.
 
-ALM4Dataverse is a framework, not a cure. It doesn't remove production access, design boundaries, clean up unmanaged layers, choose approvers, write tests or guarantee recovery. Branch policies, backups, identity scoping, rotation and retention remain your team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Custom provider routes remain valid alternatives where you need a control ALM4Dataverse doesn't provide.
+ALM4Dataverse is a framework, not a cure. It doesn't remove production access, design boundaries, clean up unmanaged layers, choose approvers, write tests or guarantee recovery. Branch policies, backups, identity scoping, rotation and retention remain your team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Custom pipeline routes remain valid alternatives where you need a control ALM4Dataverse doesn't provide.
 
 ## References and implementation resources
 
 - [ALM basics with Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm), [solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm), [solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) and [move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) — lifecycle, layers and managed migration.
 - [Organise your solutions](https://learn.microsoft.com/en-us/power-platform/alm/organize-solutions), [use segmented solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm), [block unmanaged customizations](https://learn.microsoft.com/power-platform/alm/block-unmanaged-customizations) and [managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm) — boundaries, segmentation and downstream controls.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) — validation, progressive exposure and recovery.
-- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview), [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — source capture and provider automation.
+- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview), [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — source capture and platform automation.
 - [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops), [pipeline deployment approvals](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops), [secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) and [deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) — identity, protected resources and gates.
 - [Azure Repos branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops) and [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) — review and merge controls.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) — scoped identities and permissions.

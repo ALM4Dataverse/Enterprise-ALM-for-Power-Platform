@@ -4,11 +4,13 @@ description: "Why Power Platform ALM manages Fabric and Power BI, Azure infrastr
 
 # Adjacent technologies in enterprise ALM
 
-A real Power Platform system rarely consists of Dataverse solutions alone. It usually depends on other Microsoft cloud services and community tools: a Microsoft Fabric workspace or Power BI semantic model behind the reports, an Azure Key Vault or Function App behind a plug-in, a SharePoint site or provisioning template behind a document process, and provider automation that deploys them all. They aren't Dataverse solution components, but they're common in real-world Power Platform systems. Leaving them outside ALM doesn't make them safer; it just creates a second, undocumented release process. This section covers them together so you can version, build, promote and verify them through the same enterprise routes as your solutions.
+A real Power Platform system rarely consists of Dataverse solutions alone. It usually depends on other Microsoft cloud services and tools: a Microsoft Fabric workspace or Power BI semantic model behind the reports, an Azure Key Vault or Function App behind a plug-in, a SharePoint site or provisioning template behind a document process.
 
-Some of these technologies are Microsoft cloud services outside Power Platform proper; Power BI belongs to the wider Microsoft Power Platform and Fabric family and has its own workspace-based lifecycle. Either way, they sit outside the Dataverse solution-file model. They're included here because the application depends on them, not because they are alternative delivery approaches. ALM4Dataverse is the primary enterprise implementation route this book uses and recommends for them too, with custom Azure DevOps pipelines and custom GitHub Actions workflows compared on native capability and what you'd extend to match.
+None of these are Dataverse solution components. Leaving them outside ALM doesn't make them safer; it creates a second, undocumented release process. Version, build, promote and verify them through the same enterprise lifecycle as your solutions, so the audit trail runs to the edge of the application.
 
 ## What belongs in this section
+
+Power BI belongs to the wider Microsoft Power Platform and Fabric family and has its own workspace-based lifecycle. Fabric, Azure and SharePoint each have their own deployment unit and transaction boundary. They are covered here because the application depends on them and they ship with it, not because they replace the solution route.
 
 These guides cover technologies that aren't Dataverse solution components but commonly travel with a Power Platform application release:
 
@@ -22,22 +24,24 @@ The [delivery pipeline](delivery-pipeline.md) and [components and platforms](com
 
 **They share the same release.** A new report can depend on a lakehouse that a Fabric pipeline creates, or a canvas app can call an Azure Function backed by Key Vault secrets. If those pieces are deployed by four different people from four different machines, the audit trail stops at the application boundary. One release identity and one ordered promotion path make dependencies visible and retries predictable.
 
-**They share the same controls.** The same identity and role boundaries, approvals, secret handling, artefact retention and recovery decisions apply to infrastructure and workspace definitions. A pipeline that deploys Bicep or Fabric content can use the provider's environment checks, variable groups, OIDC or federated credentials and evidence retention that you already use for solutions. Separate deployment routes mean separate gaps to review.
+**They share the same controls.** The same identity and role boundaries, approvals, secret handling, artefact retention and recovery decisions apply to infrastructure and workspace definitions. A pipeline that deploys Bicep or Fabric content can use the platform's environment checks, variable groups, OIDC or federated credentials and evidence retention that you already use for solutions. Separate deployment routes mean separate gaps to review.
 
 **They don't share the same transaction.** Managing them together doesn't mean pretending they deploy atomically. Azure deployment isn't transactional with Dataverse solution import, Fabric deployment publishes definitions but not data, and SharePoint template application can overwrite later site changes. Each guide keeps its own ordering, idempotency and verification contract, then composes that contract into the shared pipeline.
 
 ## Tools and building blocks
 
-There's no shortage of Microsoft and community tools for these services. Pick a small set that fits your route, pin it and give every tool one clear job. The main building blocks are the Fabric CLI and `fabric-cicd` for Fabric and Power BI, Azure CLI and Bicep or Terraform for Azure infrastructure, and PnP provisioning templates with PnP PowerShell for SharePoint. The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
+One runner or small set takes the place of many copies; pick a small set that fits your route, pin it and give every tool one clear job. The main building blocks are the Fabric CLI and `fabric-cicd` for Fabric and Power BI, Azure CLI and Bicep or Terraform for Azure infrastructure, and PnP provisioning templates with PnP PowerShell for SharePoint.
 
-Provider tasks, actions and community tools are building blocks, but assembling them into a separate bespoke pipeline in every application repository creates many large, drifting pipelines to maintain. ALM4Dataverse's shared implementation and pinned `ref` model is what scales consistent lifecycle behaviour for adjacent technologies across many repositories; [scaling across repositories](scaling-across-repositories.md) covers that challenge in depth.
+The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
+
+Platform tasks, actions and community tools are building blocks. Assembling them into a separate pipeline in every repository creates many drifting pipelines to maintain. [Scaling across repositories](scaling-across-repositories.md) explains how a shared implementation pinned to one `ref` keeps adjacent delivery consistent.
 
 ## References and implementation resources
 
 - [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md), [Azure infrastructure in ALM](adjacent/azure-infrastructure.md) and [SharePoint templates and site artefacts in ALM](adjacent/sharepoint-templates.md) - the focused guides in this section.
 - [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - shared configuration for modules, templates, workspaces and other assets.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what your team still owns.
-- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider automation around Dataverse and adjacent steps.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform automation around Dataverse and adjacent steps.
 - [Fabric CLI](https://microsoft.github.io/fabric-cli/), [fabric-cicd](https://microsoft.github.io/fabric-cicd/latest/) and [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration) - Microsoft building blocks for Fabric and Power BI delivery.
 - [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) and [PnP provisioning templates](https://learn.microsoft.com/en-us/sharepoint/dev/declarative-customization/site-design-pnp-provisioning) - Microsoft building blocks for Azure infrastructure and SharePoint sites.
 

@@ -4,9 +4,11 @@ description: "How to manage Power Apps canvas apps in enterprise ALM: solutions,
 
 # Power Apps canvas apps in ALM
 
-Canvas apps are built visually in Power Apps Studio, which makes them feel different from code-first assets. Underneath, a canvas app is still a solution component with data sources, connections, environment-specific values, formulas, components and a published version. Treat it with the same release discipline as the rest of the application and you avoid the usual failures: an imported app that points at a development list, source code nobody can merge, or a published version that differs from the one tested. The Implementation with ALM4Dataverse section shows how the primary enterprise route handles canvas app source format, packaging and deployment, and the capability comparison explains what custom provider routes would have to extend.
+Canvas apps are built visually in Power Apps Studio, which makes them feel different from code-first assets. Underneath, a canvas app is still a solution component with data sources, connections, environment-specific values, formulas, components and a published version.
 
-This page covers canvas apps specifically. Power Apps Code Apps have their own [Code Apps in ALM](artifacts/code-apps.md) guide, and shared connection procedures live in [Connections and connection references in ALM](connections-and-connection-references.md).
+Treat it with the same release discipline as the rest of the application and you avoid the usual failures: an imported app that points at a development list, source code nobody can merge, or a published version that differs from the one tested.
+
+Canvas apps have their own release questions. Power Apps Code Apps have a separate [Code Apps in ALM](artifacts/code-apps.md) guide, and shared connection procedures live in [Connections and connection references in ALM](connections-and-connection-references.md).
 
 ## What a canvas app release has to cover
 
@@ -29,12 +31,12 @@ Use a Dataverse solution with a custom publisher and prefix. Work in an unmanage
 
 Microsoft's canvas app source format has changed enough that older tutorials can send you down the wrong path. Current guidance:
 
-- **Power Platform Git integration is the supported path.** This feature, also documented as Dataverse Git integration, writes the solution in YAML source-control format; canvas app source is represented as `.pa.yaml` files (for example `App.pa.yaml`, one file per screen and files for components) under the app's source folder. The files inside the `\Src` folder are the intended source-control input; don't treat other JSON files inside `.msapp` as source because they aren't stable between saves.
+- **Power Platform Git integration is the supported path.** This feature, also documented as Dataverse Git integration, writes the solution in YAML source-control format. Canvas app source is represented as `.pa.yaml` files (for example `App.pa.yaml`, one file per screen and files for components) under the app's source folder. The files inside the `\Src` folder are the intended source-control input. Don't treat other JSON files inside `.msapp` as source, because they aren't stable between saves.
 - **Publication controls what you can commit.** Canvas app changes aren't available to commit through Git integration until the app is published. Publish in the development environment, then commit the source.
-- **The YAML is mainly for review.** The `.pa.yaml` schema is still evolving and the generated source is intended primarily for reviewing changes made in Studio. Make significant edits in Power Apps Studio. Minor edits directly in the repository can be pulled back into the app when using Power Platform Git integration, but only if you accept the risk; external editing, merging and conflict resolution are supported only in Power Platform Git integration.
-- **Code components block direct YAML edits.** You can't edit `.pa.yaml` files directly in the repository if the app contains code components; editing them prevents the app from running. If you do corrupt the source, reopen a previous app version in the maker portal. `pac canvas pack` and `pac canvas unpack` are deprecated; use Power Platform Git integration for source control. `pac canvas create` is generally available, and other canvas CLI commands remain for specific operations.
-- **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet support YAML. Verify that your pipeline's pack/unpack path supports the format before moving canvas apps; a pipeline that only unpacks XML isn't ready for them.
-- **Large apps hit source-control limits.** Git integration batches and squash-merges solution commits, but an individual file that exceeds provider limits can still fail a commit; Azure DevOps base64-encodes files, reducing the practical limit to roughly 17 MB. Large canvas apps, PCF bundles and binaries are common culprits. Split oversized apps into component libraries or smaller apps where practical.
+- **The YAML is mainly for review.** The `.pa.yaml` schema is still evolving, and the generated source is intended primarily for reviewing changes made in Studio. Make significant edits in Power Apps Studio. Minor edits directly in the repository can be pulled back into the app with Power Platform Git integration, but only if you accept the risk; external editing, merging and conflict resolution are supported only there.
+- **Code components block direct YAML edits.** You can't edit `.pa.yaml` files directly in the repository if the app contains code components; editing them prevents the app from running. If you corrupt the source, reopen a previous app version in the maker portal. `pac canvas pack` and `pac canvas unpack` are deprecated; use Power Platform Git integration for source control. `pac canvas create` is generally available, and other canvas CLI commands remain for specific operations.
+- **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet. Verify that your pipeline's pack and unpack path supports the format before moving canvas apps; a pipeline that only unpacks XML isn't ready for them.
+- **Large apps hit source-control limits.** Git integration batches and squash-merges solution commits, but an individual file that exceeds platform limits can still fail a commit; Azure DevOps base64-encodes files, reducing the practical limit to roughly 17 MB. Large canvas apps, PCF bundles and binaries are common culprits. Split oversized apps into component libraries or smaller apps where practical.
 
 ## Environment configuration, connections and deployment
 
@@ -70,68 +72,29 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 - Source control tools built around legacy XML unpacking may not support YAML canvas source; check pipeline compatibility before adopting them.
 - Large apps and component libraries can exceed repository or tool file-size limits; modularise or split them.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for solution export, build and deployment. A canvas app is a solution component, so list its solution in `alm-config.psd1` in dependency order and list any custom connector solution it uses first.
+ALM4Dataverse treats canvas apps as solution components: EXPORT captures their solution, BUILD packs it and DEPLOY installs it with target settings. Check the source format before choosing this path: Microsoft's current guidance points at YAML canvas components, while ALM4Dataverse's documented default layout is XML; where your pipeline packs XML only, keep the canvas app on a YAML-capable Git route promoted alongside it.
 
-Source format is the page-specific trap. Current Microsoft guidance supports canvas app `.msapp` components in the YAML solution source-control format, while ALM4Dataverse's documented default layout uses XML under `solutions/<unique-name>/`. Confirm that your ALM4Dataverse release, mappings and hooks support YAML canvas source before placing a canvas app on that path; otherwise keep canvas apps on a YAML-capable Git integration/pipeline route and promote them alongside the solution release. See [repository structure](repository-structure.md), [configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+To configure this, list each canvas app's solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution it uses first. For more information see [repository structure](repository-structure.md) and [solutions and packages](artifacts/solutions-and-packages.md).
 
-## Capability and extension comparison
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
-and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match the ALM4Dataverse baseline for canvas apps, including
-the source-format limit noted above. Microsoft's supported source-control path for canvas
-apps is Power Platform Git integration writing `.pa.yaml` files, so custom routes depend on
-provider Git support and on unpack/pack tooling that understands the solution source format.
-See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks,
-actions and community tools involved.
+Canvas apps ride the solution pipeline like everything else. The pipeline-specific risk is source format, so verify it in CI rather than at pack time.
 
-### Custom Azure DevOps pipeline
+```yaml
+# GitHub Actions — check the source, pack, then import with target settings
+- run: |
+    if (-not (Test-Path ./solutions/ContosoCanvas)) { throw 'Canvas solution source missing' }
+    pac solution pack --folder ./solutions/ContosoCanvas --zipfile ./out/ContosoCanvas.zip --packagetype Managed
+- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCanvas.zip --settings-file ./deployment-settings/prod.json
+```
 
-Azure DevOps provides Azure Repos, branch policies, YAML pipelines and templates,
-environments with approvals and checks, variable groups and Key Vault-backed groups, service
-connections, pipeline artefacts, retention, deployment history and Azure Artifacts feeds,
-and Power Platform Git integration connects development solutions to Azure DevOps
-repositories.
-Power Platform Build Tools tasks and the Power Platform CLI add solution unpack, pack,
-import, export and settings operations, and a pipeline can run `pac` commands for finer
-control. Those primitives can build and import a canvas app solution, but matching
-ALM4Dataverse would mean building and maintaining its configured dependency ordering,
-build-once numbered artefacts, manifests, target connection-reference and data-source or
-environment-variable mapping, hooks, configuration data, evidence and drift comparison
-first. Canvas-specific extensions would include verifying that the pipeline's unpack and
-pack tasks or PAC version support the solution source format you use, keeping `.pa.yaml`
-source under Power Platform Git integration and publishing in Studio before committing,
-handling the code-component restriction on direct `.pa.yaml` edits, watching provider
-file-size limits for large apps and component libraries, and treating post-import
-publication, sharing with users or security groups, data-source re-binding to connection
-references and real-user smoke testing as owned environment steps. Because ALM4Dataverse's
-documented default layout uses legacy XML solution source, a custom YAML-capable pipeline
-may be needed until your ALM4Dataverse release, mappings and hooks support YAML canvas
-source; that remains an explicit extension and maintenance burden rather than a free
-comparison advantage.
+On Azure DevOps the same two steps are `PowerPlatformPackSolution@2` (`SolutionSourceFolder`, `SolutionOutputFile`, `SolutionType`) and `PowerPlatformImportSolution@2`, which signs in with a `PowerPlatformSPN` connection and takes `UseDeploymentSettingsFile` and `DeploymentSettingsFile`.
 
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
-CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
-variables, OpenID Connect federation, workflow artifacts, Releases and run history, and Power
-Platform Git integration connects development solutions to GitHub repositories. Microsoft's
-Power Platform Actions and the Power Platform CLI provide solution pack, import, export and
-deployment settings operations, and script steps can call `pac` commands. They can deliver
-the managed solution, but matching ALM4Dataverse would mean building and maintaining the same
-configured ordering, immutable numbered artefacts and manifests, target connection and
-environment value mapping, hooks, configuration data, drift comparison and evidence
-reporting, plus plan-aware approval gates. Canvas-specific gaps would include checking YAML
-solution source-format support in your chosen pack and import path, reviewing `.pa.yaml`
-changes under Power Platform Git integration after publishing in Studio, respecting
-code-component restrictions and repository file-size limits, and owning post-import
-publication, sharing, data-source binding and real-user smoke tests. As with Azure DevOps,
-the YAML canvas source limit in ALM4Dataverse's documented default layout means confirming
-release support or maintaining a YAML-capable companion route.
+Confirm that your pack tooling supports the canvas source format you committed before building a release path on it. List connector solutions first, and smoke-test opening the published app in each target: import success says nothing about whether the app loads its data.
 
 ## References and implementation resources
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Power Platform Enterprise ALM Bible Markdown source."""
+"""Validate the Enterprise ALM for Power Platform guide Markdown source."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
 # Section landings and reference pages orient or catalogue rather than implement a
-# lifecycle stage, so they do not carry the chapter implementation/comparison contract.
+# lifecycle stage, so they do not carry the chapter implementation/own-pipelines contract.
 NON_CHAPTER_PAGES = {
     "overview.md",
     "foundations.md",
@@ -89,26 +89,77 @@ def main() -> int:
             value = description.group(1).strip().strip('"\'')
             if not 140 <= len(value) <= 160:
                 errors.append(f"{rel}: description length {len(value)} (expected 140-160)")
-        h1_count = sum(1 for line in body.splitlines() if re.match(r"^#\s+", line))
+        h1_count = 0
+        in_fence = False
+        for line in body.splitlines():
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if not in_fence and re.match(r"^#\s+", line):
+                h1_count += 1
         if h1_count != 1:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
         if "TODO" in text or "PLACEHOLDER" in text:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
+        if "implementation-setup" in text or "#alm4dataverse-baseline" in text:
+            errors.append(f"{rel}: contains removed setup baseline reference")
         if "fieldbook-footnote" in text:
             errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
         if re.search(r'(?m)^===\s+"', text):
             errors.append(f"{rel}: contains legacy approach tab blocks")
+        if "## Capability and extension comparison" in text:
+            errors.append(f"{rel}: contains removed capability comparison section")
         if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
-            if "## Implementation with ALM4Dataverse" not in text:
-                errors.append(f"{rel}: missing Implementation with ALM4Dataverse heading")
-            if "## Capability and extension comparison" not in text:
-                errors.append(f"{rel}: missing Capability and extension comparison heading")
-            if "### Custom Azure DevOps pipeline" not in text:
-                errors.append(f"{rel}: missing Custom Azure DevOps pipeline comparison heading")
-            if "### Custom GitHub Actions workflow" not in text:
-                errors.append(f"{rel}: missing Custom GitHub Actions workflow comparison heading")
+            if "## Configuring in ALM4Dataverse" not in text:
+                errors.append(f"{rel}: missing Configuring in ALM4Dataverse heading")
             if 'id="how-alm4dataverse-approaches-this"' not in text:
                 errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
+            impl_start = text.find("## Configuring in ALM4Dataverse")
+            impl_next = text.find("\n## ", impl_start + 1) if impl_start != -1 else -1
+            impl_end = impl_next + 1 if impl_next != -1 else len(text)
+            if impl_start != -1:
+                impl_text = text[impl_start:impl_end]
+                impl_lines = [
+                    line
+                    for line in impl_text.splitlines()
+                    if "how-alm4dataverse-approaches-this" not in line
+                    and not line.startswith("## Configuring")
+                ]
+                impl_words = len(" ".join(impl_lines).split())
+                if impl_words > 150:
+                    errors.append(
+                        f"{rel}: implementation section {impl_words} words (expected <=150)"
+                    )
+                if any(line.lstrip().startswith("```") for line in impl_lines):
+                    errors.append(f"{rel}: implementation section contains a code block")
+                lowered = " ".join(impl_text.lower().split())
+                if "guided setup" not in lowered:
+                    errors.append(f"{rel}: implementation section lacks guided setup path")
+                if "alm-config.psd1" not in lowered:
+                    errors.append(f"{rel}: implementation section lacks alm-config.psd1 reference")
+            own_heading = "## Implementing this in your own Azure DevOps or GitHub pipelines"
+            if own_heading not in text:
+                errors.append(f"{rel}: missing own-pipelines heading")
+            else:
+                own_start = text.index(own_heading)
+                own_next = text.find("\n## ", own_start + 1)
+                own_end = own_next + 1 if own_next != -1 else len(text)
+                own_prose = []
+                in_fence = False
+                for line in text[own_start:own_end].splitlines():
+                    if line.lstrip().startswith("```"):
+                        in_fence = not in_fence
+                        continue
+                    if not in_fence and not line.startswith("## Implementing"):
+                        own_prose.append(line)
+                own_words = len(" ".join(own_prose).split())
+                if own_words > 350:
+                    errors.append(
+                        f"{rel}: own-pipelines section {own_words} prose words (expected <=350)"
+                    )
+                own_lowered = " ".join(text[own_start:own_end].lower().split())
+                if "azure devops" not in own_lowered or "github" not in own_lowered:
+                    errors.append(f"{rel}: own-pipelines section lacks a provider")
         if "## References and implementation resources" not in text:
             errors.append(f"{rel}: missing References and implementation resources heading")
         if "## Related reading" not in text:

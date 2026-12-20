@@ -4,23 +4,35 @@ description: "Operations, security and governance for enterprise Power Platform 
 
 # Operations, security and governance
 
-Once a delivery process is running, the questions change. Can we trust what the pipeline is allowed to do? Who approves access and reviews it? How do we spot drift or a failed deployment? Who owns each environment, and what happens when something needs to change? This section covers securing and operating enterprise ALM after go-live, from the pipeline's own trust boundaries to the platform controls that govern identities, environments and data.
+Once a delivery process is running, the questions change. Can we trust what the pipeline is allowed to do? Who approves access and reviews it? How do we spot drift or a failed deployment? Who owns each environment, and what happens when something needs to change?
 
-The delivery pipeline holds identities that can change production, and approvers trust it to deploy what they reviewed. That makes the pipeline part of your security boundary, not just a tool inside it. Security and operations also meet in the other direction: a tightly locked pipeline deploying into an open environment still leaves the business exposed. Plan the release supply chain and the platform governance around it together, then keep watching what actually happens in each environment.
+Securing and operating enterprise ALM after go-live runs from the pipeline's own trust boundaries to the platform controls that govern identities, environments and data.
+
+The delivery pipeline holds identities that can change production, and approvers trust it to deploy what they reviewed. That makes the pipeline part of your security boundary, not just a tool inside it.
+
+Security and operations also meet in the other direction. A tightly locked pipeline deploying into an open environment still leaves the business exposed. Plan the release supply chain and the platform governance around it together, then keep watching what actually happens in each environment.
 
 ## Secure the release supply chain
 
-- [Release supply chain security](release-supply-chain.md) covers the trust boundaries a change crosses from commit to Dataverse, least-privilege permissions, federation and short-lived credentials, protecting configuration and code, runner integrity, artefact provenance and how ALM4Dataverse helps apply those controls.
+[Release supply chain security](release-supply-chain.md) covers the trust boundaries a change crosses from commit to Dataverse: least-privilege permissions, federation and short-lived credentials, protecting configuration and code, runner integrity, artefact provenance, and how ALM4Dataverse helps apply those controls.
 
 ## Govern and operate the platform
 
-- [Governance and operations](governance-and-operations.md) covers identity, environment and data governance, including managed environments, environment groups, data loss prevention policies, auditing and the multi-team operating model. It also covers monitoring and responding to risky changes: failed or unexpected production deployments, approval bypasses, permission changes, secret expiry, policy changes, confirmed drift and retention gaps.
+[Governance and operations](governance-and-operations.md) covers identity, environment and data governance, including managed environments, environment groups, data loss prevention policies, auditing and the multi-team operating model. It also covers monitoring and responding to risky changes: failed or unexpected production deployments, approval bypasses, permission changes, secret expiry, policy changes, confirmed drift and retention gaps.
 
 ## What good looks like day to day
 
-You have named owners for environments, identities, repositories, pipeline definitions and secret stores. Production changes come from reviewed source and an approved immutable build, not from a personal token or a manual edit. Developer and build identities can do their jobs without tenant-wide administrator rights, and credentials are federated or scoped per environment where possible. Logs and reports tell you what changed, who was asked to approve it and what deployed. Backup and restore steps have been rehearsed. Exceptions are documented, time-limited and reviewed. And when a control fails, you can find out which one and why.
+- You have named owners for environments, identities, repositories, pipeline definitions and secret stores.
+- Production changes come from reviewed source and an approved immutable build, not from a personal token or a manual edit.
+- Developer and build identities can do their jobs without tenant-wide administrator rights, and credentials are federated or scoped per environment where possible.
+- Logs and reports tell you what changed, who was asked to approve it and what deployed. Backup and restore steps have been rehearsed.
+- Exceptions are documented, time-limited and reviewed. When a control fails, you can find out which one and why.
 
-The ALM4Dataverse `alm4d` CLI covers identity, approval, environment, value and plan operations, and the **PREVIEW** project dashboard shows deployments and approvals. Optional COMPARE reports run read-only Environment Analysis as **PREVIEW** functionality that may be incomplete or incorrect; they don't run hooks or change the environment, and they report areas they can't assess. Guided setup and `alm-config.psd1` keep target values out of source: Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service connection with workload identity federation or client secret according to the connection, while GitHub uses environment variables, explicitly mapped stage secrets and OIDC or an application secret according to the generated workflow. The framework records build identities, tags, deployment pointers and deployment reports, but it doesn't choose your roles, approve changes, run restore drills, enforce every branch policy or manage environment lifecycle. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+The ALM4Dataverse `alm4d` CLI covers identity, approval, environment, value and plan operations, and the **PREVIEW** project dashboard shows deployments and approvals. Optional COMPARE reports run read-only Environment Analysis as **PREVIEW** functionality that may be incomplete or incorrect. They do not run hooks or change the environment, and they report areas they cannot assess.
+
+Guided setup and `alm-config.psd1` keep target values out of source. Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service connection with workload identity federation or client secret according to the connection. GitHub uses environment variables, explicitly mapped stage secrets and OIDC or an application secret according to the generated workflow.
+
+The framework records build identities, tags, deployment pointers and deployment reports. It does not choose your roles, approve changes, run restore drills, enforce every branch policy or manage environment lifecycle. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## References and implementation resources
 
@@ -30,7 +42,7 @@ The ALM4Dataverse `alm4d` CLI covers identity, approval, environment, value and 
 - [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) - platform-managed governance capabilities and licensing context.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what ALM4Dataverse leaves to your team.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - shared configuration and identity settings.
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - provider runner, approval, storage and plan-cost differences.
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - platform runner, approval, storage and plan-cost differences.
 
 ## Related reading
 

@@ -4,11 +4,7 @@ description: "How to ship Dataverse security role definitions and apply environm
 
 # Security roles, teams and assignments in ALM
 
-Solution packages can carry security role definitions and column security profiles, but
-they can't carry the users, teams and business-unit-specific principals that exist only in
-each target environment. Those assignments are environment configuration. Applying them
-explicitly after deployment closes the gap between shipped definitions and usable access.
-Without that step, you've shipped the roles but nobody can use them.
+Solution packages can carry security role definitions and column security profiles, but they can't carry the users, teams and business-unit-specific principals that exist only in each target environment. Those assignments are environment configuration. Applying them explicitly after deployment closes the gap between shipped definitions and usable access. Without that step, you've shipped the roles but nobody can use them.
 
 ## Why security assignments need an explicit step
 
@@ -55,69 +51,37 @@ memberships and process-owner access in the target environment. Record what was 
 without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
 same thing as a permission that works.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse makes security assignments repeatable across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks; role and profile definitions still travel inside solutions. ALM4Dataverse creates no principals, so prefer Entra group teams.
 
-Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
-security after configured data and the `postDeploy` hook, so teams created by data or a
-hook exist before assignment rules run.
+To configure this, add each rule in guided setup's **Configure security assignments** step (or under `securityAssignments` in `alm-config.psd1`).
 
-The configuration supports adding roles, replacing direct roles in one business unit,
-removing listed roles, assigning column security profiles and adding users to owner teams.
-It doesn't create users, teams, roles, column security profiles or connections, and it
-doesn't remove a team, role or profile. Those remain environment administration.
+Rules set explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply. Preview comparison reports assignment differences while marking inherited membership unassessed. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
-Prefer Entra group teams for stable membership; their membership is managed outside this
-configuration. Default and system-managed teams are rejected rather than modified, and
-deployment roles should avoid broad grants such as System Administrator. Guided setup
-includes a **Configure security assignments** editor, and Environment Analysis reports
-direct role, column security profile and owner-team differences while marking inherited
-membership as unassessed.
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-See [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
-[Configure security assignments in guided setup](https://alm4dataverse.github.io/stable/setup/security-assignments/) and
-[`securityAssignments` reference](https://alm4dataverse.github.io/stable/config/alm-config/#security-assignments).
+Assignments are a post-import script step in either dialect. Apply them per target after data and hooks have created anything they depend on.
 
-## Capability and extension comparison
+```yaml
+# GitHub Actions
+- run: pwsh ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
+  shell: pwsh
+  env:
+    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+```
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
-and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match the `securityAssignments` behaviour above. Both
-routes can carry role and team definitions as solution components, but neither provides
-target-specific assignment handling out of the box. See
-[Tools and building blocks](../tools-and-building-blocks.md) for the provider tasks,
-actions and community tools involved.
+```yaml
+# Azure DevOps
+- pwsh: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $(DATAVERSE_URL)
+  displayName: Apply security assignments (after data and postDeploy hook)
+  env:
+    DATAVERSE_URL: $(DATAVERSE_URL)
+```
 
-### Custom Azure DevOps pipeline
-
-Azure DevOps provides variable groups and Key Vault-backed groups for environment-scoped
-values, service connections, deployment jobs and approvals, and Microsoft's Power Platform
-Build Tools tasks or the Power Platform CLI for solution import. Those primitives import
-solution components and let a job run scripts against the target, but principal membership
-and environment-specific assignments aren't pipeline features. Matching ALM4Dataverse would
-mean building and maintaining an idempotent post-import assignment layer with add,
-replace-in-business-unit, remove, column security profile and owner-team semantics; ordering
-it after configured data and post-deployment hooks; rejecting default and system-managed
-teams; keeping real user, group and tenant identifiers out of source; verifying effective
-access; and recording assignment evidence without secrets. You would also own the boundary
-between desired-state removal and environment administrators so automation doesn't strip
-access managed elsewhere.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides environments, environment-scoped secrets and variables, OpenID
-Connect federation, reusable workflows and Microsoft's Power Platform Actions or the Power
-Platform CLI for solution import. Those primitives can carry solution definitions and run
-custom steps with target-scoped credentials, but they don't supply environment-specific
-principal assignments. Matching ALM4Dataverse would mean building and maintaining the same
-ordered, idempotent assignment layer with the same add, replace, remove, column security
-profile and owner-team semantics; mapping target principal identifiers through protected
-environment configuration rather than repository source; verifying least privilege with a
-read-only check; deciding where desired-state removal is authoritative; and retaining
-non-sensitive evidence of what was assigned.
+Set actions explicitly per environment: add, replace in one business unit, remove, assign a profile, add an owner-team member, with wildcard exclusions where a rule must not apply. Prefer Entra group teams so membership is managed outside the pipeline. Verify with a least-privilege persona afterwards. Assignment code that grants System Administrator to make an error go away has failed even when the step turns green.
 
 ## References and implementation resources
 
@@ -125,7 +89,7 @@ non-sensitive evidence of what was assigned.
 - [Business units](https://learn.microsoft.com/en-us/power-platform/admin/create-edit-business-units) and [Teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - business-unit scope and team types.
 - [Microsoft Entra groups and group membership](https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups) and [Group teams](https://learn.microsoft.com/en-us/power-platform/admin/manage-teams) - stable membership managed outside Dataverse.
 - [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) - programmatic assignment operations.
-- [Rnwood.Dataverse.Data.PowerShell](https://github.com/rnwood/Dataverse.Data.PowerShell) - PowerShell record and association operations.
+- [Rnwood.Dataverse.Data.PowerShell](https://alm4dataverse.github.io/powershell/v4.1.1/) - PowerShell record and association operations.
 - [Power Platform release supply chain security](../release-supply-chain.md) - supply-chain and permission review practices.
 
 ## Related reading

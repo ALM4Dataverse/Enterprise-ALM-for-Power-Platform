@@ -6,7 +6,7 @@ description: "How to manage Power Platform connections and connection references
 
 Most deployment failures that look like pipeline problems are connection problems. A solution imports successfully, but flows stay off, apps show missing data sources, or an agent can't call a tool because the target environment has no connection for the connection reference in the package. The pipeline moved definitions; it didn't create credentials, consent or sharing for the target environment.
 
-This page distinguishes connectors, connections and connection references, then gives the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures. The implementation guidance shows how ALM4Dataverse handles connection references and deployment settings, and what custom pipelines would need to build.
+Distinguish connectors, connections and connection references, then apply the standard procedure every environment needs before deployment. Treat it as a release prerequisite, not something to repair after users report failures.
 
 ## Connector, connection and connection reference
 
@@ -28,7 +28,9 @@ A connection reference doesn't contain credentials, grant permissions, remove co
 
 Create solution-aware flows, canvas apps and agents inside a custom solution, with a custom publisher and prefix. Use connection references for every connector. Use environment variables for values that change between environments, with the Secret data type and Key Vault for secrets. Give each reference a meaningful name so `Projects SharePoint Site` and `HR SharePoint Site` aren't confused when both use the same connector.
 
-Existing components need inspection. A flow or canvas app moved into a solution from outside may still bind directly to a connection; some canvas app data sources must be removed and re-added to use the connection reference. The new Power Automate designer notes that a solution flow using connections instead of connection references isn't supported; export it in an unmanaged solution and re-import to update it. Check dependencies before export and add missing flows, variables and environment variables to the solution.
+Existing components need inspection. A flow or canvas app moved into a solution from outside may still bind directly to a connection; some canvas app data sources must be removed and re-added to use the connection reference. The new Power Automate designer notes that a solution flow using connections instead of connection references isn't supported; export it in an unmanaged solution and re-import to update it.
+
+Check dependencies before export and add missing flows, variables and environment variables to the solution.
 
 Custom connectors are a special case. They belong in their own solution and must be deployed before the solution containing the connection references or agents that use them; see [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md).
 
@@ -47,8 +49,8 @@ The template lists each connection reference (logical name and connector ID) and
 For every environment, before the import:
 
 1. **Deploy prerequisite solutions first.** A custom connector solution must be imported, its sharing and role assignments configured, and its target host and auth environment variables saved. Environment groups, DLP policies and security roles must permit the connector and any endpoints the app or flow needs.
-2. **Create the connection in the target environment.** Open the maker portal for that environment, go to **Data > Connections**, create a connection for the connector, sign in as the intended identity and complete consent. Where the connector supports service-principal authentication, use a dedicated application identity with least privilege; many OAuth connectors still require an interactive user sign-in, so record it as a manual prerequisite. Never reuse a development connection or copy its ID to production.
-3. **Check ownership and sharing.** Make sure the connection is owned by the intended identity and shared with the people or service identities that need it: the connection reference owner, the licensed process owner who will run flows, app users if applicable, and the deployment identity where it validates or activates components. Import validates that the connection is usable by the connection reference owner; a connection that isn't shared or lacks consent may leave flows inactive even though import succeeded.
+2. **Create the connection in the target environment.** Open the maker portal for that environment, go to **Data > Connections**, create a connection for the connector, sign in as the intended identity and complete consent. Use a dedicated application identity with least privilege where the connector supports service-principal authentication. Many OAuth connectors still require an interactive user sign-in, so record it as a manual prerequisite. Never reuse a development connection ID in production.
+3. **Check ownership and sharing.** Make sure the connection is owned by the intended identity and shared with the people or service identities that need it: the connection reference owner, the licensed process owner who runs flows and app users and the deployment identity where it validates or activates components. Import checks usability for the connection reference owner. An unshared connection without consent can leave flows inactive even though import succeeded.
 4. **Set renewal and ownership.** Record who owns the credential or application registration, how consent is renewed, and what happens when an employee leaves or a secret expires. Use a service account or application identity with an owner, not a personal account with no succession plan.
 
 Connections can't generally be created, consented or shared by the solution import itself. Plan them as environment prerequisites or automate the subset your connector and organisation support.
@@ -77,7 +79,7 @@ Fill the deployment settings for that environment. A minimal example with reserv
 }
 ```
 
-The `ConnectorId` must match the connector for that reference, and the `ConnectionId` must belong to the same environment and connector. A deployment settings file is plaintext: generate it from a keys template plus provider environment variables and secrets at deploy time, never commit populated files containing real IDs or secrets. Different environments need different settings files or rendered documents.
+The `ConnectorId` must match the connector for that reference, and the `ConnectionId` must belong to the same environment and connector. A deployment settings file is plaintext: generate it from a keys template plus platform environment variables and secrets at deploy time, never commit populated files containing real IDs or secrets. Different environments need different settings files or rendered documents.
 
 ### 5. Validate before importing
 
@@ -100,7 +102,7 @@ Pass the rendered deployment settings with the solution import:
 pac solution import --path <solution.zip> --environment <target> --settings-file <settings.json> --publish-changes
 ```
 
-With Power Platform Build Tools, use the Import Solution task with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`; with Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `import-solution@v1`. Interactive prompts may not cover values that already exist in the environment or have defaults, so supply an explicit deployment settings file; a mapping prompt doesn't replace creating or sharing the connection.
+With Power Platform Build Tools, use `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile` and `DeploymentSettingsFile`. With Microsoft's GitHub Actions, use `use-deployment-settings-file` and `deployment-settings-file` in `microsoft/powerplatform-actions/import-solution@<full-commit-sha>`. Interactive prompts may not cover values that already exist in the environment or have defaults, so supply an explicit deployment settings file; a mapping prompt doesn't replace creating or sharing the connection.
 
 After import, confirm that connection references are bound to the intended connections and that dependent flows are switched on and published as required. Importing a solution doesn't prove that an external service is reachable or that consent hasn't expired.
 
@@ -119,27 +121,43 @@ Record which target, solution version, connection references, connection IDs and
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
 - **Personal account owns the connection.** The flow works until the owning user leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse connects solutions to the right environment cleanly. In guided setup's environment-values editor, setup discovers each selected solution's connection references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores it in your Azure DevOps or GitHub configuration, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
 
-Guided setup discovers connection references and environment variables in the selected solutions and accepts target values per environment. Deployment validates resolved settings and the target identity before changing the environment, applies connection references during solution import, and records what was applied without writing secret values.
+To configure this, provide a target connection ID for each connection reference in guided setup. Creating, consenting and sharing connections remain your prerequisites. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
 
-ALM4Dataverse doesn't create connections, complete consent, share connections or rotate credentials for you. Make target connections and sharing an explicit environment prerequisite, and use provider permission controls on deployment identities. See [settings, values and secrets](settings-and-secrets.md), [deployment identities](deployment-identities.md), [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-## Capability and extension comparison
+Connections are environment preparation; pipelines only bind references to them. Render the deployment-settings file per target and pass it to import. The target connection must already exist and be shared with the process owner.
 
-ALM4Dataverse is the primary enterprise implementation route and provides guided discovery, per-environment target values, pre-change validation of resolved settings and identity, application during solution import, and recorded evidence without secret values. Custom Azure DevOps pipelines and custom GitHub Actions workflows can render deployment settings JSON and pass it to import tasks or actions, but you must build and maintain the template, rendering, validation and secret-handling steps around them.
+```yaml
+# GitHub Actions — bind references to the target's pre-created connection
+- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+  with:
+    environment-url: ${{ vars.DATAVERSE_URL }}
+    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
+    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
+    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
+    solution-file: ./release/ContosoCore.zip
+    use-deployment-settings-file: true
+    deployment-settings-file: ./deployment-settings/prod.json
+```
 
-### Custom Azure DevOps pipeline
+```yaml
+# Azure DevOps — same binding via the import task
+- task: PowerPlatformImportSolution@2
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-PROD'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+    UseDeploymentSettingsFile: true
+    DeploymentSettingsFile: '$(Pipeline.Workspace)/deployment-settings/prod.json'
+```
 
-Power Platform Build Tools provides `PowerPlatformImportSolution@2` with `UseDeploymentSettingsFile: true` and `DeploymentSettingsFile`, and `PowerPlatformPublishCustomizations@2` to publish customisations after import. To match ALM4Dataverse you would have to build and maintain the deployment settings template, the deployment-job rendering from the environment's variable group and Azure Key Vault-backed secrets (passing connection ID, site URL and output path as environment variables), early failure when a required value is empty, and pre-import validation that every connection ID resolves in the target and is shared with the process owner. Pipeline code can't create, consent or share the target connection, so creating and sharing it in the target environment remains an environment prerequisite.
-
-### Custom GitHub Actions workflow
-
-Microsoft's GitHub Actions provides `import-solution@v1` with `use-deployment-settings-file: true` and `deployment-settings-file` inputs, plus `publish-changes` for publishing. To match ALM4Dataverse you would have to build and maintain the source-controlled template, the deployment-job generation from GitHub environment variables and secrets, a validation step that fails when a required value is empty, safe handling that passes environment values through `env` rather than interpolating them into scripts, and controls that never expose the rendered settings file as an uploaded artefact or log because it contains target identifiers and may contain secret references. Connection IDs must come from **Data > Connections** in the target environment rather than the connection reference record, and target connections must be created and shared before deployment because the action can't consent or grant access.
+A connection ID is not a connection-reference record ID; using the record ID binds nothing. Consent and sharing are interactive or OAuth work that no YAML performs. If import succeeds but a flow cannot reach its connection at runtime, the cause is almost always sharing with the process owner. Verify with a real flow run in the target.
 
 ## References and implementation resources
 

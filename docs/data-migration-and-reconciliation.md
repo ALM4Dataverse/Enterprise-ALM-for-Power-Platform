@@ -6,7 +6,7 @@ description: "Plan safe Dataverse data movement, migration and reconciliation wi
 
 Once a release carries more than solution metadata, hard questions start. Should a reference row be declarative or a script? What happens if a job times out halfway through? Who owns the exported JSON, the hook script and the state in your repository? And how do you move business records into production with evidence users and auditors trust?
 
-This chapter covers safe data movement alongside a release, then planning, rehearsal, cutover and reconciliation for migration. ALM4Dataverse is the primary route; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared at the end. For packaging configuration data, assets and hooks, see [data, configuration and hooks in a release](data-assets-hooks.md).
+Moving data safely alongside a release is one job. Planning, rehearsal, cutover and reconciliation for a migration are another. For packaging configuration data, assets and hooks, see [data, configuration and hooks in a release](data-assets-hooks.md).
 
 ## Declarative, imperative or external ETL
 
@@ -22,7 +22,7 @@ Every piece of content has a shape and lifecycle. **Declarative configuration** 
 | Repeatability | Keys match; upserts; deletes reversed | Author designs idempotency and order | Integration keys; workflow manages order |
 | Fit boundary | Small rows the app needs | Release-specific transitions and custom work | Continuous data, migrations, warehouse loads |
 
-The boundary is not absolute. Declarative approaches still need identity design: primary keys differ between environments, so use natural keys and explicit matching, and omit cyclic lookups on the first pass. The `data` setting supports `idProperties`, `matchOn`, `ignoreProperties`, `noUpdateColumns` and deletion markers; see [version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/#use-natural-keys).
+The boundary is not absolute. Declarative approaches still need identity design: primary keys differ between environments, so use natural keys and explicit matching, and omit cyclic lookups on the first pass. Declarative entries support natural-key matching, column selection and explicit deletion behaviour; see [version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/#use-natural-keys).
 
 ## Ordering, idempotency and retry safety
 
@@ -44,7 +44,9 @@ Retry safety asks what happens if a step runs twice or stops between steps. Upse
 
 Configuration data is still data. Before exporting a table, decide who owns it, why each column is needed, whether it holds personal information and how long it stays in repository history; prefer synthetic values in tests and examples.
 
-Assets are executable deployment content. Hook scripts, templates and portal files can change environments using pipeline credentials, so restrict write access, review changes like code, pin dependencies and keep credentials out. Exported JSON, Terraform state, variable files and build output can hold sensitive values; filename filters are not a substitute for keeping secrets out of Git. Assign every data set, module, template and hook an owner, test approach and recovery responsibility.
+Assets are executable deployment content. Hook scripts, templates and portal files can change environments using pipeline credentials, so restrict write access, review changes like code, pin dependencies and keep credentials out. Exported JSON, Terraform state, variable files and build output can hold sensitive values; filename filters are not a substitute for keeping secrets out of Git.
+
+Assign every data set, module, template and hook an owner, test approach and recovery responsibility.
 
 Migration extracts, mappings, exception registers and reconciliation reports need the same care: code can live in source control, but records must not. Keep large or sensitive datasets out of Git, solutions, artefacts and logs, restrict access to migration outputs and agree retention.
 
@@ -56,7 +58,9 @@ Data movement spans more than a one-off migration. Classify what is moving:
 - **Business data** is the records users create and maintain: accounts, contacts, cases, orders, projects, activities, notes and attachments. It belongs in a migration or integration process with its own owner, mapping, cutover plan and reconciliation.
 - **Ongoing integrations** keep systems synchronised after go-live. They are not a one-way migration and should not be scheduled as a cutover job.
 
-A release may contain all three, with different jobs, failure modes and evidence. Configuration data usually travels with deployment; business data rarely can. Migration sits beside ALM rather than inside a solution package: schema and configuration arrive through solutions, while business records arrive through a process with its own scope, source control, rehearsal and evidence. A release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred.
+A release may contain all three, with different jobs, failure modes and evidence. Configuration data usually travels with deployment; business data rarely can. Migration sits beside ALM rather than inside a solution package: schema and configuration arrive through solutions, while business records arrive through a process with its own scope, source control, rehearsal and evidence.
+
+A release-night script is how teams discover half-loaded lookups, duplicates, wrong owners and no proof of what transferred.
 
 ## Plan the migration before choosing a tool
 
@@ -92,77 +96,58 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 | --- | --- | --- |
 | Configuration Migration Tool and `pac data` | Configuration and reference rows, lookup tables, small to medium datasets | Not a bulk migration engine; test schemas, filters, keys and idempotency |
 | Dataverse Web API, SDK or `pac` scripts | Controlled transformations, upserts using alternate keys, orchestrating business logic and retries | Team owns throttling, batching, errors, retries and performance; plug-ins slow large loads |
-| Dataflows, Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, network access, mapping, error rows, monitoring and data residency add design work |
+| [Dataflows](power-platform-dataflows.md), Azure Data Factory, Synapse or Fabric ETL | Large, historical or recurring datasets; complex joins, transformations and incremental loads | Identity, network access, mapping, error rows, monitoring and data residency add design work |
 | Dual-write or integration platform | Ongoing synchronisation with Finance and Operations or another system | Not a one-off migration; sequencing, ownership and conflicts must be designed |
+| Declarative migration engine such as Migration4Dataverse | Reviewable migration definitions run as a separate, rehearsed step with checkpoints and captured row errors | Check maturity and connector coverage first; run it as its own evidenced step, not a deployment hook |
 
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts out of permanent hooks: hooks run during validation, import and retries.
 
-## Rehearse, then cut over
+Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
-Rehearse the same extract, transform and load sequence against a disposable target at least once before the real cutover, ideally more than once:
-
-1. **Start from a known baseline.** Apply the release's solutions and configuration data, reset or rebuild the target, and record the starting state.
-2. **Measure a sample or full load.** Record duration, throughput, failures and manual interventions; tune batches against target limits, not a developer workstation.
-3. **Reconcile early.** Compare counts, key totals and business aggregates before users see the data; investigate exceptions rather than adjusting totals to match.
-4. **Test with realistic users.** Sign in as representative roles, run key workflows and reports, check ownership and business-unit boundaries, and confirm flows behave. Test missing values, long text, large attachments and duplicates.
-5. **Rehearse the cutover clock.** Include extraction windows, data freeze, load, reconciliation, smoke tests, approvals and communication; if rehearsal overruns, change the plan or window.
-
-For cutover, freeze source changes or run a controlled delta load, confirm the target baseline, and run the rehearsed sequence with named owners. Log times, counts and decisions. If cutover fails, decide early whether to fix forward, restore or extend the window; a partly loaded target is not ready.
-
-## Reconcile in layers
-
-Reconciliation is the evidence that migration worked. Use several layers, because each catches different mistakes:
-
-- **Row counts and control totals.** Compare counts per table and segment, plus sums or balances for financial and quantity fields; record why out-of-scope records were excluded.
-- **Keys and relationships.** Confirm unique keys, no unintended duplicates or orphaned lookups, and that owner teams, business units and status values match agreed rules; check attachments and notes belong to the right records.
-- **Business assertions.** Validate the rules users depend on — open cases have an owner, active accounts have the right segment, totals reconcile to source ledgers — and get the business owner to agree them.
-- **Exception register.** Record every rejected, transformed or manually fixed row with source key, reason, owner and resolution. Re-run after corrections and keep the final report as release evidence.
-- **User verification.** Have representative users confirm critical records and journeys, naming the exact target, extract date and migration run in the sign-off.
-
-Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
-
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse gives configuration data a declarative place in your release. At DEPLOY its `data` entries apply records with natural keys, column selection and deletion behaviour set per entry; a migration hook handles only bounded schema-transition movement during upgrade, guarded on target and schema state. Design hooks knowing an unstaged single-solution upgrade may finish first.
 
-ALM4Dataverse treats the release as a composite artefact and provides two data-movement mechanisms: the declarative `data` setting for configuration and reference records, and the `dataMigrations` hook for bounded schema-transition work during an upgrade.
+To configure this, add each configuration record set as a `data` entry in guided setup (or in `alm-config.psd1`), or convert it from a Configuration Migration schema. Large or regulated movement stays a separate rehearsed process around the release with its own reconciliation; dedicated engines are external steps, not hooks, and preview comparison shows identifiers and changed columns only. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
-**Configuration data through `data`.** EXPORT writes selected records to JSON folders after solutions are exported and versioned. BUILD validates entries and packages existing folders. DEPLOY, IMPORT and build deployment validation apply records in configured order after customisations are published, process deletion markers in reverse dependency order, then run `postDeploy`. Entries support column selection, filters, FetchXML, natural keys (`idProperties`, `matchOn` fallbacks, `ignoreProperties`, `noUpdateColumns`), deletion options (`delete`, `deactivate`, `none` or a scriptblock), dependency-aware parallel jobs and `dataJobs.maxParallel`; break circular lookups with `ignoreProperties` and set them in a later entry. The setting is for application-owned configuration, not an environment backup or migration service. Environment Analysis (**PREVIEW**) reports identifiers and changed columns, not all values, marks ambiguities and file columns unassessed; verify findings in the target.
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-**Migration hook through `dataMigrations`.** It runs during DEPLOY, IMPORT and BUILD validation after solutions are staged and before upgrades are applied in staged multi-solution managed deployments. A single solution uses `Auto` mode, which may complete its upgrade before this hook, so do not assume removed components remain available; design a staged release when old components are needed. Use the hook for bounded, idempotent old-to-new schema movement, not a one-off business cutover. Guard on target environment, schema version and migration state.
+Pipelines orchestrate migration; they do not make it safe. Rehearse in a disposable target, cut over in a job with the environment locked, then reconcile with queries whose output becomes evidence.
 
-**Hooks caveats.** Deployment hooks also run during build deployment validation, IMPORT and retried deployments, and skipping an unchanged solution import does not skip surrounding hooks. A timeout does not prove the server stopped. Hooks are trusted PowerShell you own, with no automatic rollback; package every script through `assets` or a data folder, declare extra modules in `scriptDependencies` so they are version-locked with the build, and rebuild after a hook change. Environment Analysis never runs hooks and marks their effects unassessed.
+```yaml
+# GitHub Actions — rehearsal is a separate run against a scratch environment
+- run: pac data import --environment $env:DATAVERSE_URL --data ./data/customers.zip
+- run: pwsh ./reconciliation/check-counts.ps1   # exits non-zero on mismatch
+```
 
-Keep large, one-off or regulated migrations in a separate process with their own reconciliation and approval evidence; ALM4Dataverse deploys the schema, configuration and code around that release. It does not replace ETL, master data management or end-to-end tests. See [data, configuration and hooks in a release](data-assets-hooks.md), [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+```yaml
+# Azure DevOps — environment lock is the freeze mechanism; reconcile as evidence
+- job: Cutover
+  environment: PROD   # approvals and exclusive lock live here
+  steps:
+  - pwsh: pac data import --environment $(DATAVERSE_URL) --data ./data/customers.zip
+  - pwsh: ./reconciliation/check-counts.ps1
+  - publish: ./evidence
+    artifact: reconciliation
+```
 
-> [!TIP]
-> **Use the simplest mechanism that fits.** Use declarative data for small structured rows, a hook only for release-specific logic and external integration for large or continuous movement.
-
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise implementation route and provides the configuration data contract, migration hook and deployment records described above. Custom Azure DevOps pipelines and custom GitHub Actions workflows achieve similar outcomes only by composing provider tasks or actions with your own ordering, guards, idempotency and evidence steps. See [tools and building blocks](tools-and-building-blocks.md).
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides templates, environments with approvals and checks, variable groups, service connections and deployment history. Power Platform Build Tools adds `PowerPlatformImportSolution@2`, holding-solution import, `PowerPlatformApplySolutionUpgrade@2`, `PowerPlatformBackupEnvironment@2` and `PowerPlatformImportData@2`, with `pac data` and Dataverse APIs for custom steps. These move whole schemas or data sets; they provide no per-solution declarative data contract tied to build identity and solution order, and no migration hook lifecycle around staged upgrades. To match ALM4Dataverse you would build and maintain configured data entries with matching and deletion options; ordering that applies data after schema publishing and reverse-order removals; build and deployment validation and idempotent reruns; a guarded migration step with reconciliation, labelling, version capture and forward-fix runbooks; a comparison limited to identities and changed columns; concurrency protection; evidence; and production data out of Git.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, environments with protection rules and reviewers, variables and secrets, OIDC federation, artefacts and Releases. Microsoft's Power Platform Actions add `import-solution@v1`, `upgrade-solution@v1`, `backup-environment@v1`, `import-data@v1` and `export-data@v1`, with `pac data` and `pac admin backup`, using Configuration Migration Tool schemas and packages. They lack the same declarative data contract linked to build identity and solution order, migration hook lifecycle and locked script dependencies. To match ALM4Dataverse you would build and maintain configured data entries with matching and deletion options; ordering including reverse-order removals; build and deployment validation and idempotent reruns; guarded migration jobs around staged upgrades, CMT schema handling, checksums, reconciliation and evidence; a comparison report limited to identities and changed columns; and rehearsal against restored copies. Imports need stable keys, upsert configuration, target scoping and a concurrency lock, production data stays out of Git, and you own action pinning and workflow maintenance.
+Both snippets assume `pac` is already authenticated as the pipeline identity from an earlier step. Schema-transition movement during upgrades, natural-key matching, idempotent reruns and deletion semantics are application logic no task absorbs for you. Keep one-off migration scripts out of permanent deployment hooks, version schemas and mappings like code, and treat reconciliation output as a release artefact. Counts agreeing is the start of proof, not the proof.
 
 ## References and implementation resources
 
 - [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [create a schema](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data), [import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) and [Configuration Migration tool in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools) — schema, export, import, logging and limitations.
 - [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data), [Dataverse Web API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview), [Organization service](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview) and [service protection limits](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) — commands, programmatic upserts and throttling.
 - [Environment variables](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [pre-populate connection references and environment variables](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — target configuration outside migration code.
-- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — platform tasks and actions.
 - [Version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/), [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [deploying](https://alm4dataverse.github.io/stable/usage/deploying/), [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — `data`, hooks, deployment sequence and limits.
+- [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/) — the declarative `.m4d` migration engine, its CLI, connectors and current maturity warnings.
 
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)
 - [Delivery pipeline](delivery-pipeline.md)
 - [Managing release artefacts](artifact-management.md)
 - [Settings, values and secrets](settings-and-secrets.md)

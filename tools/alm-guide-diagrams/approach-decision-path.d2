@@ -2,7 +2,7 @@ direction: down
 
 title: |md
   # Choose an approach
-  Start with need, scope, and provider capacity.
+  Start with need, scope, and platform capacity.
 | { near: top-center }
 
 classes: {
@@ -23,8 +23,8 @@ q2: "Need table data, assets, hooks, or multi-solution releases?" { class: gold;
 pipelines: "Power Platform Pipelines\nOptional Git integration for source" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
 q3: "Have Azure DevOps or GitHub CI/CD capacity?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
 accel: "Supported accelerator, managed product, or build capacity" { class: soft; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
-q4: "Need custom build, test, or data logic beyond provider actions?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
-provider: "Provider-native pipeline\nWith Build Tools or Actions" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+q4: "Need custom build, test, or data logic beyond built-in platform actions?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+native: "Platform-native pipeline\nWith Build Tools or Actions" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
 q5: "Will you own configuration, hooks, and shared upgrades?" { class: gold; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
 alm: "ALM4Dataverse or a fork\nWith hooks and extensions" { class: accent; icon: ./icons/compass-light.svg; label.near: top-center; icon.near: bottom-center }
 custom: "Modular custom pipeline\nOr supported third-party product" { class: card; icon: ./icons/terminal.svg; label.near: top-center; icon.near: bottom-center }
@@ -37,7 +37,7 @@ q2 -> q3: "yes" { class: flow }
 q1 -> q3: "no" { class: flow }
 q3 -> accel: "no" { class: flow }
 q3 -> q4: "yes" { class: flow }
-q4 -> provider: "no" { class: flow }
+q4 -> native: "no" { class: flow }
 q4 -> q5: "yes" { class: flow }
 q5 -> alm: "yes" { class: flow }
 q5 -> custom: "no" { class: flow }

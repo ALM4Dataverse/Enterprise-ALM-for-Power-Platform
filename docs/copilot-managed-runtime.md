@@ -4,7 +4,9 @@ description: "How Copilot Managed Runtime apps fit enterprise ALM: hosted govern
 
 # Copilot Managed Runtime apps in ALM
 
-Microsoft Copilot Managed Runtime (CMR) is Microsoft's managed hosting and governance foundation for apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK and CLI, or third-party builders. It became generally available in November 2026. Unlike a solution deployed into a Power Platform environment you operate, a CMR app runs on Microsoft-managed hosting, inherits Microsoft Entra sign-in and tenant policies, and appears in the Microsoft 365 admin centre inventory.
+Microsoft Copilot Managed Runtime (CMR) is Microsoft's managed hosting and governance foundation for apps built through Copilot Cowork, Copilot Studio apps, Copilot Code, the CMR SDK and CLI, or third-party builders. It became generally available in November 2026.
+
+Unlike a solution deployed into a Power Platform environment you operate, a CMR app runs on Microsoft-managed hosting, inherits Microsoft Entra sign-in and tenant policies, and appears in the Microsoft 365 admin centre inventory.
 
 For ALM, the important shift is that CMR apps are Git-backed software projects with builds, deployment targets, approvals and release history. They aren't Dataverse solutions, although a CMR app can connect to Dataverse and other connectors. Treat them as another application type in your enterprise delivery model, with their own build pipeline, identity, connection bindings and promotion gates.
 
@@ -32,33 +34,23 @@ In December 2026 Microsoft introduced preview **projects and ALM capabilities** 
 | **Deployment** | Promotion of a build to a target. Each attempt has a deployment ID; a submitted or running request isn't a successful deployment. |
 | **Approval** | Optional human review for a production deployment. An owner adds users or groups with `ms project add approval`; one approver's decision is sufficient. Review happens in the CMR portal or with `ms deployment approve`/`reject`. |
 
-Deployment targets and production all live within the same Power Platform environment and its governance boundary. A test target gives testers a separate deployed copy and play link; it doesn't create a separate environment, database, schema or data copy. Cross-environment deployment isn't supported in the current preview. External-artefact deployment isn't supported for projects or approvals, and deployment approvals aren't currently supported for apps with Fabric Rayfin dependencies. Projects and approvals aren't supported in sovereign clouds.
+Deployment targets and production all live within the same Power Platform environment and its governance boundary. A test target gives testers a separate deployed copy and play link; it doesn't create a separate environment, database, schema or data copy. Cross-environment deployment isn't supported in the current preview.
 
-Useful CLI commands for project delivery are:
+External-artefact deployment isn't supported for projects or approvals, and deployment approvals aren't currently supported for apps with Fabric Rayfin dependencies. Projects and approvals aren't supported in sovereign clouds.
 
-```text
-ms config upgrade
-ms project create inventory-requests --display-name "Inventory requests"
-ms project info
-ms project add target --name test
-ms project add approval reviewer@contoso.com
-ms project assign developer@contoso.com --role contributor
-ms project deploy --target test --commit <commit-sha>
-ms project deploy --target prod --commit <commit-sha>
-ms deployment status --deployment-id <deployment-id>
-ms deployment approve --project <project-id> --environment-id <environment-id> --target prod
-ms deployment list --target prod
-```
+Project delivery is CLI-driven — `ms` commands cover config upgrade, projects, targets, approvals and deployments — but the command catalogue is reference material, not release design: see the [CLI reference](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/ms-cli-command-reference).
 
 ## Repository and build options
 
 Every CMR app uses one of three repository modes chosen at creation; changing mode requires a new app.
 
 - **Platform-managed Git** is the default. The platform provisions and manages the repository; you clone it and work through Git as normal.
-- **Bring your own GitHub repository** uses `--repo <url>` with an organisation-owned repository on GitHub Enterprise Cloud (github.com or a `*.ghe.com` data-residency host) and the Microsoft Copilot Managed Runtime GitHub App installed. The platform still builds, scans and deploys; your GitHub branch policies and reviews apply. Personal repositories, GitHub Enterprise Server, Azure DevOps and other Git providers aren't supported.
+- **Bring your own GitHub repository** uses `--repo <url>` with an organisation-owned repository on GitHub Enterprise Cloud (github.com or a `*.ghe.com` data-residency host) and the Microsoft Copilot Managed Runtime GitHub App installed. The platform still builds, scans and deploys; your GitHub branch policies and reviews apply. Personal repositories, GitHub Enterprise Server, Azure DevOps and other Git platforms aren't supported.
 - **Bring your own build** uses `--repo none`. You build and upload the artefact yourself. External-artefact deployment is disabled by default, must be enabled through governance settings, and is intended for the app-only workflow, not projects or approvals.
 
-The inner loop is Git-native: commit and push, preview the pushed commit with `ms app play --mode preview --commit <sha>` (or let preview trigger a build), then deploy that exact commit. The CLI is `@microsoft/cmr-cli`, invoked as `ms`, and currently requires Node.js 24.11 or newer, Git 2.27 or newer and Git Credential Manager. End users need Power Apps Premium or Copilot Credits through a per-user spending policy that includes Copilot Managed Runtime; developer tooling doesn't itself grant runtime licensing.
+The inner loop is Git-native: commit and push, preview the pushed commit with `ms app play --mode preview --commit <sha>` (or let preview trigger a build), then deploy that exact commit.
+
+The CLI is `@microsoft/cmr-cli`, invoked as `ms`, and currently requires Node.js 24.11 or newer, Git 2.27 or newer and Git Credential Manager. End users need Power Apps Premium or Copilot Credits through a per-user spending policy that includes Copilot Managed Runtime; developer tooling doesn't itself grant runtime licensing.
 
 ## Connections, data and identity
 
@@ -66,101 +58,25 @@ CMR apps reach more than 1,500 connectors through supported authentication and c
 
 Target connection IDs differ by environment. In the external-artefact workflow, an app's `ms.config.json` exported from development is the definition of its connector, dataset and authentication metadata; deployments substitute target connection IDs and must already have valid `allowedActions` for shared connections. Connections must exist, be consented and be shared or accessible to the app before deployment. Never copy a development connection ID into production.
 
-Service-principal permissions depend on the environment type. A Dataverse-enabled environment requires a Dataverse application user with **System Administrator** and **System Customizer** roles; a non-Dataverse (sandbox-SKU) environment needs `EnvironmentAdmin` granted through the Business Application Platform API using the service principal's enterprise application object ID, not the app registration object ID. The app creation and external-artefact governance settings must be enabled in the target environment. Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions) documents the service-principal prerequisites and actions.
+Service-principal permissions depend on environment type — Dataverse-enabled environments need an application user with broad roles, sandbox-SKU environments grant `EnvironmentAdmin` differently — and the app-creation and external-artefact governance settings must be enabled in the target. Those prerequisites are per-target provisioning, documented in Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions); prepare them before deployment, not during it.
 
-## Implementation with ALM4Dataverse
+## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
+ALM4Dataverse brings Copilot Managed Runtime apps into the same numbered build and ordered deployment as your other apps. EXPORT clones the source app to `cmr-apps/<key>`, and DEPLOY maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` targets `POWER_PLATFORM_ENVIRONMENT_ID` instead.
 
-ALM4Dataverse supports experimental CMR app automation alongside solutions in v1.41.0 and later. Configure `cmrApps` in `alm-config.psd1` with a stable repository `key`, optional `sourceNamePattern`, `displayName`, `deploymentMode` (`artifact` or `source`) and optional desired-state `roleAssignments`:
+To configure this, add each app in guided setup's **Configure Copilot Managed Runtime apps** step (or under `cmrApps` in `alm-config.psd1`) with a stable `key`, a `displayName` template such as `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode` of `source` or `artifact`. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. For more information see [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
-```powershell
-cmrApps = @(
-    @{
-        key = 'customer-contacts'
-        sourceNamePattern = '^Customer Contacts(?: \(Legacy\))?$'
-        displayName = 'Customer Contacts - $(ALM_ENVIRONMENT_NAME)'
-        deploymentMode = 'source'
-        roleAssignments = @(
-            @{ role = 'MicrosoftAppReader'; principals = @('$(CONTOSO_CMR_READERS)') }
-            @{ role = 'MicrosoftAppContributor'; principals = @('$(CONTOSO_CMR_ADMINS)') }
-        )
-    }
-)
-```
+## Implementing this in your own Azure DevOps or GitHub pipelines
 
-EXPORT matches the app in the connected development environment, clones its platform-managed repository into `cmr-apps/<key>` and strips the nested `.git`. BUILD records the cloud, display-name template, deployment mode and connection metadata in the manifest; in `artifact` mode it runs `npm ci` and `ms app pack` and stages client output, while `source` mode adds the local build and a filtered source tree. DEPLOY reuses the target app with the resolved display name or creates one where the identity can: in `artifact` mode it uploads the artefact to an externally provided build target app through the CMR API, and in `source` mode it pushes source to a platform-managed target repository, waits for the remote build and deploys it. Each app with shared connections gets one non-sensitive per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>` (characters outside letters, digits and underscores become underscores), mapping connection-reference names to target connection IDs; missing or unexpected IDs fail deployment. `POWER_PLATFORM_ENVIRONMENT_ID` is required when `requiresDataverse = $false`.
+Neither platform has a task equivalent to the shared CMR automation; you assemble the steps with the `ms` CLI and keep several manual prerequisites.
 
-Sources of identity: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and either a client secret or WIF; guided setup assigns System Administrator and System Customizer to setup-created identities, while manually selected identities need those roles assigned separately. Pin `cmrCliVersion` and `cmrNodeVersion` (Node 24.11+), and keep the source app in the same `cloud`. v1.41.0 replaced `appId`/`targetDisplayName` and old `CMR_CONNECTION_REF_*`/`CMR_CONNECTION_REFS` variables with the repository key and per-app JSON; re-export and rebuild when upgrading. v1.42.0 adds per-environment `connectionReferenceOverrides`, `appSettings` and `configurationFiles` resolved from target provider variables or secrets at DEPLOY, plus the `alm4d cmr add`, `list`, `show`, `set` and `remove` configuration commands. Public cloud currently can't create an externally provided artefact target app with a service principal (HTTP 502), so pre-create it with `ms app create --repo none` and grant the pipeline identity Contributor.
+Wrap `ms` in a job pinned to the CLI version and Node.js 24.11 or newer. Read the build and deployment commands from the CLI reference for the version you pin, because preview commands change.
 
-ALM4Dataverse doesn't manage CMR projects, deployment targets or CMR approval assignments, and Microsoft's preview doesn't support external-artefact deployment for projects or approvals. It automates app export, build, deployment and role assignments within the app-only model it documents; keep project, target, approval and portal release steps in your CMR runbook. See [CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Keep the artifact-mode target pre-created; service principals cannot create it in the public cloud today. Validate that every target connection ID exists and is shared before deployment, apply role assignments separately, and run the same steps on Azure DevOps through a `pwsh` task.
 
-## Capability and extension comparison
-
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
-and custom GitHub Actions workflows are compared here on native capability and on what you
-would have to extend or build to match ALM4Dataverse's experimental `cmrApps` automation.
-Microsoft's CMR CLI (`ms`), API, platform-managed Git, external-artefact packs and preview
-projects give custom routes real building blocks, but they don't provide the configured
-export, manifest, dual-mode deployment, connection mapping and role-assignment contract that
-ALM4Dataverse adds. See [Tools and building blocks](tools-and-building-blocks.md) for the
-provider tasks, actions and community tools involved.
-
-### Custom Azure DevOps pipeline
-
-Azure Pipelines provides hosted jobs, templates, environments with approvals and checks,
-variable groups and Key Vault-backed groups, service connections, pipeline artefacts and
-retention. Microsoft supplies the `@microsoft/cmr-cli` (`ms`), a CMR API, service-principal
-authentication environment variables for the CLI and documented prerequisites for
-Dataverse-enabled and sandbox-SKU environments. CMR itself adds platform-managed and
-bring-your-own GitHub Enterprise Cloud repository modes, build-on-demand from pushed
-commits, deployment targets, approvals and preview projects, with roles, targets, approvals,
-portal review and target play links. Azure DevOps isn't a supported bring-your-own repository
-provider, external-artefact deployment must be enabled through governance settings and is
-disabled by default, projects and approvals don't accept external artefacts, approvals aren't
-supported for Fabric Rayfin dependencies and projects and approvals aren't supported in
-sovereign clouds. Matching the ALM4Dataverse `cmrApps` automation would mean building and
-maintaining stable repository keys, source-name matching, display-name templates and desired
-state role assignments; cloning platform-managed repositories into a keyed application folder
-without nested Git metadata; recording the cloud, display name, deployment mode and
-connection metadata in a build manifest; packing with pinned Node.js 24.11+ and CLI versions
-for `artifact` mode; pushing source and waiting for the remote build in `source` mode;
-validating one non-sensitive per-environment connection-mapping variable per app key so
-missing or unexpected connection IDs fail deployment; handling `POWER_PLATFORM_ENVIRONMENT_ID`
-when Dataverse isn't required; resolving per-environment connection overrides, app settings
-and configuration files from provider variables or secrets; and managing the breaking
-configuration changes and CLI version requirements across upgrades. You would also own
-pre-creating an externally provided artefact target app and granting the pipeline identity
-Contributor while service-principal creation returns HTTP 502 in the public cloud, assigning
-System Administrator and System Customizer where required, and the project, target, approval
-and portal release steps that ALM4Dataverse doesn't manage.
-
-### Custom GitHub Actions workflow
-
-GitHub Actions provides workflows, reusable workflows, composite actions, rulesets and
-CODEOWNERS, environments with protection rules and reviewers depending on plan, secrets and
-variables, OpenID Connect federation, hosted runners, workflow artifacts, Releases and run
-history. Microsoft supports two CMR routes natively: GitHub Enterprise Cloud repositories
-with platform-managed builds through the Microsoft Copilot Managed Runtime GitHub App, and an
-app-only external-artefact workflow using the actions in `microsoft/Copilot-Managed-Runtime`
-(`github-actions/install-ms-cli`, `github-actions/ms-app-pack` and
-`github-actions/ms-app-deploy`) that install `ms`, pack the app and deploy it with
-service-principal secrets. The `ms` CLI and CMR API also support service-principal
-authentication for commands and workload identity patterns, and CMR projects add roles,
-targets and production approvals that are separate from GitHub repository access and reviews.
-The external-artefact actions don't provide project deployments or approvals, and bringing
-your own GitHub repository isn't supported for Azure DevOps or GitHub Enterprise Server.
-Matching the ALM4Dataverse `cmrApps` automation would mean building and maintaining the same
-repository-key export and clones, build manifest metadata, dual `artifact` and `source`
-deployment modes, per-app target connection mapping validation, desired-state role
-assignments, per-environment connection overrides, app settings and configuration files,
-pinned CLI and Node versions, identity role prerequisites, redacted deployment evidence and
-upgrade handling across CLI and configuration changes. Plan-aware approval gates and separate
-handling of projects, deployment targets, CMR approval assignments and portal steps would
-remain yours, because ALM4Dataverse doesn't manage them and the preview doesn't support
-external-artefact deployment for projects or approvals.
+On both platforms, gate production on the CMR approval rather than duplicating it in the pipeline; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
 
 ## Limits and release checklist
 
@@ -184,8 +100,8 @@ external-artefact deployment for projects or approvals.
 - [Configure shared connections](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/shared-connections) - shared connection proxy, `allowedActions` and deployment checks.
 - [Introducing ALM deployment targets, approvals, and projects](https://techcommunity.microsoft.com/blog/copilot-managed-runtime-blog/introducing-alm-deployment-targets-approvals-and-projects/4582420) and [Copilot Managed Runtime is now generally available](https://techcommunity.microsoft.com/blog/copilot-managed-runtime-blog/copilot-managed-runtime-is-now-generally-available-with-additional-new-preview-f/4571846) - Microsoft's announcements.
 - [Develop Copilot Studio agents with the CLI](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/agents/cli/) - preview `msagent` CLI for local agent definitions, source control and named deployment targets.
-- [ALM4Dataverse CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [environment values for Dataverse and CMR](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) - released v1.41.0 configuration and prerequisites.
-- [ALM4Dataverse v1.41.0 upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - CMR key and connection-variable breaking changes.
+- [ALM4Dataverse CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [environment values for Dataverse and CMR](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) - configuration and prerequisites.
+- [ALM4Dataverse upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - breaking-change history for CMR configuration.
 
 ## Related reading
 

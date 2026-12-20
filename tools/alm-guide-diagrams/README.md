@@ -23,7 +23,7 @@ python generate_sequences.py  # builds the sequence-flow SVGs
 python generate_branch_diagrams.py  # builds the Git branch strategy SVGs
 ```
 
-`generate.py` uses D2 theme 104 as a structural base, then applies the book's palette
+`generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
 map and centres title text with overflow enabled so fallback SVG fonts do not clip the
 last character. Each node that carries an icon uses `label.near: top-center` and
 `icon.near: bottom-center` so labels and icons never overlap.
