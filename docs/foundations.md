@@ -31,7 +31,7 @@ Source control records what you intended to build. It doesn't, on its own, turn 
 
 ## Choose an approach and plan for scale
 
-Fit depends on your team, constraints, provider investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this book uses and recommends, because it supplies a shared, maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong provider primitives but require you to build and own the ALM layer to match.
+Fit depends on your team, constraints, provider investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends, because it supplies a shared, maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong provider primitives but require you to build and own the ALM layer to match.
 
 - [Approaches compared](approach-comparison.md) explains why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple managed single-solution or prototype cases may still use them, and what the custom provider routes give natively versus what you would have to extend to match ALM4Dataverse.
 - [Choosing an approach](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.

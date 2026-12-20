@@ -129,7 +129,7 @@ ALM4Dataverse doesn't author or evaluate agents, choose or migrate harnesses, ma
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on native capability and what you would extend to match the ALM4Dataverse baseline for agent solutions. Both providers can package and import the agent solution with Microsoft's Power Platform tooling, but neither supplies agent-specific export checks, evaluation gates, post-deployment Copilot Studio steps, harness or model awareness, or unattended `msagent` service-principal deployment; those remain Copilot Studio and runbook responsibilities. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks, actions and community tools.
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on native capability and what you would extend to match the ALM4Dataverse baseline for agent solutions. Both providers can package and import the agent solution with Microsoft's Power Platform tooling, but neither supplies agent-specific export checks, evaluation gates, post-deployment Copilot Studio steps, harness or model awareness, or unattended `msagent` service-principal deployment; those remain Copilot Studio and runbook responsibilities. See [Tools and building blocks](tools-and-building-blocks.md) for provider tasks, actions and community tools.
 
 ### Custom Azure DevOps pipeline
 

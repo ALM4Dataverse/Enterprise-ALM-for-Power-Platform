@@ -99,7 +99,7 @@ ALM4Dataverse doesn't manage CMR projects, deployment targets or CMR approval as
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
 would have to extend or build to match ALM4Dataverse's experimental `cmrApps` automation.
 Microsoft's CMR CLI (`ms`), API, platform-managed Git, external-artefact packs and preview

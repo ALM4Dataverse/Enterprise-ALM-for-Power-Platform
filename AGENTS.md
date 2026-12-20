@@ -10,7 +10,7 @@ integration, ebook builder and publishing workflows live in
 ## Audience and voice
 
 - Write as Rob Wood (`rnwood.co.uk`): a practical, well-informed, opinionated technical
-  book, not marketing copy, a neutral corporate manual or a list of notes.
+  guide, not marketing copy, a neutral corporate manual or a list of notes.
 - Use British English throughout prose and headings. Examples: behaviour, customisation,
   organisation, prioritise, recognise, analyse, licence (noun) / license (verb), centre,
   whilst, labelled, modelling, travelling, cancelled, judgement, defence, optimise,
@@ -32,16 +32,16 @@ integration, ebook builder and publishing workflows live in
 - Give every page a clear through-line: why it matters, how to decide, how the routes
   differ, what can go wrong and where to read the official detail.
 - Do not repeat the authorship or perspective note on inner pages. The author link and
-  perspective note belong only on the book landing page (and the generated ebook cover and
-  front matter); chapters should show the book's perspective through their content without
+  perspective note belong only on the guide landing page (and the generated ebook cover and
+  front matter); chapters should show the guide's perspective through their content without
   announcing it.
 - Never refer to implementation sections as "tabs" in reader-facing prose.
 
 ## Editorial position and factual boundaries
 
-- The book is titled **Enterprise ALM for Power Platform** with subtitle **Using
+- The guide is titled **Enterprise ALM for Power Platform** with subtitle **Using
   ALM4Dataverse**. **ALM4Dataverse** is the primary enterprise implementation route this
-  book uses and recommends. Explain why: it is a maintained shared implementation of
+  guide uses and recommends. Explain why: it is a maintained shared implementation of
   reviewable source, numbered build-once artefacts, dependency-ordered deployment, target
   settings, connections and identities, configuration data, assets, hooks, validation,
   Fabric/Bicep/PnP support, setup/CLI and preview comparison. Keep its own responsibilities
@@ -53,7 +53,7 @@ integration, ebook builder and publishing workflows live in
 - Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
   comparison and context only, never implementation sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison
-  instead of repeating the argument throughout the book. Dataverse Git integration is
+  instead of repeating the argument throughout the guide. Dataverse Git integration is
   comparison and context only where relevant.
 - Cover the scaling problem where it matters: many application repositories with copied
   or bespoke pipelines become many large, divergent codebases to maintain, with repeated
@@ -69,12 +69,12 @@ integration, ebook builder and publishing workflows live in
 - Never put credentials, tokens, real tenant, environment or user identifiers in source,
   docs, diagrams, examples or ebooks. Use reserved or synthetic values only.
 
-## Book architecture and section intent
+## Guide architecture and section intent
 
-The book has six sections plus a start-here overview. Keep each section's
+The guide has six sections plus a start-here overview. Keep each section's
 intent distinct:
 
-- `overview.md` — start here. The book's purpose, opinionated position, reading paths, a
+- `overview.md` — start here. The guide's purpose, opinionated position, reading paths, a
   complete map of every page and scope/exclusions. No separate quick-answers or
   choose-a-route pages.
 - **Foundations** — `foundations.md` landing. Decisions before tooling: principles and
@@ -116,7 +116,7 @@ Put ALM4Dataverse's specific configuration, operations, commands, limits and lin
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Compare the custom provider
+ALM4Dataverse is the primary enterprise route in this guide. Compare the custom provider
 routes on native capability only and what a team would have to extend to match it.
 
 ### Custom Azure DevOps pipeline
@@ -158,7 +158,7 @@ then the specific things a team would have to build and maintain to match ALM4Da
   the official ALM4Dataverse repository source document and say so if needed. Verify
   anchors exist; HTML `id` anchors are valid targets and `scripts/check-docs.py` recognises
   them.
-- Do not add unverified external URLs. Reuse official references already in the book
+- Do not add unverified external URLs. Reuse official references already in the guide
   where possible and check any new link resolves before committing.
 - Every diagram has informative alt text and a numbered caption.
 
@@ -166,7 +166,7 @@ then the specific things a team would have to build and maintain to match ALM4Da
 
 - `docs/glossary.md` is the in-site reference glossary. Do not link readers to the
   external ALM4Dataverse glossary.
-- Add every new term, acronym or overloaded word introduced in the book to the glossary,
+- Add every new term, acronym or overloaded word introduced in the guide to the glossary,
   in the appropriate category and with a concise British-English definition.
 - Include confusion-busting entries where useful (for example Dataverse versus GitHub
   versus Azure DevOps environment, application user versus process owner, managed versus
@@ -187,7 +187,7 @@ then the specific things a team would have to build and maintain to match ALM4Da
 
 ## Navigation, section landings and overview map
 
-- The book has six section landing pages: `foundations.md`, `delivery-pipeline.md`,
+- The guide has six section landing pages: `foundations.md`, `delivery-pipeline.md`,
   `components-and-platforms.md`, `adjacent-technologies.md`, `operations.md` and
   `reference.md`. Each explains its section and links every page in it.
 - `overview.md` is the start-here page and must name every destination page in its grouped
@@ -195,16 +195,16 @@ then the specific things a team would have to build and maintain to match ALM4Da
   1. the relevant section landing;
   2. `overview.md` and its grouped map;
   3. the docs-site navigation in `scripts/build.py` (`build_enterprise_alm_nav`);
-  4. the book landing page (`projects/enterprise-alm-for-power-platform/templates/index.md`)
+  4. the guide landing page (`projects/enterprise-alm-for-power-platform/templates/index.md`)
      if page counts, section cards or links change;
   5. retired-page redirects in `LEGACY_PAGE_REDIRECTS` in the docs-site `scripts/build.py`
      and validation smoke checks/assertions when URLs move or are removed;
   6. `README.md` if the repository layout or coverage summary changes.
 - Chapter/section links on the landing page must be real links to the section landing
-  pages. The landing page keeps the perspective note explaining that the book uses
-  ALM4Dataverse as the primary route; do not duplicate that note elsewhere. The book carries
+  pages. The landing page keeps the perspective note explaining that the guide uses
+  ALM4Dataverse as the primary route; do not duplicate that note elsewhere. The guide carries
   no preview-status notice: keep genuine product preview warnings (such as Environment
-  Analysis **PREVIEW**), but do not describe the book or edition as a preview.
+  Analysis **PREVIEW**), but do not describe the guide or edition as a preview.
 
 ## Diagrams
 
@@ -233,7 +233,7 @@ python generate_branch_diagrams.py
 
 ## Website, landing page, brand and ebooks
 
-- The book website uses the Modern Technical Press look defined in
+- The guide website uses the Modern Technical Press look defined in
   `theme/assets/stylesheets/brand-enterprise-alm.css` in the docs-site repository: white and
   soft-grey surfaces, deep navy ink, teal accents, amber warnings, Georgia serif headings,
   Segoe UI body text and clean technical callouts. Diagrams use the Systems Blueprint
@@ -247,7 +247,7 @@ python generate_branch_diagrams.py
   `projects/enterprise-alm-for-power-platform/templates/index.md` and is only the entry
   point. Keep it short, voice-consistent and focused on helping readers choose where to
   start.
-- The book builds a fixed-layout PDF and a reflowable EPUB 3 through
+- The guide builds a fixed-layout PDF and a reflowable EPUB 3 through
   `scripts/enterprise_alm_ebook.py` in the docs-site repository. Content changes must
   render cleanly in both: the PDF uses the Modern Technical Press palette, cover, bookmark/contents
   navigability and styled callouts and implementation sections; the EPUB uses matching CSS
@@ -257,13 +257,13 @@ python generate_branch_diagrams.py
 - The published ebook files are `ebook/enterprise-alm-for-power-platform.pdf` and
   `ebook/enterprise-alm-for-power-platform.epub`. Older `power-platform-enterprise-alm-bible`
   ebook URLs redirect to them.
-- The book publishes at `/enterprise-alm-for-power-platform/` under only the latest stable
+- The guide publishes at `/enterprise-alm-for-power-platform/` under only the latest stable
   tag and `main`: `/stable/` is the default entry point, `/latest/` remains reachable by
   URL, older tags are not built and the docs version selector is hidden for this project.
   Retired `/power-platform-alm/` URLs and retired page URLs redirect to the new paths.
-- If you change page counts or the book landing template, update the chapter count shown
+- If you change page counts or the guide landing template, update the chapter count shown
   on the landing page, the ebook cover default count, the docs-site validation assertions
-  and release a new book tag (`vX.Y.Z`) before merging docs-site changes that need the
+  and release a new guide tag (`vX.Y.Z`) before merging docs-site changes that need the
   published stable version.
 - The author's voice and British English apply to landing copy, ebook front matter,
   metadata, validation messages that readers see and redirect/404 copy where relevant.
@@ -283,7 +283,7 @@ ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanc
 fences, local links and anchors. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
-stylesheet or ebook changes, run a local book build from the docs-site repository using
+stylesheet or ebook changes, run a local guide build from the docs-site repository using
 `scripts/build.py build --project enterprise-alm-for-power-platform` and verify the
 generated HTML, PDF and EPUB.
 

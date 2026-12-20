@@ -6,7 +6,7 @@ description: "Eleven principles for trustworthy Power Platform delivery, who own
 
 Most ALM failures in Power Platform and Dynamics 365 aren't caused by a missing pipeline step. They come from decisions nobody made explicit: who may change production, packages rebuilt differently per environment, connection references edited by hand after deployment. I've seen each end in an incident call where restoring an environment loses a day of business data.
 
-These principles are the control points that make a release trustworthy. ALM4Dataverse is the primary enterprise route and the shared implementation this book uses; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on how they meet the same controls and what you'd extend to match. Use this page to design a process, compare routes fairly or assess an existing one. The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
+These principles are the control points that make a release trustworthy. ALM4Dataverse is the primary enterprise route and the shared implementation this guide uses; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on how they meet the same controls and what you'd extend to match. Use this page to design a process, compare routes fairly or assess an existing one. The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
 
 ![Numbered control points for a trustworthy release, from source of truth through build, approval, deployment, evidence and recovery](assets/diagrams/alm-principles.svg)
 
@@ -148,7 +148,7 @@ Each application repository stays thin — configuration, unpacked solutions, op
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route and the implementation this book uses. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide for making these principles auditable, and what you'd extend or build to match ALM4Dataverse. They remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but they shift implementation and maintenance onto your team. See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and tools involved.
+ALM4Dataverse is the primary enterprise route and the implementation this guide uses. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide for making these principles auditable, and what you'd extend or build to match ALM4Dataverse. They remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but they shift implementation and maintenance onto your team. See [Tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and tools involved.
 
 ### Custom Azure DevOps pipeline
 
@@ -166,7 +166,7 @@ GitHub Actions provides rulesets and CODEOWNERS for review, environment protecti
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - the `pac` interfaces for ALM4Dataverse and custom provider routes.
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) and [ALM Accelerator for Power Platform (deprecated)](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) - native syncing context and deprecation status.
 - [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - configuration, setup and boundaries of the primary route.
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools used across the book.
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools used across the guide.
 
 ### Microsoft ALM principles and governance
 

@@ -92,7 +92,7 @@ It does not replace ETL, master data management or end-to-end tests. Hooks are t
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise implementation route this book uses and recommends for configuration data, assets and hooks. Custom routes are compared here on provider primitives and the packaging, ordering, repeatability, identity and evidence you would build to match. See [tools and building blocks](tools-and-building-blocks.md).
+ALM4Dataverse is the primary enterprise implementation route this guide uses and recommends for configuration data, assets and hooks. Custom routes are compared here on provider primitives and the packaging, ordering, repeatability, identity and evidence you would build to match. See [tools and building blocks](tools-and-building-blocks.md).
 
 ### Custom Azure DevOps pipeline
 

@@ -78,7 +78,7 @@ See [Adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary route this book implements for Azure infrastructure releases.
+ALM4Dataverse is the primary route this guide implements for Azure infrastructure releases.
 The custom routes are compared here on the provider primitives they already provide and
 what you would have to build and maintain to match ALM4Dataverse's configuration-driven
 module validation, build-once packaging, pinned tool records, target value mapping,

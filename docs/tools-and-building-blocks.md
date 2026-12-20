@@ -6,7 +6,7 @@ description: "A catalogue of Microsoft and community tools that serve as buildin
 
 Enterprise ALM is assembled from building blocks: provider features, Microsoft CLIs, extensions or actions, platform services, and community or open-source tools that fill a specific gap. This catalogue gives each one a job and a boundary, so you can choose a small set, pin it and avoid two tools owning the same state.
 
-It is not a ranking or endorsement. Support, licensing, maintenance and security differ between products, projects and community tools, so check current status before adopting any of them. ALM4Dataverse is the primary enterprise implementation route this book recommends: a shared implementation that composes many of these building blocks on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows remain capability-and-extension alternatives where you need a control ALM4Dataverse doesn't provide, but you assemble and maintain the building blocks yourself.
+It is not a ranking or endorsement. Support, licensing, maintenance and security differ between products, projects and community tools, so check current status before adopting any of them. ALM4Dataverse is the primary enterprise implementation route this guide recommends: a shared implementation that composes many of these building blocks on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows remain capability-and-extension alternatives where you need a control ALM4Dataverse doesn't provide, but you assemble and maintain the building blocks yourself.
 
 ## Delivery orchestration and provider automation
 
@@ -79,7 +79,7 @@ In a custom Azure DevOps pipeline or custom GitHub Actions workflow you assemble
 
 **Building blocks are not a pipeline by themselves.** Assembling them into a separate bespoke pipeline in every application repository creates many large, drifting pipelines to maintain. ALM4Dataverse's shared implementation and pinned `ref` model keeps lifecycle behaviour consistent across many repositories; [Scaling across repositories](scaling-across-repositories.md) covers that challenge in depth.
 
-**Pick one owner for each state.** Decide which tool owns source capture, which owns packaging, which owns deployment and which owns evidence. Two overlapping tools that both write solution versions or deployment pointers will disagree eventually. ALM4Dataverse is the primary route this book implements; [Approaches compared](approach-comparison.md) explains the custom alternatives.
+**Pick one owner for each state.** Decide which tool owns source capture, which owns packaging, which owns deployment and which owns evidence. Two overlapping tools that both write solution versions or deployment pointers will disagree eventually. ALM4Dataverse is the primary route this guide implements; [Approaches compared](approach-comparison.md) explains the custom alternatives.
 
 **Match Microsoft first-party tools to the provider.** Power Platform Build Tools belong to Azure DevOps and `microsoft/powerplatform-actions` belongs to GitHub. `pac` works in both, and community tools such as Pester, Playwright, FakeXrmEasy or XrmToolBox can complement either route if you pin and review them.
 

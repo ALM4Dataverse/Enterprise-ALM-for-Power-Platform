@@ -108,7 +108,7 @@ ALM4Dataverse doesn't create environments, test the application or guarantee rec
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the promotion, approval and deployment-execution capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the promotion, approval and deployment-execution capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
 ### Custom Azure DevOps pipeline
 

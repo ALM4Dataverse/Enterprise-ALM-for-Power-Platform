@@ -4,7 +4,7 @@ description: "The ALM4Dataverse delivery lifecycle: setup, build, artefacts, pin
 
 # Power Platform ALM delivery pipeline
 
-This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong. This section follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this book uses and recommends.
+This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong. This section follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this guide uses and recommends.
 
 The lifecycle starts from the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) in [Standard ALM4Dataverse implementation setup](implementation-setup.md). Every chapter adds the configuration, operations and limits for its stage, followed by a capability and extension comparison for custom Azure DevOps pipelines and custom GitHub Actions workflows. Use the stages below in order when you're setting up a new delivery path, or jump straight to the stage that matches the problem in front of you.
 

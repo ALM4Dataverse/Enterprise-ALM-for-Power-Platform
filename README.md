@@ -4,10 +4,10 @@
 management reference for **Power Platform**, **Dynamics 365** and Copilot apps built on
 **Microsoft Dataverse**.
 
-Read the book at
+Read the guide at
 **[alm4dataverse.github.io/enterprise-alm-for-power-platform](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/)**.
 
-The book has six sections, plus a single start-here overview:
+The guide has six sections, plus a single start-here overview:
 
 - **Foundations** — the decisions to make before configuring tooling: principles and
   ownership, environments and topology, solutions and branching, source control and
@@ -27,7 +27,7 @@ The book has six sections, plus a single start-here overview:
 - **Reference** — the consolidated anti-patterns guide, the Microsoft and community tools
   catalogue, and the glossary.
 
-ALM4Dataverse is the primary enterprise implementation route this book uses and
+ALM4Dataverse is the primary enterprise implementation route this guide uses and
 recommends. Chapters start with the general explanation and trade-offs, then set out
 **Implementation with ALM4Dataverse** guidance linked to the shared
 [ALM4Dataverse implementation setup](docs/implementation-setup.md) baseline, followed by
@@ -49,7 +49,7 @@ for the detail.
 
 | Path | Purpose |
 | --- | --- |
-| `docs/` | Book pages and generated diagram assets |
+| `docs/` | Guide pages and generated diagram assets |
 | `brand/` | Logo, favicon and social card sources and generated images |
 | `tools/alm-guide-diagrams/` | D2 sources, sequence and lifecycle SVG generators, icons and regeneration instructions |
 | `scripts/check-docs.py` | Local documentation link, anchor, description and page-type contract checks |
@@ -81,7 +81,7 @@ filenames redirect to the new project path.
 
 ## Contributing and style
 
-Read [AGENTS.md](AGENTS.md) before editing. The book is written in the author's British
+Read [AGENTS.md](AGENTS.md) before editing. The guide is written in the author's British
 English voice: direct, practical, opinionated and clear about ALM4Dataverse as the primary
 route, with contractions allowed and reasons explained in practice. Keep section landings
 focused on orientation and link lists, reference pages focused on lookup, and chapters on

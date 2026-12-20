@@ -10,7 +10,7 @@ Azure resources may also depend on a Dataverse managed identity whose applicatio
 tenant IDs differ by environment. These aren't things to sort out by hand after a solution
 import. They belong in your build and deployment contract.
 
-ALM4Dataverse is the primary enterprise implementation route this book uses for compiled
+ALM4Dataverse is the primary enterprise implementation route this guide uses for compiled
 components and managed identities. Custom Azure DevOps pipelines and custom GitHub Actions
 workflows are compared later on native capability and what you would extend to match.
 
@@ -85,7 +85,7 @@ See [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/a
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
 tooling supply for this topic, and what you would have to build and maintain to match the
 ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for

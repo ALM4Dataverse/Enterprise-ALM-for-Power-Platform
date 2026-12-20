@@ -6,7 +6,7 @@ description: "Compare validation, testing and deployment success in Power Platfo
 
 A successful deployment proves that a pipeline imported a package and completed its steps. It doesn't prove that a flow still runs, that a security role sees the right records, or that a business process produces the correct outcome. Those claims need different evidence, collected at different lifecycle points.
 
-This chapter separates validation, testing and deployment success, covers the test portfolio, test data and where checks run, then explains how ALM4Dataverse — the primary enterprise implementation route this book uses — adds checks and gates and compares custom Azure DevOps pipelines and custom GitHub Actions workflows on native capability and extension work. [Approaches compared](approach-comparison.md) covers the wider landscape.
+This chapter separates validation, testing and deployment success, covers the test portfolio, test data and where checks run, then explains how ALM4Dataverse — the primary enterprise implementation route this guide uses — adds checks and gates and compares custom Azure DevOps pipelines and custom GitHub Actions workflows on native capability and extension work. [Approaches compared](approach-comparison.md) covers the wider landscape.
 
 ## Validation, testing, and deployment success are different
 
@@ -135,7 +135,7 @@ Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-ba
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for test orchestration and gates, and what you would extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but the validation layer and its evidence become your team's engineering product. Third-party and community tools add specialised capabilities such as mocking, UI automation and test management; [Tools and building blocks](tools-and-building-blocks.md) catalogues them. Unit, UI, load, security and acceptance testing remain your responsibility in every route.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for test orchestration and gates, and what you would extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but the validation layer and its evidence become your team's engineering product. Third-party and community tools add specialised capabilities such as mocking, UI automation and test management; [Tools and building blocks](tools-and-building-blocks.md) catalogues them. Unit, UI, load, security and acceptance testing remain your responsibility in every route.
 
 A sensible progression starts with static checks and deployment validation, adds unit tests around frequently changing code, automates a few critical user journeys, and keeps UAT focused on risk and outcomes. Whether validation is a hard merge gate or a pre-release checkpoint depends on change risk and environment maturity.
 

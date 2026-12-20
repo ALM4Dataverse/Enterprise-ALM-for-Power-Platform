@@ -80,7 +80,7 @@ Source format is the page-specific trap. Current Microsoft guidance supports can
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
 would have to extend or build to match the ALM4Dataverse baseline for canvas apps, including
 the source-format limit noted above. Microsoft's supported source-control path for canvas

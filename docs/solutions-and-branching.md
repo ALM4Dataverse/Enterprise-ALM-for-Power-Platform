@@ -194,7 +194,7 @@ Branches map to development targets by convention, such as `main` to `Dev-main` 
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the solution, packaging and branching capabilities their providers supply natively and the work a team must build and maintain to match it.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the solution, packaging and branching capabilities their providers supply natively and the work a team must build and maintain to match it.
 
 ### Custom Azure DevOps pipeline
 

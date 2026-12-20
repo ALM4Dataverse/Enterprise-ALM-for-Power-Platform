@@ -6,7 +6,7 @@ description: "Recover safely from a failed Power Platform deployment: weigh forw
 
 "Roll back the deployment" sounds reassuring, as if you can press undo and get exactly the environment you had before. In Dataverse deployments that's rarely true, because solutions, data and environment configuration each move in one direction.
 
-This page explains what recovery really offers, how to plan backups, retention and communication around it, and how ALM4Dataverse — the primary enterprise route this book uses — implements recovery controls, comparing what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the wider picture of promotion, gates and approvals, see [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) and the [delivery pipeline overview](delivery-pipeline.md).
+This page explains what recovery really offers, how to plan backups, retention and communication around it, and how ALM4Dataverse — the primary enterprise route this guide uses — implements recovery controls, comparing what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the wider picture of promotion, gates and approvals, see [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) and the [delivery pipeline overview](delivery-pipeline.md).
 
 ## Recovery is a set of options, not a rollback button
 
@@ -61,7 +61,7 @@ The optional `alm4d` CLI exposes deployment, approval, environment setting, and 
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for backups, retention, retries and recovery evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a recovery control ALM4Dataverse doesn't provide, but the recovery mechanics and their evidence become your team's engineering product.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for backups, retention, retries and recovery evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a recovery control ALM4Dataverse doesn't provide, but the recovery mechanics and their evidence become your team's engineering product.
 
 ### Custom Azure DevOps pipeline
 

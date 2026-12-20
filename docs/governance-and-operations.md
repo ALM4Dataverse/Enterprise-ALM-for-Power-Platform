@@ -6,7 +6,7 @@ description: "Govern Power Platform identities, environments and data, run multi
 
 Securing the release pipeline answers who can deploy. It doesn't answer what exists in each environment, who can reach it, or what happens when something drifts. That's the job of governance and operations, and the two have to agree: a tightly locked pipeline deploying into an open environment still leaves the business exposed.
 
-This chapter covers the platform side of ALM security. It looks at identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. The Implementation with ALM4Dataverse section shows how to apply these controls with ALM4Dataverse, the primary enterprise route this book uses, and the capability comparison sets out what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
+This chapter covers the platform side of ALM security. It looks at identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. The Implementation with ALM4Dataverse section shows how to apply these controls with ALM4Dataverse, the primary enterprise route this guide uses, and the capability comparison sets out what custom Azure DevOps pipelines and custom GitHub Actions workflows provide natively and what you would have to extend to match. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
 
 ## Govern identities, environments and data
 
@@ -66,7 +66,7 @@ Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline)
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for governance, operations and evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but governance automation, reporting and alerting become your team's engineering product.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes below are compared on native capability only: what Azure DevOps or GitHub and Microsoft's Power Platform tooling provide for governance, operations and evidence, and what you would have to extend or build to match ALM4Dataverse. Both remain valid alternatives when you need a control ALM4Dataverse doesn't provide, but governance automation, reporting and alerting become your team's engineering product.
 
 ### Custom Azure DevOps pipeline
 

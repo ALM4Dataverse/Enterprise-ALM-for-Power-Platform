@@ -10,7 +10,7 @@ solution is in place. Either workflow needs pinned dependencies, deterministic b
 output and an explicit rule for which publishing method a release uses. Pick that rule
 once and stick to it.
 
-ALM4Dataverse is the primary enterprise implementation route this book uses for Code Apps.
+ALM4Dataverse is the primary enterprise implementation route this guide uses for Code Apps.
 Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
 native capability and what you would extend to match.
 
@@ -83,7 +83,7 @@ a safety net rather than a guarantee. See
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
 tooling supply for this topic, and what you would have to build and maintain to match the
 ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for

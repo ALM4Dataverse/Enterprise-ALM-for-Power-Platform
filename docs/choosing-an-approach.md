@@ -4,7 +4,7 @@ description: "When a custom Power Platform ALM route is justified, how alternati
 
 # Alternatives, coexistence and migration
 
-ALM4Dataverse on Azure DevOps or GitHub Actions is the primary route this book uses and recommends; [why ALM4Dataverse, and how alternatives compare](approach-comparison.md) sets out that case and the enterprise boundaries that rule out Power Platform Pipelines and manual export and import as enterprise delivery routes. This page covers what sits around that decision: platform requirements that constrain any route, when a custom provider route is justified, how different routes coexist, and how to leave one without losing your application or its history.
+ALM4Dataverse on Azure DevOps or GitHub Actions is the primary route this guide uses and recommends; [why ALM4Dataverse, and how alternatives compare](approach-comparison.md) sets out that case and the enterprise boundaries that rule out Power Platform Pipelines and manual export and import as enterprise delivery routes. This page covers what sits around that decision: platform requirements that constrain any route, when a custom provider route is justified, how different routes coexist, and how to leave one without losing your application or its history.
 
 ## Platform requirements and boundaries
 
@@ -94,7 +94,7 @@ ALM4Dataverse is an opinionated framework, not a managed service. Your team stil
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match ALM4Dataverse. See [tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and community tools involved.
+ALM4Dataverse is the primary enterprise route in this guide. The custom provider routes are compared only on native capability: what Azure DevOps or GitHub Actions and Microsoft's Power Platform tooling provide, and what you'd extend or build to match ALM4Dataverse. See [tools and building blocks](tools-and-building-blocks.md) for the provider tasks, actions and community tools involved.
 
 ### Custom Azure DevOps pipeline
 

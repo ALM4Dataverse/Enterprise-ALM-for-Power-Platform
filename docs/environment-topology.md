@@ -93,7 +93,7 @@ Because ALM4Dataverse doesn't provision, copy or reset environments, your team s
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the provider capabilities they supply natively for environment topology and the specific work a team would have to build and maintain to match ALM4Dataverse.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the provider capabilities they supply natively for environment topology and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
 ### Custom Azure DevOps pipeline
 

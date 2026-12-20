@@ -8,7 +8,7 @@ Desktop flows and robotic process automation (RPA) bring their own delivery prob
 
 That doesn't make desktop flows unmanageable. It means the release contract has to cover the runtime as well as the flow. This page covers how desktop flows fit into solutions, how to promote them, what to prepare in each environment and how to verify an unattended run before trusting it with business work.
 
-ALM4Dataverse is the primary enterprise implementation route this book uses for desktop flows.
+ALM4Dataverse is the primary enterprise implementation route this guide uses for desktop flows.
 Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
 native capability and what you would extend to match.
 
@@ -78,7 +78,7 @@ preparation and runbook steps. See
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
 tooling supply for this topic, and what you would have to build and maintain to match the
 ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for

@@ -8,7 +8,7 @@ A custom connector wraps an API so that Power Apps, Power Automate, Copilot Stud
 
 Get those right and custom connectors become ordinary managed dependencies. Get them wrong and imports fail with missing connectors, development endpoints leak into production, or every environment needs hand-editing after deployment.
 
-ALM4Dataverse is the book's primary enterprise implementation route for custom connectors.
+ALM4Dataverse is the guide's primary enterprise implementation route for custom connectors.
 Custom Azure DevOps pipelines and custom GitHub Actions workflows are compared later on
 native capability and what you would extend to match.
 
@@ -130,7 +130,7 @@ for the boundaries.
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
 tooling supply for this topic, and what you would have to build and maintain to match the
 ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for

@@ -6,7 +6,7 @@ description: "How to choose a sustainable release cadence, run release trains an
 
 Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together. Both are valid delivery models, but they solve different problems. A team that confuses them ends up either shipping unfinished features because deployment was easy, or holding up urgent fixes because the train wasn't due for a fortnight.
 
-This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The implementation and comparison sections later show how ALM4Dataverse, the book's primary enterprise implementation route, applies these controls, and what custom Azure DevOps pipelines or GitHub Actions workflows would have to extend to match them. The aim is deliberate release control, not ceremony.
+This page covers the choices around release cadence, how release trains work when batching suits your team, and how feature flags decouple deployment from release in Power Platform apps, flows and agents. The implementation and comparison sections later show how ALM4Dataverse, the guide's primary enterprise implementation route, applies these controls, and what custom Azure DevOps pipelines or GitHub Actions workflows would have to extend to match them. The aim is deliberate release control, not ceremony.
 
 ## Choose a cadence you can sustain
 
@@ -87,7 +87,7 @@ It doesn't provide runtime feature flag evaluation, progressive rollout percenta
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the scheduling, promotion and configuration capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the scheduling, promotion and configuration capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
 ### Custom Azure DevOps pipeline
 

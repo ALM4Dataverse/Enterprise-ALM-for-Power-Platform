@@ -70,7 +70,7 @@ See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/shar
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary route this book implements for SharePoint templates and site
+ALM4Dataverse is the primary route this guide implements for SharePoint templates and site
 artefacts. The custom routes are compared here on the provider primitives they already
 provide and what you would have to build and maintain to match ALM4Dataverse's
 configuration-driven packaging, pinned PnP PowerShell application, target URL variable

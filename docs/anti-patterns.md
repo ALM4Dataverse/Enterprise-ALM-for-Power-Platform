@@ -6,7 +6,7 @@ description: "The ten Power Platform ALM anti-patterns that feel faster under pr
 
 I've lost count of Power Platform projects showing the same handful of problems: a zip file on someone's desktop, a production environment only one person dares touch, a pipeline that rebuilds everything per stage. The teams aren't careless; they're busy, and the shortest path today usually wins. That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose cost lands later in a failed upgrade, an audit question or a Friday night incident.
 
-**ALM4Dataverse** is the primary enterprise route this book recommends, and its shared export, build, deployment and import flow encodes several fixes below. Custom Azure DevOps pipelines and custom GitHub Actions workflows can reach the same controls, but your team builds and maintains the delivery layer. Use it to diagnose one real change through your process.
+**ALM4Dataverse** is the primary enterprise route this guide recommends, and its shared export, build, deployment and import flow encodes several fixes below. Custom Azure DevOps pipelines and custom GitHub Actions workflows can reach the same controls, but your team builds and maintains the delivery layer. Use it to diagnose one real change through your process.
 
 ## The ten anti-patterns at a glance
 

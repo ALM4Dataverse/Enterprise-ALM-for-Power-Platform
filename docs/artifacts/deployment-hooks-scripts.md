@@ -101,7 +101,7 @@ See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/)
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
 would have to extend or build to match ALM4Dataverse's hook contract. Both providers can run
 scripts in deployment jobs, but neither supplies the configured lifecycle stages, artefact

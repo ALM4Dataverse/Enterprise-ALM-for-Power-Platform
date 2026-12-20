@@ -83,7 +83,7 @@ See [Security assignments](https://alm4dataverse.github.io/stable/usage/security
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. Custom Azure DevOps pipelines
+ALM4Dataverse is the primary enterprise route in this guide. Custom Azure DevOps pipelines
 and custom GitHub Actions workflows are compared here on native capability and on what you
 would have to extend or build to match the `securityAssignments` behaviour above. Both
 routes can carry role and team definitions as solution components, but neither provides

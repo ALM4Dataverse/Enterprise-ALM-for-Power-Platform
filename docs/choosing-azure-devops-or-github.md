@@ -160,7 +160,7 @@ for the current boundaries.
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise implementation route this book uses and
+ALM4Dataverse is the primary enterprise implementation route this guide uses and
 recommends. The plan, runner, approval and storage limits described above apply to custom
 Azure DevOps pipelines and custom GitHub Actions workflows too; the difference is how much
 of the ALM layer you get for free from ALM4Dataverse and how much you have to extend.

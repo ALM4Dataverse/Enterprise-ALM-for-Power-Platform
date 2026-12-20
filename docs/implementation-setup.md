@@ -4,11 +4,11 @@ description: "Standard ALM4Dataverse setup baseline for enterprise Power Platfor
 
 # Standard ALM4Dataverse implementation setup
 
-This book uses **Enterprise ALM for Power Platform: Using ALM4Dataverse**, and
+This guide uses **Enterprise ALM for Power Platform: Using ALM4Dataverse**, and
 ALM4Dataverse is the primary enterprise route it implements in depth. This page is the
 shared baseline that every chapter's **Implementation with ALM4Dataverse** section links
 to. It covers the setup, identity, configuration, packaging, approval and evidence
-patterns that repeat across the book. Individual chapters then add only the notes,
+patterns that repeat across the guide. Individual chapters then add only the notes,
 configuration, commands and quirks that matter for their topic.
 
 Custom Azure DevOps pipelines and custom GitHub Actions workflows are covered as
@@ -47,7 +47,7 @@ ALM4Dataverse implements the same release contract in every application reposito
   Fabric and Power BI workspaces, Azure modules, SharePoint templates and hooks, travels
   through the same build identity and ordered deployment path.
 
-The rest of the book expands those rules for each topic: [repository structure](repository-structure.md),
+The rest of the guide expands those rules for each topic: [repository structure](repository-structure.md),
 [build process](build-process.md), [release artefact management](artifact-management.md),
 [settings and secrets](settings-and-secrets.md),
 [connections and connection references](connections-and-connection-references.md),
@@ -116,7 +116,7 @@ the rest.
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider
 routes are compared here for capability only: what the provider and Microsoft's Power
 Platform tooling give you natively, and what you would have to extend or build to reach
 the ALM4Dataverse baseline. They are valid options when you need a control that
@@ -192,7 +192,7 @@ Power Platform ALM implementation.
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [`pac solution` reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - command-line operations.
 - [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops), [Azure Pipelines approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) and [service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) - Azure DevOps controls.
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use), [GitHub deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) and [OIDC in Azure](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) - GitHub controls and federation.
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools used as building blocks across the book.
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools used as building blocks across the guide.
 
 ## Related reading
 

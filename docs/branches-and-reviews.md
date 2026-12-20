@@ -6,7 +6,7 @@ description: "How to protect Power Platform release branches with reviews, appro
 
 In my experience, a repository only protects your releases if the path into production is guarded. That means deciding which branches can deploy, who can merge into them, who can approve a release, and where credentials live. Get those right and review becomes a routine part of delivery. Leave them to good intentions and someone will eventually push straight to the branch that feeds production.
 
-This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the book's primary enterprise implementation route, and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
+This page covers branch controls, approvals, secrets hygiene, choosing between Azure DevOps and GitHub, and a checklist for a new repository, with implementation guidance for ALM4Dataverse, the guide's primary enterprise implementation route, and a capability and extension comparison for custom Azure DevOps pipelines and GitHub Actions workflows. It also explains how those controls scale across many repositories without copying and maintaining a separate pipeline in each one. For what belongs in Git, how to lay out unpacked solution source, and the source-control choices behind it, see [structuring a Power Platform source repository](repository-structure.md).
 
 ## Branches, reviews, and protecting the release path
 
@@ -82,7 +82,7 @@ Approvals use provider environment controls, Git tags and release records preser
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the review, approval and repository-control capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the review, approval and repository-control capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
 ### Custom Azure DevOps pipeline
 

@@ -11,7 +11,7 @@ actually change. So don't treat the solution package as the whole release. ALM h
 treat it as one artefact among several, with its own version, build identity, dependency
 order and verification step.
 
-ALM4Dataverse is the primary enterprise route this book uses for that contract. Custom
+ALM4Dataverse is the primary enterprise route this guide uses for that contract. Custom
 Azure DevOps pipelines and custom GitHub Actions workflows are compared later on native
 capability and what you would extend to match.
 
@@ -93,7 +93,7 @@ the trigger.
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider routes
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider routes
 are compared here on native capability: what the provider and Microsoft's Power Platform
 tooling supply for this topic, and what you would have to build and maintain to match the
 ALM4Dataverse baseline. See [Tools and building blocks](../tools-and-building-blocks.md) for

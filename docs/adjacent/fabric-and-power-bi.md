@@ -98,7 +98,7 @@ values.
 | [Power Platform CLI](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) or [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) | Microsoft automation building blocks | Orchestrate the solution side of the same release | ALM4Dataverse deploys configured workspaces in its ordered release; custom routes add a separate Fabric step |
 
 [Tools and building blocks](../tools-and-building-blocks.md) catalogues the wider set of
-Microsoft and community tools used across the book.
+Microsoft and community tools used across the guide.
 
 ## Implementation with ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -150,7 +150,7 @@ compared. See the
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary route this book implements for Fabric and Power BI workspace
+ALM4Dataverse is the primary route this guide implements for Fabric and Power BI workspace
 deployment. The custom routes are compared here on the provider primitives they already
 provide and what you would have to build and maintain to match ALM4Dataverse's build-once
 packaging, pinned tool invocation, parameter and workspace value mapping, ordering,
@@ -193,7 +193,7 @@ report permissions after deployment, and pin every action to a full commit SHA.
 - [Microsoft Fabric CLI](https://microsoft.github.io/fabric-cli/), [fabric-cicd](https://microsoft.github.io/fabric-cicd/latest/) and [local fabric-cicd deployment tutorial](https://learn.microsoft.com/en-us/fabric/cicd/tutorial-fabric-cicd-local) - pinned deployment tooling and parameters.
 - [Workspace roles in Fabric](https://learn.microsoft.com/en-us/fabric/fundamentals/roles-workspaces) and [Developer tenant settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer) - Contributor access and service-principal permissions.
 - [ALM Toolkit](https://github.com/microsoft/Analysis-Services/tree/master/AlmToolkit) and [Tabular Editor](https://tabulareditor.com/) - community semantic model comparison and authoring tools.
-- [Tools and building blocks for Power Platform enterprise ALM](../tools-and-building-blocks.md) - the book's wider tool catalogue.
+- [Tools and building blocks for Power Platform enterprise ALM](../tools-and-building-blocks.md) - the guide's wider tool catalogue.
 
 ## Related reading
 

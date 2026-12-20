@@ -6,7 +6,7 @@ description: "Source control and repository structure for Power Platform teams: 
 
 Source control gives Power Platform work durable history—who changed what, when and which version was released—and gives makers, developers and platform teams a shared place to collaborate. In my experience it's the first habit that makes everything else in application lifecycle management (ALM) possible. But a repository only helps you if it holds the right things, in a layout your pipeline and reviewers can actually work with. I've seen repositories fail review not because Git was the wrong tool, but because it held the wrong files in the wrong shape.
 
-It's necessary but not sufficient, though: a Git commit doesn't validate a package, resolve a production connection, enforce an approval or prove a deployment succeeded. Get the boundary wrong and you'll spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is sitting in your secret scanning alerts. This page covers that boundary: what belongs in Git, unpacked source versus packed artefacts, repository layouts and shared implementation trade-offs. It then sets out the implementation with ALM4Dataverse, the book's primary enterprise implementation route, and compares what custom Azure DevOps pipelines and GitHub Actions workflows would have to add to match.
+It's necessary but not sufficient, though: a Git commit doesn't validate a package, resolve a production connection, enforce an approval or prove a deployment succeeded. Get the boundary wrong and you'll spend your time reviewing unreadable diffs, chasing hand edits that vanish on the next export, or wondering why a file nobody meant to commit is sitting in your secret scanning alerts. This page covers that boundary: what belongs in Git, unpacked source versus packed artefacts, repository layouts and shared implementation trade-offs. It then sets out the implementation with ALM4Dataverse, the guide's primary enterprise implementation route, and compares what custom Azure DevOps pipelines and GitHub Actions workflows would have to add to match.
 
 Branch protection, approvals and secrets hygiene live in [branches, reviews, and repository hygiene](branches-and-reviews.md); provider fit lives in [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md); the portfolio view is in [scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
@@ -112,7 +112,7 @@ ALM4Dataverse doesn't replace branch policies, testing or backups; configure rev
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the book's primary enterprise implementation route. The custom routes below are compared on the repository and source-layout capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
+ALM4Dataverse is the guide's primary enterprise implementation route. The custom routes below are compared on the repository and source-layout capabilities their providers supply natively for this topic and the specific work a team would have to build and maintain to match ALM4Dataverse.
 
 ### Custom Azure DevOps pipeline
 

@@ -166,7 +166,7 @@ and [responsibilities and limits](https://alm4dataverse.github.io/stable/concept
 
 ## Capability and extension comparison
 
-ALM4Dataverse is the primary enterprise route in this book. The two custom provider
+ALM4Dataverse is the primary enterprise route in this guide. The two custom provider
 routes are compared here for capability only: what the provider gives you natively for
 managing many repositories, and what you would have to extend or build to reach the
 ALM4Dataverse baseline.
