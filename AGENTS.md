@@ -147,8 +147,11 @@ then the specific things a team would have to build and maintain to match ALM4Da
   - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
     alone, technology-independent first: why it matters, how to decide, failure modes and
     best practice, with product names only where the technique needs an example. The
-    implementation section is a short approach note: aim for 100-200 words, with a hard
-    limit of 250 words including any code, and never longer than the general explanation.
+    implementation section is a short approach note: aim for 60-120 words, with a hard
+    limit of 150 words including any code, and never longer than the general explanation.
+    Name no specific config keys (beyond the application configuration file as a general
+    concept), commands, flags, version numbers, variable names, stage names or default
+    values in implementation sections — link to ALM4Dataverse docs for detail instead.
     It contains only (1) the approach in 2-4 sentences, (2) topic-specific quirks, limits
     and preview status, and (3) links. Move out anything else: config key/value
     catalogues, variable-naming schemes, CLI command/flag lists, step sequences, option
@@ -157,7 +160,7 @@ then the specific things a team would have to build and maintain to match ALM4Da
     product documentation (`https://alm4dataverse.github.io/stable/...` links). Setup
     itself belongs there too, not in this guide: there is no setup chapter and chapters
     must not link to one. No fenced code blocks in implementation sections. `scripts/check-docs.py` enforces
-    the 250-word limit and the code-block ban; a section that needs more belongs in
+    the 150-word limit and the code-block ban; a section that needs more belongs in
     ALM4Dataverse docs, or the topic belongs in its own sibling chapter whose general
     part carries the concepts.
 - **Section landings and reference pages** (`overview.md`, `foundations.md`,
@@ -303,7 +306,7 @@ git diff --check
 
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
 ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
-fences, local links and anchors, the implementation-section rules (at most 250
+fences, local links and anchors, the implementation-section rules (at most 150
 words, no fenced code blocks), and a ban on setup-baseline references. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,

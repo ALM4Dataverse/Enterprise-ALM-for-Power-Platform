@@ -121,9 +121,9 @@ def main() -> int:
                     and not line.startswith("## Implementation")
                 ]
                 impl_words = len(" ".join(impl_lines).split())
-                if impl_words > 250:
+                if impl_words > 150:
                     errors.append(
-                        f"{rel}: implementation section {impl_words} words (expected <=250)"
+                        f"{rel}: implementation section {impl_words} words (expected <=150)"
                     )
                 if any(line.lstrip().startswith("```") for line in impl_lines):
                     errors.append(f"{rel}: implementation section contains a code block")
