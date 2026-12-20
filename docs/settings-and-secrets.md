@@ -125,13 +125,22 @@ Validation isn't atomic: import, app installation, settings, hooks and security 
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-Guided setup discovers selected solutions' connection references and environment-variable definitions and accepts values per environment: development, optional BUILD validation and each target; missing required values warn without showing saved secrets. Target-specific values stay out of `alm-config.psd1` and generated pipeline files. Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service connection supporting workload identity federation or client secret (Build Tools task mode supports client secret only); GitHub uses environment variables and explicitly mapped secrets passed through each stage's `secrets-json` input, with OIDC or an application secret per the generated workflow.
+Guided setup discovers each selected solution's connection references and environment
+variables and collects values per environment — development, optional BUILD validation
+and every target — warning on missing required values without showing saved secrets.
+Values stay out of `alm-config.psd1` and generated files: connection references resolve
+to target connection IDs and environment variables to target values by documented
+naming and precedence, sensitive values travel as explicitly mapped secrets, and the
+process owner is resolved per target. Missing placeholder values fail deployment
+before anything changes.
 
-**Where values come from is configurable.** `environmentValueSources` (v1.41.0 and later) lets each value class come from the provider, from a repository file on a named branch, or — for secrets — from Azure Key Vault under a naming convention, with per-environment overrides and `{environment}` / `{environmentPrefix}` placeholders managed by the `alm4d value-source` commands. Prefer the provider or Key Vault for anything sensitive: reserved variable names are rejected, Key Vault values are masked, and a repository values file needs its own branch discipline so it doesn't become a second, drifting source of truth. See [environment value sources](https://alm4dataverse.github.io/stable/setup/environment-value-sources/) and the [`alm4d value-source` reference](https://alm4dataverse.github.io/stable/cli/value-source/).
-
-Connection references use `DataverseConnRef_<schema_name>` or JSON in `DATAVERSE_CONNECTION_REFS` (legacy alias `DATAVERSE_CONN_REFS`). Individual values apply first, JSON values override matching names, and newer JSON wins when both are non-empty; configure each reference once. Environment variables use `DataverseEnvVar_<schema_name>`, with sensitive values stored as secrets and mapped explicitly. Mapping order and aliases are documented in [GitHub secrets and variables](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases), and the resolver skips null or empty values rather than using them to clear existing Dataverse values.
-
-The process owner is `DataverseServiceAccountUpn` on Azure DevOps or `DATAVERSESERVICEACCOUNTUPN` in GitHub; a solution can override it with `serviceAccountUpnConfigKey`, and deployment assigns and activates processes for that user. Organisation settings, OrgDbOrgSettings and Power Platform settings apply before deployment and after `postDeploy`, letting settings such as unmanaged-customisation lockdown relax during import and restore afterwards. Placeholders such as `$(ENV_VAR)` and DotLiquid filters resolve from provider variables; missing variables fail deployment. Security assignments run after hooks and data without creating principals, and Environment Analysis previews settings and connection-reference resolution without writing secret values to its report. See [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) and [Organization and Power Platform settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+Where each value class lives is configurable: provider storage (the recommended
+default), a repository file for variables, or Azure Key Vault for secrets, with
+per-environment overrides — chosen by provenance, review and rotation, as above.
+Reserved names are rejected and Key Vault values are masked. See
+[environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/),
+[Dataverse runtime values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/) and
+[GitHub secrets mapping order](https://alm4dataverse.github.io/stable/config/github-secrets/#mapping-order-and-aliases).
 
 ## Capability and extension comparison
 

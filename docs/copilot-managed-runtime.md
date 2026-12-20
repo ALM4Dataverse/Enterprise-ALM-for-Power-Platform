@@ -34,21 +34,7 @@ In December 2026 Microsoft introduced preview **projects and ALM capabilities** 
 
 Deployment targets and production all live within the same Power Platform environment and its governance boundary. A test target gives testers a separate deployed copy and play link; it doesn't create a separate environment, database, schema or data copy. Cross-environment deployment isn't supported in the current preview. External-artefact deployment isn't supported for projects or approvals, and deployment approvals aren't currently supported for apps with Fabric Rayfin dependencies. Projects and approvals aren't supported in sovereign clouds.
 
-Useful CLI commands for project delivery are:
-
-```text
-ms config upgrade
-ms project create inventory-requests --display-name "Inventory requests"
-ms project info
-ms project add target --name test
-ms project add approval reviewer@contoso.com
-ms project assign developer@contoso.com --role contributor
-ms project deploy --target test --commit <commit-sha>
-ms project deploy --target prod --commit <commit-sha>
-ms deployment status --deployment-id <deployment-id>
-ms deployment approve --project <project-id> --environment-id <environment-id> --target prod
-ms deployment list --target prod
-```
+Project delivery is CLI-driven — `ms` commands cover config upgrade, projects, targets, approvals and deployments — but the command catalogue is reference material, not release design: see the [CLI reference](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/ms-cli-command-reference).
 
 ## Repository and build options
 
@@ -66,36 +52,30 @@ CMR apps reach more than 1,500 connectors through supported authentication and c
 
 Target connection IDs differ by environment. In the external-artefact workflow, an app's `ms.config.json` exported from development is the definition of its connector, dataset and authentication metadata; deployments substitute target connection IDs and must already have valid `allowedActions` for shared connections. Connections must exist, be consented and be shared or accessible to the app before deployment. Never copy a development connection ID into production.
 
-Service-principal permissions depend on the environment type. A Dataverse-enabled environment requires a Dataverse application user with **System Administrator** and **System Customizer** roles; a non-Dataverse (sandbox-SKU) environment needs `EnvironmentAdmin` granted through the Business Application Platform API using the service principal's enterprise application object ID, not the app registration object ID. The app creation and external-artefact governance settings must be enabled in the target environment. Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions) documents the service-principal prerequisites and actions.
+Service-principal permissions depend on environment type — Dataverse-enabled environments need an application user with broad roles, sandbox-SKU environments grant `EnvironmentAdmin` differently — and the app-creation and external-artefact governance settings must be enabled in the target. Those prerequisites are per-target provisioning, documented in Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions); prepare them before deployment, not during it.
 
 ## Implementation with ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Baseline: [ALM4Dataverse setup baseline](implementation-setup.md#alm4dataverse-baseline).
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse supports experimental CMR app automation alongside solutions in v1.41.0 and later. Configure `cmrApps` in `alm-config.psd1` with a stable repository `key`, optional `sourceNamePattern`, `displayName`, `deploymentMode` (`artifact` or `source`) and optional desired-state `roleAssignments`:
+ALM4Dataverse's experimental `cmrApps` automation (v1.41.0 and later) exports each app
+by its stable repository key into `cmr-apps/<key>`, records it in the build manifest in
+`artifact` or `source` deployment mode, and at DEPLOY reuses or creates the target app,
+maps shared connections per environment — missing or unexpected IDs fail — and applies
+role assignments plus per-environment overrides, app settings and configuration files
+resolved from target values. With `requiresDataverse = $false` the same path runs
+without Dataverse against `POWER_PLATFORM_ENVIRONMENT_ID`.
 
-```powershell
-cmrApps = @(
-    @{
-        key = 'customer-contacts'
-        sourceNamePattern = '^Customer Contacts(?: \(Legacy\))?$'
-        displayName = 'Customer Contacts - $(ALM_ENVIRONMENT_NAME)'
-        deploymentMode = 'source'
-        roleAssignments = @(
-            @{ role = 'MicrosoftAppReader'; principals = @('$(CONTOSO_CMR_READERS)') }
-            @{ role = 'MicrosoftAppContributor'; principals = @('$(CONTOSO_CMR_ADMINS)') }
-        )
-    }
-)
-```
-
-EXPORT matches the app in the connected development environment, clones its platform-managed repository into `cmr-apps/<key>` and strips the nested `.git`. BUILD records the cloud, display-name template, deployment mode and connection metadata in the manifest; in `artifact` mode it runs `npm ci` and `ms app pack` and stages client output, while `source` mode adds the local build and a filtered source tree. DEPLOY reuses the target app with the resolved display name or creates one where the identity can: in `artifact` mode it uploads the artefact to an externally provided build target app through the CMR API, and in `source` mode it pushes source to a platform-managed target repository, waits for the remote build and deploys it. Each app with shared connections gets one non-sensitive per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>` (characters outside letters, digits and underscores become underscores), mapping connection-reference names to target connection IDs; missing or unexpected IDs fail deployment. `POWER_PLATFORM_ENVIRONMENT_ID` is required when `requiresDataverse = $false`.
-
-Sources of identity: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and either a client secret or WIF; guided setup assigns System Administrator and System Customizer to setup-created identities, while manually selected identities need those roles assigned separately. Pin `cmrCliVersion` and `cmrNodeVersion` (Node 24.11+), and keep the source app in the same `cloud`. v1.41.0 replaced `appId`/`targetDisplayName` and old `CMR_CONNECTION_REF_*`/`CMR_CONNECTION_REFS` variables with the repository key and per-app JSON; re-export and rebuild when upgrading. v1.42.0 adds per-environment `connectionReferenceOverrides`, `appSettings` and `configurationFiles` resolved from target provider variables or secrets at DEPLOY, plus the `alm4d cmr add`, `list`, `show`, `set` and `remove` configuration commands. Public cloud currently can't create an externally provided artefact target app with a service principal (HTTP 502), so pre-create it with `ms app create --repo none` and grant the pipeline identity Contributor.
-
-Environment Analysis doesn't inspect the per-environment connection overrides, app settings or configuration files above, so a clean comparison doesn't prove a target's CMR settings match — verify them in the target. ALM4Dataverse doesn't manage CMR projects, deployment targets or CMR approval assignments, and Microsoft's preview doesn't support external-artefact deployment for projects or approvals. It automates app export, build, deployment and role assignments within the app-only model it documents; keep project, target, approval and portal release steps in your CMR runbook. See [CMR app configuration](https://alm4dataverse.github.io/stable/config/alm-config/#copilot-managed-runtime-apps), [CMR setup](https://alm4dataverse.github.io/stable/setup/cmr/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Limits matter more than the mode list: ALM4Dataverse does not manage CMR projects,
+deployment targets or approval assignments, and Environment Analysis does not inspect
+per-environment overrides. In the public cloud a service principal cannot yet create
+an externally provided artefact target app (HTTP 502) — pre-create it and grant the
+pipeline identity Contributor. The full contract is in
+[Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/) and
+[guided setup](https://alm4dataverse.github.io/stable/setup/cmr/); responsibilities stay as
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) sets out.
 
 ## Capability and extension comparison
 

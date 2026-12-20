@@ -127,36 +127,20 @@ committing to cross-tenant or free-tier designs.
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-Choose the provider during setup: run `setup-azdo.ps1` or `setup-github.ps1` in the
-application repository, or follow manual setup, and record `provider = 'azDO'` or
-`provider = 'GitHub'` in `alm-config.psd1`. In both cases the application repository keeps
-configuration, solutions, data, assets and hooks plus small generated callers pinned by
-`repository` and `ref` to the shared implementation; target values stay in provider
-variables and secrets, and provider environments supply approvals and locks.
+Provider choice is a setup decision, not an architecture fork: the same thin
+application repository — configuration, solutions, data, assets and hooks, plus small
+callers pinned to the shared implementation — runs on either provider, with target
+values in provider variables and secrets and approvals in provider environments.
+Record the choice in configuration during setup; both flows generate the same core
+automation.
 
-For **Azure DevOps**, confirm the setup account, organisation and Dataverse environments
-share an Entra tenant; configure one Power Platform service connection per target, a
-variable group per environment and environment approvals or checks; choose WIF or client
-secret according to the extension mode; and check whether your longest import or
-validation job fits the free 60-minute hosted limit before relying on it. Use a paid
-parallel job or a hardened self-hosted agent where it doesn't. Keep branch policies and
-path-scoped reviewers on generated pipelines, hooks and `alm-config.psd1`.
-
-For **GitHub**, use a private repository plan that includes environments and decide
-whether the plan provides enforced required reviewers or whether you'll use
-`manual-gate-tag` and describe it honestly as stage ordering. Store target values and
-secrets in GitHub environments and pass only the needed secrets through the generated
-`secrets-json` mappings; choose OIDC or an application secret according to the plan and
-security review. Pin actions to full commit SHAs, keep workflow permissions read-only by
-default, and check runner minutes, job duration and artefact storage against your expected
-release frequency.
-
-In both providers, treat a provider plan change, runner change, action or task pin update,
-and shared ALM4Dataverse version change as reviewed delivery changes. See
-[provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/),
-[GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations)
-and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-for the current boundaries.
+What actually differs is plan-bounded provider behaviour: hosted job limits, enforced
+reviewers, runner minutes and storage. Decide the approval mode your plan can enforce
+(treat GitHub `manual-gate-tag` as recorded order, not independent approval, where
+reviewers aren't available), pin actions and tasks either way, and treat a provider
+or shared-version change as a reviewed delivery change. Current limits are in
+[provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Capability and extension comparison
 

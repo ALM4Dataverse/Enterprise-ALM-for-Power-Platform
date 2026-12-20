@@ -71,9 +71,20 @@ The first table compares delivery capabilities; the second compares operating ch
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the starting point. ALM4Dataverse is the reference implementation the comparisons measure against: the application repository plus shared `repository` and `ref` pin, `alm-config.psd1`, and generated EXPORT, BUILD, DEPLOY, IMPORT, COMPARE and cleanup callers. Its shared code owns setup and callers, numbered build-once packages, dependency ordering, target settings, connection and environment value handling, configuration data, assets and hooks, Fabric and Power BI workspaces, Bicep and Terraform modules, SharePoint PnP templates, Solution Checker and optional deployment validation, **PREVIEW** comparison and evidence; guided setup writes configuration and `alm4d` commands edit, validate and operate it. Managed environments aren't required for target deployment; approvals use Azure DevOps environment controls or GitHub environment reviewers where the plan supports them, with manual gate tags as a record of stage order rather than independent approval where they don't.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the
+starting point.
 
-Each application repository stays thin and pins its generated callers to the shared implementation, so platform owners can review and upgrade one shared repository deliberately while application teams own their configuration, values, assets and hooks. ALM4Dataverse isn't a managed service or the right fit for every team. The [FAQ](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines) explains where Power Platform Pipelines may fit better and where route alternatives apply, and the [README comparison](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/README.md#how-it-compares) summarises feature coverage. Your team owns identities, secrets, branch policies, tests, backups, hooks, retention and shared-version upgrades; see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/). Environment Analysis is **PREVIEW** and may be incomplete or incorrect. [Source control and repository structure](repository-structure.md) covers source layouts, [building and validating a release](build-process.md) covers packaging and [tools and building blocks](tools-and-building-blocks.md) catalogues the underlying tasks, actions, CLIs and community tools.
+ALM4Dataverse is the reference implementation these comparisons measure against: a thin
+application repository pinned by `repository` and `ref` to one shared implementation
+that owns the setup, generated callers and lifecycle operations, while your team owns
+configuration, values, assets and hooks. Platform owners upgrade that shared
+implementation deliberately; application teams never copy it. Where a team needs a
+control it doesn't provide, [why Power Platform Pipelines may fit better](https://alm4dataverse.github.io/stable/faqs/#why-should-i-use-this-instead-of-power-platform-pipelines)
+and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) say plainly where
+the boundary lies — Environment Analysis is **PREVIEW** and may be incomplete or
+incorrect. The chapters linked from [source control and repository structure](repository-structure.md)
+and [tools and building blocks](tools-and-building-blocks.md) cover each capability
+in the depth this comparison deliberately avoids.
 
 ## Capability and extension comparison
 

@@ -84,11 +84,21 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse's pattern is one application identity and one process owner per environment. Guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings; it warns when identities are reused until you separate them. A solution can override the process owner with `serviceAccountUpnConfigKey`, and plug-in managed identities are configured with `managedIdentities`, with their application ID replaced per environment and federated credential values reported for Entra ID. Deployment reads only the process owner's UPN and assigns and activates processes for that user.
+ALM4Dataverse's pattern is one application identity per environment for deployment
+and one licensed process owner per environment for runtime ownership. Guided setup
+creates or reuses the app registration, service connection and application user where
+permitted, warns when identities are reused across environments, and can place the
+service account in a named business unit. On Azure DevOps the default
+`ALM4DataverseSetConnectionVariables@1` task makes workload identity federation the
+normal route; Microsoft's Build Tools mode is client-secret only. Plug-in managed
+identities are configured per solution with their application ID replaced per
+environment and the federated credential values your target still needs reported back.
 
-On Azure DevOps, the default `ALM4DataverseSetConnectionVariables@1` task turns the service connection into federated variables, which is what makes workload identity federation the default route rather than the exception — Microsoft's Build Tools task mode supports client secrets only, so a custom pipeline that needs federation has to supply equivalent logic itself. Setup can also place the service account in a named business unit instead of the root unit (v1.39.0 and later), moving an existing user when you choose it; an empty business unit means root and is never written as an empty value.
-
-Setup doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing; those remain provisioning tasks for your team.
+Setup creates no environments, connections, principals or packages, and pipelines
+neither create users nor grant sharing — provisioning stays with your team. Modes,
+reuse warnings and rotation are in
+[authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and
+[Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/).
 
 ## Capability and extension comparison
 

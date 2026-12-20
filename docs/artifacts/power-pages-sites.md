@@ -76,28 +76,20 @@ the site actually works.
 
 Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse treats file-based Power Pages sites as top-level `classicPowerPagesSites`
-entries. Each entry sets `name`, repository-relative `path`, development `websiteId`,
-optional `modelVersion` (`1` standard or `2` enhanced) and optional `deploymentProfiles`
-mapping environment names to PAC profile names. EXPORT downloads each configured site, while
-DEPLOY checks the target profile before uploading. Guided setup can list sites from
-development or accept a typed website ID, and preserves unknown configuration keys. Sites
-already managed as solution components in the enhanced data model need no entry.
+File-based sites are top-level `classicPowerPagesSites` entries: EXPORT downloads each
+configured site from development, and DEPLOY uploads it to the profile mapped for the
+target environment. Sites already managed as solution components need no entry.
+Single-page-application code sites are listed per solution: BUILD compiles the project
+and packages only its configuration and output, and DEPLOY uploads the compiled site
+after solutions are published (PAC CLI 1.44 or later). Code sites have no deployment
+profiles, so keep environment-specific values out of the bundle and read them at
+runtime; activate a newly uploaded site before the next upload. Parallel code-project
+builds are fine where paths allow — uploads sharing one target stay sequential.
 
-Single-page-application code sites are listed in a solution's `codeSites`. BUILD installs
-dependencies and builds the project with the configured `nodeVersion`, then includes only
-`powerpages.config.json` and the compiled output in the artefact. DEPLOY uploads the compiled
-site with `pac pages upload-code-site` after solutions are published; code sites need PAC CLI
-1.44 or later. Code sites have no deployment profiles, so keep environment-specific values
-out of the compiled bundle and read them at runtime. BUILD can compile several code-site
-projects concurrently where their paths allow, but uploads stay sequential because they
-share one target site. Activate a newly uploaded site before the
-next upload; repeated uploads to an inactive site can create additional inactive sites.
-
-See [Configure classic Power Pages sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/),
-[Adding Dataverse components: Power Pages sites](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-pages-sites),
-[Classic Power Pages sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#classic-power-pages-sites) and
-[Power Pages code sites reference](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
+Editor behaviour and key semantics are in
+[classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) and the
+[configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#classic-power-pages-sites); see
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) for the boundary.
 
 ## Capability and extension comparison
 

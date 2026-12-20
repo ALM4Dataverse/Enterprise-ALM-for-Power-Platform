@@ -106,18 +106,20 @@ Whether a migration survives contact with production data is decided in rehearsa
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse treats the release as a composite artefact and provides two data-movement mechanisms: the declarative `data` setting for configuration and reference records, and the `dataMigrations` hook for bounded schema-transition work during an upgrade.
+Inside a release, ALM4Dataverse offers two bounded mechanisms: declarative `data`
+entries for configuration and reference records, and the `dataMigrations` hook for
+old-to-new schema movement during an upgrade — guarded on target, schema version and
+migration state, and designed knowing a single-solution unstaged upgrade may complete
+before the hook runs. Neither is a one-off business cutover. Large, historical or
+regulated migrations stay a separate, rehearsed process around the release with their
+own reconciliation evidence; a dedicated engine such as Migration4Dataverse is that
+separate step, never an in-release hook.
 
-**Configuration data through `data`.** EXPORT writes selected records to JSON folders after solutions are exported and versioned. BUILD validates entries and packages existing folders. DEPLOY, IMPORT and build deployment validation apply records in configured order after customisations are published, process deletion markers in reverse dependency order, then run `postDeploy`. Entries support column selection, filters, FetchXML, natural keys (`idProperties`, `matchOn` fallbacks, `ignoreProperties`, `noUpdateColumns`), deletion options (`delete`, `deactivate`, `none` or a scriptblock), dependency-aware parallel jobs and `dataJobs.maxParallel`; break circular lookups with `ignoreProperties` and set them in a later entry. The setting is for application-owned configuration, not an environment backup or migration service. Environment Analysis (**PREVIEW**) reports identifiers and changed columns, not all values, marks ambiguities and file columns unassessed; verify findings in the target.
-
-**Migration hook through `dataMigrations`.** It runs during DEPLOY, IMPORT and BUILD validation after solutions are staged and before upgrades are applied in staged multi-solution managed deployments. A single solution uses `Auto` mode, which may complete its upgrade before this hook, so do not assume removed components remain available; design a staged release when old components are needed. Use the hook for bounded, idempotent old-to-new schema movement, not a one-off business cutover. Guard on target environment, schema version and migration state.
-
-**Hooks caveats.** Deployment hooks also run during build deployment validation, IMPORT and retried deployments, and skipping an unchanged solution import does not skip surrounding hooks. A timeout does not prove the server stopped. Hooks are trusted PowerShell you own, with no automatic rollback; package every script through `assets` or a data folder, declare extra modules in `scriptDependencies` so they are version-locked with the build, and rebuild after a hook change. Environment Analysis never runs hooks and marks their effects unassessed.
-
-Keep large, one-off or regulated migrations in a separate process with their own reconciliation and approval evidence; ALM4Dataverse deploys the schema, configuration and code around that release. It does not replace ETL, master data management or end-to-end tests. A separate declarative migration engine such as [Migration4Dataverse](https://alm4dataverse.github.io/migration4dataverse/v1.0.2/) fits that slot — its `.m4d` definitions, named connections and run history are reviewable and resumable — but treat it as an externally evidenced migration with its own reconciliation sign-off, not as an in-release hook, and check its current maturity limits before any production use. See [data, configuration and hooks in a release](data-assets-hooks.md), [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and the [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
-
-> [!TIP]
-> **Use the simplest mechanism that fits.** Use declarative data for small structured rows, a hook only for release-specific logic and external integration for large or continuous movement.
+Environment Analysis reports record identifiers and changed columns, not row values,
+and never runs hooks — it is a pointer for verification, not reconciliation. Entry
+semantics and ordering are in
+[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/); hook
+staging and caveats are in [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Capability and extension comparison
 

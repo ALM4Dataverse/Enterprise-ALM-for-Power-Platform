@@ -8,8 +8,9 @@ This guide uses **Enterprise ALM for Power Platform: Using ALM4Dataverse**, and
 ALM4Dataverse is the primary enterprise route it implements in depth. This page is the
 shared baseline that every chapter's **Implementation with ALM4Dataverse** section links
 to. It covers the setup, identity, configuration, packaging, approval and evidence
-patterns that repeat across the guide. Individual chapters then add only the notes,
-configuration, commands and quirks that matter for their topic.
+patterns that repeat across the guide. Individual chapters then add only short,
+topic-specific ALM4Dataverse notes, quirks and limits, linking to ALM4Dataverse
+documentation for configuration and command detail.
 
 Custom Azure DevOps pipelines and custom GitHub Actions workflows are covered as
 alternatives on capability and extension terms. Provider primitives such as YAML
@@ -64,15 +65,7 @@ hooks and generated callers; the shared repository holds the reusable implementa
 is pinned by `repository` and `ref`. Treat an upgrade of that shared reference as a reviewed
 dependency change.
 
-Setup changes the delivery system itself — configuration, generated callers and identities — so it deserves the same discipline as application change: preview the result before applying it, review the diff, and pin the version you actually tested. Guided setup is version-aware: it reads the shared version your configuration names and
-offers to keep that fixed version, upgrade and pin to a newer one, or keep following a
-moving branch, with preview refusing settings the selected version can't understand. The
-`alm4d` CLI exposes the same choices (`--pin-to`, `--upgrade-to`, `--keep-floating`) for
-scripted setup; see [dependencies and pinning](dependencies-and-pinning.md). On Windows, the
-ALM4Dataverse Setup and Dashboard tool for Power Platform ToolBox and XrmToolBox runs the
-same guided setup from a pinned, checksum-verified release, with a preview-before-apply
-gate and no automatic rollback if apply fails part-way. That's an onboarding route, not a
-deployment mechanism; see [tools and building blocks](tools-and-building-blocks.md).
+Setup changes the delivery system itself — configuration, generated callers and identities — so it deserves the same discipline as application change: preview before applying, review the diff, and pin the version you tested. Guided setup is version-aware (keep, upgrade-and-pin, or keep following the shared branch, with preview refusing settings the selected version can't understand); [dependencies and pinning](dependencies-and-pinning.md) covers the policy. On Windows, the ALM4Dataverse Setup and Dashboard tool runs the same guided setup from a pinned, checksum-verified release with a preview-before-apply gate and no automatic rollback — an onboarding route, not a deployment mechanism; see [tools and building blocks](tools-and-building-blocks.md).
 
 The configured operations map to the release lifecycle:
 
@@ -83,10 +76,8 @@ The configured operations map to the release lifecycle:
   deployment scripts, dependency lock and `build-version.json`. Optional Solution Checker
   and deployment validation run here; deployment never runs BUILD.
 - **DEPLOY** selects an exact successful build, resolves target values and identity, and
-  installs managed packages by default in dependency order. It applies connections,
-  environment values, process ownership, deployment settings, data, hooks, infrastructure,
-  security assignments, Fabric workspaces, SharePoint templates and post-deployment
-  verification.
+  installs managed packages by default in dependency order, applying settings,
+  connections, data, hooks and adjacent artefacts before post-deployment verification.
 - **IMPORT** installs the current branch unmanaged into a development environment for
   seeding or synchronisation; keep it off production paths.
 - **COMPARE** runs read-only Environment Analysis as a **PREVIEW** feature whose results
@@ -94,17 +85,14 @@ The configured operations map to the release lifecycle:
   reports areas it cannot compare, such as live Fabric workspace definitions.
 
 Each branch lists its development environment, optional BUILD validation environment and
-ordered deployment targets in configuration. Guided setup discovers connection references
-and environment variables in selected solutions and accepts values for each target:
-non-sensitive values go to provider variables and sensitive values to provider secrets.
-Azure DevOps uses `Environment-<name>` variable groups and a Power Platform service
-connection; the default `ALM4DataverseSetConnectionVariables@1` task supports workload
-identity federation (WIF) and client secret, while Build Tools task mode supports client
-secret only. Since v1.41.0, `environmentValueSources` can instead read target values from a
-repository file or Azure Key Vault; see [settings and secrets](settings-and-secrets.md#how-alm4dataverse-approaches-this).
-GitHub uses environment variables
-and explicitly mapped secrets passed through each stage's `secrets-json` input, with OIDC
-or an application secret according to the generated workflow.
+ordered deployment targets in configuration. Guided setup discovers connection
+references and environment variables in selected solutions and collects values per
+target — non-sensitive values to provider variables, sensitive values to provider
+secrets — on both providers: Azure DevOps variable groups with a service connection
+(workload identity federation by default via the ALM4Dataverse task), GitHub
+environment variables and explicitly mapped secrets. Target values can instead be
+sourced from a repository file or Azure Key Vault; see
+[settings and secrets](settings-and-secrets.md#how-alm4dataverse-approaches-this).
 
 Provider environment controls still supply approvals and locks. Setup can create an
 approvers team for Azure DevOps or GitHub `environment-approval` mode where the plan
@@ -122,10 +110,10 @@ page sets out the split.
 
 Use the [ALM4Dataverse baseline](#alm4dataverse-baseline) as the starting point for every
 chapter. Configure the application in `alm-config.psd1`, discover per-environment values
-through guided setup and `alm4d value` commands, and keep shared repository pins and
-generated callers under review. Chapters add only the ALM4Dataverse keys, hooks, commands
-or limits that differ for their topic, and link to the relevant ALM4Dataverse reference for
-the rest.
+through guided setup, and keep shared repository pins and generated callers under
+review. Chapters add only short, topic-specific ALM4Dataverse notes, quirks and limits
+here — configuration, command and option detail lives in ALM4Dataverse documentation
+and is linked, not repeated.
 
 ## Capability and extension comparison
 

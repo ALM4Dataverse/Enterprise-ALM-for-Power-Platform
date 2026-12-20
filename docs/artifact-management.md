@@ -96,15 +96,18 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse's generated BUILD caller packages a branch commit with shared scripts and configuration, with SemVer, content claims, validation, a dependency lock and provider storage; later stages select that package by exact identity. It records the source commit, build identity, tool and dependency versions, included solutions, data, assets and scripts. Deployment selects a specific artefact rather than rebuilding, applies target settings and records what reached each environment; metadata supports comparison between deployed baseline and proposed build.
+BUILD packages the reviewed commit — solutions, shared scripts and configuration,
+data, assets, dependency lock and build metadata — and later stages select that exact
+identity instead of rebuilding, applying target settings and recording what reached
+each environment. Promote by explicit identity, never a "latest" default: pointers
+such as `deployed/<environment>` support baseline selection and stage order, but they
+are not backups or rollback guarantees, and must not be moved or fabricated. Retention
+follows provider policy, aligned to your approval, audit and recovery windows.
 
-Azure DevOps publishes the `artifacts` pipeline artefact and a source tag. GitHub publishes Actions artefacts and attaches the same archives to a prerelease Release as `artifacts.zip` and `solution-check-report.zip` when present, and DEPLOY prefers the Release asset.
-
-Build versions combine branch-based `MAJOR.MINOR` lines with the CI run number as `PATCH` and a normalised branch suffix: `main` at base `2.1` yields `2.1.42-main`, while `feat/abc` at base `1.0` yields `1.0.43-feat-abc`. The branch suffix remains after promotion, and `build-version.json` records version, branch, commit, provider and run ID alongside an annotated source tag such as `v2.1.42-main`. Solution content claims fingerprint packages in annotated `alm4dv/solution-content/<solution>/<version>` tags: identical rebuilds pass, different content under the same version fails BUILD, and claims are append-only. See [BUILD SemVer](https://alm4dataverse.github.io/stable/config/alm-config/#build-semver), the [collision guard](https://alm4dataverse.github.io/stable/usage/building-releases/#solution-version-collision-guard) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/#build-source-identity-and-github-releases).
-
-Promote by explicit identity, not a "latest" default. Pointers such as `deployed/<environment>` and GitHub gate tags support baseline selection and stage order but aren't backups or rollback guarantees; don't move or fabricate them. See [deployment tags](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-tags).
-
-Retention follows the provider. Azure DevOps follows project or pipeline retention policy. On GitHub, cleanup keeps the newest configured Releases per branch (default 10) plus active `deployed/<environment>` pointer targets, writes an `alm4dataverse/metadata/<release-tag>` metadata tag before deletion, leaves source and gate tags alone, has no dry run, and can remove a fixed baseline Release not referenced by an active pointer. The packaging tree is documented under [Artefact layout](https://alm4dataverse.github.io/stable/usage/building-releases/#artifact-layout), and the tags in the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/). See [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [GitHub Release cleanup](https://alm4dataverse.github.io/stable/usage/building-releases/#github-release-cleanup).
+Version derivation, content claims, artefact layout and release cleanup rules are
+owned by [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the
+[Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/); deployment selection and pointer
+semantics are in [deploying](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-tags).
 
 ## Capability and extension comparison
 

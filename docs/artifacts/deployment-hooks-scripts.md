@@ -77,30 +77,21 @@ rollback.
 
 Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-Configured `hooks` run at fixed lifecycle points, including export stages such as
-`postExportSolution`, build stages such as `preBuild` and deployment stages such as
-`preDeploy`, `dataMigrations` and `postDeploy`. `dataMigrations` is the natural place for
-bounded, idempotent old-to-new schema data movement during an upgrade, between the solution
-upgrade and later deployment steps. Export hooks run from the source checkout. Build hooks
-run during build and import. Deployment hooks run from the immutable artefact with target
-connection, environment variables, PAC context and, where supported, Azure context
-available. An artefact embeds its scripts, so a hook change needs a new BUILD.
+Configured `hooks` run at fixed lifecycle points around export, build and deployment,
+including `dataMigrations` for bounded schema-transition work between solution upgrade
+and later steps. Export hooks run from the source checkout; deployment hooks run from
+the immutable artefact with target context — so an artefact embeds its scripts, and a
+hook change needs a new BUILD. Listing a hook in configuration does not package it:
+add the script or its folder to `assets` or a `data` folder, kept outside folders
+BUILD excludes (a hook found only in an excluded path fails with "hook script not
+found"). Because hooks also run during validation, IMPORT and retries, each must be
+repeatable and verify target state before acting. Environment Analysis compares hook
+file content but never runs hooks and marks their effects unassessed.
 
-Because deployment hooks also run during build deployment validation and import, a hook
-must expect repeated execution and verify target state before acting. Listing a hook
-script in configuration doesn't package it: add the script or its folder to `assets` or a
-`data` folder. Maintenance folders such as `scripts/` and `.github/` are excluded from
-the artefact entirely, so a hook kept only there fails deployment with "hook script not
-found" — move shared hooks into a packaged folder such as `custom-hooks/` and rebuild.
-Guided setup can edit hook stages and assets and warns about hooks that
-aren't packaged. Environment Analysis compares hook file content but never runs hooks and
-marks their deployment effects unassessed — it can't tell you what a script will do to a
-target by reading it.
-
-See [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
-[Configure deployment assets and hooks in guided setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/),
-[`hooks` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks) and the
-[advanced data import and export hook example](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/).
+Stage catalogue, context contract and worked examples are in
+[writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/),
+[assets and hooks setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/) and the
+[`hooks` reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks).
 
 ## Capability and extension comparison
 

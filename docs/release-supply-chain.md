@@ -87,15 +87,25 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the generated provider setup, then review its security choices against your policy rather than assuming they match. Its generated files encode a specific permission set, credential pattern and packaging approach; tenant governance, provider settings and environment data remain yours.
+Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline)
+for the generated setup, then review its security choices against your policy instead
+of assuming they match.
 
-- **Declared provider permissions.** Generated GitHub workflows declare job-level token permissions: BUILD and EXPORT use `contents: write`, `actions: write` and `id-token: write`; DEPLOY uses `contents: write`, `actions: read` and `id-token: write`; IMPORT uses `contents: read` and `id-token: write`; COMPARE uses read access plus `id-token: write`. Review these against organisation policy.
-- **Federated identities and role choices.** Setup prefers WIF over client secrets, creates per-environment application identities, warns on reused identities or service accounts, and validates federated credential subjects. Setup-created application users receive System Administrator and System Customizer; review whether those roles fit each target and keep process ownership on a separate licensed identity where possible. GitHub subjects can use the immutable owner and repository ID format when enabled; Azure DevOps WIF requires the `ALM4DataverseSetConnectionVariables@1` task.
-- **Secret scoping.** Composite actions receive only explicitly mapped secrets, never an enumeration of the secret context. Setup can rotate credentials and warns about expiring or shared secrets; rotation is a planned action.
-- **Reviewable shared automation.** Packages snapshot shared scripts and the dependency lock, and upstream release tracking opens pull requests instead of updating shared code silently. Audit fork differences and changed permissions before merging.
-- **Verified downloads and stable pointers.** Setup scripts, the CLI download and bootstrap tools are published with `SHA256SUMS` and verified before use, and a release only moves the stable pointer after validation passes for that commit. Following a floating reference remains a deliberate choice; see [dependencies and pinning](dependencies-and-pinning.md).
+ALM4Dataverse prefers workload identity federation over client secrets, creates
+per-environment application identities, warns on reused identities or service
+accounts, and passes only explicitly mapped secrets into each stage. On Azure DevOps
+that federation default depends on the `ALM4DataverseSetConnectionVariables@1` task;
+Microsoft's Build Tools mode is client-secret only. Setup rotates credentials on
+request and warns about expiring or shared secrets. Packages snapshot shared scripts
+and the dependency lock, setup downloads are checksum-verified, a release only moves
+the stable pointer after validation passes, and upstream changes arrive as pull
+requests to review — never silent updates.
 
-Provider approvals and branch policies still govern promotion. ALM4Dataverse doesn't configure Conditional Access, DLP, environment groups, backups, branch policies or Dataverse roles, and doesn't guarantee recovery; tenant governance, provider settings and environment data remain yours. Declarative security assignments, read-only COMPARE environment analysis (**PREVIEW**) and the `alm4d` governance commands are covered in [governance and operations](governance-and-operations.md#how-alm4dataverse-approaches-this). See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/), [GitHub credentials](https://alm4dataverse.github.io/stable/config/github-secrets/), [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/), [variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/), [security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/), [updating and credential rotation](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/).
+Tenant governance stays yours: Conditional Access, DLP, environment groups, backups
+and branch policies are provider and tenant configuration, not framework promises.
+See [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/),
+[GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and
+[Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/).
 
 ## Capability and extension comparison
 

@@ -96,15 +96,20 @@ ALM4Dataverse keeps each application repository thin: `alm-config.psd1` declares
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-**Promotion and approval behaviour**
+BUILD produces one numbered package from a commit; DEPLOY promotes that exact build
+identity — by name, never a drifting "latest" — through the branch's ordered
+environments without rebuilding. Gates are provider-native: Azure DevOps stage
+approvals and checks, or GitHub environment protection with reviewers where the plan
+supports it. Where a GitHub plan cannot enforce reviewers, `manual-gate-tag` mode
+records stage order for the same build; be honest that order is not independent
+approval, and restrict who can edit workflows or move tags accordingly. See
+[GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations).
 
-- **Exact build promotion.** BUILD creates a numbered package from a commit and records its identity in `build-version.json` and a source build tag. DEPLOY deploys it without rebuilding. Azure DevOps uses the selected BUILD pipeline artefact; GitHub accepts an exact Release tag, BUILD name, or run ID, preferring the Release asset over the Actions artefact fallback. A blank selector chooses the latest successful build, so promotion should name the build.
-- **Ordered environments.** Each branch lists its deployment environments in promotion order in `alm-config.psd1`, and deployment promotes the package through them in sequence.
-- **Provider-native gates.** Azure DevOps stages wait for configured approvals and checks; setup creates an approvers team per target that you populate. GitHub uses environment protection in `environment-approval` mode. Without protection rules, stages can run automatically.
-- **Gate-tag fallback.** For GitHub plans without private-repository approvals, setup can generate `manual-gate-tag` mode: each stage is dispatched manually with the same build identity, and the workflow checks the predecessor's success gate for that build. This enforces recorded order, not independent approval, and depends on restricting who edits workflows and moves tags. See [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [manual gate-tag promotion](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#manual-gate-tag-promotion).
-- **Pre-deployment analysis.** Optional COMPARE runs read-only Environment Analysis, comparing the environment with the last deployed and proposed builds and reporting drift and deployment impact. It's a **PREVIEW** feature whose results may be incomplete or incorrect. It changes nothing and doesn't gate DEPLOY; runs fail on confirmed drift, while impact alone doesn't fail them. See the [Environment Analysis reference](https://alm4dataverse.github.io/stable/config/pipelines/#environment-analysis).
-
-ALM4Dataverse doesn't create environments, test the application or guarantee recovery. After approval, deployment covers Dynamics 365 app minimum versions, organisation and Power Platform settings, infrastructure modules, solutions in dependency order, staged upgrades, data migrations, process ownership and activation, publishing, data and SharePoint templates, security assignments, and post-deployment settings. Technical completion is recorded only then; the [DEPLOY guide](https://alm4dataverse.github.io/stable/usage/deploying/) documents the order and solution decision table. A release freeze still depends on provider approvals, schedules and your documented emergency process rather than an ALM4Dataverse calendar feature.
+Optional COMPARE adds **PREVIEW** read-only drift and impact analysis before promotion;
+it changes nothing and does not gate DEPLOY. Selector mechanics and the deployment
+step order are in [deploying](https://alm4dataverse.github.io/stable/usage/deploying/). ALM4Dataverse creates no
+environments, tests nothing for you and guarantees no recovery — approvals, evidence
+and recovery drills remain yours.
 
 ## Capability and extension comparison
 

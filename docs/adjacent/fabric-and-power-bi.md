@@ -105,49 +105,20 @@ Microsoft and community tools used across the guide.
 
 Start with the [ALM4Dataverse baseline](../implementation-setup.md#alm4dataverse-baseline).
 
-Declare workspace-scoped content in the top-level `fabric.workspaces` array. Each entry
-sets a unique `name`, a repository-relative `path`, the
-`workspaceIdEnvironmentVariable` that holds the target workspace GUID, optional
-`itemTypes`, an optional `parameterFile` relative to the workspace folder, and
-`unpublish` (default `$false`). Pin the CLI with `fabricCliVersion`, which defaults to
-`1.9.0`.
+Declare workspaces in the top-level `fabric.workspaces` configuration; BUILD validates
+and packages their item folders automatically, and DEPLOY, IMPORT and BUILD validation
+publish them with the pinned Fabric CLI after solutions and data, before `postDeploy`
+hooks. Keep `unpublish` off unless orphan removal is deliberate and scoped. Workspace
+IDs and `$ENV:` parameter values live in each target's provider configuration — never
+in source — and guided setup and the `alm4d fabric` commands manage the declarations.
+Only the public cloud is verified, and deployment publishes definitions, not data,
+connections or permissions.
 
-```powershell
-fabric = @{
-    workspaces = @(
-        @{
-            name = 'sales'
-            path = 'fabric/sales'
-            workspaceIdEnvironmentVariable = 'FABRIC_WORKSPACE_SALES'
-            itemTypes = @('SemanticModel', 'Report', 'Notebook', 'DataPipeline', 'Lakehouse')
-            parameterFile = 'parameter.yml'
-            unpublish = $false
-        }
-    )
-}
-```
-
-BUILD validates every workspace folder and parameter file, requires at least one
-matching item folder and packages the folder automatically; the workspace doesn't need
-repeating in `assets`. DEPLOY, IMPORT and BUILD validation run `fab deploy` after
-solutions, data, Power Pages and CMR apps and before `postDeploy` hooks, with
-`ALM_ENVIRONMENT_NAME` passed as `--target_env`. Repositories with
-`requiresDataverse = $false` can deploy workspaces without a Dataverse connection. Keep
-`workspaceIdEnvironmentVariable` values and `$ENV:` parameter variables in each target
-environment's provider configuration; guided setup and `alm4d fabric` commands manage
-the configuration, and `alm4d runtime set --kind fabric --version <version>` sets the
-CLI pin. Workspace-scoped deployment arrived with a shared-template update, so
-regenerating callers with `-ApplyConfig` is part of adopting it.
-
-Fabric deployment uses the existing pipeline identity with service-principal
-credentials, a federated token or GitHub OIDC, and refreshes federated assertions before
-each workspace. Only the public cloud is verified in this release. Environment
-Analysis (PREVIEW) lists packaged Fabric item folders but reports workspaces as not
-compared. See the
-[Power BI and Fabric workspaces guide](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/usage/powerbi-fabric.md),
-[guided setup guide](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/setup/fabric.md),
-[configuration reference](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/config/alm-config.md#power-bi-and-fabric-workspaces) and
-[Fabric CLI commands](https://github.com/ALM4Dataverse/ALM4Dataverse/blob/main/docs/cli/fabric.md).
+Environment Analysis lists packaged item folders but reports workspaces as not
+compared. The lifecycle, prerequisites and boundaries are in
+[deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/); the editor is
+in [Fabric setup](https://alm4dataverse.github.io/stable/setup/fabric.md) and the keys in the
+[configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#power-bi-and-fabric-workspaces).
 
 ## Capability and extension comparison
 

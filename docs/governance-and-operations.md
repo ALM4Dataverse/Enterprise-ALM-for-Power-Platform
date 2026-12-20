@@ -58,12 +58,23 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the deployment path that applies these controls. ALM4Dataverse applies the controls that belong to deployment and gives you declarative tooling for some common governance tasks; tenant-wide policy and environment lifecycle remain yours.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) for the
+deployment path that applies these controls.
 
-- **Security assignments and environment controls.** The declarative `securityAssignments` setting applies roles, column security profiles and owner-team membership after data and hooks. It doesn't create users, teams, roles or connections, and broad `Replace` or default-team rules carry warnings.
-- **Read-only analysis and operations tooling.** Optional COMPARE reports drift and security-assignment changes without modifying the environment; it is a **PREVIEW** feature, so treat results as incomplete or potentially incorrect. Configure `scheduledAnalysisEnvironments` for a branch to run COMPARE on a schedule; any configured deployment environment can still be checked manually. The `alm4d` CLI supports identity, approval, environment and plan commands, and the project dashboard provides a **PREVIEW** view of deployments and approvals.
-- **Deployment assurance (PREVIEW).** Opt-in `deploymentAssurance` brackets a deployment with read-only preflight checks (credentials, service accounts, runtime values, solution state, CMR readiness) that fail before anything mutates, and verification afterwards (installed versions, runtime values, process activation and ownership, data, managed identities), with receipts published even on failure and an optional per-environment backup checkpoint. Preflight can also surface in the COMPARE report. It's evidence for approvers, not a substitute for backups or a tested recovery plan; see [configure deployment assurance](https://alm4dataverse.github.io/stable/setup/deployment-assurance/).
-- **Clear limits.** ALM4Dataverse doesn't configure Conditional Access, DLP, environment groups, backups, branch policies or Dataverse roles, and doesn't guarantee recovery. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/), [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
+Declarative `securityAssignments` apply roles, column security profiles and owner-team
+membership after data and hooks; it creates no users, teams, roles or connections, and
+broad `Replace` or default-team rules carry warnings. Optional COMPARE reports drift
+and assignment changes read-only (**PREVIEW** — treat results as incomplete or
+potentially incorrect), and opt-in deployment assurance adds preflight and verification
+evidence around DEPLOY. The `alm4d` CLI and project dashboard support the operations
+around both. See [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/),
+[deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/) and
+[configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/).
+
+The limits are the point: ALM4Dataverse does not configure Conditional Access, DLP,
+environment groups, backups, branch policies or Dataverse roles, and does not guarantee
+recovery. Tenant policy and environment lifecycle remain yours, as
+[responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) sets out.
 
 ## Capability and extension comparison
 

@@ -76,19 +76,21 @@ Hooks are custom extension points that run at fixed moments in export, build or 
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-ALM4Dataverse treats the release as a composite artefact and makes several non-solution concerns first-class configuration in `alm-config.psd1`:
+ALM4Dataverse treats the release as a composite artefact. Declarative `data` entries
+upsert configuration and reference records after publishing, in configured order with
+natural-key matching and explicit removal behaviour. `assets` folders are copied into
+the artefact verbatim — listing a hook in configuration does not package its script,
+so scripts and their supporting files belong in an `assets` or `data` folder. `hooks`
+run at fixed lifecycle stages as the escape hatch for transformations, migrations and
+verification; because they also run during validation, IMPORT and retries, each hook
+must be repeatable and target-aware, and a hook change needs a new BUILD.
 
-- **Configuration data through `data`.** EXPORT writes selected records to JSON folders after solutions are exported and versioned. BUILD validates entries and packages existing folders. DEPLOY, IMPORT and build deployment validation apply records in configured order after customisations are published, process deletion markers in reverse order, then run `postDeploy`. Entries support column selection, filters, FetchXML, `idProperties` natural keys, `matchOn` fallbacks, ignore and no-update columns, deletion options (`delete`, `deactivate`, `none` or a scriptblock), dependency-aware parallel jobs and `dataJobs.maxParallel`. The setting is for application-owned configuration, not an environment backup or general migration service. Guided setup can configure data entries or convert a CMT schema without creating record files.
-- **Assets through `assets`.** Paths are relative to the repository root and retain that layout inside the artefact; every listed path must exist or the build fails. Folders configured in `data` are packaged automatically. Keep hook scripts and supporting files in `assets` or a `data` folder, and exclude credentials, Terraform variable files and saved plans.
-- **Hooks through `hooks`.** PowerShell hooks run at fixed stages including `postExportSolution`, `preBuild`, `postBuild`, `preDeploy`, `dataMigrations` and `postDeploy`. Export hooks run from the source checkout; deployment hooks run from the immutable artefact with target connection, environment variables, PAC context and, where supported, Azure context. Because deployment hooks also run during BUILD validation, IMPORT and retries, each hook must be repeatable, target-aware and fail loudly. An artefact embeds its scripts, so a hook change needs a new BUILD. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and the [`hooks` configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/#hooks).
-- **Script dependencies through `scriptDependencies`.** Extra PowerShell modules that scripts and hooks need are declared with version specifications and installed with the build. BUILD records the exact loaded module versions and installed PAC version in `scriptDependencies.lock.json`, and deployment reads that lock instead of resolving floating versions again. Omit a key to inherit the shared default and review dependency changes like code; see [configure runtime and dependency versions in guided setup](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/) and [dependencies and pinning](dependencies-and-pinning.md). Pinning earns its keep here: hook code executes with deployment credentials, so a floating module version is unreviewed code entering the release path.
-
-Component mappings and configured modules cover adjacent assets such as plug-in packages, web resources, Code Apps, Bicep or Terraform modules, classic Power Pages sites and SharePoint PnP templates. Environment Analysis (**PREVIEW**) adds a read-only comparison before deployment, reporting drift without running hooks or changing the target. For configuration data it reports identifiers and changed columns rather than values; for hook files it compares content but marks effects unassessed. Treat it as a pointer, not a full data diff, and verify important findings in the target.
-
-It does not replace ETL, master data management or end-to-end tests. Hooks are trusted PowerShell that you own, and large or regulated movements should stay with dedicated tooling. For configuration keys and operations, see [version configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/), [configure data in guided setup](https://alm4dataverse.github.io/stable/setup/data-configuration/), [configuration data](https://alm4dataverse.github.io/stable/config/alm-config/#configuration-data), [assets](https://alm4dataverse.github.io/stable/config/alm-config/#assets), [configure deployment assets and hooks](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/), [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-> [!TIP]
-> **Use the simplest mechanism that fits.** Use declarative configuration data for small, structured rows, a hook only for release-specific logic, and external integration for large or continuous movement.
+Limits stay explicit: `data` is application-owned configuration, not an environment
+backup or a general migration service, and hooks are trusted PowerShell you own, with
+no automatic rollback. Options, ordering and examples are in
+[versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/);
+packaging rules are in [assets and hooks setup](https://alm4dataverse.github.io/stable/setup/assets-and-hooks/) and
+[writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Capability and extension comparison
 

@@ -138,9 +138,22 @@ upgrade.
 
 Start with the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline).
 
-Declare tool and dependency versions in `alm-config.psd1`: PAC CLI, PowerShell modules through `scriptDependencies`, NuGet packages, Node.js, Azure CLI, Bicep CLI and Terraform CLI. The shared automation repository is itself a dependency named by `repository` and `ref`, and generated workflows pin their third-party actions. BUILD resolves configured tools and packages, snapshots shared deployment scripts and defaults, and writes `scriptDependencies.lock.json` alongside the rest of the package. Deployment jobs use that packaged lock and script snapshot, so a version change affects the next build rather than an older artefact.
+Declare tool and dependency versions in configuration — PAC CLI, PowerShell modules,
+packages and runtimes — and name the shared automation repository by `repository` and
+`ref`. BUILD resolves them, snapshots the shared scripts and writes the dependency
+lock; deployment jobs use that packaged lock, so a version change affects the next
+build, never an older artefact. Move the shared pin deliberately with `alm4d`
+(keep following the branch, upgrade to a release, or pin a fixed version) and
+re-read upstream changes at each move. The Toolbox setup tool models the same
+discipline: pinned to one checksum-verified ALM4Dataverse release, updated only by a
+new tool release. Setup downloads carry published checksums, and a release only moves
+the stable pointer after validation passes.
 
-Review generated workflow permissions and pins, keep an owner for runtime and dependency updates, and read upstream changes when updating shared automation. Use `alm4d` to pin, upgrade or keep following the shared ref deliberately (`--pin-to`, `--upgrade-to`, `--keep-floating`) instead of drifting with a moving branch. The Toolbox setup tool follows the same discipline from the other side: it pins one ALM4Dataverse release with embedded checksums and only moves through a new tool release after a stable ALM4Dataverse release. Setup scripts, the CLI download and bootstrap tools are themselves published with `SHA256SUMS` and verified before use, and a version only moves the stable pointer after validation passes for that commit — so even following `stable` is a reviewed position, not an accident. Hosted runner images, platform services, external feeds and package registries still change outside the framework's control. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/), [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [updating and customising ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/).
+Generated permissions and pins still need review, and hosted images and external
+feeds change outside the framework's control. See
+[runtime dependencies](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/),
+[versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and
+[updating](https://alm4dataverse.github.io/stable/usage/updating/).
 
 ## Capability and extension comparison
 

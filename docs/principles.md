@@ -90,9 +90,25 @@ You can assess an existing process against these principles by tracing one real 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the starting point. ALM4Dataverse encodes these principles in shared configuration and generated callers: EXPORT keeps reviewed source in the branch and owns `solutions/`; BUILD produces one immutable numbered package from the reviewed commit with optional Solution Checker and deployment validation; DEPLOY promotes that exact build with target-specific settings, connection references, environment values, process ownership and identities, installing managed packages by default in dependency order and applying configuration data, assets, hooks, Fabric and Power BI workspaces, infrastructure modules, SharePoint templates and post-deployment verification; IMPORT synchronises development from source and stays off production paths. Provider approvals and exclusive locks, Git tags, release records, deployment pointers and reports, Solution Checker analysis and **PREVIEW** Environment Analysis comparison (read-only and possibly incomplete or incorrect) supply evidence, while the `alm4d` CLI covers configuration validation, values, plans and operations. [Tools and building blocks](tools-and-building-blocks.md) lists the underlying tasks, actions, CLIs and community tools.
+Use the [ALM4Dataverse baseline](implementation-setup.md#alm4dataverse-baseline) as the
+starting point.
 
-Each application repository stays thin — configuration, unpacked solutions, optional assets, data and hooks, and small generated callers pinned to a shared repository and `ref` — so one shared implementation can be upgraded deliberately, with platform owners maintaining shared code and application teams owning their repositories and values; [scaling across repositories](scaling-across-repositories.md) covers that split. The framework doesn't supply judgement or your operating model: branch policies, functional testing, backups and recovery, identity scoping, retention, role ownership and hook safety stay with your team. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+ALM4Dataverse encodes these principles in shared configuration and generated callers:
+EXPORT keeps reviewed source in the branch; BUILD produces one immutable numbered
+package from the reviewed commit, with optional Solution Checker and deployment
+validation; DEPLOY promotes that exact build with target settings, connections,
+identities, data, hooks and adjacent artefacts in dependency order, installing managed
+packages by default; IMPORT synchronises development from source and stays off
+production paths. Tags, deployment records, reports and **PREVIEW** Environment
+Analysis supply the evidence trail. Each application repository stays thin and pins the
+shared implementation, so platform owners upgrade one codebase deliberately while
+application teams own their repositories and values — see
+[scaling across repositories](scaling-across-repositories.md).
+
+The framework supplies no judgement or operating model: branch policies, functional
+testing, backups and recovery, identity scoping, retention and hook safety stay with
+your team. See [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and
+[deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Capability and extension comparison
 
