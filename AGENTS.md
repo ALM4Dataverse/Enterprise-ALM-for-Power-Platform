@@ -56,8 +56,8 @@ integration, ebook builder and publishing workflows live in
   carries it) instead of expanding the chapter.
 - Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives
   compared on capability and extension effort only. Explain what provider primitives they
-  give natively for a topic and what a team would have to build or maintain to reach the
-  ALM4Dataverse baseline. They are not parallel implementation manuals.
+  give natively for a topic and what a team would have to build or maintain to reach
+  ALM4Dataverse's approach. They are not parallel implementation manuals.
 - Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
   comparison and context only, never implementation sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison
@@ -90,9 +90,9 @@ intent distinct:
   repository structure, branches and reviews, provider choice, why ALM4Dataverse and how
   alternatives compare, alternatives/coexistence/migration, and scaling across
   repositories.
-- **Delivery lifecycle** — `delivery-pipeline.md` landing. The ALM4Dataverse path from
-  setup through reproducible builds, artefacts and evidence, target settings and
-  identities, data and hooks, testing, approvals, release cadence and recovery.
+- **Delivery lifecycle** — `delivery-pipeline.md` landing. The path from reproducible
+  builds through artefacts and evidence, target settings and identities, data and
+  hooks, testing, approvals, release cadence and recovery.
 - **Components and platforms** — `components-and-platforms.md` landing. Playbooks for how
   a component or platform surface changes the release contract: solutions, connectors,
   plug-ins/controls, web resources, Code Apps, Power Pages, desktop flows, canvas apps,
@@ -154,9 +154,9 @@ then the specific things a team would have to build and maintain to match ALM4Da
     catalogues, variable-naming schemes, CLI command/flag lists, step sequences, option
     enumerations, version histories, code samples longer than about three lines, and
     anything a reader needs to *run* ALM4Dataverse. That detail belongs in ALM4Dataverse
-    product documentation (`https://alm4dataverse.github.io/stable/...` links) or, only
-    if every chapter needs it, in miniature in the shared implementation-setup baseline.
-    No fenced code blocks in implementation sections. `scripts/check-docs.py` enforces
+    product documentation (`https://alm4dataverse.github.io/stable/...` links). Setup
+    itself belongs there too, not in this guide: there is no setup chapter and chapters
+    must not link to one. No fenced code blocks in implementation sections. `scripts/check-docs.py` enforces
     the 250-word limit and the code-block ban; a section that needs more belongs in
     ALM4Dataverse docs, or the topic belongs in its own sibling chapter whose general
     part carries the concepts.
@@ -166,10 +166,9 @@ then the specific things a team would have to build and maintain to match ALM4Da
   `glossary.md`) are exempt from the implementation/comparison contract. Keep them focused
   on orientation, signposting, lookup or catalogue material with no repeated chapter
   boilerplate. `scripts/check-docs.py` enforces this distinction.
-- Repeated ALM4Dataverse setup belongs in the shared
-  [ALM4Dataverse implementation setup](docs/implementation-setup.md) chapter. Chapter
-  implementation sections link to that baseline and add only short, topic-specific
-  approach notes, quirks and limits, linking to ALM4Dataverse docs for detail.
+- Setup belongs in ALM4Dataverse documentation, not in this guide. Chapter
+  implementation sections link to that detail and add only short, topic-specific
+  approach notes, quirks and limits.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts sparingly for key controls and practical warnings; do not use them for
@@ -304,8 +303,8 @@ git diff --check
 
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
 ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
-fences, local links and anchors, and the implementation-section rules (at most 250
-words, no fenced code blocks). Also check that every new or edited page keeps its
+fences, local links and anchors, the implementation-section rules (at most 250
+words, no fenced code blocks), and a ban on setup-baseline references. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local guide build from the docs-site repository using

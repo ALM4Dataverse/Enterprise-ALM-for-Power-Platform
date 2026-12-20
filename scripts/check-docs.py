@@ -94,6 +94,8 @@ def main() -> int:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
         if "TODO" in text or "PLACEHOLDER" in text:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
+        if "implementation-setup" in text or "#alm4dataverse-baseline" in text:
+            errors.append(f"{rel}: contains removed setup baseline reference")
         if "fieldbook-footnote" in text:
             errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
         if re.search(r'(?m)^===\s+"', text):
