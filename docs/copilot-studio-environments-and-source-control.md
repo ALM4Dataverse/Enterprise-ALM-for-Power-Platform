@@ -40,9 +40,9 @@ Keep secrets, token caches, machine-specific registration files, private convers
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Copilot Studio agents through the normal solution pipeline, because the definition CLI has no unattended service-principal deployment yet. Decide authority explicitly — cloud authoring, Dataverse Git integration, or local definition files — and keep secrets, token caches and transcripts out of repositories.
+ALM4Dataverse supports Copilot Studio agents through the normal solution pipeline, because the definition CLI has no unattended service-principal deployment yet. Decide authority explicitly — cloud authoring, Dataverse Git integration or local definition files — and keep secrets, token caches and transcripts out of repositories.
 
-Each agent solution needs to be listed in `alm-config.psd1` after connectors; in guided setup's solutions step, create a custom solution with your publisher as preferred. Environment creation, knowledge-source policy and trial expiry are yours to govern. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
+To configure this, list each agent solution in `alm-config.psd1` after connectors and, in guided setup's solutions step, create a custom solution with your publisher as preferred. Environment creation, knowledge-source policy and trial expiry stay yours. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

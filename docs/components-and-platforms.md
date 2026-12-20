@@ -49,7 +49,7 @@ The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologie
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - shared configuration for solutions, assets, modules and hooks.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what your team still owns.
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - `pac` commands for solutions, Power Pages, data and admin operations.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions around component build and deployment.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions around component build and deployment.
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - the Microsoft and community tools composed across these playbooks.
 
 ## Related reading

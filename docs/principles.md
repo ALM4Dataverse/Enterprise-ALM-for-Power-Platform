@@ -93,13 +93,13 @@ You can assess an existing process against these principles by tracing one real 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse turns the principles into one shared delivery path. In guided setup you configure the application once — solutions, branches and environments, values, identities — and preview writes `alm-config.psd1` plus generated callers for review. The shared implementation is pinned in that file by `repository` and `ref`; choose a release tag for production.
+ALM4Dataverse turns the principles into one shared delivery path. In guided setup you configure the application once — solutions, branches and environments, values, identities — and the preview creates `alm-config.psd1` plus generated workflow and pipeline files for review. The shared implementation is pinned in that file by `repository` and `ref`; choose a release tag for production.
 
-Reviewed source then builds once into an immutable package at BUILD, DEPLOY binds each target's settings and connections, and tags, logs and reports evidence every step. Each application needs its own `alm-config.psd1` created through guided setup. Judgement, testing, backups and retention stay yours. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Reviewed source then builds once into an immutable package at BUILD, DEPLOY binds each target's settings and connections, and tags, logs and reports evidence every step. To configure this, run guided setup for each application and commit its `alm-config.psd1`. Judgement, testing, backups and retention stay yours. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Neither provider enforces ALM principles for you. Both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs and artefacts retained as evidence.
+Neither platform enforces ALM principles for you. Both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs and artefacts retained as evidence.
 
 ```yaml
 # GitHub Actions — least-privilege job permissions are a one-line version of several principles
@@ -120,10 +120,10 @@ On Azure DevOps the equivalents are branch policies with build validation, envir
 
 ## References and implementation resources
 
-### Provider automation and Git integration
+### Platform automation and Git integration
 
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for export, build, deployment and checks.
-- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - the `pac` interfaces for ALM4Dataverse and custom provider routes.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions for export, build, deployment and checks.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [solution commands](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - the `pac` interfaces for ALM4Dataverse and custom pipeline routes.
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) and [ALM Accelerator for Power Platform (deprecated)](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) - native syncing context and deprecation status.
 - [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - configuration, setup and boundaries of the primary route.
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools used across the guide.

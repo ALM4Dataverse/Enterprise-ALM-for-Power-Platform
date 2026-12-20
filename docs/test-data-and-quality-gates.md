@@ -75,9 +75,9 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles test data and gates through what travels with a release. Declarative `data` entries carry natural keys, `dependsOn` ordering and `dataJobs.maxParallel`; target-aware hooks and pinned scripted loads handle the rest. A baseline deployment updates in place and resets nothing, so give validation its own environment or serialise shared use; place gates by cost, with fast checks blocking merges, slow checks before promotion and read-only preflight before anything mutates.
+ALM4Dataverse makes test data and quality gates part of the same release flow. Declarative `data` entries carry natural keys, `dependsOn` ordering and `dataJobs.maxParallel`; target-aware hooks and pinned scripted loads handle the rest. A baseline deployment updates in place and resets nothing, so give validation its own environment or serialise shared use; place gates by cost — fast checks blocking merges, slow checks before promotion and read-only preflight before anything mutates.
 
-Each data entry needs to be configured in guided setup's data step (or in `alm-config.psd1`); Configuration Migration schemas convert into entries. Generate data per target and skip it in production. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
+To configure this, add each data entry in guided setup's data step (or in `alm-config.psd1`); Configuration Migration schemas convert into entries. Generate data per target and skip it in production. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -106,7 +106,7 @@ Seeded data must be deterministic and isolated, with unique prefixes per run and
 - [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) and [Managed environments licensing](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing) — governance features, enforcement and licensing prerequisites.
 - [Configuration Migration tool in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools), [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) and [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) — capturing and moving configuration and test data.
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Data loss prevention policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) — permission and connector test controls.
-- [Azure Pipelines branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies), [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) and [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — gate placement controls on both providers.
+- [Azure Pipelines branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies), [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) and [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — gate placement controls on both platforms.
 
 ## Related reading
 

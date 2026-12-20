@@ -72,9 +72,9 @@ rollback.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles hooks by running packaged scripts from the artefact with target context at the stages declared in `alm-config.psd1`. Validation, import and retries rerun them, so hooks must be repeatable and target-aware, and hook changes reach a deployment only in a new build. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse.
+ALM4Dataverse gives your release custom logic where a solution import cannot reach. At the declared stages it runs packaged hook scripts from the artefact with target context; validation, import and retries rerun them, so hooks must be repeatable and target-aware, and hook changes reach a deployment only in a new build. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse.
 
-Each hook needs to be registered in guided setup's assets-and-hooks editor (or under `hooks` in `alm-config.psd1`) at stages such as `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`. Package every script and supporting file through `assets` (or a `data` folder), outside folders BUILD excludes; a hook kept only in excluded paths fails with "hook script not found". For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+To configure this, register each hook in guided setup's assets-and-hooks editor (or under `hooks` in `alm-config.psd1`) at stages such as `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`. Package every script and supporting file through `assets` (or a `data` folder), outside folders BUILD excludes; a hook kept only in excluded paths fails with "hook script not found". For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -111,7 +111,7 @@ Package scripts into the artefact and execute that copy. Make every hook repeata
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction), [solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and [admin command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin) - operations scripts and hooks may invoke.
 - [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) and [Organization service overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview) - programmatic operations from scripts.
 - [PowerShell 7 overview](https://learn.microsoft.com/en-us/powershell/scripting/overview) - scripting runtime for ALM4Dataverse hooks and `pwsh` pipeline steps.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions around custom script steps.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions around custom script steps.
 - [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) - ALM4Dataverse hook stages, script contracts and packaging.
 
 ## Related reading

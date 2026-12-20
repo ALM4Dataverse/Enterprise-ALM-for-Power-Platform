@@ -35,7 +35,9 @@ integration, ebook builder and publishing workflows live in
   perspective note belong only on the guide landing page (and the generated ebook cover and
   front matter); chapters should show the guide's perspective through their content without
   announcing it.
-- Never refer to implementation sections as "tabs" in reader-facing prose.
+- Never refer to configuration sections as "tabs" in reader-facing prose.
+- Never use the words "provider" or "caller" in guide prose: name Azure DevOps or GitHub,
+  the platform, or generated workflow and pipeline files as appropriate.
 
 ## Editorial position and factual boundaries
 
@@ -55,11 +57,11 @@ integration, ebook builder and publishing workflows live in
   note, write the detail in ALM4Dataverse docs first (or link the page that already
   carries it) instead of expanding the chapter.
 - Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives.
-  Explain what provider primitives they give natively and what a team would have to
-  build or maintain. The own-pipelines section is brief and provider-specific, with real
+  Explain what platform primitives they give natively and what a team would have to
+  build or maintain. The own-pipelines section is brief and platform-specific, with real
   snippets where they help; it is not a parallel tutorial.
 - Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
-  comparison and context only, never implementation sections or an implementation route,
+  comparison and context only, never configuration sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison
   instead of repeating the argument throughout the guide. Dataverse Git integration is
   comparison and context only where relevant.
@@ -87,7 +89,7 @@ intent distinct:
   choose-a-route pages.
 - **Foundations** — `foundations.md` landing. Decisions before tooling: principles and
   ownership, environments and topology, solutions and branching, source control and
-  repository structure, branches and reviews, provider choice, why ALM4Dataverse and how
+  repository structure, branches and reviews, platform choice, why ALM4Dataverse and how
   alternatives compare, alternatives/coexistence/migration, and scaling across
   repositories.
 - **Delivery lifecycle** — `delivery-pipeline.md` landing. The path from reproducible
@@ -113,7 +115,7 @@ intent distinct:
   beyond about 2,500 words into focused sibling pages. Reference lists, the consolidated
   anti-patterns guide and the glossary may be longer because they are lookup material.
 - **Chapter pages** start with the general explanation of techniques and trade-offs,
-  then include exactly one implementation section and one own-pipelines section using
+  then include exactly one configuration section and one own-pipelines section using
   these headings. There are no capability/extension comparison sections anywhere in
   the guide; route comparison lives only in the general parts of
   `approach-comparison.md` and `choosing-an-approach.md`:
@@ -130,18 +132,18 @@ options only — no catalogues, step sequences or code blocks.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Brief, provider-specific mechanics for building the same controls in a custom
+Brief, platform-specific mechanics for building the same controls in a custom
 Azure DevOps pipeline or GitHub Actions workflow, with short YAML snippets where
 they genuinely help. Where the platform makes full automation unrealistic, say
 so and give key points only.
 ```
 
-  - Do not use `=== "..."` approach blocks or old three-way implementation sections.
+  - Do not use `=== "..."` approach blocks or old three-way implementation tabs.
   - Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse section.
   - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
     alone, technology-independent first: why it matters, how to decide, failure modes and
     best practice, with product names only where the technique needs an example. The
-    implementation section is a short configuration note: aim for 60-120 words, with a hard
+    configuration section is a short note: aim for 60-120 words, with a hard
     limit of 150 words including any code, and never longer than the general explanation.
     It contains only (1) what ALM4Dataverse does during EXPORT, BUILD and DEPLOY in 1-3
     sentences, (2) the guided-setup path (step or editor name) where each item to process
@@ -153,30 +155,30 @@ so and give key points only.
     full contract belongs in ALM4Dataverse product documentation
     (`https://alm4dataverse.github.io/stable/...` links), reached from the section.
     Setup walkthroughs belong there too, not in this guide: there is no setup chapter
-    and chapters must not link to one. No fenced code blocks in implementation sections.
+    and chapters must not link to one. No fenced code blocks in configuration sections.
     `scripts/check-docs.py` enforces the 150-word limit, the code-block ban, and that
-    every implementation section names guided setup and `alm-config.psd1`; a section
+    every configuration section names guided setup and `alm-config.psd1`; a section
     that needs more belongs in ALM4Dataverse docs, or the topic belongs in its own
     sibling chapter whose general part carries the concepts.
   - **Own-pipelines section.** Every chapter also has
     `## Implementing this in your own Azure DevOps or GitHub pipelines`: brief but
-    substantive, provider-specific mechanics for building the same controls in a
+    substantive, platform-specific mechanics for building the same controls in a
     custom Azure DevOps pipeline or GitHub Actions workflow, covering both
-    providers. Short YAML snippets belong here (valid YAML, placeholders clearly
-    marked) and only here — never in implementation sections. Keep prose to at most
+    Azure DevOps and GitHub. Short YAML snippets belong here (valid YAML, placeholders clearly
+    marked) and only here - never in configuration sections. Keep prose to at most
     350 words excluding snippets (`scripts/check-docs.py` enforces this and that
-    both providers are named). Where the platform makes a topic genuinely hard to
+    both Azure DevOps and GitHub are named). Where the platform makes a topic genuinely hard to
     automate (manual portal edits, identity limits, bespoke reporting), give key
     points only and admit it plainly; never invent a snippet that pretends a
     manual step is automatable.
 - **Section landings and reference pages** (`overview.md`, `foundations.md`,
   `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
   `operations.md`, `reference.md`, `anti-patterns.md`, `tools-and-building-blocks.md`,
-  `glossary.md`) are exempt from the implementation/own-pipelines contract. Keep them focused
+  `glossary.md`) are exempt from the configuration/own-pipelines contract. Keep them focused
   on orientation, signposting, lookup or catalogue material with no repeated chapter
   boilerplate. `scripts/check-docs.py` enforces this distinction.
 - Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
-  setup chapter). Chapter implementation sections name the guided-setup path and the
+  setup chapter). Chapter configuration sections name the guided-setup path and the
   options to set, link to that detail, and add only short, topic-specific approach
   notes, quirks and limits.
 - End every page with `## References and implementation resources` and
@@ -283,10 +285,10 @@ python generate_branch_diagrams.py
 - The guide builds a fixed-layout PDF and a reflowable EPUB 3 through
   `scripts/enterprise_alm_ebook.py` in the docs-site repository. Content changes must
   render cleanly in both: the PDF uses the Modern Technical Press palette, cover, bookmark/contents
-  navigability and styled callouts and implementation sections; the EPUB uses matching CSS
+  navigability and styled callouts and configuration sections; the EPUB uses matching CSS
   within e-reader limits. Do not add raw HTML beyond the anchor span pattern unless the
   ebook and site renderers both support it; ordinary Markdown, tables, lists, callouts,
-  implementation sections, code blocks, links and generated SVG diagrams are supported.
+  configuration sections, code blocks, links and generated SVG diagrams are supported.
 - The published ebook files are `ebook/enterprise-alm-for-power-platform.pdf` and
   `ebook/enterprise-alm-for-power-platform.epub`. Older `power-platform-enterprise-alm-bible`
   ebook URLs redirect to them.
@@ -315,8 +317,8 @@ git diff --check
 ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
 fences, local links and anchors, the implementation-section rules (at most 150
 words, no fenced code blocks, guided-setup path and `alm-config.psd1` named), the
-own-pipelines rules (required heading, at most 350 prose words, both providers
-named), and a ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
+own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
+and GitHub named), and a ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local guide build from the docs-site repository using

@@ -4,17 +4,17 @@ description: "How to choose Azure DevOps or GitHub for enterprise ALM4Dataverse 
 
 # Choosing Azure DevOps or GitHub for ALM4Dataverse
 
-Both providers offer mature Git workflows, pull requests, branch protections, CI runners, environments and secret stores. ALM4Dataverse runs the same core automation on either.
+Both platforms offer mature Git workflows, pull requests, branch protections, CI runners, environments and secret stores. ALM4Dataverse runs the same core automation on either.
 
-The choice should follow existing provider investment, licence position, tenant boundary and the practical limits of the plan you will pay for. It should not follow a feature checklist. Focus on the free versus paid limits that change an enterprise ALM design.
+The choice should follow existing platform investment, licence position, tenant boundary and the practical limits of the plan you will pay for. It should not follow a feature checklist. Focus on the free versus paid limits that change an enterprise ALM design.
 
-## What the provider decides
+## What the platform decides
 
 Azure DevOps and GitHub supply repository hosting, review controls, deployment environments, runners, secret stores, artefact storage and billing.
 
 They do not supply the Power Platform ALM layer. Source layout, build-once numbering, dependency ordering, deployment settings, target connections, data, assets, hooks, checks and release evidence come from ALM4Dataverse or from extensions your team builds.
 
-That is why provider choice should not be mixed up with the choice of ALM approach. Choose the provider that fits the organisation, then configure ALM4Dataverse for it.
+That is why platform choice should not be mixed up with the choice of ALM approach. Choose Azure DevOps or GitHub to fit the organisation, then configure ALM4Dataverse for it.
 
 The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) keep the current detailed allowances and advertised prices. The constraints below are the ones that most often change an ALM4Dataverse design.
 
@@ -28,10 +28,10 @@ The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-us
 | Paid capacity and seats | Basic is about $6/user/month after the first five users; a paid hosted parallel job is about $40/month with unlimited monthly minutes and a 6-hour job cap | Team is about $4/user/month with 3,000 minutes and 2 GB storage; Enterprise Cloud starts around $21/user/month with 50,000 minutes and 50 GB; extra Linux minutes cost about $0.006/minute and storage about $0.25/GB/month | Price the whole organisation, not one pipeline: seats, parallel jobs or extra minutes, artefact storage and any self-hosted machines all count. Paid GitHub seats do not automatically give independent deployment approvals |
 | Self-hosted runners | One free self-hosted parallel job with unlimited minutes; extra slots about $15/month each | Self-hosted jobs can run up to 5 days and runner execution is not charged | Both require you to patch, isolate and secure the machines. Self-hosting does not unlock GitHub's private approval features, and the supplied 360-minute job timeout still applies unless you change it |
 | Public repositories | Azure DevOps no longer allows new public projects; existing public projects are due to become private in 2027 | Standard GitHub-hosted runners are free for public repositories; larger runners are billable | Do not make an application repository public just for free CI. Solution source, target configuration and exported records may contain confidential business information. Plan on private-project allowances |
-| Tenant and setup boundary | ALM4Dataverse setup expects the setup account, Azure DevOps organisation and Dataverse environments in the same Entra tenant, with other clouds available through cloud selection | GitHub setup uses repositories, environments and Entra application credentials without the same Azure DevOps organisation coupling | Check [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) for cross-tenant or cross-cloud designs before choosing a provider. Neither provider changes your Power Platform licensing |
-| Authentication in the generated callers | The Azure DevOps extension supports workload identity federation (WIF) and client secret; Build Tools task mode supports client secret only | Generated workflows support OIDC or an application secret according to the setup choice; Microsoft's Power Platform Actions currently use `app-id` and `client-secret` | Review the generated authentication pattern and plan secret rotation or federation support with your security team. The provider choice affects which identity flow is practical |
+| Tenant and setup boundary | ALM4Dataverse setup expects the setup account, Azure DevOps organisation and Dataverse environments in the same Entra tenant, with other clouds available through cloud selection | GitHub setup uses repositories, environments and Entra application credentials without the same Azure DevOps organisation coupling | Check [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) for cross-tenant or cross-cloud designs before choosing a platform. Neither platform changes your Power Platform licensing |
+| Authentication in the generated workflow and pipeline files | The Azure DevOps extension supports workload identity federation (WIF) and client secret; Build Tools task mode supports client secret only | Generated workflows support OIDC or an application secret according to the setup choice; Microsoft's Power Platform Actions currently use `app-id` and `client-secret` | Review the generated authentication pattern and plan secret rotation or federation support with your security team. The platform choice affects which identity flow is practical |
 
-The pricing figures above summarise advertised prices at the time of writing. They are not a quote. Check the [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/), [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) before committing a budget. Dataverse, Power Platform and service-account licences are separate from provider plans, and ALM4Dataverse does not require Managed Environments for target deployment.
+The pricing figures above summarise advertised prices at the time of writing. They are not a quote. Check the [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/), [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) before committing a budget. Dataverse, Power Platform and service-account licences are separate from platform plans, and ALM4Dataverse does not require Managed Environments for target deployment.
 
 ## Free versus paid limits that change ALM designs
 
@@ -51,21 +51,21 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 
 **Public repositories are not a free tier for enterprise delivery.** Hosted GitHub runners are free for public repositories, but solution source, environment configuration, exported records, logs and hook output can contain confidential business information. Do not trade confidentiality for CI minutes. Budget for private-repository allowances.
 
-**Tenant and licensing boundaries stay.** Azure DevOps setup expects the setup account, organisation and Dataverse environments to share an Entra tenant, with other clouds available through cloud selection. GitHub setup does not have that organisation coupling but still needs scoped Entra application identities and the right environment protection. Neither provider changes Power Platform, Dataverse or service-account licensing.
+**Tenant and licensing boundaries stay.** Azure DevOps setup expects the setup account, organisation and Dataverse environments to share an Entra tenant, with other clouds available through cloud selection. GitHub setup does not have that organisation coupling but still needs scoped Entra application identities and the right environment protection. Neither platform changes Power Platform, Dataverse or service-account licensing.
 
 ## Choosing between them
 
 - Choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor for boards, repos and pipelines. Watch the free 60-minute hosted-job limit if your imports or validation runs are long.
 - Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments, and independent required-reviewer approvals generally need Enterprise Cloud.
-- **Do not migrate source control just to adopt a framework.** Migration carries cost in history, policies, integrations, identities and retraining. If a plan limit blocks the release process, compare a plan upgrade, a paid parallel job or a self-hosted runner with the cost of moving providers.
+- **Do not migrate source control just to adopt a framework.** Migration carries cost in history, policies, integrations, identities and retraining. If a plan limit blocks the release process, compare a plan upgrade, a paid parallel job or a self-hosted runner with the cost of moving between Azure DevOps and GitHub.
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles either provider through the same thin repository and shared implementation. The provider needs to be chosen at the start of guided setup (or recorded as `provider` in `alm-config.psd1`); after that it disappears as a difference, with values in that provider's environments and variable groups.
+ALM4Dataverse supports both Azure DevOps and GitHub with the same thin repository and shared implementation. Choose Azure DevOps or GitHub at the start of guided setup; the choice is recorded in `alm-config.psd1`, and after that every feature works the same way, with values stored in that platform's environments and variable groups.
 
-Decide on plan reality. Hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/).
+To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -91,13 +91,13 @@ On GitHub, hosted jobs run for hours on every plan, but enforced private-reposit
 ## References and implementation resources
 
 - [ALM4Dataverse platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) - advertised plan allowances, hosted-job time limits, paid capacity, seat and storage costs.
-- [ALM4Dataverse FAQ: Should I use Azure DevOps or GitHub?](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) - provider-fit summary.
-- [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) - approval and setup constraints by provider.
+- [ALM4Dataverse FAQ: Should I use Azure DevOps or GitHub?](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) - platform-fit summary.
+- [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) - approval and setup constraints by platform.
 - [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) - current official prices.
 - [Concurrent jobs and licensing](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs?view=azure-devops), [Actions limits](https://docs.github.com/en/actions/reference/limits) and [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) - hosted, self-hosted, minute and storage rules.
-- [Azure DevOps quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-azdo/) and [GitHub Actions quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-github/) - ALM4Dataverse setup for each provider.
+- [Azure DevOps quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-azdo/) and [GitHub Actions quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-github/) - ALM4Dataverse setup for each platform.
 - [ALM4Dataverse authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [usage limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - identity choices and boundaries.
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - provider and community tools involved.
+- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - platform and community tools involved.
 
 ## Related reading
 

@@ -38,7 +38,7 @@ Resolving these layers in order, validating them and applying them at the right 
 | --- | --- | --- | --- | --- |
 | Solution components | Solution source and packages | Imported by deployment | No | Portable release content |
 | Environment variable definitions and defaults | Solution definition | Managed definition; value is target customisation | Depends | Defaults safe, never production values |
-| Environment variable values | Key or placeholder | Provider variable or secret | If sensitive | May use Key Vault |
+| Environment variable values | Key or placeholder | Platform variable or secret | If sensitive | May use Key Vault |
 | Connection references | Solution | Target connection ID | No | Connection must exist and be usable by owner |
 | Connections and sharing | Not in source | Created and shared by an administrator or designated owner | Credential stays with connector | Deployment does not create or share |
 | Process owner (service account) | Owner key or setting | Licensed Dataverse user UPN | No | Owns and activates flows; not deployment identity |
@@ -51,7 +51,7 @@ Import validates that referenced connections are usable by the connection refere
 
 **Give every value class one home.** Decide where each class of value lives before choosing a mechanism. The home decides who can change the value, how the change is reviewed, how it rotates, and what happens when two copies disagree.
 
-Provider configuration is pipeline-managed and can hold secrets, but a reviewer cannot see it in a pull request. A repository file is reviewable and portable, but it stays in Git history and must never hold a secret. A central secret store rotates properly and controls access, at the cost of a dependency every deployment must reach.
+Platform configuration is pipeline-managed and can hold secrets, but a reviewer cannot see it in a pull request. A repository file is reviewable and portable, but it stays in Git history and must never hold a secret. A central secret store rotates properly and controls access, at the cost of a dependency every deployment must reach.
 
 Any of these can be the right home for a given class. Two homes for the same value in one environment guarantee drift, because nothing reconciles them at deployment time.
 
@@ -106,7 +106,7 @@ Validation is not atomic. Import, app installation, settings, hooks and security
 
 ## Secrets, manual prerequisites and evidence
 
-**Separate definitions from values.** Keep schemas, defaults and names in source. Supply target URLs, connection IDs, application IDs and secrets from provider variable groups, environments or secret stores at deployment time. For sensitive variables, prefer Key Vault references in the target with least-privilege access over raw values in provider variables.
+**Separate definitions from values.** Keep schemas, defaults and names in source. Supply target URLs, connection IDs, application IDs and secrets from platform variable groups, environments or secret stores at deployment time. For sensitive variables, prefer Key Vault references in the target with least-privilege access over raw values in platform variables.
 
 **Keep secrets out of artefacts, settings files and logs.** Never package credentials, tokens or private keys. Treat deployment settings as sensitive and review what reaches build logs, artefacts and reports. Use reserved or synthetic values in examples.
 
@@ -125,19 +125,23 @@ Validation is not atomic. Import, app installation, settings, hooks and security
 | New environment variable missing from target values | Deployment fails partway through import | Discover required values from selected solutions and fail before import |
 | Setup permissions mistaken for runtime access, or over-scoped identity | Pipeline lacks roles, consent or sharing, or a leak grants broad access | Verify as pipeline identity per environment; separate identities and least-privilege roles |
 | Subject mismatch, expired or exposed secret | Login fails after rename, expires silently, or leaks in logs | Document subjects, track expiry, prefer WIF, never echo secrets |
-| Repository values file drifts or holds secrets | Two sources of truth disagree at deployment, or credentials enter Git history | Keep secrets in the provider or Key Vault; separate values branch; never commit populated files |
+| Repository values file drifts or holds secrets | Two sources of truth disagree at deployment, or credentials enter Git history | Keep secrets in the platform or Key Vault; separate values branch; never commit populated files |
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles target configuration by discovering the environment variables and connection references in your selected solutions and collecting a value for each target during guided setup. Sensitive values go to provider secrets; `alm-config.psd1` and the artefact hold none. At DEPLOY it resolves and validates the full set before changing anything, binds connections by schema name, and applies the process owner per target.
+ALM4Dataverse has powerful configurable sources for configuration data.
 
-Each environment variable and connection reference needs a value for every target, added in guided setup's environment-values editor (or configured through a repository file or Key Vault instead of provider variables). For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+Values can come from GitHub environments or Azure DevOps variable groups named after the environment, from a repository file for reviewable non-secrets, or from Azure Key Vault for rotation. Guided setup discovers the environment variables and connection references in your selected solutions and collects a value for each target; sensitive values go to GitHub or Azure DevOps secrets, never `alm-config.psd1` or the artefact.
+
+At DEPLOY it resolves and validates the full set before changing anything.
+
+To configure this, add a value for every environment variable and connection reference for each target in guided setup's environment-values editor, or choose a repository file or Key Vault source. For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Target binding in a custom pipeline is a deployment-settings file rendered per target and passed to import. The file is generated from the solution, filled from provider variables at run time, and never committed or uploaded.
+Target binding in a custom pipeline is a deployment-settings file rendered per target and passed to import. The file is generated from the solution, filled from platform variables at run time, and never committed or uploaded.
 
 ```yaml
 # Azure DevOps
@@ -165,7 +169,7 @@ The format covers connection references and environment variables only. Process 
 - [Power Platform Build Tools tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) — import task inputs including `UseDeploymentSettingsFile` and `DeploymentSettingsFile`.
 - [Read and update environment settings](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/organization-table) and [environment database settings](https://learn.microsoft.com/en-us/power-platform/admin/environment-database-settings) — organisation settings and OrgDbOrgSettings context.
 
-### Provider secrets, variables and environment protection
+### Platform secrets, variables and environment protection
 
 - [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [variables in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) and [managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — secret and variable scoping, protection rules and required reviewers.
 - [Create and use a service connection](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) and [use Azure DevOps variable groups](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/variable-groups) — service connection types, secret variables, permissions and approvals.

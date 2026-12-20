@@ -4,7 +4,7 @@ description: "How enterprise Power Platform ALM scales from one repository to ma
 
 # Scaling ALM across repositories and projects
 
-One application repository is easy to look after. Ten, fifty or a few hundred change the problem. At that scale the biggest challenge isn't the first release; it's keeping every repository consistent while tools, providers, platform features and security requirements keep moving.
+One application repository is easy to look after. Ten, fifty or a few hundred change the problem. At that scale the biggest challenge isn't the first release; it's keeping every repository consistent while tools, Git platforms, platform features and security requirements keep moving.
 
 A separate bespoke pipeline in each repository turns every improvement into a migration project and every team into a maintainer of its own small framework. ALM4Dataverse is designed for this scale: each application repository stays thin and declarative, while one shared implementation is versioned, reviewed and upgraded deliberately.
 
@@ -32,8 +32,8 @@ of dozens of workflow files. Copied pipelines drift in approval gates, pinning, 
 secret mapping and verification. Some repositories will be excellent; others will be
 the weakest link.
 
-**Scarce provider expertise is duplicated.** A handful of people understand the
-provider controls, Power Platform CLI quirks, deployment settings and rollback limits
+**Scarce Azure DevOps and GitHub expertise is duplicated.** A handful of people understand
+the platform controls, Power Platform CLI quirks, deployment settings and rollback limits
 deeply. With bespoke pipelines, every application team needs that expertise or builds
 something subtly wrong. Central standards documents don't fix that by themselves.
 
@@ -42,7 +42,7 @@ repository, configure its environments and solutions, and get a known-good relea
 path. If every repository is unique, onboarding means copying the repository next door,
 inheriting its history and hoping its pipeline is the good one.
 
-**Tooling and security updates multiply.** Provider tasks, actions, CLIs, PowerShell
+**Tooling and security updates multiply.** Azure DevOps tasks, GitHub actions, CLIs, PowerShell
 modules and container images need pinning and upgrade review. With many independent
 pipelines, each repository has its own upgrade queue, and some will wait far too long.
 
@@ -56,13 +56,13 @@ specific to that application:
   and hooks;
 - the unpacked solution source, configuration data, scripts and templates for that
   application;
-- a small generated caller workflow or pipeline that invokes the shared implementation;
+- a small generated workflow or pipeline that invokes the shared implementation;
 - tests, ownership metadata and repository-specific documentation.
 
 The release mechanics belong in one shared, versioned implementation with an owner,
 tests, a release history and dependency pins. ALM4Dataverse is that shared
 implementation. Its application repositories hold `alm-config.psd1`, `solutions/`,
-optional data and assets, hooks and generated callers; the shared automation repository
+optional data and assets, hooks and generated workflow and pipeline files; the shared automation repository
 holds the reusable export, build, deployment and validation logic and is pinned by
 `repository` and `ref`.
 
@@ -72,7 +72,7 @@ the project; GitHub workflows reference the public shared repository directly.
 That separation changes the maintenance economics. Fixing a deployment-settings bug or
 adding Fabric workspace support is one reviewed change in the shared implementation.
 Applications adopt it by updating a pinned reference and regenerating or reviewing their
-callers, in their own time and through their own approval process.
+generated workflow and pipeline files, in their own time and through their own approval process.
 
 An application team
 still owns its solutions, hooks, configuration, identities and release approvals, but it
@@ -81,10 +81,10 @@ doesn't own a private copy of the Power Platform ALM engine.
 ## Techniques that work at scale
 
 **Keep application repositories declarative and thin.** Treat `alm-config.psd1` as the
-delivery contract and generated callers as generated files. Standardise the repository
+delivery contract and generated workflow and pipeline files as generated output. Standardise the repository
 layout around the [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/)
 so every team finds solutions, data, assets, hooks and configuration in the same places.
-If a repository contains hundreds of lines of provider YAML that differ from every other
+If a repository contains hundreds of lines of Azure DevOps or GitHub YAML that differ from every other
 repository, you have reintroduced the problem.
 
 **Version the shared implementation per repository.** Pinning a release tag or commit
@@ -94,7 +94,7 @@ window. Treat the pin as a reviewed dependency update, not a floating latest.
 Read the
 [upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) and
 [updating guidance](https://alm4dataverse.github.io/stable/usage/updating/) before
-moving the pin, and let the shared template version check catch callers that need
+moving the pin, and let the shared template version check catch generated workflow and pipeline files that need
 regeneration. This is the deliberate-upgrade model that makes a shared implementation
 safe across many teams.
 
@@ -111,7 +111,7 @@ local forks.
 **Provide golden paths, not gates you discover late.** The setup scripts, guided setup
 and `alm4d` CLI validate configuration before a pipeline runs. New applications should
 be created from the standard setup flow, with their environments, solutions, values and
-callers generated consistently. Existing repositories can adopt the same setup and
+generated workflow and pipeline files created consistently. Existing repositories can adopt the same setup and
 validation instead of hand-editing configuration.
 
 **Handle exceptions in configuration or hooks, not forks.** Teams will have genuine
@@ -147,16 +147,16 @@ with no shared standards.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles many repositories with one shared implementation: each application repository runs guided setup once, then stays thin with its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated callers pinned by the same `repository` and `ref`. Application teams never copy the shared pipelines.
+ALM4Dataverse scales cleanly across many repositories with one shared implementation. Each application repository runs guided setup once, then stays thin with its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated workflow and pipeline files pinned by the same `repository` and `ref`. Application teams never copy the shared pipelines.
 
-Platform owners change that pin deliberately; each repository regenerates callers when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+To configure this, run guided setup in each application repository. Platform owners change that pin deliberately; each repository regenerates files when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Scale depends on the sharing mechanism each provider offers: templates on Azure DevOps and reusable workflows on GitHub. Without one of them, every repository becomes its own copy.
+Scale depends on the sharing mechanism each platform offers: templates on Azure DevOps and reusable workflows on GitHub. Without one of them, every repository becomes its own copy.
 
 ```yaml
-# Azure DevOps — one shared template, thin per-repo callers
+# Azure DevOps — one shared template, thin per-repo pipeline file
 # shared template repository: templates/build.yml
 steps:
 - task: PowerPlatformToolInstaller@2
@@ -181,15 +181,15 @@ jobs:
       environment: PROD
 ```
 
-Pin the shared reference in every caller and upgrade it as a reviewed dependency change. Keep per-application files to configuration and callers. The mechanism only holds while teams extend the template instead of copying it; that is a governance choice, not a YAML feature.
+Pin the shared reference in every generated workflow or pipeline file and upgrade it as a reviewed dependency change. Keep per-application files to configuration and generated workflow and pipeline files. The mechanism only holds while teams extend the template instead of copying it; that is a governance choice, not a YAML feature.
 
 ## References and implementation resources
 
-- [ALM4Dataverse application repository concept](https://alm4dataverse.github.io/stable/concepts/application-repository/) - repository layout, shared automation and generated callers.
-- [ALM4Dataverse updating guidance](https://alm4dataverse.github.io/stable/usage/updating/), [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - pinned shared references, caller regeneration and version adoption.
+- [ALM4Dataverse application repository concept](https://alm4dataverse.github.io/stable/concepts/application-repository/) - repository layout, shared automation and generated workflow and pipeline files.
+- [ALM4Dataverse updating guidance](https://alm4dataverse.github.io/stable/usage/updating/), [re-running setup](https://alm4dataverse.github.io/stable/setup/automated-setup/#re-running-setup) and [upgrade notes](https://alm4dataverse.github.io/stable/usage/upgrade-notes/) - pinned shared references, regenerating workflow and pipeline files and version adoption.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the shared implementation owns and what stays with application teams.
-- [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - `repository`, `ref`, generated callers and per-application configuration.
-- [Azure Pipelines templates](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops) and [GitHub reusable workflows](https://docs.github.com/en/actions/sharing-automations/reusing-workflows) - provider mechanisms for sharing workflow code across repositories.
+- [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - `repository`, `ref`, generated workflow and pipeline files and per-application configuration.
+- [Azure Pipelines templates](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops) and [GitHub reusable workflows](https://docs.github.com/en/actions/sharing-automations/reusing-workflows) - platform mechanisms for sharing workflow code across repositories.
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - Microsoft and community tools involved.
 
 ## Related reading

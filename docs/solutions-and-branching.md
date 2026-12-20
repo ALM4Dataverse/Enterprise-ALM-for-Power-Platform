@@ -99,13 +99,13 @@ Branching and promotion models decide where work lives, how it's reviewed and wh
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles solutions and branches through the same dependency-ordered solution list: at EXPORT it captures their development state into Git with version increments; at BUILD it packs both managed and unmanaged forms from reviewed source; at DEPLOY it installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, applying that target's connections, values and ownership. IMPORT always installs unmanaged.
+ALM4Dataverse gives solutions and branches one dependency-ordered lifecycle: EXPORT captures development state into Git with version increments; BUILD packs both managed and unmanaged forms from reviewed source; DEPLOY installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, applying that target's connections, values and ownership; IMPORT always installs unmanaged.
 
-Each solution needs to be declared in dependency order in guided setup's solutions step (or in `alm-config.psd1`). For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [branching and promotion models](branching-and-promotion-models.md).
+To configure this, declare each solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`). For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [branching and promotion models](branching-and-promotion-models.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The task names differ between providers; the shape is the same.
+Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The task names differ between platforms; the shape is the same.
 
 ```yaml
 # Azure DevOps — export, pack and check one solution
@@ -142,10 +142,10 @@ On GitHub Actions the same steps are `pac solution export`, the `pack-solution` 
 - [Dependency tracking for solution components](https://learn.microsoft.com/en-us/power-platform/alm/dependency-tracking-solution-components) and [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) - dependency records and static analysis.
 - [Export solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/export-solutions), [Import solutions](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/import-update-export-solutions), [Update a solution](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions) and [Solution history](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/solution-history) - maker and admin solution operations.
 
-### Provider automation and ALM4Dataverse resources
+### Platform automation and ALM4Dataverse resources
 
 - [Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and [Solution Packager tool](https://learn.microsoft.com/en-us/power-platform/alm/solution-packager-tool) - export, packing, importing and versioning commands.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - configuration, branch mapping and boundaries of the primary route.
 
 ## Related reading

@@ -41,7 +41,7 @@ Environments belong to one tenant and region. Data, apps, connections and gatewa
 
 Service updates roll out through geographic stations in sequence, so environments can briefly run different versions. Microsoft warns that a solution cannot reliably be imported into an environment older than the one it was exported from. Keep development in the same or an earlier station than production.
 
-ALM4Dataverse on Azure DevOps requires the setup account, organisation and Dataverse environments in the same Entra tenant. It targets the commercial public cloud for setup, with other clouds available through cloud selection ([provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/)). For tenants or clouds outside that scope, a custom Azure DevOps pipeline or GitHub Actions workflow needs its own identity and permission design, and the team owns that configuration and its security review.
+ALM4Dataverse on Azure DevOps requires the setup account, organisation and Dataverse environments in the same Entra tenant. It targets the commercial public cloud for setup, with other clouds available through cloud selection ([platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/)). For tenants or clouds outside that scope, a custom Azure DevOps pipeline or GitHub Actions workflow needs its own identity and permission design, and the team owns that configuration and its security review.
 
 ## Managed environments and licensing
 
@@ -72,17 +72,17 @@ Plan when branch environments are retired and when backups expire.
 
 ## Scaling topology decisions across applications
 
-When several applications share a tenant, repeating topology decisions and delivery code in every repository adds avoidable cost. Copied pipelines create large divergent codebases, repeat provider and plugin upgrades and security fixes, and let environment inventory, access and approval evidence drift.
+When several applications share a tenant, repeating topology decisions and delivery code in every repository adds avoidable cost. Copied pipelines create large divergent codebases, repeat platform and plugin upgrades and security fixes, and let environment inventory, access and approval evidence drift.
 
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` records its configuration, `solutions/` holds exported source, `assets/`, `data/` and `hooks/` hold application content, and small generated callers are pinned by `repository` and `ref` to one shared implementation. Platform maintainers own the shared implementation and its deliberate upgrades; application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
+ALM4Dataverse keeps each application repository thin. `alm-config.psd1` records its configuration, `solutions/` holds exported source, `assets/`, `data/` and `hooks/` hold application content, and small generated workflow and pipeline files are pinned by `repository` and `ref` to one shared implementation. Platform maintainers own the shared implementation and its deliberate upgrades; application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles environments by connecting to those you already have. Guided setup's branch and environment step maps each branch to its development environment (`main` to `Dev-main`, by convention), optionally names a separate build-validation environment, and lists deployment targets in promotion order; all of it lives in `alm-config.psd1`.
+ALM4Dataverse connects to the environments you already have and makes branch mapping explicit. Guided setup's branch and environment step maps each branch to its development environment (`main` to `Dev-main`, by convention), optionally names a separate build-validation environment and lists deployment targets in promotion order; all of it lives in `alm-config.psd1`.
 
-Each environment you want to deploy to needs to be listed in guided setup's branch and environment step (or in `alm-config.psd1`) in promotion order. Shared validation environments must be serialised or split per stream, because validation updates them in place. Creating, copying, resetting and licensing environments stay outside. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+To configure this, list each environment you want to deploy to in guided setup's branch and environment step (or in `alm-config.psd1`) in promotion order. Shared validation environments must be serialised or split per stream because validation updates them in place; creating, copying, resetting and licensing environments stay outside. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -146,13 +146,13 @@ Neither file provisions anything. Both assume that Dev, Test and Prod exist with
 - [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments), [Reset environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment), [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) and [Delete environment](https://learn.microsoft.com/en-us/power-platform/admin/delete-environment) - lifecycle operations, retention and restrictions.
 - [Licensing overview for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/admin/pricing-billing-skus) - licensing model behind environment and managed environment decisions.
 
-### Provider automation and branching
+### Platform automation and branching
 
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) - source-control integration scope, object format and code-first considerations.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for export, build, deployment and checks.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions for export, build, deployment and checks.
 - [Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and [Power Platform CLI admin command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin) - automation commands for solutions and environment administration.
 - [ALM Accelerator for Power Platform (deprecated)](https://learn.microsoft.com/en-us/power-platform/guidance/alm-accelerator/overview) - status of the deprecated accelerator.
-- [ALM4Dataverse provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the primary route supports and what stays with your team.
+- [ALM4Dataverse platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the primary route supports and what stays with your team.
 
 ## Related reading
 
@@ -170,7 +170,7 @@ Neither file provisions anything. Both assume that Dev, Test and Prod exist with
 - [Glossary](glossary.md)
 - [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/)
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-- [Provider limitations](https://alm4dataverse.github.io/stable/setup/provider-limitations/)
+- [Platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/)
 - [Platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/)
 - [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)
 - [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/)

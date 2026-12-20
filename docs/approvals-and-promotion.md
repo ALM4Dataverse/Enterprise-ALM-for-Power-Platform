@@ -90,19 +90,21 @@ After deployment, verify installed solution versions, connection references, env
 
 ## Scaling promotion controls across many applications
 
-Promotion controls become harder to trust as application repositories and projects grow. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Provider and plugin upgrades and security fixes must then be repeated across every copy, and gate configuration and evidence drift between applications.
+Promotion controls become harder to trust as application repositories and projects grow. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Platform and plugin upgrades and security fixes must then be repeated across every copy, and gate configuration and evidence drift between applications.
 
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`.
+ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated workflow and pipeline files pin the shared implementation by `repository` and `ref`.
 
-Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform maintainers upgrade deliberately. Application teams own their configuration, solution content and provider-level approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out the portfolio operating model.
+Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform maintainers upgrade deliberately. Application teams own their configuration, solution content and Azure DevOps or GitHub approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out the portfolio operating model.
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles promotion by deploying the exact build identity through the branch's ordered environments at DEPLOY, without rebuilding. Each environment needs to be added in guided setup's environments and approval choices (or under the branch's ordered environments in `alm-config.psd1`), with its approval mode: provider environment approvals or checks (Azure DevOps approvers, or GitHub required reviewers where the plan enforces them), or manual stage ordering for plans that cannot.
+ALM4Dataverse makes multi-environment promotion controlled and repeatable. At DEPLOY it promotes the exact build identity through the branch's ordered environments without rebuilding, applying each environment's approval mode.
 
-Manual ordering records sequence for the same build without independent approval. Always name the build explicitly; a blank selector choosing "latest" ships the wrong artefact. Preview comparison gates nothing. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+To configure this, add each environment in guided setup's environments and approval choices (or under the branch's ordered environments in `alm-config.psd1`), choosing Azure DevOps environment approvals or checks, GitHub required reviewers where the plan enforces them, or manual stage ordering for plans that cannot.
+
+Manual ordering records sequence without independent approval. Always name the build explicitly; "latest" ships the wrong artefact, and preview comparison gates nothing. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -150,7 +152,7 @@ Where a GitHub plan cannot enforce reviewers, manual dispatch ordering is not in
 - [Managing releases in a repository (GitHub)](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) — release tags and assets used for promotion.
 - [Retention policies for Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/retention?view=azure-devops) and [Removing workflow artifacts (GitHub)](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts) — artefact retention and cleanup behaviour.
 - [Power Platform CLI solution reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) — export, pack, import, upgrade, staging, and related commands for custom pipelines.
-- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions for build, import, upgrade and publish steps in custom pipelines.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — platform tasks and actions for build, import, upgrade and publish steps in custom pipelines.
 - [ImportSolution action (Dataverse Web API)](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/importsolution?view=dataverse-sdk-latest) — import parameters, asynchronous behaviour, and status handling.
 - [Solution concepts for ALM](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) and [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) — managed and unmanaged solutions, dependencies, lifecycle, and layers.
 - [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) and [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/) — build selection, deployment sequence, tags, retry, redeploy, and gate metadata.

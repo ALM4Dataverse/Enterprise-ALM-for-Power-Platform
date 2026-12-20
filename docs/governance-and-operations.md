@@ -26,7 +26,7 @@ The controls below matter because each one changes what a deployment can do. Rea
 
 A tightened policy can break a production app or flow without any deployment at all, so treat policy changes as operational changes with communication and testing.
 
-Auditing should cover both administration and data access. Dataverse auditing records changes and access where it's enabled, with configurable retention, whilst Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Use both alongside provider logs so an investigator can connect a pipeline approval to the identity that changed an environment.
+Auditing should cover both administration and data access. Dataverse auditing records changes and access where it's enabled, with configurable retention, whilst Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Use both alongside platform logs so an investigator can connect a pipeline approval to the identity that changed an environment.
 
 ## Make operations observable and repeatable
 
@@ -34,7 +34,7 @@ Operations turn controls into daily practice. At a minimum you need a named owne
 
 ### Define a multi-team operating model
 
-- **Platform team:** owns the shared automation version, provider organisation policies, runner images, and pipeline patterns; reviews template changes; supports onboarding.
+- **Platform team:** owns the shared automation version, platform organisation policies, runner images, and pipeline patterns; reviews template changes; supports onboarding.
 - **Application team:** owns its repository, solutions, hooks, data definitions, environment values, tests, and release decisions; keeps hooks repeatable and avoids exporting personal data.
 - **Security and governance team:** owns Conditional Access, administrative roles, DLP and environment group policy, audit access, and access reviews; sets the control baseline.
 - **Release managers and approvers:** authorise changes for their targets, confirm evidence, and decide during incidents whether to fix forward, redeploy, or restore.
@@ -43,7 +43,7 @@ Version and pin shared templates, review updates, test them on representative ap
 
 ### Alert on what changes risk
 
-Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Provider audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
+Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Platform audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
 
 ![Policy, pipeline and deployment evidence review loop feeding policy changes, control changes and remediation back into the pipeline](assets/diagrams/security-feedback-loop.svg)
 
@@ -60,9 +60,9 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles security assignments at DEPLOY by applying roles, column security profiles and owner-team membership per target, after data and hooks. It creates no principals; prefer Entra group teams, and treat broad replace rules as a warning sign. Optional preview comparison reports drift and assignment changes read-only, and opt-in deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
+ALM4Dataverse keeps security assignments consistent across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks, and creates no principals. Optional preview comparison reports drift and assignment changes read-only, and opt-in deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
 
-Each assignment rule needs to be added in guided setup's security-assignments step (or under `securityAssignments` in `alm-config.psd1`). Scheduled analysis is opted in per branch and environment during setup. Tenant policy, backups, branch policies and environment lifecycle stay yours. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+To configure this, add each rule in guided setup's security-assignments step (or under `securityAssignments` in `alm-config.psd1`); scheduled analysis is opted in per branch and environment during setup. Prefer Entra group teams and treat broad replace rules as a warning sign. Tenant policy, backups, branch policies and environment lifecycle stay yours. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -85,7 +85,7 @@ Microsoft tenant policy is the limit: Conditional Access, DLP, environment group
 
 ## References and implementation resources
 
-These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Provider-side supply-chain and identity references live in [securing the release supply chain](release-supply-chain.md#references-and-implementation-resources).
+These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Platform-side supply-chain and identity references live in [securing the release supply chain](release-supply-chain.md#references-and-implementation-resources).
 
 ### Power Platform identity, environment governance and data policy
 
@@ -125,7 +125,7 @@ These official references cover platform governance, data policy, audit, monitor
 - [Pipeline, action, and script reference](https://alm4dataverse.github.io/stable/config/pipelines/#workflow-settings-and-permissions) — declared workflow permissions and runner configuration.
 - [Platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) — plan features, job limits, and runner costs.
 - [Advanced settings](https://alm4dataverse.github.io/stable/setup/advanced-settings/) — runner configuration and dependency versions.
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) — managed environment, provider, and alternative comparisons.
+- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) — managed environment, platform, and alternative comparisons.
 
 ## Related reading
 

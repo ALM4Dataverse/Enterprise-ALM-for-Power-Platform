@@ -121,15 +121,15 @@ Dataverse has no three-way merge. Importing an unmanaged solution merges customi
 
 Branch and environment patterns stay consistent when each application repository is thin and follows one shared implementation. Copied branch-mapped pipelines diverge: tooling upgrades and security fixes repeat in every repository, mapping and controls drift, and scarce expertise maintains duplicates.
 
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares branch and target intent. `solutions/` and application assets, data and hooks carry its content. Small generated callers are pinned by `repository` and `ref` to one shared implementation, which platform maintainers upgrade deliberately while application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
+ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares branch and target intent. `solutions/` and application assets, data and hooks carry its content. Small generated workflow and pipeline files are pinned by `repository` and `ref` to one shared implementation, which platform maintainers upgrade deliberately while application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles branch and environment mapping by convention: at EXPORT it writes to the branch mapped to the source environment, and at IMPORT it rebuilds that environment from source, so development environments stay disposable.
+ALM4Dataverse makes branch-to-environment mapping simple and repeatable. By convention, EXPORT writes to the branch mapped to the source environment, and IMPORT rebuilds that environment from source, so development environments stay disposable.
 
-Each branch needs to be mapped in guided setup's branch step (or in `alm-config.psd1`) to its development environment — `feature/<name>` to `Dev-feature/<name>`, for example — with its own credentials and target settings. Hotfix branches start from the release tag, pass the same gates and merge back. A shared environment is reserved for one stream at a time and never treated as isolated. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+To configure this, map each branch in guided setup's branch step (or in `alm-config.psd1`) to its development environment — `feature/<name>` to `Dev-feature/<name>`, for example — with its own credentials and target settings. Hotfix branches start from the release tag, pass the same gates and merge back. A shared environment is reserved for one stream at a time and never treated as isolated. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

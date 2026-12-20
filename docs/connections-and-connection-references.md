@@ -79,7 +79,7 @@ Fill the deployment settings for that environment. A minimal example with reserv
 }
 ```
 
-The `ConnectorId` must match the connector for that reference, and the `ConnectionId` must belong to the same environment and connector. A deployment settings file is plaintext: generate it from a keys template plus provider environment variables and secrets at deploy time, never commit populated files containing real IDs or secrets. Different environments need different settings files or rendered documents.
+The `ConnectorId` must match the connector for that reference, and the `ConnectionId` must belong to the same environment and connector. A deployment settings file is plaintext: generate it from a keys template plus platform environment variables and secrets at deploy time, never commit populated files containing real IDs or secrets. Different environments need different settings files or rendered documents.
 
 ### 5. Validate before importing
 
@@ -125,9 +125,9 @@ Record which target, solution version, connection references, connection IDs and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles connection references through per-environment values supplied at deployment. In guided setup's environment-values editor, setup discovers each selected solution's references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores that ID provider-side, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
+ALM4Dataverse connects solutions to the right environment cleanly. In guided setup's environment-values editor, setup discovers each selected solution's connection references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores it in your Azure DevOps or GitHub configuration, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
 
-Each connection reference in a solution needs its target connection ID collected during guided setup. Creating, consenting and sharing connections remain owned prerequisites. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
+To configure this, provide a target connection ID for each connection reference in guided setup. Creating, consenting and sharing connections remain your prerequisites. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -41,7 +41,7 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 ### Retain and communicate what recovery needs
 
-- Keep packages needed for redeployment or baselines, subject to cost and sensitivity. Provider artefacts expire or are cleaned up according to retention settings.
+- Keep packages needed for redeployment or baselines, subject to cost and sensitivity. Platform artefacts expire or are cleaned up according to retention settings.
 - Treat tags and pointers as evidence of identity and order, not copies of content; a pointer can outlive its package.
 - Keep deployment logs and approval records for the audit or incident-review period, removing secrets and personal data.
 - Record how to obtain and deploy a retained package during an incident, including who may deploy and approve outside normal hours.
@@ -51,9 +51,9 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles backup checkpoints only during DEPLOY: it records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them.
+ALM4Dataverse gives you optional backup checkpoints during DEPLOY. It records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them.
 
-Each environment you want checkpointed needs to be opted in during guided setup, recorded as `deploymentAssurance.backup.environments` in `alm-config.psd1` (off by default). Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. For more information see [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+To configure this, opt each environment you want checkpointed in during guided setup, recorded as `deploymentAssurance.backup.environments` in `alm-config.psd1` (off by default). Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. For more information see [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -94,7 +94,7 @@ Neither snippet rolls anything back. Restores are separate operations with their
 - [Solution concepts for ALM](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) and [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) — managed and unmanaged solutions, dependencies, lifecycle, and layers.
 - [Power Platform CLI admin reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin) — environment lifecycle, backup, restore, and administrative commands.
 - [Power Platform CLI solution reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) — export, pack, import, upgrade, staging, and related commands for custom pipelines.
-- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — provider tasks and actions for backup, restore and deployment steps in custom pipelines.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — platform tasks and actions for backup, restore and deployment steps in custom pipelines.
 - [ImportSolution action (Dataverse Web API)](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/importsolution?view=dataverse-sdk-latest) — import parameters, asynchronous behaviour, and status handling.
 - [Retention policies for Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/retention?view=azure-devops) and [Removing workflow artifacts (GitHub)](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/remove-workflow-artifacts) — how long runs, artefacts, and retained builds remain available, and cleanup behaviour.
 - [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/) — build selection, deployment sequence, tags, retry, redeploy, and recovery guidance.

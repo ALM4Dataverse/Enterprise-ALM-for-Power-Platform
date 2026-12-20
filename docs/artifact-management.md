@@ -39,15 +39,15 @@ Different versions answer different questions. Confusing them is one of the easi
 | --- | --- | --- | --- |
 | Solution version | `1.4.0.7` | Export | One solution; Dataverse compares during import and may skip same version |
 | Build version | `2.1.42-main` (ALM4Dataverse example) | Build pipeline, often from branch version line, run number and suffix | One build; recorded in the artefact manifest or `build-version.json` and a source tag |
-| Release or deployment identity | Run ID, build name, or Release tag | Source-control provider | Selects the exact artefact and records what was deployed where |
+| Release or deployment identity | Run ID, build name, or Release tag | Source-control platform | Selects the exact artefact and records what was deployed where |
 
 A **solution version** is the four-part version in `solutions/<name>/Other/Solution.xml`. Export increments it when content changes; one build can contain different versions. Deployment updates on a major-minor match, stages an upgrade otherwise, and skips the installed same version, so changed content needs an increment.
 
 A **solution version collision guard** prevents two packages claiming the same version: the build fingerprints each package, allows an identical rebuild and fails when content changes under a claimed version. Claims are append-only and may remain after a later failure, intentionally leaving a version gap. See the [deployment sequence](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-sequence); the ALM4Dataverse implementation is below.
 
-A **build version** identifies build, branch and run. It might combine a branch `MAJOR.MINOR` line, the CI run number and a normalised branch name, or use a provider run identifier plus the commit SHA.
+A **build version** identifies build, branch and run. It might combine a branch `MAJOR.MINOR` line, the CI run number and a normalised branch name, or use a platform run identifier plus the commit SHA.
 
-What matters is that the manifest or build metadata records version, branch, commit, provider and run ID, and that an annotated source tag points to the exact commit. Keep a branch suffix visible after promotion unless you publish a separate stable version; don't imply a stable release just because a build was promoted.
+What matters is that the manifest or build metadata records version, branch, commit, platform and run ID, and that an annotated source tag points to the exact commit. Keep a branch suffix visible after promotion unless you publish a separate stable version; don't imply a stable release just because a build was promoted.
 
 The **release or deployment identity** is what an operator selects when promoting: an Azure DevOps run ID, GitHub Release tag, BUILD name or workflow run ID. Promote by explicit identity; a "latest successful" default can move between manual promotions. Pointers, stage-success tags or deployment records support baseline selection and stage order, but they aren't backups or rollback guarantees; don't move, rewrite or fabricate them.
 
@@ -64,7 +64,7 @@ A self-contained artefact packages everything deployment needs: packed managed a
 
 In ALM4Dataverse those include `alm-config.psd1`, the shared deployment script snapshot under `alm/` and `build-version.json`. Hooks run from the artefact, so every file they read must be packaged under `assets` or `data`.
 
-Keep several things out. Secrets, tokens, client secret values and private signing keys belong in the CI secret store. Target connection IDs, variable values, service-account names and target URLs belong in provider environment configuration, as covered in [Environment-specific settings, values and secrets](settings-and-secrets.md).
+Keep several things out. Secrets, tokens, client secret values and private signing keys belong in the CI secret store. Target connection IDs, variable values, service-account names and target URLs belong in platform environment configuration, as covered in [Environment-specific settings, values and secrets](settings-and-secrets.md).
 
 Infrastructure state files, `.terraform` directories and generated build output stay outside the publishable tree. Configuration data should contain only deliberate reference records, never customer or personal data. The build's symlink and Terraform checks are guard rails, not a secret scanner, so review hook outputs and assets like code.
 
@@ -72,7 +72,7 @@ Infrastructure state files, `.terraform` directories and generated build output 
 
 A manifest lets someone answer "what exactly is running in production, and where did it come from?" Record the source commit, pipeline run, build identity, tool versions, dependency locks, included solutions and assets, settings template version where relevant, checksums and test results. Keep the manifest alongside the artefact so it travels with the release.
 
-Evidence has two kinds. **Deployment evidence** includes provider logs and deployment records showing what reached which environment, approvals, backup labels, reconciliation counts and solution history. **Acceptance evidence** includes smoke-test output, test results and user sign-off showing whether it works.
+Evidence has two kinds. **Deployment evidence** includes platform logs and deployment records showing what reached which environment, approvals, backup labels, reconciliation counts and solution history. **Acceptance evidence** includes smoke-test output, test results and user sign-off showing whether it works.
 
 Capture the first for every deployment and pair it with the second in proportion to release risk. Record settings identifiers and hashes rather than secret values or raw connection IDs, and redact secrets and personal data from anything retained.
 
@@ -108,13 +108,13 @@ Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed ro
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles release artefacts by producing one immutable package per build at BUILD, selected downstream by exact identity rather than "latest". Metadata records commit, versions, lock and contents; pointers such as `deployed/<environment>` record identity, not backups, and an older package is not a guaranteed rollback.
+ALM4Dataverse gives every release one immutable, traceable package. At BUILD each build declared in `alm-config.psd1` produces an artefact selected downstream by exact identity rather than "latest", with metadata recording commit, versions, lock and contents.
 
-Each build needs to be declared in `alm-config.psd1` through guided setup's build and caller configuration. Retention stays provider policy, so keep deployed builds and fixed baselines explicitly. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+To configure this, declare each build through guided setup's build and generated workflow and pipeline configuration in `alm-config.psd1`. Retention stays with your GitHub or Azure DevOps plan, so keep deployed builds and fixed baselines explicitly; `deployed/<environment>` pointers record identity, not backups, and an older package is not a guaranteed rollback. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Artefact handling is where custom pipelines most often cheat: rebuilding per environment or promoting "latest". Both providers can select an exact prior run. Make your deployment jobs do exactly that.
+Artefact handling is where custom pipelines most often cheat: rebuilding per environment or promoting "latest". Both platforms can select an exact prior run. Make your deployment jobs do exactly that.
 
 ```yaml
 # GitHub Actions — deploy a named run's artefact, never a rebuild

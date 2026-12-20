@@ -87,9 +87,11 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set. Seed fake-service tests from metadata fixtures exported from a development environment, use strict presets in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
+ALM4Dataverse runs code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set.
 
-Each test command needs to be mapped in guided setup's component-mappings editor (or on the solution entry in `alm-config.psd1`); your tests are application code and stay in source control. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+Seed fake-service tests from metadata fixtures exported from a development environment, use strict presets in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
+
+To configure this, map each test command in guided setup's component-mappings editor (or on the solution entry in `alm-config.psd1`); your tests are application code and stay in source control. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

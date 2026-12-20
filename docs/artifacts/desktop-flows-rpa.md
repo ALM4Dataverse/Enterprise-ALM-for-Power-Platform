@@ -63,9 +63,9 @@ The usual pipeline checks need extensions for RPA:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles desktop flows inside the solution that carries them: BUILD packages the solution, and DEPLOY applies target connection values on import and activates processes under the licensed process owner.
+ALM4Dataverse brings desktop flows into the same solution release as your cloud apps. BUILD packages the carrying solution, and DEPLOY applies target connection values on import and activates processes under the licensed process owner.
 
-The desktop flow, its calling cloud flow and their connection references need to be in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers its connection references and environment variables per target. Readiness checks belong in read-only `preDeploy` or `postDeploy` hooks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+To configure this, put the desktop flow, its calling cloud flow and their connection references in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers its connection references and environment variables per target. Add read-only `preDeploy` or `postDeploy` hooks for readiness checks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -61,7 +61,7 @@ What doesn't travel:
 - Environment-specific trigger URLs, webhook endpoints, callback URLs or app links hard-coded into flow logic.
 - Sharing and owner assignments. Confirm these separately in each environment.
 
-HTTP-triggered flows deserve special care. Calling a flow's request URL from another app or integration creates an environment-specific URL and usually a secret; don't hard-code it in source or another solution. Use environment variables or secure configuration injected at deployment, and remember that moving a solution doesn't migrate external callers or stored webhook subscriptions.
+HTTP-triggered flows deserve special care. Calling a flow's request URL from another app or integration creates an environment-specific URL and usually a secret; don't hard-code it in source or another solution. Use environment variables or secure configuration injected at deployment, and remember that moving a solution doesn't migrate external calling applications or stored webhook subscriptions.
 
 ## Testing and deployment
 
@@ -79,9 +79,9 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles cloud flows inside the configured solutions: at DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
+ALM4Dataverse deploys cloud flows inside the configured solutions. At DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
 
-Each flow's solution needs to be listed in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it. Guided setup discovers connection references and environment variables per target. For more information see [connections](connections-and-connection-references.md) and [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [connections](connections-and-connection-references.md) and [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -128,7 +128,7 @@ Import connector solutions first. Connection references resolve from your settin
 - [Work with cloud flows using code](https://learn.microsoft.com/en-us/power-automate/manage-flows-with-code) and [Limits of automated, scheduled, and instant flows](https://learn.microsoft.com/en-us/power-automate/limits-and-config) - programmatic management and ownership limits.
 - [Connections and connection references in ALM](connections-and-connection-references.md) - target connection procedure and deployment settings.
 - [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - settings files and import options.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for automated flow solution build and deployment.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions for automated flow solution build and deployment.
 
 ## Related reading
 

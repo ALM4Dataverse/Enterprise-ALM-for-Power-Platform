@@ -1,5 +1,5 @@
 ---
-description: "Compare validation, testing and deployment success in Power Platform ALM, covering test portfolios, test data, gates, limits and provider routes."
+description: "Compare validation, testing and deployment success in Power Platform ALM, covering test portfolios, test data, gates, limits and platform routes."
 ---
 
 # Power Platform ALM testing and validation
@@ -86,9 +86,11 @@ ALM proves a specific artefact can be built, moved and applied under defined con
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles validation where it is cheapest: in guided setup, enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch. At BUILD it checks the packed artefact and can prove it imports, hooks included. Optional preview comparison shows drift and impact read-only and gates nothing; opt-in deployment assurance adds read-only preflight before any mutation and verification after, with receipts published even on failure.
+ALM4Dataverse builds validation into the pipeline where it is cheapest. Enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch during guided setup; at BUILD the pipeline checks the packed artefact and can prove it imports, hooks included.
 
-Each check you rely on needs to be enabled in guided setup's build and validation choices (or in `alm-config.psd1`). Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Optional preview comparison shows drift and impact read-only and gates nothing; opt-in deployment assurance adds read-only preflight before any mutation and verification after, publishing receipts even on failure.
+
+To configure this, enable each check you rely on in guided setup's build and validation choices (or in `alm-config.psd1`). Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -109,7 +111,7 @@ Deployment validation means importing the same artefact into a disposable enviro
 
 ## References and implementation resources
 
-These official references map to the validation, testing and provider layers described above.
+These official references map to the validation, testing and platform layers described above.
 
 ### Solution quality and static analysis
 
@@ -124,10 +126,10 @@ These official references map to the validation, testing and provider layers des
 - [Recommendations for performance testing](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/performance-test), [Set up and run load tests for Dynamics 365 solutions](https://learn.microsoft.com/en-us/dynamics365/guidance/resources/test-scale-dynamics-365-solution), [What is Azure Load Testing?](https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing) and [Service protection limits and allocations](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) — scenarios, load testing and throttling.
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Data loss prevention policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) — permission and connector test controls.
 
-### Pipeline gates and provider tools
+### Pipeline gates and platform tools
 
 - [Azure Pipelines branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies) and [Approvals and approvables](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals) — build validation and release approval controls.
-- [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) — required checks, environment protection and provider task/action tooling.
+- [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - required checks, environment protection and platform task/action tooling.
 - [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/), [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/), [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [Troubleshooting](https://alm4dataverse.github.io/stable/usage/troubleshooting/), [Solutions and Solution Checker](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/), [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/), [Pipeline, action, and script reference](https://alm4dataverse.github.io/stable/config/pipelines/) and [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — ALM4Dataverse build, validation, configuration and limits.
 - [Configure deployment assurance](https://alm4dataverse.github.io/stable/setup/deployment-assurance/) and [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) — opt-in preflight and verification, and the browser-test configuration.
 

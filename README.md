@@ -34,7 +34,7 @@ during EXPORT, BUILD and DEPLOY, the guided-setup path, options to set and the
 configuration underneath — linked to ALM4Dataverse's own documentation for configuration
 detail. Each chapter then adds a brief
 **Implementing this in your own Azure DevOps or GitHub pipelines** section for custom
-provider pipelines. Section landings explain the intent and reading order of each
+pipelines on either platform. Section landings explain the intent and reading order of each
 part; reference pages are lookup material.
 
 Power Platform Pipelines and manual export/import don't fit enterprise ALM. Manual
@@ -87,7 +87,7 @@ Read [AGENTS.md](AGENTS.md) before editing. The guide is written in the author's
 English voice: direct, practical, opinionated and clear about ALM4Dataverse as the primary
 route, with contractions allowed and reasons explained in practice. Keep section landings
 focused on orientation and link lists, reference pages focused on lookup, and chapters on
-concepts plus short implementation guidance.
+concepts plus short configuration guidance.
 
 ## License
 

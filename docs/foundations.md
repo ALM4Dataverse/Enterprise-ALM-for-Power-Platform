@@ -1,12 +1,12 @@
 ---
-description: "Why Power Platform ALM foundations come before tooling: principles, topology, solutions, source control, reviews, provider choice, approaches and scaling."
+description: "Why Power Platform ALM foundations come before tooling: principles, topology, solutions, source control, reviews, platform choice, approaches and scaling."
 ---
 
 # Power Platform ALM foundations
 
 If you're working out how application lifecycle management (ALM) for Power Platform and Dynamics 365 should hang together, start here. Foundations are the decisions you make before you configure any pipeline.
 
-They cover who owns which control, where work happens, how solutions and branches fit together, what belongs in Git, how reviews protect changes, which provider and approach fit your constraints, and how you keep delivery manageable as the number of applications grows.
+They cover who owns which control, where work happens, how solutions and branches fit together, what belongs in Git, how reviews protect changes, which platform and approach fit your constraints, and how you keep delivery manageable as the number of applications grows.
 
 It's tempting to start by picking a tool and wiring up an export and import. That usually produces a pipeline that works until the first awkward question: who can change production, which environment does this branch deploy to, where does this target URL live, and why does a rebuild here not match the build that was tested?
 
@@ -31,15 +31,15 @@ Before you can automate anything, you need to know where work happens, how custo
 
 Source control records what you intended to build. It doesn't, on its own, turn that into a controlled release. These pages cover the repository side of that contract.
 
-- [Repository structure](repository-structure.md) explains what belongs in Git, unpacked solutions versus packed artefacts, target values and secrets that must stay out, and repository layouts that work with ALM4Dataverse and provider automation.
+- [Repository structure](repository-structure.md) explains what belongs in Git, unpacked solutions versus packed artefacts, target values and secrets that must stay out, and repository layouts that work with ALM4Dataverse and platform automation.
 - [Branches and reviews](branches-and-reviews.md) covers branching, pull-request review, CODEOWNERS and branch policies, secrets hygiene, and a repository decision checklist.
-- [Choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md) compares each provider's free and paid runner, approval and storage limits and how they affect ALM4Dataverse setup. Provider choice is a separate decision from approach choice, so settle it alongside your repository and review design.
+- [Choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md) compares each platform's free and paid runner, approval and storage limits and how they affect ALM4Dataverse setup. Platform choice is a separate decision from approach choice, so settle it alongside your repository and review design.
 
 ## Choose an approach and plan for scale
 
-Fit depends on your team, constraints, provider investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends. It supplies a maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong provider primitives, but you build and own the ALM layer yourself.
+Fit depends on your team, constraints, platform investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends. It supplies a maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong platform primitives, but you build and own the ALM layer yourself.
 
-- [Approaches compared](approach-comparison.md) explains where each route fits: why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple single-solution or prototype cases may still use them, and what custom provider pipelines give natively versus what you would have to build.
+- [Approaches compared](approach-comparison.md) explains where each route fits: why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple single-solution or prototype cases may still use them, and what custom pipelines give natively versus what you would have to build.
 - [Choosing an approach](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.
 - [Scaling across repositories](scaling-across-repositories.md) explains why copied or bespoke pipelines in many repositories become large codebases to maintain, with drifting controls, repeated tooling upgrades and duplicated expertise, and how ALM4Dataverse keeps each application repository thin and pinned to one shared implementation.
 
@@ -47,7 +47,7 @@ Fit depends on your team, constraints, provider investment and appetite for oper
 
 You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives and how solutions are split. Decide whether one build can be promoted to more than one target.
 
-Choose whether you're adopting ALM4Dataverse or keeping or building a custom provider route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
+Choose whether you're adopting ALM4Dataverse or keeping or building a custom pipeline route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
 
 Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md) turns them into a repeatable path from export through build, deployment, testing, approval and recovery.
 
@@ -59,7 +59,7 @@ Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md
 - [Solution concepts for ALM](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) and [solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) - managed and unmanaged lifecycles.
 - [Use source control with solution files](https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files) - unpacked solution source in Git.
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - `pac` command groups for scripted export, build and deployment.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider building blocks for the implementation guidance.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform building blocks for the implementation guidance.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what your team owns.
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - the Microsoft and community tools that complete the foundations.
 

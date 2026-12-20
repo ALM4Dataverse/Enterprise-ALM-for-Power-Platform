@@ -24,7 +24,7 @@ The [delivery pipeline](delivery-pipeline.md) and [components and platforms](com
 
 **They share the same release.** A new report can depend on a lakehouse that a Fabric pipeline creates, or a canvas app can call an Azure Function backed by Key Vault secrets. If those pieces are deployed by four different people from four different machines, the audit trail stops at the application boundary. One release identity and one ordered promotion path make dependencies visible and retries predictable.
 
-**They share the same controls.** The same identity and role boundaries, approvals, secret handling, artefact retention and recovery decisions apply to infrastructure and workspace definitions. A pipeline that deploys Bicep or Fabric content can use the provider's environment checks, variable groups, OIDC or federated credentials and evidence retention that you already use for solutions. Separate deployment routes mean separate gaps to review.
+**They share the same controls.** The same identity and role boundaries, approvals, secret handling, artefact retention and recovery decisions apply to infrastructure and workspace definitions. A pipeline that deploys Bicep or Fabric content can use the platform's environment checks, variable groups, OIDC or federated credentials and evidence retention that you already use for solutions. Separate deployment routes mean separate gaps to review.
 
 **They don't share the same transaction.** Managing them together doesn't mean pretending they deploy atomically. Azure deployment isn't transactional with Dataverse solution import, Fabric deployment publishes definitions but not data, and SharePoint template application can overwrite later site changes. Each guide keeps its own ordering, idempotency and verification contract, then composes that contract into the shared pipeline.
 
@@ -34,14 +34,14 @@ One runner or small set takes the place of many copies; pick a small set that fi
 
 The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
 
-Provider tasks, actions and community tools are building blocks. Assembling them into a separate pipeline in every repository creates many drifting pipelines to maintain. [Scaling across repositories](scaling-across-repositories.md) explains how a shared implementation pinned to one `ref` keeps adjacent delivery consistent.
+Platform tasks, actions and community tools are building blocks. Assembling them into a separate pipeline in every repository creates many drifting pipelines to maintain. [Scaling across repositories](scaling-across-repositories.md) explains how a shared implementation pinned to one `ref` keeps adjacent delivery consistent.
 
 ## References and implementation resources
 
 - [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md), [Azure infrastructure in ALM](adjacent/azure-infrastructure.md) and [SharePoint templates and site artefacts in ALM](adjacent/sharepoint-templates.md) - the focused guides in this section.
 - [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - shared configuration for modules, templates, workspaces and other assets.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what your team still owns.
-- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider automation around Dataverse and adjacent steps.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform automation around Dataverse and adjacent steps.
 - [Fabric CLI](https://microsoft.github.io/fabric-cli/), [fabric-cicd](https://microsoft.github.io/fabric-cicd/latest/) and [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration) - Microsoft building blocks for Fabric and Power BI delivery.
 - [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview) and [PnP provisioning templates](https://learn.microsoft.com/en-us/sharepoint/dev/declarative-customization/site-design-pnp-provisioning) - Microsoft building blocks for Azure infrastructure and SharePoint sites.
 

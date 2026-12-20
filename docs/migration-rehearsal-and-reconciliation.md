@@ -37,9 +37,9 @@ Review the report and exception register before go/no-go. After go-live, monitor
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles migration rehearsal outside the release path: at BUILD it uses the branch's own validation environment (`validationEnvironment` in `alm-config.psd1`) or a disposable target you provide, and DEPLOY applies solutions and configuration around the migration. Reconcile counts, keys and business assertions into an owned exception register.
+ALM4Dataverse supports safe migration rehearsal outside the release path. At BUILD it uses the branch's own validation environment (`validationEnvironment` in `alm-config.psd1`) or a disposable target you provide, and DEPLOY applies solutions and configuration around the migration. Reconcile counts, keys and business assertions into an owned exception register.
 
-Each branch that rehearses needs its own validation environment added in guided setup's branch step (or as `validationEnvironment` in `alm-config.psd1`). A dedicated migration engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. For more information see [data migration and reconciliation](data-migration-and-reconciliation.md) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+To configure this, add a validation environment for each rehearsing branch in guided setup's branch step (or as `validationEnvironment` in `alm-config.psd1`). A dedicated migration engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. For more information see [data migration and reconciliation](data-migration-and-reconciliation.md) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -70,7 +70,7 @@ jobs:
     artifact: reconciliation
 ```
 
-Provisioning and resetting rehearsal targets is the expensive part and neither provider does it for you. The cutover clock — freeze, delta load, smoke tests, sign-off — is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan; a pipeline that hides that fact is worse than none.
+Provisioning and resetting rehearsal targets is the expensive part and neither platform does it for you. The cutover clock — freeze, delta load, smoke tests, sign-off — is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan; a pipeline that hides that fact is worse than none.
 
 ## References and implementation resources
 

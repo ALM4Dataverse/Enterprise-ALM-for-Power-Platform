@@ -61,13 +61,15 @@ Large evaluation suites and mandatory AI review on every commit are a cost decis
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Copilot Studio harness changes through the solution that carries the agent: EXPORT captures it, BUILD packs it, and DEPLOY imports it. Harness and model are not configuration the framework manages. Record current and legacy harness names, model and evaluation results with the release.
+ALM4Dataverse supports Copilot Studio harness changes through the carrying solution: EXPORT captures it, BUILD packs it and DEPLOY imports it. Harness and model are not configuration the framework manages; record current and legacy harness names, model and evaluation results with the release.
 
-Each agent solution needs to be listed in guided setup's solutions step (or in `alm-config.psd1`). Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
+To configure this, list each agent solution in guided setup's solutions step (or in `alm-config.psd1`).
+
+Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Neither provider knows what a harness is. Your pipeline can still refuse to release unless the harness, model and evaluation evidence are recorded.
+Neither platform knows what a harness is. Your pipeline can still refuse to release unless the harness, model and evaluation evidence are recorded.
 
 ```yaml
 # GitHub Actions — record harness/model and require evaluation evidence

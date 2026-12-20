@@ -58,9 +58,9 @@ They do not replace testing either: a managed solution can deploy perfectly and 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles assessment evidence through guided setup's preview and the project dashboard, which expose build identity tied to a commit, deployment history, approvers, checker and validation reports, and preview drift. Trace one recent change through `alm-config.psd1`, tags and records, and the weakest control becomes visible.
+ALM4Dataverse gives you evidence for assessing an existing process. Guided setup's preview and the project dashboard expose build identity tied to a commit, deployment history, approvers, checker and validation reports, and preview drift; trace one recent change through `alm-config.psd1`, tags and records and the weakest control becomes visible.
 
-Each environment you want kept under continuous evidence needs to be opted into scheduled comparison during setup, recorded as `scheduledAnalysisEnvironments` in `alm-config.psd1`. None of it assigns ownership or sequences fixes; that judgement stays with you, against the controls in [principles](principles.md). For more information see [Environment Analysis](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+To configure this, opt each environment you want under continuous evidence into scheduled comparison during guided setup, recorded as `scheduledAnalysisEnvironments` in `alm-config.psd1`. None of it assigns ownership or sequences fixes; that judgement stays with you, against the controls in [principles](principles.md). For more information see [Environment Analysis](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -76,7 +76,7 @@ Assessment reads what the pipeline recorded. A custom pipeline that publishes a 
       build-manifest.json
 ```
 
-Azure DevOps publishes the same folder as a pipeline artefact. Neither provider can tell you whether a production change was *right*. They can show who approved what, which artefact moved, and whether checks ran. Tracing a change end to end — logs, artefacts, approvals, then the target's actual state — is reporting you assemble yourself.
+Azure DevOps publishes the same folder as a pipeline artefact. Neither platform can tell you whether a production change was *right*. They can show who approved what, which artefact moved, and whether checks ran. Tracing a change end to end - logs, artefacts, approvals, then the target's actual state - is reporting you assemble yourself.
 
 ## References and implementation resources
 

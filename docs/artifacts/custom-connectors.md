@@ -19,7 +19,7 @@ The failure is predictable. If you package a custom connector in the same soluti
 
 The same problem appears when a connection reference points to a connector that was never imported into the target environment.
 
-Treat the connector provider solution as the owner of the connector:
+Treat the solution that contains the connector as its owner:
 
 - Create the custom connector inside an unmanaged solution, or add the existing custom connector to a solution before export. A custom connector must be solution-aware before its connection references can be exported.
 - Keep the connector in its own solution, separate from the solutions that contain apps, flows, agents and their connection references. Name it clearly, such as a connectors or shared API solution.
@@ -92,7 +92,7 @@ Fill in the `EnvironmentVariables` values for the target environment, then pass 
 pac solution import --path <connector-solution.zip> --environment <target> --settings-file <connector-settings.json> --publish-changes
 ```
 
-Keep the keys-and-defaults template in Git and render the real values at deployment from the provider's environment-scoped variables and secrets. For a Secret variable, the value in the settings file is the target environment's Key Vault secret reference, not the raw secret. Never commit populated settings files containing secrets or real tenant values.
+Keep the keys-and-defaults template in Git and render the real values at deployment from the platform's environment-scoped variables and secrets. For a Secret variable, the value in the settings file is the target environment's Key Vault secret reference, not the raw secret. Never commit populated settings files containing secrets or real tenant values.
 
 ### Resave the connector after values change
 
@@ -107,7 +107,7 @@ The connector definition and its environment values are only half the configurat
 1. Deploy the connector solution first with its target environment variable values.
 2. Configure connector sharing and role assignments in the target, and create an authenticated connection to the connector. This may involve an interactive consent step; document who completes it and treat it as an environment prerequisite.
 3. Share the connection with the process owner or application identities that need it. Deployment validates that a connection is usable by the connection reference owner; supplying a connection ID doesn't create or share it.
-4. Deploy the consuming solution with a deployment settings file that supplies the target `ConnectionReferences` and any consuming-solution environment variables. Keep connection IDs per environment in provider configuration, not in Git.
+4. Deploy the consuming solution with a deployment settings file that supplies the target `ConnectionReferences` and any consuming-solution environment variables. Keep connection IDs per environment in platform configuration, not in Git.
 5. Run a smoke test through the consuming app, flow or agent to prove the connector, connection and target host work together.
 
 If several environments use the same custom connector, expect a separate connection and usually separate connector sharing per environment. A connector defined once should not mean one connection shared across development, test and production.
@@ -116,9 +116,9 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles custom connectors by deploying their own solution first. List the connector solution before every consuming solution in `solutions` in `alm-config.psd1`; guided setup's solutions step adds them in that order. During DEPLOY it imports the connector solution, then binds consumers' connection references to target connections.
+ALM4Dataverse deploys custom connectors cleanly by giving them their own solution first. List the connector solution before every consuming solution in `solutions` in `alm-config.psd1`; guided setup's solutions step sets that order, and DEPLOY imports the connector solution then binds consumers' connection references to target connections.
 
-The connector needs target environment variable values for its host and security added in guided setup's environment-values editor, and consumers' connection references need `DataverseConnRef_<schema>` values or the JSON mapping. ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+To configure this, add the connector's host and security values for each target in guided setup's environment-values editor, and bind consumers' connection references through `DataverseConnRef_<schema>` values or the JSON mapping. ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

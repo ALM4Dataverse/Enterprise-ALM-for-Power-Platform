@@ -83,8 +83,8 @@ For what counts as a dependency and what pinned versus floating versions mean fo
 | PAC CLI | Exact pinned version preferred | Installed version in lock | Floating selectors resolve differently over time |
 | PowerShell modules and NuGet | Declared, version-locked specifications | Exact versions loaded or downloaded | Shared defaults impose minimums; packages execute code |
 | Node.js | Exact release preferred over a major selector | Resolved runtime where used | Major selectors accept newer patches |
-| Infrastructure CLIs | Pinned version per tool | Versions used by build and deploy | Provider downloads and state stay external |
-| Runner or container | Pinned image or runner label | Run metadata, not image contents | Hosted images change on provider schedule |
+| Infrastructure CLIs | Pinned version per tool | Versions used by build and deploy | Platform downloads and state stay external |
+| Runner or container | Pinned image or runner label | Run metadata, not image contents | Hosted images change on the platform's schedule |
 
 Pin exact versions where audit or reproducibility needs justify the maintenance, and record the lock for every build. Later deployment jobs read the dependency lock from the artefact, so a version change affects the next build, not an old package. See [runtime and dependency versions](https://alm4dataverse.github.io/stable/setup/runtime-dependencies/) and [job runners](https://alm4dataverse.github.io/stable/config/alm-config/#job-runners).
 
@@ -96,7 +96,7 @@ Most build failures are design problems that show up late. The table pairs the c
 
 | Pitfall | Why it hurts | Control |
 | --- | --- | --- |
-| Baking target-specific values into the build | Builds behave differently and secrets may leak | Keep connection IDs, variable values and secrets in provider configuration; store only keys and defaults in source |
+| Baking target-specific values into the build | Builds behave differently and secrets may leak | Keep connection IDs, variable values and secrets in platform configuration; store only keys and defaults in source |
 | Storing secrets, state, or accidental data in artefacts | Artefacts are widely readable and long-lived | Use CI secret stores, review hook outputs, exclude state and generated output, archive only deliberate data |
 | Deployment depends on files nobody deliberately packaged | Behaviour changes with the build runner, or fails only in the target | Define the artefact contents explicitly; review inclusions and exclusions like code |
 | Moving or deleting tags, or reusing a version | Destroys the audit trail and version semantics | Keep release tags and claims append-only; keep the collision guard enabled |
@@ -114,9 +114,9 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles builds by packing solutions in dependency order from the reviewed commit at BUILD per `alm-config.psd1`, running mapped build commands, snapshotting shared scripts and recording the dependency lock and build metadata. Deployment reads the packaged lock, so a change affects the next build, never an older artefact. Anything deployment executes must be packaged deliberately; maintenance folders are excluded, and independent code projects build concurrently where their paths allow.
+ALM4Dataverse makes builds repeatable and self-contained. At BUILD it packs solutions in dependency order from the reviewed commit per `alm-config.psd1`, runs mapped build commands, snapshots shared scripts and records the dependency lock and build metadata. Deployment reads the packaged lock, so a change affects the next build, never an older artefact; maintenance folders are excluded and independent code projects build concurrently where paths allow.
 
-Tool versions need to be pinned in guided setup's runtime and advanced editors (or in `alm-config.psd1`), using exact versions such as a specific PAC CLI version rather than `latest`. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+To configure this, pin tool versions in guided setup's runtime and advanced editors (or in `alm-config.psd1`), using exact versions such as a specific PAC CLI version rather than `latest`. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -45,7 +45,7 @@ Project delivery is CLI-driven — `ms` commands cover config upgrade, projects,
 Every CMR app uses one of three repository modes chosen at creation; changing mode requires a new app.
 
 - **Platform-managed Git** is the default. The platform provisions and manages the repository; you clone it and work through Git as normal.
-- **Bring your own GitHub repository** uses `--repo <url>` with an organisation-owned repository on GitHub Enterprise Cloud (github.com or a `*.ghe.com` data-residency host) and the Microsoft Copilot Managed Runtime GitHub App installed. The platform still builds, scans and deploys; your GitHub branch policies and reviews apply. Personal repositories, GitHub Enterprise Server, Azure DevOps and other Git providers aren't supported.
+- **Bring your own GitHub repository** uses `--repo <url>` with an organisation-owned repository on GitHub Enterprise Cloud (github.com or a `*.ghe.com` data-residency host) and the Microsoft Copilot Managed Runtime GitHub App installed. The platform still builds, scans and deploys; your GitHub branch policies and reviews apply. Personal repositories, GitHub Enterprise Server, Azure DevOps and other Git platforms aren't supported.
 - **Bring your own build** uses `--repo none`. You build and upload the artefact yourself. External-artefact deployment is disabled by default, must be enabled through governance settings, and is intended for the app-only workflow, not projects or approvals.
 
 The inner loop is Git-native: commit and push, preview the pushed commit with `ms app play --mode preview --commit <sha>` (or let preview trigger a build), then deploy that exact commit.
@@ -64,19 +64,19 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Copilot Managed Runtime apps by cloning the source app to `cmr-apps/<key>` at EXPORT and deploying it at DEPLOY. Deployment maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` runs against `POWER_PLATFORM_ENVIRONMENT_ID` instead.
+ALM4Dataverse brings Copilot Managed Runtime apps into the same numbered build and ordered deployment as your other apps. EXPORT clones the source app to `cmr-apps/<key>`, and DEPLOY maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` targets `POWER_PLATFORM_ENVIRONMENT_ID` instead.
 
-Each app needs to be added in guided setup's **Configure Copilot Managed Runtime apps** step (or under `cmrApps` in `alm-config.psd1`), with a stable `key`, a `displayName` template such as `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode` of `source` or `artifact`. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. For more information see [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
+To configure this, add each app in guided setup's **Configure Copilot Managed Runtime apps** step (or under `cmrApps` in `alm-config.psd1`) with a stable `key`, a `displayName` template such as `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode` of `source` or `artifact`. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. For more information see [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-No provider has a task equivalent to the shared CMR automation; you assemble the steps with the `ms` CLI and keep several manual prerequisites.
+Neither platform has a task equivalent to the shared CMR automation; you assemble the steps with the `ms` CLI and keep several manual prerequisites.
 
 Wrap `ms` in a job pinned to the CLI version and Node.js 24.11 or newer. Read the build and deployment commands from the CLI reference for the version you pin, because preview commands change.
 
 Keep the artifact-mode target pre-created; service principals cannot create it in the public cloud today. Validate that every target connection ID exists and is shared before deployment, apply role assignments separately, and run the same steps on Azure DevOps through a `pwsh` task.
 
-On both providers, gate production on the CMR approval rather than duplicating it in the pipeline; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
+On both platforms, gate production on the CMR approval rather than duplicating it in the pipeline; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
 
 ## Limits and release checklist
 

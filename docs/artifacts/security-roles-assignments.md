@@ -55,9 +55,11 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles security assignments by applying roles, column security profiles and owner-team membership per target at DEPLOY, after data and hooks. Role and profile definitions still travel inside solutions like any other component; ALM4Dataverse creates no principals, so prefer Entra group teams.
+ALM4Dataverse makes security assignments repeatable across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks; role and profile definitions still travel inside solutions. ALM4Dataverse creates no principals, so prefer Entra group teams.
 
-Each rule needs to be added in guided setup's **Configure security assignments** step (or under `securityAssignments` in `alm-config.psd1`). Rules set explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply. Preview comparison reports assignment differences while marking inherited membership unassessed. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+To configure this, add each rule in guided setup's **Configure security assignments** step (or under `securityAssignments` in `alm-config.psd1`).
+
+Rules set explicit per-target actions: add a role, replace direct roles in one business unit, remove listed roles, assign column security profiles, or add users to owner teams. Use `excludeEnvironments` wildcards such as `TEST-*` where a rule must not apply. Preview comparison reports assignment differences while marking inherited membership unassessed. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

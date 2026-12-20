@@ -17,9 +17,9 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 
 ## Techniques that work across tools
 
-**Keep modules in version control and state remote.** Store Bicep files or Terraform root modules in Git, pin provider and CLI versions, and use a protected remote state backend with locking and separate state for each target. Never package Terraform state, plans, variable files or credentials as deployment assets. State files aren't release artefacts, and they've got no business in a package.
+**Keep modules in version control and state remote.** Store Bicep files or Terraform root modules in Git, pin Terraform plugin and CLI versions, and use a protected remote state backend with locking and separate state for each target. Never package Terraform state, plans, variable files or credentials as deployment assets. State files aren't release artefacts, and they've got no business in a package.
 
-**Pass target values from CI configuration.** Reference environment variable names in configuration and supply their values from the provider's variable groups or environment settings. Keep subscription IDs, resource group names, locations and secrets out of the shared repository config. The same module should work everywhere; only the values should change.
+**Pass target values from CI configuration.** Reference environment variable names in configuration and supply their values from Azure DevOps variable groups or GitHub environment settings. Keep subscription IDs, resource group names, locations and secrets out of the shared repository config. The same module should work everywhere; only the values should change.
 
 **Validate before deploying.** Run Bicep lint or validation and Terraform format, init and validate against pinned tool versions during the build. Review plans for production before applying. Use a disposable non-production target for integration checks. A plan you haven't read isn't validation.
 
@@ -30,13 +30,13 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Azure infrastructure by validating modules with `az bicep` or Terraform init and validate at BUILD, then running them before solution imports during DEPLOY. List local module dependencies in `assets` so they stage into the artefact.
+ALM4Dataverse brings Azure infrastructure into the same release as your Power Apps. It validates Bicep modules with `az bicep` or runs Terraform init and validate at BUILD, then applies modules before solution imports at DEPLOY, so infrastructure is promoted with the build that needs it.
 
-Each module needs to be added in guided setup's infrastructure-modules step (or under top-level `modules` in `alm-config.psd1`), with its `type`, repository `path` and `scope`. Parameters name CI environment variables rather than holding values; parameters with declared defaults may be omitted when the variable is absent. Deployments are non-transactional, so review partial changes before retrying. State and credential files are filtered from assets, and plan comparison covers plans only. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
+To configure this, add each module in guided setup's infrastructure-modules step (or under top-level `modules` in `alm-config.psd1`) with its `type`, repository `path` and `scope`, and list local dependencies in `assets`. Parameters name CI environment variables rather than holding values. Deployments are non-transactional, so review partial changes before retrying; state and credential files are filtered from assets. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Infrastructure steps are conventional on both providers; the hard parts are ordering and partial failure.
+Infrastructure steps are conventional on both platforms; the hard parts are ordering and partial failure.
 
 ```yaml
 # Azure DevOps — validate in build, deploy before solutions, expect partial failure
@@ -55,7 +55,7 @@ Infrastructure steps are conventional on both providers; the hard parts are orde
   if: github.event_name == 'workflow_dispatch'
 ```
 
-Parameters name CI variables; values stay out of config files. State lives in a protected remote backend with locking and is never packaged. Pin Bicep and Terraform versions like any other tool. Deploying infrastructure before solution imports and reviewing partial changes on retry is runbook discipline that neither provider's tasks absorb.
+Parameters name CI variables; values stay out of config files. State lives in a protected remote backend with locking and is never packaged. Pin Bicep and Terraform versions like any other tool. Deploying infrastructure before solution imports and reviewing partial changes on retry is runbook discipline that neither platform's tasks absorb.
 
 ## References and implementation resources
 
@@ -63,7 +63,7 @@ Parameters name CI variables; values stay out of config files. State lives in a 
 - [Terraform on Azure overview](https://learn.microsoft.com/en-us/azure/developer/terraform/overview) and [Terraform backends](https://developer.hashicorp.com/terraform/language/backend) - Terraform workflow and remote state.
 - [Azure CLI authentication](https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli) and [Azure role-based access control](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview) - deploying with least-privilege identities.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) - avoiding long-lived cloud credentials in CI.
-- [Integrate Bicep with Azure Pipelines](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/add-template-to-azure-pipelines) and [Deploy Bicep files with GitHub Actions](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-github-actions) - provider pipeline examples.
+- [Integrate Bicep with Azure Pipelines](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/add-template-to-azure-pipelines) and [Deploy Bicep files with GitHub Actions](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-github-actions) - platform pipeline examples.
 - [GitHub Actions for Azure](https://learn.microsoft.com/en-us/azure/developer/github/github-actions) - GitHub-based Azure deployment options.
 
 ## Related reading

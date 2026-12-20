@@ -81,9 +81,9 @@ Keep the exception scoped: definitions stay reviewed in source control, target e
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles dataflows by deploying the solution that contains them, then leaving the target-side steps to you: edit connections in the maker portal, reapply incremental refresh and linked-dataflow connections, publish, refresh and reconcile before scheduling. Application users and service principals cannot deploy dataflows, so that stage needs a user-capable identity path; prove it in a test target first. Loaded data is recreated by refresh, not carried in the artefact.
+ALM4Dataverse deploys dataflows through the solution that contains them, then leaves the target-side steps to you: edit connections in the maker portal, reapply incremental refresh and linked-dataflow connections, publish, refresh and reconcile before scheduling. Application users and service principals cannot deploy dataflows, so that stage needs a user-capable identity path; prove it in a test target first. Loaded data is recreated by refresh, not carried in the artefact.
 
-Each dataflow and its destination tables need to be in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers it. Choose `deployUnmanaged = $true` for that solution so DEPLOY installs it unmanaged, and deploy the failure-notification flow in the solution too. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+To configure this, put each dataflow and its destination tables in a solution listed in `alm-config.psd1` (guided setup's solutions step discovers it), choose `deployUnmanaged = $true` for that solution, and deploy the failure-notification flow in the same solution. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

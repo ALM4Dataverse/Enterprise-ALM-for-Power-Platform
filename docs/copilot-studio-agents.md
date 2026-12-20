@@ -66,13 +66,13 @@ A good gate blocks a specific failure — a missing tool permission, regression 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it, and DEPLOY imports it. Keep development source unmanaged, and check for periods in topic names before export. Attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it; pinned older refs don't get it.
+ALM4Dataverse supports Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it and DEPLOY imports it. Keep development source unmanaged, check for periods in topic names before export, and note that attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it.
 
-Each agent solution needs to be listed in `alm-config.psd1` after any custom connector solution, added in guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+To configure this, list each agent solution in `alm-config.psd1` after any custom connector solution using guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Agents deploy as solutions through either provider's import step. Everything agent-specific after import is runbook work your pipeline should sequence explicitly.
+Agents deploy as solutions through either platform's import step. Everything agent-specific after import is runbook work your pipeline should sequence explicitly.
 
 ```yaml
 # GitHub Actions

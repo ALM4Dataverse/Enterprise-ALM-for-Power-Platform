@@ -50,9 +50,9 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles flags as target configuration, not a runtime flag service. At DEPLOY it applies the flag's environment-variable value per target, or carries it as configuration data with its own rows, and packages definitions through `data` in `alm-config.psd1`. A production flip then lands as a controlled, evidenced deployment.
+ALM4Dataverse gives you controlled feature toggles through target configuration rather than a runtime flag service. At DEPLOY it applies each flag's environment-variable value per target, or carries it as configuration data with its own rows, and packages definitions through `data` in `alm-config.psd1`. A production flip then lands as a controlled, evidenced deployment.
 
-Each flag needs its value set in guided setup's environment-values editor (or in `alm-config.psd1`), or its rows added under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [settings and secrets](settings-and-secrets.md).
+To configure this, set each flag's value in guided setup's environment-values editor (or in `alm-config.psd1`), or add its rows under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [settings and secrets](settings-and-secrets.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

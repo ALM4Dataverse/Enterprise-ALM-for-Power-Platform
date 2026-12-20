@@ -18,7 +18,7 @@ Release cadence is how often changes reach an environment, especially production
 - **Test and acceptance capacity.** UAT and business sign-off are often the bottleneck, not deployment. A cadence the testers can't absorb becomes a backlog of half-tested builds.
 - **Support and recovery capacity.** Releases need people available to watch them, answer questions and fix problems. Deploying late on a Friday because the pipeline finished is a scheduling decision, not a delivery outcome.
 - **Environment availability.** Shared test and UAT environments, validation targets and desktop test machines impose limits. Serialise shared use or give streams separate targets.
-- **Platform and dependency timing.** Microsoft service updates, connector/provider changes, Azure resources, third-party services and Dynamics 365 apps may change outside your release. Monitor platform release plans and test major updates in a non-production environment before they reach production.
+- **Platform and dependency timing.** Microsoft service updates, connector and platform changes, Azure resources, third-party services and Dynamics 365 apps may change outside your release. Monitor platform release plans and test major updates in a non-production environment before they reach production.
 - **Team workflow.** Trunk-based development with short-lived branches favours frequent small releases. Feature branches with isolated environments can integrate on a regular cadence; the longer branches live, the more integration and testing a train has to absorb.
 
 Whatever you choose, make it predictable and write it down: when work must be ready, when the test window closes, when approvals are needed and who can call an off-cycle release. Predictability matters more than frequency.
@@ -46,11 +46,11 @@ Deploying code and releasing behaviour are different events, with different risk
 
 ## Scaling release controls across repositories
 
-A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, provider and plugin upgrades and security fixes must be repeated across every copy. Release triggers, approval gates, hotfix admission and recorded flag state then drift between applications.
+A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, platform and plugin upgrades and security fixes must be repeated across every copy. Release triggers, approval gates, hotfix admission and recorded flag state then drift between applications.
 
 Release managers chase inconsistent evidence across projects, and scarce platform expertise goes on maintaining divergent pipeline code instead of keeping the release path predictable.
 
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated callers pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions.
+ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated workflow and pipeline files pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions.
 
 Ownership is split between platform maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out this operating model.
 
@@ -58,9 +58,9 @@ Ownership is split between platform maintainers, who own the shared delivery cod
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles release rhythms through the same build identity in `alm-config.psd1`, recorded once in guided setup: promote numbered builds continuously, or select one at a train checkpoint using provider schedules, approvals and tags, with identity and approval evidence recorded. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes.
+ALM4Dataverse supports both continuous and release-train cadences with one build identity recorded once in `alm-config.psd1` during guided setup: promote numbered builds continuously, or select one at a train checkpoint using GitHub or Azure DevOps schedules, approvals and tags, with identity and approval evidence recorded. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes.
 
-Each branch's build, deployment and release intent needs to be set in `alm-config.psd1` during guided setup. Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in provider schedules and release records rather than invented in pipelines. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+To configure this, set each branch's build, deployment and release intent in `alm-config.psd1` during guided setup. Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in platform schedules and release records rather than invented in pipelines. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

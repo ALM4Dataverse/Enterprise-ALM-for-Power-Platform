@@ -15,7 +15,7 @@ Solutions carry metadata and behaviour, not the business records those component
 | Tables, columns, forms, views, apps, flows, web resources, roles, environment variable and connection reference definitions | Yes | Build managed packages for downstream targets and keep unpacked source reviewable |
 | Plug-ins, custom controls and code assets | Yes, as components or mapped build output | Build from pinned source, sign where required and map required files into the package |
 | Configuration and reference rows, attachments and notes | Schema only | Deliver through a data process or integration |
-| Environment-specific values, secrets and connection IDs | No | Supply from provider settings or secret stores at deployment |
+| Environment-specific values, secrets and connection IDs | No | Supply from platform settings or secret stores at deployment |
 | Azure infrastructure, SharePoint templates and classic Power Pages files | No | Deploy as separate ordered release steps |
 | Security role definitions and column security profiles | Yes | Ship inside the solution and assign principals per environment separately |
 
@@ -58,9 +58,9 @@ path before you need it is time well spent.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles solutions by exporting their development state at EXPORT with version increments for changed content, then packing both managed and unmanaged forms at BUILD from reviewed source. At DEPLOY it installs managed by default, or unmanaged when a solution sets `deployUnmanaged = $true`; IMPORT always installs unmanaged. A same-version package is skipped, so changed content needs a version increment, and content claims fail the build when different content reuses a claimed version.
+ALM4Dataverse gives every solution a controlled lifecycle. EXPORT captures development state into Git with version increments for changed content; BUILD packs both managed and unmanaged forms from reviewed source; DEPLOY installs managed by default, or unmanaged when a solution sets `deployUnmanaged = $true`; IMPORT always installs unmanaged. A same-version package is skipped, and content claims fail the build when different content reuses a claimed version.
 
-Each solution needs to be listed by its unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+To configure this, list each solution by unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -92,7 +92,7 @@ Version discipline is yours to implement. Export increments versions on change a
 - [SolutionPackager tool](https://learn.microsoft.com/en-us/power-platform/alm/solution-packager-tool) and [Microsoft Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - pack, unpack, import, upgrade, version and checker commands.
 - [Organise your solutions](https://learn.microsoft.com/en-us/power-platform/alm/organize-solutions), [Use table segmentation in solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm) and [Dependency tracking for solution components](https://learn.microsoft.com/en-us/power-platform/alm/dependency-tracking-solution-components) - solution boundaries and dependencies.
 - [Move from unmanaged to managed solutions](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) and [Managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm) - publisher, prefix and managed state.
-- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions.
+- [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions.
 - [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) - static analysis of solution packages.
 
 ## Related reading

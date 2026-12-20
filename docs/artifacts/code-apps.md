@@ -50,9 +50,9 @@ environment, you want to know before users do.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Code Apps through the solution they belong to. At BUILD it installs from the lockfile with the configured `nodeVersion`, runs the build, and either patches the output into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or pushes it after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
+ALM4Dataverse supports Power Apps Code Apps inside the solution that carries them. At BUILD it installs dependencies from the lockfile with the configured `nodeVersion`, runs the project build and maps the output into the package — either into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or by pushing after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
 
-Each Code App project needs to be listed under `codeApps` on its solution entry in `alm-config.psd1`; guided setup's component mappings discover the project and write the entry. Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow, and runtime secret-looking files are rejected as a safety net only. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
+To configure this, list each Code App project under `codeApps` on its solution entry in `alm-config.psd1`; guided setup's component mappings discover the project and write the entry. Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow, and runtime secret-looking files are rejected as a safety net. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -37,7 +37,7 @@ references, then provide target values in deployment settings rather than editin
 configuration directly in test or production.
 
 **Use per-environment deployment profiles for standard data model sites.** Keep values
-that differ by target, such as site bindings or settings, in profiles or provider
+that differ by target, such as site bindings or settings, in profiles or platform
 configuration instead of editing files for each environment; profiles can read runner
 environment variables with `${OS.VARIABLE_NAME}`. Never put secrets or credentials in site
 source or committed profiles; supply them at deployment time.
@@ -67,9 +67,11 @@ the site actually works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles classic Pages sites by exporting them to files at EXPORT and uploading them to the target environment at DEPLOY. Each file-based site needs to be added in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`), with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`. Deployment uploads to the mapped profile; sites already managed as solution components need no entry.
+ALM4Dataverse supports Power Pages both as solution components and as file-based or code sites. For classic sites, EXPORT downloads the site to files and DEPLOY uploads them to the target using the mapped deployment profile; for code sites, BUILD compiles the project and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version.
 
-Code sites are listed per solution under `codeSites`, discovered by guided setup's component-mappings editor. BUILD compiles them and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version. They have no profile files, so environment values stay runtime-only; activate a new upload before the next. For more information see [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
+To configure this, add each classic site in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`) with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`; sites already managed as solution components need no entry.
+
+List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

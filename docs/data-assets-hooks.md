@@ -82,9 +82,9 @@ Deployment hooks also run during build deployment validation, validation deploym
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles configuration data, assets and hooks through one composite artefact. At BUILD it packages declared data, assets and hooks; at DEPLOY, declarative data entries match records on stable natural keys, apply in dependency order, and follow each entry's removal rule: delete, deactivate or leave alone. Hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration.
+ALM4Dataverse builds one composite release artefact from your configuration data, assets and hooks. At BUILD it packages all three; at DEPLOY declarative data entries match records on stable natural keys, apply in dependency order and follow each entry's removal rule — delete, deactivate or leave alone — while hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration.
 
-Each entry needs to be added in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+To configure this, add each entry in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -117,7 +117,7 @@ Pin the PowerShell modules a hook imports and record their versions with the art
 ### Assets, hooks and script dependencies
 
 - [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction), the [solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and the [admin command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin) — operations scripts, assets and hooks may invoke.
-- [Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools), [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) and the [Power Platform Actions repository](https://github.com/microsoft/powerplatform-actions) — provider tasks and actions around custom script steps.
+- [Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools), [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) and the [Power Platform Actions repository](https://github.com/microsoft/powerplatform-actions) — platform tasks and actions around custom script steps.
 - [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [advanced data import and export with hooks](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/) — ALM4Dataverse hook stages, script contracts, artefact layout and worked examples.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) — `data`, `assets`, `hooks`, `scriptDependencies` and related keys.
 - [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — what ALM4Dataverse leaves to your team.

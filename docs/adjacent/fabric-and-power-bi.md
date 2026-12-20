@@ -24,7 +24,9 @@ Workspace deployment has its own failure modes. Most of them appear when a team 
 
 **Keep Fabric Git-format source in the application repository.** Save Power BI projects as PBIP folders, or connect the development workspace to Git and commit its `<ItemName>.<ItemType>` folders. Review semantic model and report changes like application code. Edit in a development workspace, not production. Fabric Git integration or a deliberate export step brings source into the repository; ALM4Dataverse doesn't export Fabric items automatically.
 
-**Keep definitions apart from environment values.** Store only workspace labels, repository paths, item scopes and variable names in shared configuration. Supply target workspace GUIDs and parameter values from each target's provider variables or secrets. With fabric-cicd conventions, `parameter.yml` uses `$ENV:NAME` tokens and the target environment name selects the right mappings. Every environment that deploys the workspace, including a BUILD validation environment when it deploys Fabric content, needs those values.
+**Keep definitions apart from environment values.** Store only workspace labels, repository paths, item scopes and variable names in shared configuration.
+
+Supply target workspace GUIDs and parameter values from each target's Azure DevOps or GitHub variables or secrets. With fabric-cicd conventions, `parameter.yml` uses `$ENV:NAME` tokens and the target environment name selects the right mappings. Every environment that deploys the workspace, including a BUILD validation environment when it deploys Fabric content, needs those values.
 
 **Pin the tools and build once.** Pin the Fabric CLI (`ms-fabric-cli`), the `fabric-cicd` package where you call it directly, and the Python runtime. Validate workspace folders, item scopes and parameter files during BUILD, package the folders into the release artefact and deploy that exact artefact. Never export or regenerate workspace content in a deployment stage.
 
@@ -53,13 +55,15 @@ Microsoft and community tools used across the guide.
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles Fabric and Power BI workspaces by packaging their folders at BUILD and publishing definitions during DEPLOY, after solutions and data and before `postDeploy` hooks. The environment name is passed to `$ENV:` parameters.
+ALM4Dataverse deploys Microsoft Fabric and Power BI workspaces as part of the same numbered build as your solutions. It packages workspace folders at BUILD and publishes definitions at DEPLOY, after solutions and data and before `postDeploy` hooks, passing the environment name to `$ENV:` parameters.
 
-Each workspace needs to be added in guided setup's **Configure Power BI and Fabric workspaces** step (or under `fabric.workspaces` in `alm-config.psd1`), with a `name`, repository `path`, a `workspaceIdEnvironmentVariable` holding the target GUID, optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped). Pin the tool with `fabricCliVersion`. Only public cloud is verified, and comparison lists folders rather than live workspaces. For more information see [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
+To configure this, add each workspace in guided setup's **Configure Power BI and Fabric workspaces** step (or under `fabric.workspaces` in `alm-config.psd1`) with a `name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target GUID, optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped).
+
+Pin the tool with `fabricCliVersion`. Only public cloud is verified, and comparison lists folders rather than live workspaces. For more information see [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Publishing a Fabric workspace is a pinned CLI and a deployment configuration file. Provider variables supply the target workspace and the environment name that selects parameter mappings.
+Publishing a Fabric workspace is a pinned CLI and a deployment configuration file. Platform variables supply the target workspace and the environment name that selects parameter mappings.
 
 ```yaml
 # GitHub Actions — Azure CLI sign-in, then fab deploy the reviewed workspace folders
@@ -90,7 +94,7 @@ steps:
       fab deploy --config ./fabric/config.yml --target_env $env:ALM_ENVIRONMENT_NAME --force
 ```
 
-Workspace GUIDs and `$ENV:` parameter values come from provider variables, never repository files. Keep `unpublish` and orphan removal off unless the workspace is dedicated to the repository and `itemTypes` is explicit. The deployment identity needs Contributor on each workspace plus the tenant setting that lets service principals call Fabric APIs. Deployment publishes definitions only: data loads, refresh schedules and row-level security are separate steps with their own evidence.
+Workspace GUIDs and `$ENV:` parameter values come from platform variables, never repository files. Keep `unpublish` and orphan removal off unless the workspace is dedicated to the repository and `itemTypes` is explicit. The deployment identity needs Contributor on each workspace plus the tenant setting that lets service principals call Fabric APIs. Deployment publishes definitions only: data loads, refresh schedules and row-level security are separate steps with their own evidence.
 
 ## References and implementation resources
 

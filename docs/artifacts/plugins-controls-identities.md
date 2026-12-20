@@ -50,9 +50,9 @@ deliberately.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles plug-ins, custom controls and managed identities through solution and component configuration. At BUILD it runs each declared component build command — for example a pinned `dotnet build` — in a deterministic way and maps the output into the package. During DEPLOY it patches managed identity IDs per target and reports the federated credential each environment still needs.
+ALM4Dataverse gives plug-ins, custom controls and managed identities the same repeatable build and target-aware deployment as the rest of your solution. At BUILD it runs each declared component build command — for example a pinned `dotnet build` — deterministically and maps the output into the package. At DEPLOY it patches managed identity IDs per target and reports the federated credential each environment still needs.
 
-Declare each component's mapping under `mappings` on its solution entry in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Managed identities are declared per solution under `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. Older pinned versions may report the feature unsupported; upgrade first. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+To configure this, declare each component's mapping under `mappings` on its solution entry in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Declare managed identities per solution under `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

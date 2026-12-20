@@ -22,7 +22,7 @@ A build turns reviewed source into one immutable, numbered package that every la
 
 A release artefact should be reusable across environments, so target values, connections, credentials and role assignments must stay outside it or be applied deliberately for each target.
 
-- [Settings and secrets](settings-and-secrets.md) covers the layers of environment-specific configuration, deployment settings files, precedence, validation and keeping sensitive values in provider secrets.
+- [Settings and secrets](settings-and-secrets.md) covers the layers of environment-specific configuration, deployment settings files, precedence, validation and keeping sensitive values in platform secrets.
 - [Connections and connection references](connections-and-connection-references.md) covers connector, connection and reference differences, and the create, share, map and verify procedure before deployment.
 - [Deployment identities](deployment-identities.md) covers application users, service accounts, authentication methods, least privilege, rotation and manual prerequisites.
 - [Security roles, teams and assignments](artifacts/security-roles-assignments.md) covers shipping role definitions in solutions and assigning principals, teams and column security per environment.
@@ -56,7 +56,7 @@ Assets, hooks and mappings are applied in the right order around solution import
 
 Scale changes who owns that pipeline code. A bespoke custom pipeline in one repository can be manageable. Dozens of repositories, each with a copied or bespoke pipeline, become many large codebases to maintain: controls and evidence drift, every tooling upgrade and security fix is repeated, and scarce platform expertise is duplicated.
 
-ALM4Dataverse keeps each application repository thin: configuration, unpacked solutions, optional assets, data and hooks, and small generated callers pinned to a shared repository and `ref`. Platform owners upgrade one shared implementation deliberately across applications while application teams own their repositories, values and hooks. [Scaling ALM across repositories and projects](scaling-across-repositories.md) covers that challenge and ownership split in depth.
+ALM4Dataverse keeps each application repository thin: configuration, unpacked solutions, optional assets, data and hooks, and small generated workflow and pipeline files pinned to a shared repository and `ref`. Platform owners upgrade one shared implementation deliberately across applications while application teams own their repositories, values and hooks. [Scaling ALM across repositories and projects](scaling-across-repositories.md) covers that challenge and ownership split in depth.
 
 ## Related sections
 
@@ -67,12 +67,12 @@ ALM4Dataverse keeps each application repository thin: configuration, unpacked so
 
 - [Builds and release artefacts](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/) - ALM4Dataverse build and deployment behaviour.
 - [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - settings, modules, assets, hooks and data.
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) - guided setup for Azure DevOps and GitHub callers.
-- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - provider tasks and actions for build, deployment and validation.
-- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - scripted export, build and deployment commands for either provider.
+- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) - guided setup for Azure DevOps and GitHub.
+- [Microsoft Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks and actions for build, deployment and validation.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) - scripted export, build and deployment commands for either platform.
 - [Recommendations for safe deployment practices](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) - validation, progressive exposure and recovery.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what your team still owns.
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - provider runner, approval, storage and plan-cost differences.
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - platform runner, approval, storage and plan-cost differences.
 
 ## Related reading
 

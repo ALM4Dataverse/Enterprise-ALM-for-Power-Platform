@@ -46,9 +46,11 @@ See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse handles bundled front-end output by running the declared build command at BUILD and mapping the result into the package, with no separate upload.
+ALM4Dataverse builds bundled front-end output for you. At BUILD it runs the declared build command and maps the result into the package, with no separate upload.
 
-Each bundle needs to be declared as a component mapping on its solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one. Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and supply the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build. Keep `node_modules` out of the artefact. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
+To configure this, declare each bundle as a component mapping on its solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one.
+
+Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and supply the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build. Keep `node_modules` out of the artefact. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
