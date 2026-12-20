@@ -53,52 +53,8 @@ A few platform-specific realities shape the portfolio:
 - **Performance testing is not a casual pipeline step.** Well-Architected guidance recommends defined scenarios, gradual load, multiple test identities where appropriate, and avoiding request bursts that trigger throttling. Test with realistic data volume, not an empty developer environment.
 - **Security needs negative tests.** Testing only as a System Administrator hides missing privileges, business unit scope errors and field-level security problems. Include one persona per major role, and confirm DLP policies and connectors match the environment.
 
-## Managing test data and shared environments
+Where test data comes from, how shared validation environments interfere with each other, and where each gate sits between pull request and production are covered in [Test data, validation environments and quality gates](test-data-and-quality-gates.md). The portfolio above says what each layer proves; that chapter says how to run it without the layers contaminating each other.
 
-Tests are only as trustworthy as their data and environment. Test data should be deterministic enough to assert on, isolated enough that parallel runs don't collide, and approved for its environment. Script-generated synthetic data is easiest to control and reset. Production copies need privacy and residency review, masking where necessary and a controlled process; never put production personal data in source control or lower environments without justification.
-
-For isolation, use unique keys or prefixes per run, create fixtures through APIs or scripts, and clean up or recreate environments on a schedule. Seeding can use Configuration Migration Tool schemas, PowerShell modules such as `Rnwood.Dataverse.Data.PowerShell`, `pac data`, Dataverse Web API scripts or hooks. When hooks are shared with production deployments, make them target-aware so sample data is skipped in production, as shown in [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target). Keep test data out of production release artefacts unless it's genuinely production configuration.
-
-Shared validation and test environments create hazards. A validation environment shared by several branches can receive concurrent imports, hooks and data changes that interfere with each other. It isn't reset automatically after validation, upgrades aren't reversed by a later baseline deployment, and its state drifts from production in ways that change what validation proves. Options include serialising runs, separate targets per active branch, deliberate refresh from a known baseline, and limited hook side effects. Managed Environments add governance such as checker enforcement, but don't make a shared environment an isolated test fixture.
-
-Validation can also be destructive. Solution upgrades can remove components and data; app package installation can't be rolled back; migrations and hooks change records; flows can send real emails or call paid services. Prefer a disposable sandbox that's safe to rebuild; verify backups and restore procedures, and use test endpoints or disabled integrations for outbound actions. If a validation target must resemble production, treat resetting and refreshing it as a defined operation with an owner.
-
-> [!WARNING]
-> **Test data and validation can be destructive or sensitive.** Use synthetic or approved
-> data, keep test data out of production artefacts, and prefer disposable targets where
-> hooks, flows or migrations can send real messages or change records.
-
-## Where checks run: pull request, scheduled, and release gates
-
-Gates are most useful when they match the risk. Pull request checks should be fast and deterministic enough for every change; deployment validation should run against a realistic target before promotion; scheduled checks catch drift and regressions that change-based gates miss; release gates combine technical evidence with human approval and operational readiness.
-
-![Validation and acceptance sequence from developer commit through pull request checks, Solution Checker, validation environment, test environment, business acceptance and production smoke checks](assets/diagrams/testing-sequence.svg)
-
-*Figure 2. One release candidate moves from pull request checks through validation, testing, acceptance, and production, carrying evidence rather than being rebuilt at each stage.*
-
-| Stage | Typical trigger | What it should prove | If it fails |
-| --- | --- | --- | --- |
-| Local and pre-commit | Developer action or hook | Code compiles, lint and unit checks pass | Fix before sharing; do not rely on local checks alone |
-| Pull request CI | Commit or pull request | Packages build, static threshold and unit tests pass, reviews are present | Block merge via policy or ruleset; return reports |
-| Build deployment validation | Branch build | Artefact imports or upgrades in a compatible environment, hooks complete | Fail the build; inspect target state before retrying |
-| Integration and UI tests | Test deployment, nightly, or pre-release | Critical APIs, flows, and journeys work with seeded data and personas | Stop promotion, fix source, build again |
-| Scheduled and continuous checks | Timer, drift comparison, alert | Environment still matches expectations, dependencies are supported, performance is stable | Investigate; correct the environment or release new code |
-| Release and post-deployment | Approval and production deployment | Change is authorised, recovery is ready, smoke checks and monitoring confirm health | Pause promotion, recover or forward-fix, record the decision |
-
-Figure 3 shows the feedback loop: every failed gate returns to a source fix and a new artefact. Retrying the same bad package, or editing a target so a check passes, hides the defect and creates drift.
-
-![Validation gates from a branch change through fast checks, immutable artefact, deployment validation, integration testing, UAT approval and production smoke tests, with failures returning to source](assets/diagrams/testing-gates-flow.svg)
-
-*Figure 3. Gates fail back to source changes and a new build; environment edits and repeated retries are not substitutes for fixing the artefact.*
-
-Pre-deployment checks cover static findings, package composition, settings, identities, dependencies, backup readiness and target compatibility. Post-deployment checks observe solution versions and layers, process activation, connection and variable values, configuration data, hook results, smoke tests and monitoring. Both should produce evidence an approver can read without opening every log.
-
-Keep observing separate from mutating. A read-only preflight earns its place because it can fail before anything changes: it answers "will this deployment work here, and can we prove it?" while the target is still untouched, and its failure leaves evidence instead of a half-applied release. Verification afterwards is a different question, answered by independent observation — installed versions, activated processes, applied values — not by repeating the deployment log's claim that it succeeded. The moment a check "fixes" the target so it can pass, it stops being a check and becomes an unreviewed change; that's why backup readiness belongs in preflight, before you need it. Tooling can automate any of this, but the ordering principle needs no product: observe first, mutate once the evidence says you may, then observe again.
-
-Scheduled checks include drift comparison, role and DLP review, dependency and runner maintenance, inactive or failing flows, and periodic performance tests. Evidence should identify the exact build and environment, match the retention policy, avoid secrets or personal data, and tie to a release candidate for audit or incident use.
-
-> [!TIP]
-> **Map every gate to one risk.** If a check passes and no plausible failure becomes harder to
 > reach, replace it. If a failure mode has no cheap automated check, add monitoring or a
 > manual control instead of pretending the gate covers it.
 
@@ -174,11 +130,7 @@ These official references map to the validation, testing and provider layers des
 - [Recommendations for performance testing](https://learn.microsoft.com/en-us/power-platform/well-architected/performance-efficiency/performance-test), [Set up and run load tests for Dynamics 365 solutions](https://learn.microsoft.com/en-us/dynamics365/guidance/resources/test-scale-dynamics-365-solution), [What is Azure Load Testing?](https://learn.microsoft.com/en-us/azure/app-testing/load-testing/overview-what-is-azure-load-testing) and [Service protection limits and allocations](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) — scenarios, load testing and throttling.
 - [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) and [Data loss prevention policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) — permission and connector test controls.
 
-### Environment isolation, data, and recovery
-
-- [Back up and restore environments](https://learn.microsoft.com/en-us/power-platform/admin/backup-restore-environments), [Copy an environment](https://learn.microsoft.com/en-us/power-platform/admin/copy-environment) and [Reset an environment](https://learn.microsoft.com/en-us/power-platform/admin/reset-environment) — disposable and recoverable test or validation targets.
-- [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) and [Managed environments licensing](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing) — governance features, enforcement and licensing prerequisites.
-- [Configuration Migration tool in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools), [Move configuration data across environments](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) and [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) — capturing and moving configuration and test data.
+Environment isolation, test-data tooling and gate-placement references moved with that material to [Test data, validation environments and quality gates](test-data-and-quality-gates.md).
 
 ### Pipeline gates and provider tools
 
@@ -195,6 +147,7 @@ These official references map to the validation, testing and provider layers des
 
 - [Enterprise ALM for Power Platform](overview.md)
 - [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
+- [Test data, validation environments and quality gates](test-data-and-quality-gates.md)
 - [Power Platform ALM principles and assessment](principles.md)
 - [Power Platform environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)

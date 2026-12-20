@@ -26,7 +26,9 @@ These pages cover application surfaces with their own authoring tools, build pro
 - [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md) covers solution packaging and runtime preparation together: machine groups, desktop flow connections, signed-in sessions, screen-dependent behaviour and unattended verification.
 - [Power Apps Code Apps](artifacts/code-apps.md) covers versioning a code-first app project, choosing one publish method per solution, deterministic builds, runtime configuration and promotion alongside Dataverse solutions.
 - [Power Pages sites](artifacts/power-pages-sites.md) covers standard, enhanced and code-based site models, including deployment profiles, solution packaging, site uploads, activation and verification.
-- [Microsoft Copilot Studio agents](copilot-studio-agents.md) covers environments, solutions, source control, deployment, channels, evaluation and quality gates, and includes the current Copilot harness and Copilot Studio lifecycle quirks such as harness names, upgrade copies, read-only managed agents, model windows, billing and export limits.
+- [Microsoft Copilot Studio agents](copilot-studio-agents.md) covers the agent release path: what a release contains, deployment, channels, evaluation and quality gates, export limits and the release checklist.
+- [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers harness choice and the lifecycle behaviours that change how a normal solution behaves: harness names, upgrade copies, read-only managed agents, connected-agent limits, model-change windows and evaluation billing.
+- [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md) covers environment traps, solution discipline, and choosing what is authoritative between cloud authoring, Dataverse Git and local agent-definition files.
 - [Copilot Managed Runtime apps](copilot-managed-runtime.md) covers Microsoft-managed hosting and governance, Git-backed projects, builds, deployment targets, approvals, shared connections, the `ms` CLI and ALM4Dataverse CMR automation.
 
 ## How to use these playbooks

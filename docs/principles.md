@@ -1,12 +1,12 @@
 ---
-description: "Eleven principles for trustworthy Power Platform delivery, who owns each control, how ALM4Dataverse implements them and how to assess a process."
+description: "Eleven principles for trustworthy Power Platform delivery and who owns each control, with ALM4Dataverse implementation and custom-route comparisons."
 ---
 
 # Principles, ownership and assessment for trustworthy delivery
 
 Most ALM failures in Power Platform and Dynamics 365 aren't caused by a missing pipeline step. They come from decisions nobody made explicit: who may change production, packages rebuilt differently per environment, connection references edited by hand after deployment. I've seen each end in an incident call where restoring an environment loses a day of business data.
 
-These principles are the control points that make a release trustworthy. ALM4Dataverse is the primary enterprise route and the shared implementation this guide uses; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on how they meet the same controls and what you'd extend to match. Use this page to design a process, compare routes fairly or assess an existing one. The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
+These principles are the control points that make a release trustworthy. ALM4Dataverse is the primary enterprise route and the shared implementation this guide uses; custom Azure DevOps pipelines and custom GitHub Actions workflows are compared on how they meet the same controls and what you'd extend to match. Use this page to design a process or compare routes fairly; to assess an existing one, follow [Assessing an existing process](assessing-an-existing-process.md). The common shortcuts are summarised in the [anti-patterns overview](anti-patterns.md).
 
 ![Numbered control points for a trustworthy release, from source of truth through build, approval, deployment, evidence and recovery](assets/diagrams/alm-principles.svg)
 
@@ -76,67 +76,15 @@ Principles without owners are wishes. Ownership means someone is accountable for
 
 ## Common anti-patterns and what they cost
 
-Anti-patterns stick around because they feel faster under pressure, then cost you in a failed import, an audit question or an incident. Each of the ten common ones has a full entry in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it.
-
-| Anti-pattern | The missing control |
-| --- | --- |
-| Editing production directly | Reviewed source and a repeatable release path |
-| Desktop zip releases | Build identity, reviewable source and target settings |
-| Rebuilding for every environment | One tested package promoted unchanged |
-| Target values in source or secrets in Git | Settings kept outside source |
-| Giant or uncontrolled solutions | Intentional, owned deployment boundaries |
-| Unmanaged customisations downstream | Managed layers and predictable upgrades |
-| Broad, long-lived credentials | Least privilege and scoped identities |
-| Approval after deployment | Explicit acceptance of risk before deployment |
-| Successful import as a working release | Post-deployment verification |
-| Solutions-only thinking | The whole release path, including data and assets |
-
-The pattern behind all ten is the same: a missing control gets traded for a short-term convenience.
+Anti-patterns stick around because they feel faster under pressure, then cost you in a failed import, an audit question or an incident. The ten common ones — editing production directly, desktop zip releases, rebuilding per environment, secrets in Git, giant solutions, unmanaged downstream, broad credentials, approval after deployment, import-as-success, solutions-only thinking — each trade a missing control for short-term convenience. Each has a full entry in the [anti-patterns section](anti-patterns.md), covering what it looks like, why it's tempting, what it costs, how to spot it and where to start fixing it.
 
 > [!WARNING]
 > **Look for the missing control, not just the tool.** A manual hotfix, an old zip or a
 > successful import becomes dangerous when nothing records the source, the exact build,
 > or who accepted the risk.
 
-## Assessing an existing process
+You can assess an existing process against these principles by tracing one real change end to end and placing it on a maturity scale: see [Assessing an existing process](assessing-an-existing-process.md). Fix the weakest control first; a staged plan beats a redesign.
 
-<span id="assessing-an-existing-process"></span>
-
-Pick one application that matters and trace one recent change from request to production. Record who performed each stage, what evidence it left and how the team would know if it went wrong, then place the process on a maturity scale.
-
-| Level | Characteristics | Typical risk | Next step |
-| --- | --- | --- | --- |
-| Ad hoc | Changes go straight to environments; steps live in people's heads | High; surprises are normal | Separate development from production and share solution source |
-| Repeatable | A documented path exists, but checks, settings and evidence are partly manual | Medium; outcomes vary under pressure | Automate packaging and target settings; require pull requests |
-| Controlled | Builds are immutable, promotions use approvals, identities are scoped and validation is required | Lower; failures are usually caught before production | Add post-deployment verification, drift comparison and recovery tests |
-| Measured and improving | Lead time, failure rate, recovery tests and drift are tracked and reviewed | Managed; risk is understood and reduced | Use metrics to simplify gates and fix root causes |
-
-Questions that reveal the real state of a process:
-
-- Can you name the exact source commit behind the production build without relying on memory?
-- Could you rebuild a development environment from source today, and where do production secrets live?
-- Who can deploy to production, who can approve, and are those different people?
-- If deployment fails halfway, is there an idempotent retry path and a tested recovery decision?
-- How do you know production matches the approved build, and who owns retention?
-
-Focus the first improvement on the weakest control point that carries real risk: source control before approval matrices, and immutable builds and target settings before more documentation. A staged plan is usually more durable than a redesign.
-
-| Horizon | Focus | Evidence of progress |
-| --- | --- | --- |
-| First 30 days | Separate development from production, create a custom publisher, put source in a shared repository, limit production write access | One reviewed change reached test from source; production changes only through deployment |
-| Days 31 to 60 | Build a numbered package from a commit, move target settings and secrets to CI, add static checks, require validation before merge | The same build identity reached test and production; a target value changed without editing source |
-| Days 61 to 90 | Add human approval on a protected production environment, post-deployment checks, drift comparison, recovery tests and retention | A simulated failure was recovered or forward-fixed; the team can show who approved what |
-
-The order can change with risk and licensing; address your biggest risk first and extend the plan as the team matures.
-
-![Release learning loop from change request and reviewed source commit through a numbered build, checks and approval, deployment, verification, evidence and improvement](assets/diagrams/release-learning-loop.svg)
-
-*Figure 2. The release learning loop: evidence from each release should improve the controls for the next one.*
-
-These principles are a direction, not a free lunch. Smaller boundaries increase dependency coordination, managed-only environments can feel slower than direct edits, and mandatory reviewers become a ritual when review information is poor. Reproducibility has limits because hosted runners, platform releases and external services change independently, and logs or artefacts may contain sensitive details. They don't replace testing either: a managed solution can deploy perfectly and still break a business process. [Testing and validation](testing-validation.md) turns these control points into checks.
-
-> [!TIP]
-> **Adopt in small steps.** Fix the weakest high-risk control first, add automation and gates only as the team can operate them, and review the release loop after each significant incident.
 
 ## Implementation with ALM4Dataverse
 
@@ -186,6 +134,7 @@ GitHub Actions provides rulesets and CODEOWNERS for review, environment protecti
 ## Related reading
 
 - [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
 - [Power Platform ALM anti-patterns](anti-patterns.md)
 - [Power Platform environments, roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)

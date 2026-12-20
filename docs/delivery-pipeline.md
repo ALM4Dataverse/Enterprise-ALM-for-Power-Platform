@@ -32,6 +32,7 @@ Solutions carry schema and behaviour, not business records or every supporting s
 
 - [Data, assets and hooks](data-assets-hooks.md) is the hub for what belongs in a release package beyond solutions, including configuration and reference data, custom connectors, Fabric and Power BI workspaces, Azure modules, SharePoint templates and custom automation.
 - [Data migration and reconciliation](data-migration-and-reconciliation.md) covers migration scope, mapping, rehearsal, cutover, reconciliation and evidence.
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers proving a migration before cutover: known baselines, timed loads, layered reconciliation and an owned exception register.
 - [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers custom pre- and post-deployment scripts, their ordering, retry safety, identity and limits.
 
 ## Quality, release and recovery
@@ -40,8 +41,10 @@ Checks, gates and recovery plans prove that the build that was reviewed is the b
 
 - [Testing and validation](testing-validation.md) is the hub for what validation and testing prove, covering the test portfolio, test data, shared environments, Solution Checker, deployment validation and what ALM can't prove.
 - [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md) covers the fast code-level layer underneath that hub: fake-based unit tests for plug-ins and clients, compile-time Roslyn analyzers and package-time Solution Checker as pull-request gates, and what each check can't prove.
+- [Test data, validation environments and quality gates](test-data-and-quality-gates.md) covers the operating discipline: deterministic fixtures, isolating shared validation environments, and placing each gate where its risk sits.
 - [Approvals and promotion](approvals-and-promotion.md) covers promoting one build through ordered environments, approval gates, change windows, hotfixes, timeouts, retries and deployment evidence.
-- [Release cadence and feature flags](release-cadence-and-feature-flags.md) covers choosing cadence, running release trains and using feature flags safely.
+- [Release cadence and feature flags](release-cadence-and-feature-flags.md) covers choosing cadence and running release trains deliberately.
+- [Feature flags in Power Platform ALM](feature-flags.md) covers separating deployment from release: mechanisms, audience rules, expiry and honest rollback.
 - [Recovery](recovery.md) covers backups, restore, disaster recovery, rollback limits and what evidence you need to retain and communicate.
 
 ## How the stages connect

@@ -1,10 +1,10 @@
 ---
-description: "Manage Microsoft Copilot Studio agents and harness lifecycle in enterprise ALM: solutions, source control, deployment, evaluation, quirks and gates."
+description: "Manage Microsoft Copilot Studio agents in enterprise ALM: solutions, source control, publishing, deployment, evaluation gates and release checklists."
 ---
 
 # Microsoft Copilot Studio agents and harness lifecycle in ALM
 
-Copilot Studio agents change often: instructions, knowledge sources, tools, skills, workflows and the AI model can change behaviour without a table or app change. Treat each change as a release: make it in development, prove it with evaluations, and promote the same tested solution. This chapter combines the general agent lifecycle with the harness facts and Copilot Studio quirks that change how a normal solution behaves.
+Copilot Studio agents change often: instructions, knowledge sources, tools, skills, workflows and the AI model can change behaviour without a table or app change. Treat each change as a release: make it in development, prove it with evaluations, and promote the same tested solution. This chapter covers the agent release lifecycle; the harness and model behaviours that change how a normal solution behaves are covered in [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md).
 
 Copilot Studio agents are not Copilot Managed Runtime (CMR) apps. Agents are authored in Copilot Studio and promoted as solution components; CMR apps use Microsoft-managed hosting, Git-backed builds and the `ms` CLI. For a CMR app, start with [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
 
@@ -20,68 +20,10 @@ Define the release unit before you build anything:
 - **Connections and configuration** — environment variables for settings and secrets, connection references for target connections, and custom connectors in their own solution imported first.
 - **Channels, authentication, sharing and telemetry** — largely environment-specific and not fully solution-aware; plan post-deployment steps or automation.
 
-## Harnesses, models, and lifecycle behaviours
+Harness and model choice changes what a release contains and how it behaves — including read-only managed agents, harness upgrades that create new agents, and model changes that act as releases. [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers those lifecycle behaviours; this chapter covers the release path itself.
 
-A harness is the runtime layer between the model and agent configuration. Three are documented: **Microsoft Copilot** (formerly GitHub Copilot), **Customer Conversation** and **standard**. Lifecycle advice applies across all three, but portability differs:
 
-- **Standard harness** suits bounded, rule-based topics; reuse is through component collections (topics, knowledge, actions, entities). It uses existing Copilot Studio licensing and doesn't support skills or memory.
-- **Microsoft Copilot harness** suits long-running, reasoning-heavy processes; building blocks are instructions, knowledge, tools, skills, workflows, MCP servers, connected agents and memory. It uses usage-based Copilot Credits for building, testing, evaluation and runtime; Dataverse for Teams environments don't support it.
-- **Customer Conversation harness** targets external voice and chat scenarios with multi-agent escalation and also uses Copilot Credits.
-
-The reasoning-heavy harness launched in 2026 as the **GitHub Copilot harness** and was renamed the **Microsoft Copilot harness** in October 2026. Older posts, screens and third-party guides still use the old name. Existing agents keep working with no capability or billing change, but record current and legacy names in architecture notes so nobody mistakes a rename for a new product. The Microsoft Copilot harness isn't the GitHub Copilot coding assistant and needs no GitHub Copilot subscription or GitHub administration; using the Copilot Studio CLI or MCP server from AI coding tools including GitHub Copilot CLI is an authoring path, not the runtime harness.
-
-### Managed agents can be read-only
-
-On the Microsoft Copilot harness, an agent deployed in a managed solution that doesn't allow customisations opens **read-only** in the target. You can't fix it by editing production. Change the agent in the source environment, rebuild or re-export and import an update. Check managed properties and unmanaged-customisation settings before promising post-deployment edits, and include read-only checks in smoke tests.
-
-### Upgrading from the standard harness creates a new agent
-
-Upgrading a standard harness agent to the Microsoft Copilot harness creates a **new agent copy**, not an in-place update. Treat it as a migration release: add the new agent to the right solution and publisher, evaluate it against the original's core scenarios, plan channels, sharing, authentication, connections and telemetry separately, and keep the old agent available until the new one is proven. Agents created on the Microsoft Copilot harness can't be transferred back to the standard harness.
-
-### Connected agents and feature gaps
-
-Microsoft Copilot harness connected agents can delegate only to other Microsoft Copilot harness agents; there is currently no supported way for a standard agent and a Microsoft Copilot harness agent to invoke each other. That limits multi-agent designs and complicates a partial migration: upgrading one agent may require upgrading its connected agents too.
-
-Check the current comparison before moving an existing standard agent. On the Microsoft Copilot harness:
-
-- Prompt tools are replaced by **skills**, reusable Markdown instruction packages.
-- **Azure AI Search knowledge** isn't currently supported; SharePoint, Dataverse tables, websites, file upload and Graph connectors are.
-- **Computer use** is listed as planned rather than available, and code interpreter is native rather than opt-in with file creation and editing built in for Office and PDF outputs.
-- **Skills and memory** are Microsoft Copilot harness features; standard agents don't support them.
-- **Shared skills** deliver updates to recipients, so one change can reach several agents; review shared component changes before production.
-
-For a small, bounded task the Microsoft Copilot harness can add latency and Copilot Credit consumption without improving the result; match the harness to the task.
-
-### Model changes are releases
-
-When Copilot Studio moves an agent to a new default model, Microsoft currently lets you keep the agent on its current model for up to **30 days**. Run the evaluation set against the new model in development and test before production moves. Record the harness and model in release evidence; a model change can alter answers, latency and cost even when the solution and instructions don't change.
-
-### Evaluation and billing
-
-Evaluations and AI-based review consume Copilot Credits or Copilot Studio messages. The Microsoft Copilot harness charges usage-based credits for building, testing and evaluation, not only end-user conversations; standard harness agents keep the existing licensing model. Large evaluation suites and mandatory AI review on every commit are a cost decision, so distinguish smoke checks from full regression suites. Agent Evaluation results are kept for 89 days, so export them with release evidence.
-
-## Environments, solutions, and source control
-
-Copilot Studio ALM guidance recommends at least three environments: development, test and production. Configure production as production-type and development and test as sandboxes. Restrict access with Microsoft Entra security groups, and enable Managed Environments on test and production where licensing allows so downstream environments can block unmanaged customisations. Control knowledge sources consistently: administrators decide in the Power Platform admin centre whether makers can add local file uploads, SharePoint and OneDrive, public websites and other sources. If production blocks a source that test allows, an agent can pass test and fail after deployment; check knowledge permissions, data loss prevention (DLP) policies and environment settings in every stage.
-
-Environment traps catch Copilot Studio teams regularly:
-
-- **Dataverse is required.** Environments without Dataverse don't appear as agent-building environments; Dataverse for Teams doesn't support the Microsoft Copilot harness.
-- **Trial environments expire.** A Copilot Studio trial lasts 30 days; when it expires, agents and associated flows and resources are deleted. Convert it to production before real work depends on it.
-- **Don't build in the Microsoft Copilot Chat environment.** It exists for Microsoft 365 billing scenarios, not full Copilot Studio authoring.
-- **Default solution syndrome.** Create a custom solution with a custom publisher and prefix, and set it as your preferred solution so new agents and components land there.
-- **Keep environments only when they earn their place.** An early-release or production-aligned environment can be justified; sprawling near-identical environments usually aren't.
-
-Use the same solution rules as other Power Platform artefacts: work in unmanaged solutions in development, deploy managed packages downstream, promote the same tested artefact rather than rebuilding, and split solutions only when components need independent deployment. Don't customise a managed agent downstream: on the Microsoft Copilot harness a managed agent that doesn't allow customisations opens read-only, so change it in the source environment and import an updated solution.
-
-Copilot Studio also supports source control at two levels:
-
-- **Solution-level source control.** Dataverse Git integration connects a development environment's solutions to Azure DevOps or GitHub. This suits low-code teams that already work in solutions and use pull requests at solution level.
-- **Agent-definition source control.** The Copilot Studio extension for Visual Studio Code clones an agent to local YAML files with IntelliSense and validation. The Copilot Studio CLI (`Microsoft.Agents.Hosting.Cli`, invoked as `msagent`, in preview) lets pro-code teams create or pull an agent into a local workspace, keep definitions and workflows in Git, review file differences and deploy to named development, test and production targets. `msagent deployment create` saves a target, `msagent agent deploy` uploads the definition to the cloud draft (add `--publish` to make it available to users), `msagent agent eval run` evaluates the draft, and `msagent agent pull` brings cloud edits back. The CLI is distinct from the CMR `ms` CLI.
-
-These options fail differently. The Visual Studio Code extension pushes directly to the cloud agent, so push only from an agreed current branch. The CLI updates the cloud draft; it doesn't reach users until the agent is published. Decide what is authoritative: if authors can still edit in Copilot Studio, pull cloud changes before new work or stale local files will overwrite them.
-
-Keep secrets, token caches, machine-specific registration files, private conversation transcripts and personal configuration out of repositories. Review connection reference definitions for environment-specific values before sharing. Review pull requests for behaviour as well as syntax: instructions, tools, knowledge sources, permissions and evaluation cases matter, and evaluation results make good evidence. `msagent` doesn't yet support service-principal deployment from CI/CD; Microsoft lists it as on the roadmap. Until then, use Power Platform Build Tools, GitHub Actions or your solution pipeline for unattended deployment. The CLI still requires interactive sign-in, environment access and licensing; local edits and terminal tests don't bypass cloud billing, connectors or approvals.
+Environments, solutions and the choice between solution-level and agent-definition source control are covered in [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md).
 
 ## Export, import, and post-deployment
 
@@ -169,6 +111,8 @@ Use this checklist for every agent release, and keep the evidence with the relea
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
+- [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md)
+- [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md)
 - [Power Platform environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
 - [Solutions and packages in ALM](artifacts/solutions-and-packages.md)

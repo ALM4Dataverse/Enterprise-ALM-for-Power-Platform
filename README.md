@@ -18,8 +18,8 @@ The guide has six sections, plus a single start-here overview:
   data and hooks, testing and code-level checks, approvals, release cadence and recovery.
 - **Components and platforms** — playbooks for how each component or platform surface
   changes the release contract: solutions, connectors, plug-ins, web resources, Code
-  Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot Studio agents and
-  Copilot Managed Runtime.
+  Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot Studio agents,
+  harnesses and environments, and Copilot Managed Runtime.
 - **Adjacent technologies** — Microsoft Fabric and Power BI workspaces, Azure
   infrastructure and SharePoint templates managed alongside Dataverse solutions.
 - **Operations and security** — release supply-chain security, trust boundaries,

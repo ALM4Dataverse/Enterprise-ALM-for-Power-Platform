@@ -97,30 +97,8 @@ There is no single Dataverse migration tool for every volume and shape. Match th
 | Declarative migration engine such as Migration4Dataverse | Reviewable migration definitions run as a separate, rehearsed step with checkpoints and captured row errors | Check maturity and connector coverage first; run it as its own evidenced step, not a deployment hook |
 
 Version extract queries, mappings, transformation code and import configuration like deployment code, and record tool versions and extract timestamps. Keep one-off migration scripts out of permanent hooks: hooks run during validation, import and retries.
+Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
-## Rehearse, then cut over
-
-Rehearse the same extract, transform and load sequence against a disposable target at least once before the real cutover, ideally more than once:
-
-1. **Start from a known baseline.** Apply the release's solutions and configuration data, reset or rebuild the target, and record the starting state.
-2. **Measure a sample or full load.** Record duration, throughput, failures and manual interventions; tune batches against target limits, not a developer workstation.
-3. **Reconcile early.** Compare counts, key totals and business aggregates before users see the data; investigate exceptions rather than adjusting totals to match.
-4. **Test with realistic users.** Sign in as representative roles, run key workflows and reports, check ownership and business-unit boundaries, and confirm flows behave. Test missing values, long text, large attachments and duplicates.
-5. **Rehearse the cutover clock.** Include extraction windows, data freeze, load, reconciliation, smoke tests, approvals and communication; if rehearsal overruns, change the plan or window.
-
-For cutover, freeze source changes or run a controlled delta load, confirm the target baseline, and run the rehearsed sequence with named owners. Log times, counts and decisions. If cutover fails, decide early whether to fix forward, restore or extend the window; a partly loaded target is not ready.
-
-## Reconcile in layers
-
-Reconciliation is the evidence that migration worked. Use several layers, because each catches different mistakes:
-
-- **Row counts and control totals.** Compare counts per table and segment, plus sums or balances for financial and quantity fields; record why out-of-scope records were excluded.
-- **Keys and relationships.** Confirm unique keys, no unintended duplicates or orphaned lookups, and that owner teams, business units and status values match agreed rules; check attachments and notes belong to the right records.
-- **Business assertions.** Validate the rules users depend on — open cases have an owner, active accounts have the right segment, totals reconcile to source ledgers — and get the business owner to agree them.
-- **Exception register.** Record every rejected, transformed or manually fixed row with source key, reason, owner and resolution. Re-run after corrections and keep the final report as release evidence.
-- **User verification.** Have representative users confirm critical records and journeys, naming the exact target, extract date and migration run in the sign-off.
-
-Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
 
 ## Implementation with ALM4Dataverse
 
@@ -165,6 +143,7 @@ GitHub Actions provides workflows, environments with protection rules and review
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)
 - [Delivery pipeline](delivery-pipeline.md)
 - [Managing release artefacts](artifact-management.md)
 - [Settings, values and secrets](settings-and-secrets.md)

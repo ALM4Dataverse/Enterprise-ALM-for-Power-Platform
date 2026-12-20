@@ -12,14 +12,16 @@ It's tempting to start by picking a tool and wiring up an export and import. Tha
 
 Good delivery doesn't come from a tool. It comes from a handful of controls applied consistently, with someone accountable for each one.
 
-- [Principles and assessment](principles.md) introduces the control points behind trustworthy delivery, shows how ALM4Dataverse implements them and how custom Azure DevOps pipelines and custom GitHub Actions workflows compare on capability and extension, and gives you a way to assess an existing process. Start here if you're new to ALM or want to find the weakest control in something that already runs.
+- [Principles and assessment](principles.md) introduces the control points behind trustworthy delivery, shows how ALM4Dataverse implements them and how custom Azure DevOps pipelines and custom GitHub Actions workflows compare on capability and extension. Start here if you're new to ALM or want to find the weakest control in something that already runs.
+- [Assessing an existing process](assessing-an-existing-process.md) shows how to trace one recent change end to end, place the process on a maturity scale, and sequence the first fixes at the weakest control.
 
 ## Decide environments, solutions and branching
 
 Before you can automate anything, you need to know where work happens, how customisations are split into solutions and how branches turn into releases.
 
 - [Environment roles and topology](environment-topology.md) covers development, validation, test and production roles, tenant and region boundaries, managed environments, licensing and recovery. It explains why environment isolation is the foundation of ALM and how ALM4Dataverse assumes separate development, validation and ordered deployment environments.
-- [Solutions and branching](solutions-and-branching.md) covers designing solutions for deployment: managed and unmanaged solutions, publisher ownership, dependencies, install, update and upgrade decisions, and how branching and promotion models fit together. Give each active branch or stream its own development environment so unfinished edits can't mix in one unmanaged layer.
+- [Solutions and branching](solutions-and-branching.md) covers designing solutions for deployment: managed and unmanaged solutions, publisher ownership, dependencies, and install, update and upgrade decisions. Give each active branch or stream its own development environment so unfinished edits can't mix in one unmanaged layer.
+- [Branching and promotion models](branching-and-promotion-models.md) covers choosing a model by the parallelism you need, reserving environments per stream, merging in Git rather than Dataverse, and hotfix and feature isolation.
 
 ## Put source in order and protect it with reviews
 
@@ -39,7 +41,7 @@ Fit depends on your team, constraints, provider investment and appetite for oper
 
 ## What to settle before moving on
 
-You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives, how solutions are split and whether a build can be promoted to more than one target. Choose whether you're adopting ALM4Dataverse or keeping or building a custom provider route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](principles.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
+You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives, how solutions are split and whether a build can be promoted to more than one target. Choose whether you're adopting ALM4Dataverse or keeping or building a custom provider route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
 
 Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md) turns them into a repeatable path from setup through build, deployment, testing, approval and recovery.
 
