@@ -61,8 +61,8 @@ deliberately.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds mapped components during BUILD from repository-relative paths. A
-solution entry can declare `mappings` for plug-in assemblies, plug-in packages or other
+ALM4Dataverse builds mapped components during BUILD from repository-relative paths. For a solution listed in `solutions`, declare `mappings` for plug-in assemblies,
+plug-in packages or other
 unpacked solution files, with a build command and deterministic output mapped into the
 package. Guided setup can discover plug-ins and create the mapping, then test the result in a
 validation environment.

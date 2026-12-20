@@ -112,8 +112,9 @@ If several environments use the same custom connector, expect a separate connect
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-List the separate custom connector solution before every consuming solution in `solutions`,
-and keep the connector out of consuming solutions. Guided setup discovers connection
+List the separate custom connector solution before every consuming solution in `solutions`;
+EXPORT, BUILD and DEPLOY then carry it like any configured solution. Keep the connector out
+of consuming solutions. Guided setup discovers connection
 references and environment variables in selected solutions and accepts per-environment
 values: use them for the connector solution's host and security variables, and use the
 consuming solution's connection references for target connections. See

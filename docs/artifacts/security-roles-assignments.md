@@ -59,7 +59,9 @@ same thing as a permission that works.
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Optional `securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
+Security role and profile definitions travel inside solutions like any other component;
+`securityAssignments` only assigns existing principals per target. Optional
+`securityAssignments` in `alm-config.psd1` applies environment-specific Dataverse
 security after configured data and the `postDeploy` hook, so teams created by data or a
 hook exist before assignment rules run.
 

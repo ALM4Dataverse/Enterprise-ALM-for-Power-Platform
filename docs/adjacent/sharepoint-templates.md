@@ -63,7 +63,8 @@ paths and URL variable names. It stores variable names, not site URLs or credent
 PnP.PowerShell 3.4.0 or later is required for the supported authentication flow, and the
 Entra application needs the appropriate SharePoint permissions.
 
-See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
+See [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/),
+the [setup editor](https://alm4dataverse.github.io/stable/setup/sharepoint-pnp/) and
 [SharePoint PnP template sets reference](https://alm4dataverse.github.io/stable/config/alm-config/#sharepoint-pnp-template-sets).
 
 ## Capability and extension comparison
