@@ -64,7 +64,7 @@ hooks and generated callers; the shared repository holds the reusable implementa
 is pinned by `repository` and `ref`. Treat an upgrade of that shared reference as a reviewed
 dependency change.
 
-Guided setup is version-aware: it reads the shared version your configuration names and
+Setup changes the delivery system itself — configuration, generated callers and identities — so it deserves the same discipline as application change: preview the result before applying it, review the diff, and pin the version you actually tested. Guided setup is version-aware: it reads the shared version your configuration names and
 offers to keep that fixed version, upgrade and pin to a newer one, or keep following a
 moving branch, with preview refusing settings the selected version can't understand. The
 `alm4d` CLI exposes the same choices (`--pin-to`, `--upgrade-to`, `--keep-floating`) for

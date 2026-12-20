@@ -12,6 +12,8 @@ This chapter covers build inputs, triggers and identities, the stages of any Pow
 
 The package you validated in test has to be the package you deploy to production. It isn't exported, compiled or repacked on the way. That single rule is what makes approvals meaningful and rollback discussions honest. A healthy build also carries everything a release needs: packed solutions, configuration, data, hooks, scripts, assets and pinned tooling. If a hook reads a file that wasn't packaged, the deployment fails in a target environment, not in the build where you could still fix it cheaply.
 
+Treat the artefact contents as a trust boundary, not a by-product of the build runner. Whatever deployment executes or reads should have been deliberately placed inside the artefact from reviewed source; whatever merely happened to be lying around — local files, maintenance scripts, generated output, state — must not travel silently. Accidental inclusion leaks state and secrets into a widely retained package. Accidental exclusion fails in the target, at the most expensive possible moment. A reviewer should be able to look at what goes into the artefact and explain why each part is there.
+
 Build design therefore answers four questions before any YAML is written: what inputs the build resolves, which identity runs it and what that identity can reach, which checks block publication, and how the result is recorded so a later job can select it by exact identity. Custom Azure DevOps pipelines and custom GitHub Actions workflows can answer those questions too, but they assemble the answers themselves.
 
 ## Build inputs, triggers and identities
@@ -88,6 +90,7 @@ Most build failures are design problems that show up late. The table pairs the c
 | --- | --- | --- |
 | Baking target-specific values into the build | Builds behave differently and secrets may leak | Keep connection IDs, variable values and secrets in provider configuration; store only keys and defaults in source |
 | Storing secrets, state, or accidental data in artefacts | Artefacts are widely readable and long-lived | Use CI secret stores, review hook outputs, exclude state and generated output, archive only deliberate data |
+| Deployment depends on files nobody deliberately packaged | Behaviour changes with the build runner, or fails only in the target | Define the artefact contents explicitly; review inclusions and exclusions like code |
 | Moving or deleting tags, or reusing a version | Destroys the audit trail and version semantics | Keep release tags and claims append-only; keep the collision guard enabled |
 | Rebuilding instead of promoting, or trusting old builds for rollback | Tools drift and downgrades may not reverse | Retain artefacts, pin tools, and use tested forward-fix or restore recovery |
 | Letting retention lapse | The build needed for audit, baseline or recovery disappears | Align retention and cleanup with recovery windows; retain fixed baselines |
