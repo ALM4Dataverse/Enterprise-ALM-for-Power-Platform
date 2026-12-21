@@ -35,5 +35,5 @@
   <line x1="78" y1="538" x2="1122" y2="538" stroke="#3a526c" stroke-width="2"/>
   <text x="78" y="580" font-family="'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#f7f9f8">Rob Wood</text>
   <text x="78" y="606" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#7fd3c4">ALM4DATAVERSE</text>
-  <text x="1122" y="576" font-family="'Segoe UI', sans-serif" font-size="15" fill="#a8b8c8" text-anchor="end">VERSION 2.2.0 · 2026</text>
+  <text x="1122" y="576" font-family="'Segoe UI', sans-serif" font-size="15" fill="#a8b8c8" text-anchor="end">VERSION 2.3.0 · 2026</text>
 </svg>
