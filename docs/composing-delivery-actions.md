@@ -1,151 +1,168 @@
 ---
-description: "How to compose Power Platform delivery actions with loops and conditions: pipeline YAML, PAC CLI scripts and PowerShell cmdlets, with pros and cons."
+description: "How to compose Power Platform delivery actions for loops and conditions using pipeline YAML, PPBT tasks and PAC CLI, and PowerShell, with pros and cons."
 ---
 
 # Composing delivery actions: YAML, PAC CLI and PowerShell
 
-Simple delivery steps fit one task or one command. Real enterprise delivery quickly reaches steps with loops, conditions, data transforms, retries and target-specific branches: import three solutions in order only when a check passes, seed ten reference tables from filtered source, reconcile counts per business unit, publish a report only if every check succeeds.
+A release rarely needs a solution imported blindly into every environment. Usually it must first inspect what is installed in the target, compare that with the package, then install, update, upgrade, skip or refuse. That task - **determining existing solution state and importing or upgrading depending on it** - shows where YAML, Microsoft's lower-level automation pieces and PowerShell fit.
 
-There is no single best language for all of that. Power Platform delivery has three main building blocks, and most robust pipelines compose them rather than forcing every action into one. This chapter compares **pipeline YAML**, **scripts built on PAC CLI** and **PowerShell scripts using `Rnwood.Dataverse.Data.PowerShell`**, with their strengths, limits and the boundaries that keep automation readable and safe.
+Three building blocks matter: **pipeline YAML** for orchestration, **Power Platform Build Tools (PPBT) tasks and PAC CLI** for lower-level solution and environment operations, and **PowerShell scripts**, often using `Rnwood.Dataverse.Data.PowerShell`, for state-aware decisions and Dataverse work. Robust pipelines compose them. Ask not "YAML or scripts?" but **which layer should own this logic**.
 
-## Why composition matters
+## The state-aware deployment problem
 
-A pipeline that works only because one 300-line inline shell block hides every detail in a YAML string is hard to review, test and diagnose. A script that reimplements solution packing or approval logic duplicates what another layer already does. The useful question is not "YAML or scripts?" but **which layer should own this piece of logic**.
+Consider a managed package named `ContosoService`, version `2.4.1.0`, built once and promoted from test to production. Before writing to the target, the release must know its state:
 
-- **Orchestration** is about triggers, jobs, stages, conditions, dependencies, matrices, approvals, permissions, environment protection and selecting the right identity. It belongs in pipeline YAML.
-- **Solution lifecycle** is about exporting, packing, unpacking, checking, importing and environment commands. Microsoft's PAC CLI owns those operations.
-- **Dataverse object work** is about querying, transforming, batching and reconciling records, metadata, security or configuration. PowerShell cmdlets are a natural fit when the work needs real data access and structured logic.
+- **Not installed**: regular import to create the managed solution.
+- **Older version**: import as an update, or stage an upgrade for a new major or minor version, run data migration, then promote.
+- **Same version**: skip and report a no-op rather than pretend to deploy.
+- **Newer version**: fail rather than downgrade or overwrite newer work.
+- **Unmanaged solution of the same name**: fail unless a reviewed cleanup or conversion step belongs to the release.
 
-![Three stacked layers: pipeline YAML for orchestration, PAC CLI scripts for solution lifecycle commands and PowerShell for Dataverse objects, with notes on each layer's role](assets/diagrams/automation-composition-layers.svg)
+That is a policy decision from live target state, package metadata and ownership rules; [Install, update, or upgrade?](artifacts/solutions-and-packages.md#install-update-or-upgrade) covers the cases. Listing solutions and importing packages are only operations. Joining them into one safe decision is the hard part.
 
-*Figure 1. Each layer has a distinct job. Lower layers are called by the layer above, not replaced by it.*
+## Three layers for the same job
+
+- **Orchestration** belongs in pipeline YAML: triggers, stages, jobs, environments, approvals, permissions, identity and choosing the target.
+- **One-shot solution lifecycle operations** belong to PPBT tasks and PAC CLI: listing solutions, packing, unpacking, checking, exporting, importing and version work. They are lower-level pieces.
+- **State-aware decisions and Dataverse object work** belong in a script, usually PowerShell. `Rnwood.Dataverse.Data.PowerShell` wraps common solution reads, imports and staged upgrades into cmdlets, so the script does not rebuild Dataverse plumbing from raw Web API calls.
+
+![Three stacked layers: YAML for orchestration, PPBT tasks and PAC CLI as lower-level solution operations, and PowerShell wrapping state-aware actions](assets/diagrams/automation-composition-layers.svg)
+
+*Figure 1. Each layer has a distinct job. Lower layers supply mechanics; the script joins them into a decision.*
 
 ## Pipeline YAML: orchestration and control flow
 
-Both Azure DevOps pipelines and GitHub Actions describe workflow structures as YAML. Azure DevOps has stages, jobs, steps, `condition`, `dependsOn`, template expressions and deployment jobs tied to environments. GitHub Actions has workflows, jobs, `needs`, `if`, matrix strategies, reusable workflows and environments with protection rules. Platform tasks and actions wrap common Power Platform commands, and you can invoke scripts from a step.
+Both Azure DevOps and GitHub Actions describe workflows as YAML. Azure DevOps has stages, jobs, steps, `condition`, `dependsOn`, deployment jobs and environment checks; GitHub Actions has workflows, jobs, steps, `needs`, `if`, matrices, reusable workflows and environments with protection rules. PPBT tasks and Microsoft's Power Platform actions wrap commands and can call scripts.
 
 **Strengths**
 
 - The stage and job graph is visible in source and in the platform UI.
-- Approvals, environments, permissions, variables, secret masking, artefact handling and audit evidence are built into the platform.
-- Conditions and matrices suit simple branching and parallel targets; reusable templates or workflows keep repeated structure consistent.
-- Reviewers can see what a pipeline is allowed to do without reading a script.
+- Approvals, environments, permissions, secret masking, artefact handling and audit evidence are built in.
+- Matrices and simple conditions select targets or jobs; reusable templates and workflows keep structure consistent.
 
 **Trade-offs and limits**
 
-- YAML expressions and schema are provider-specific. Azure DevOps conditions and GitHub expressions are different languages.
-- Complex loops, JSON parsing, API pagination, large data transformations and multi-step error recovery become awkward or opaque inside YAML expressions.
-- You cannot unit test a YAML expression locally; changes need a pipeline run to prove their effect.
-- Long inline shell or PowerShell blocks in YAML are difficult to review, reuse and test. Pass values to reviewed script files instead, and be careful with interpolation so untrusted values do not become commands.
+- Expressions differ between Azure DevOps and GitHub and are not a data processing language.
+- Comparing target state to package versions in YAML needs output variables, conditions and scripts anyway.
+- YAML expressions cannot be unit tested locally; long inline shell or PowerShell blocks are hard to review and reuse, and careless interpolation turns values into commands.
 
-Use YAML for **when** something runs, **where** it deploys, **who** may approve it and **what identity** it uses. Keep detailed data and lifecycle logic in scripts called by YAML.
+Use YAML for **when**, **where**, **who approves** and **what identity**. Keep state checks and decisions in a script.
 
-## PAC CLI scripts: solution lifecycle and environment commands
+## PPBT tasks and PAC CLI: lower-level pieces
 
-The Power Platform CLI (`pac`) is Microsoft's command-line interface for solution export, import, packing, unpacking, checking, version work, data operations, environment administration, Power Pages and code apps. It wraps tools such as SolutionPackager and the Configuration Migration Tool, and Microsoft provides Build Tools tasks and GitHub actions around the same operations. A script that calls `pac` is a thin, reviewable orchestration layer of its own.
+Power Platform Build Tools provides Azure DevOps tasks for common operations; Microsoft publishes equivalent GitHub Actions. The Power Platform CLI (`pac`) provides the same class of operations. Commands cover exporting, packing, unpacking, checking, importing and version work, plus PAC CLI solution list, admin, data, Pages and code commands.
 
 **Strengths**
 
-- Official commands cover the core solution lifecycle and common admin, data, pages and code operations.
-- The same commands run on Azure DevOps and GitHub Actions, which makes custom logic portable across providers.
-- Short shell or PowerShell wrappers can loop over solutions, choose options per environment and enforce exit codes.
-- It keeps packaging and deployment consistent with Microsoft's tooling rather than reimplementing archive and metadata handling.
+- Official operations cover the core solution lifecycle on both Azure DevOps and GitHub.
+- Keeping archive and solution handling on Microsoft tooling avoids reimplementing package formats.
+- Each operation is explicit and recognisable in logs and scripts.
 
 **Trade-offs and limits**
 
-- PAC CLI exposes a command surface, not every Dataverse operation. Complex record updates, metadata transforms or assertions need PowerShell or the Web API.
-- Command output and exit behaviour must be checked deliberately. A script should fail on a non-zero exit code instead of parsing prose loosely or continuing after an error.
-- Some commands are preview, interactive or depend on a particular authentication mode. Pin the CLI version and test the commands you depend on against a non-production environment.
-- Shell script syntax differs between bash on Linux runners and PowerShell on Windows runners. Choose one consistent scripting language for multi-step logic where possible.
-- Never pass passwords or tokens as plain command arguments or log the expanded command line.
+- A task or command performs **one operation**; it does not decide install, update, upgrade, skip or refusal for you.
+- Output is text or JSON your script must parse; comparing versions and managed state is your code.
+- Commands and output formats change, some are preview or interactive, and pinning versions and testing on a non-production environment is essential. Never pass secrets as literal arguments.
 
-Use PAC CLI for solution packing, checking, import/export and supported admin operations. Wrap it in a reviewed script only where you need loops, per-solution conditions or simple error handling.
+Use PPBT tasks and PAC CLI for solution operations; wrap them in a script for loops, conditions and exit codes.
 
 ## PowerShell and Rnwood.Dataverse.Data.PowerShell
 
-`Rnwood.Dataverse.Data.PowerShell` is the ALM4Dataverse project's open-source PowerShell module for working with Dataverse metadata, records, security and configuration. It is useful when a delivery step must inspect many objects, make decisions from their values and write structured results, or use operations that have no PAC CLI command.
+PowerShell scripts can call `pac` and join commands. They add loops, conditions, structured objects, error handling and reports without parsing everything from console text. `Rnwood.Dataverse.Data.PowerShell` wraps solution mechanics in cmdlets:
+
+- `Get-DataverseSolution` returns installed solutions as objects, with filters for name and managed state.
+- `Get-DataverseSolutionFile` reads package metadata - name, version, publisher and managed state - without connecting.
+- `Import-DataverseSolution` imports with documented intelligent behaviour: regular import when missing or unmanaged, stage-and-upgrade when managed exists. `-Mode` forces `NoUpgrade`, `StageAndUpgrade` or `HoldingSolution`.
+- `Invoke-DataverseSolutionUpgrade` completes a staged upgrade by deleting the old solution and promoting the holding solution once data migration steps have run.
+
+That wrapping matters: one script calls cmdlets and checks results instead of threading list output, comparison, import and promotion across YAML steps. You still own policy: skip same versions, refuse downgrades, block unexpected unmanaged solutions, check publishers, resolve pending upgrades, order data migration and write evidence. The module handles mechanics; the script owns your rules.
 
 **Strengths**
 
-- PowerShell is a full scripting language with functions, loops, conditions, pipelines, structured objects and error handling.
-- Cmdlets expose Dataverse operations as objects, making filtering, batching, comparison and reporting natural.
-- Scripts can be stored in the repository, parameterised by environment and reviewed like application code.
-- Pester suites and fake-based .NET tests can test helper logic, while a disposable environment verifies real Dataverse behaviour.
+- Structured objects, loops, conditions, filters, error handling and reports.
+- Scripts are parameterised by environment and reviewed like application code.
+- Pester and fake-based tests cover logic; a disposable environment verifies real behaviour.
 
 **Trade-offs and limits**
 
-- The module and its dependencies must be pinned and installed on the runner; startup and module loading take time.
-- PowerShell can perform broad writes quickly. A mistake in a loop or filter can affect many records, so use narrow queries, clear parameters, dry runs where supported and environment-scoped identities.
-- Interactive prompts and `Write-Host` output can hang or mislead a pipeline. Use non-interactive authentication, structured errors, explicit exit codes and predictable output streams.
-- Large operations hit Dataverse throttling, limits and timeouts. Batch requests, page records, retry transient failures and make operations idempotent.
-- A long inline PowerShell block embedded in YAML is hard to review and reuse. Keep scripts in source files with clear parameters and tests rather than embedding long inline blocks in YAML.
-- Not every platform operation has a cmdlet; fall back to the Web API or a supported tool rather than inventing unsupported calls.
+- Install, version pin and startup cost on runners; record the pinned module in the dependency lock.
+- Broad write access needs a scoped identity, narrow queries and dry runs where supported.
+- Use non-interactive authentication, `$ErrorActionPreference = 'Stop'`, `try/catch`, explicit exit codes and predictable output.
+- Batch and page large work, retry transient failures and stay idempotent; fall back to PAC CLI or the Web API where no cmdlet exists.
 
-Use PowerShell for Dataverse object loops, conditional queries, metadata transforms, reconciliation, reports and hook logic. It does not replace YAML gates or PAC CLI packaging.
+Use PowerShell for state-aware decisions, imports, staged upgrades, data work and reports; it does not replace YAML gates or PAC CLI packaging.
 
 ## Compare the approaches
 
-![Three-column comparison of Pipeline YAML, PAC CLI scripts and the PowerShell module, listing strengths, trade-offs and when to use each](assets/diagrams/automation-approach-pros-cons.svg)
+![Three-column comparison of pipeline YAML, PPBT tasks and PAC CLI, and the PowerShell module listing strengths, trade-offs and when to use each](assets/diagrams/automation-approach-pros-cons.svg)
 
 *Figure 2. Choose each mechanism for its native strength. The trade-offs become risks only when a tool is forced outside its layer.*
 
-| Approach | Best at | Weak at | Main safety concern |
-| --- | --- | --- | --- |
-| Pipeline YAML | Stages, conditions, matrices, approvals, permissions, environment selection | Complex loops, data transforms and local testing | Provider syntax, injection through interpolation and long inline scripts |
-| PAC CLI scripts | Official solution lifecycle commands and supported admin operations | Operations outside the CLI surface; output parsing; previews | Command version, auth mode, exit-code handling and secret exposure |
-| PowerShell module | Dataverse queries, records, metadata, transforms and reconciliation | Startup cost, broad write risk and batch limits | Pinned module, scoped identity, idempotency, throttling and tests |
+## Choosing which layer owns the logic
 
-## Choosing for loops and conditions
+![Decision path routing orchestration and gates to pipeline YAML, one-shot lifecycle operations to PPBT tasks or PAC CLI, and state comparisons to a PowerShell script with the module](assets/diagrams/automation-decision-path.svg)
 
-![Decision path routing stage and gate logic to pipeline YAML, official lifecycle commands to PAC CLI scripts and Dataverse loops or transforms to PowerShell](assets/diagrams/automation-decision-path.svg)
+*Figure 3. Match each piece of the job to the layer that keeps it visible and testable.*
 
-*Figure 3. Match the action to the layer that makes the loop, condition and failure visible.*
+1. **If the condition chooses a stage, job, environment or approval path, keep it in YAML.** Do not hide every decision in one generic script; the platform UI and approval model would no longer show what is happening.
+2. **If the action is one supported task, command or cmdlet, use it.** Do not wrap what Microsoft already provides unless you need a control it lacks.
+3. **If the condition depends on live data or package metadata, use a script with the PowerShell module.** Fetch and compare objects, evaluate policy in code and return a structured result or report.
+4. **If the work is a sequence with loops, conditions and error recovery, put it in one reviewed script.**
 
-Use these rules of thumb:
+## When to move a block into a script
 
-1. **If the condition chooses a stage, job, environment or approval path, keep it in YAML.** Do not make every job the same generic bash script that decides everything internally; then the platform UI and approval model no longer show what is happening.
-2. **If the loop runs sequential solution commands, use a reviewed wrapper script around PAC CLI.** Loop values belong in parameters or matrix data, not in copied YAML blocks per solution.
-3. **If the condition depends on Dataverse data or metadata, use PowerShell with the module.** Fetch and filter objects, evaluate conditions in code and return a structured result or report to the pipeline.
-4. **If the action is one platform task or action, use that task or action.** Custom scripts should not wrap what the platform already supports natively unless you need a specific control it does not provide.
-5. **Prefer a native command or task.** A custom Web API loop is valid where needed, but handle authentication, permissions, pagination, throttling and retries explicitly.
+State-aware delivery is where YAML and PowerShell interleave. A first attempt often looks like this: YAML lists solutions; inline PowerShell parses output into variables; a YAML condition selects import or upgrade; another inline script checks results; another condition promotes; a final script reconciles data. Each piece looks reasonable; together they form a mess. The decision is split across files, steps and expression syntax, cannot be tested locally, and a policy change touches several places. Errors halfway leave state unclear.
 
-## A worked composition
+![Side-by-side comparison of a tangled pipeline alternating YAML steps, inline PowerShell, conditions and output variables with one reviewed PowerShell script that owns state check, decision, data migration, verification and report](assets/diagrams/automation-script-boundary.svg)
 
-Consider a release that imports a base solution and an application solution, then reconciles seeded configuration rows. A clear composition might be:
+*Figure 4. Inline snippets make the decision invisible; one script makes it testable and reviewable.*
 
-![Composed release flow from YAML orchestration to a PAC CLI wrapper script, a PowerShell data script and verified target evidence](assets/diagrams/composed-delivery-flow.svg)
+Move the whole block into one script when:
 
-*Figure 4. YAML selects the target and gate, PAC CLI handles package lifecycle, PowerShell handles data work and non-zero exit codes fail the build.*
+- YAML needs live target state to choose an action, or a condition parses command output.
+- The same decision drives more than one command, loop or failure path across steps.
+- More than one or two inline script steps handle branches of the same decision.
+- Changing how state maps to install, upgrade, skip or fail means editing several YAML sections.
 
-1. **YAML** selects the environment with a matrix or static stage, applies the environment approval and protection rules, sets job permissions and calls repository scripts with environment parameters. Secrets come from protected environment or variable-group stores, not literal parameters.
-2. **`scripts/import-solutions.ps1` or a bash equivalent** calls `pac solution pack`, `pac solution check` and `pac solution import` in dependency order. It checks each exit code, fails fast and writes a short summary. If it retries, the retry is bounded and safe to repeat.
-3. **`scripts/reconcile-data.ps1`** authenticates non-interactively, queries with a narrow filter, upserts records in bounded batches with natural keys, compares totals and writes a machine-readable report. It emits a non-zero exit code on an assertion failure.
-4. **YAML** uploads the report as evidence and blocks promotion when a step fails. The next environment approval uses the retained report and build identity.
+Keep native gates in YAML: environment approvals, deployment jobs, protected branches, permissions and identity stay with Azure DevOps or GitHub. YAML reads like a release runbook: choose the target, prove identity, call the script, retain evidence. The script answers: what is the current state, what should happen, did it succeed and what is the evidence?
 
-What matters is that the provider owns the gate, the script owns the loop, failures return a deliberate exit code and another person can test each part without reading a large YAML string.
+## A worked state-aware release
+
+![Flow from YAML orchestration to target state check, script decision and verified evidence with a retained report](assets/diagrams/composed-delivery-flow.svg)
+
+*Figure 5. YAML selects the target and gate; one script decides, acts, verifies and reports. Non-zero exit blocks promotion.*
+
+A clear composition for the `ContosoService` package:
+
+1. **YAML** selects the target with a matrix or static stage, applies environment approval and protection rules, sets job permissions and calls `scripts/Deploy-DataverseSolution.ps1` with environment, package path, expected version and connection details from protected configuration.
+2. **The script** authenticates non-interactively, reads package metadata (`Get-DataverseSolutionFile` or the build manifest) and target state (`Get-DataverseSolution`), checks publisher and managed expectations, and resolves any pending upgrade.
+3. **The script decides** from version and state: missing means regular import; older means update or staged upgrade, data migration or reconciliation, then promotion with `Invoke-DataverseSolutionUpgrade`; same version means verify and skip; newer or unexpected unmanaged means fail with no writes. `Import-DataverseSolution` mode selects mechanics; explicit policy owns the choice.
+4. **The script verifies** final version and state, and writes a JSON report: action, before and after versions, checks, duration and no secrets. It exits non-zero on any failed assertion.
+5. **YAML** uploads the report as evidence and blocks promotion on failure. Later environments use the retained report and build identity.
+
+YAML owns the gate, the script owns the decision and failure path, the module owns Dataverse mechanics, and someone can test each part without reading a large YAML string.
 
 ## Keeping automation safe and testable
 
-- **Store scripts in the repository and review them like code.** Add tests, clear parameters, comments on non-obvious control flow and code owners for privileged automation.
-- **Pin executable dependencies.** Pin PAC CLI, PowerShell module versions, runner images, tasks and actions; record resolved versions in the dependency lock.
-- **Be explicit about exit codes and errors.** Use `$ErrorActionPreference = 'Stop'`, `try/catch` and `exit 1` in PowerShell; use `set -euo pipefail` or explicit checks in bash. Do not rely on finding an error in a log later.
-- **Separate output from secrets.** Write reports to files or JSON/CSV artefacts; keep tokens, connection strings and personal data out of console output, command arguments and artefacts.
-- **Make loops idempotent and bounded.** Query only what you need, filter before batching, use natural keys for upserts, cap parallel workers and handle throttling with backoff.
-- **Test with fakes and disposable targets.** Pester can drive PowerShell helpers; Fake4Dataverse helps test .NET code against an in-memory Dataverse service. Neither replaces a real smoke test of the script against a disposable environment.
-- **Respect least privilege.** A script that updates configuration rows should use an identity scoped to that environment and those operations, not an administrator token shared with deployment.
+- **Store scripts in the repository and review them like code.** Add tests, clear parameters and code owners for privileged automation.
+- **Pin executable dependencies.** Pin PAC CLI, PowerShell module versions, runner images, tasks and actions in the dependency lock.
+- **Fail explicitly.** Use `$ErrorActionPreference = 'Stop'`, `try/catch` and `exit 1` in PowerShell; use `set -euo pipefail` or explicit checks in bash.
+- **Keep secrets and personal data out of arguments, logs and artefacts.** Write reports to JSON or CSV files.
+- **Make checks and loops idempotent and bounded.** Use narrow queries, batching, natural keys and backoff.
+- **Test with fakes and disposable targets.** Use Pester, Fake4Dataverse and a disposable environment, and scope each identity to its environment and operations.
 
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse applies the same layered composition. Generated workflow and pipeline files hold orchestration - triggers, jobs, stages and conditions - while approvals, environment protection, permissions and secrets stay in Azure DevOps or GitHub. Declared build commands call pinned PAC CLI or project tools; optional deployment hooks and build commands are PowerShell scripts with pinned modules. Guided setup records test and build mappings and settings in `alm-config.psd1`; hooks and scripts stay in source control, and extra modules are declared in `scriptDependencies` and resolved into the dependency lock. It does not turn arbitrary inline YAML into tested logic. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+ALM4Dataverse keeps this composition. Generated Azure DevOps or GitHub workflow and pipeline files own triggers, stages, dependency order and conditions, while approvals, environment protection, permissions and secrets stay on each platform. Guided setup records test and build mappings and target settings in `alm-config.psd1`. Declared build commands call pinned PAC CLI or project tools; optional deployment hooks and build commands are PowerShell scripts with dependencies declared in `scriptDependencies` and resolved into the dependency lock. For decisions that depend on live target state, keep the check, decision and verification together in one reviewed hook or script. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Keep stage, job and step conditions, matrices, reusable workflow calls and approvals in the platform YAML. Put loops, data work and error handling in reviewed script files stored in the repository; keep both provider paths simple and consistent.
+Keep stage and job conditions, matrices, reusable workflow calls, approvals and environment permissions in YAML. Hand the whole state check, decision, install or upgrade, data migration and verification to one reviewed script file. Both platforms call the same script with protected configuration.
 
 ```yaml
-# GitHub Actions - matrix chooses the target, scripts own the detailed logic
+# GitHub Actions - YAML selects target and gate; one script owns the decision
 permissions:
   contents: read
 jobs:
@@ -157,35 +174,39 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@<full-commit-sha>
-      - run: pwsh ./scripts/import-solutions.ps1 -Environment ${{ matrix.environment }}
-      - run: pwsh ./scripts/reconcile-data.ps1 -Environment ${{ matrix.environment }}
+      - name: Install or upgrade solution from target state
+        shell: pwsh
+        run: ./scripts/Deploy-DataverseSolution.ps1 -Environment ${{ matrix.environment }} -ArtifactPath ./out/ContosoService_managed.zip -ExpectedVersion 2.4.1.0
 ```
 
 ```yaml
-# Azure DevOps - stage condition and scripts with explicit failure
+# Azure DevOps - deployment job applies environment checks; script owns the decision
 stages:
   - stage: DeployTest
     condition: succeeded()
     jobs:
       - deployment: Deploy
         environment: TEST
-        pool: { vmImage: windows-latest }
+        pool:
+          vmImage: windows-latest
         strategy:
           runOnce:
             deploy:
               steps:
-                - script: pwsh ./scripts/import-solutions.ps1 -Environment TEST
-                - script: pwsh ./scripts/reconcile-data.ps1 -Environment TEST
+                - checkout: self
+                - script: pwsh ./scripts/Deploy-DataverseSolution.ps1 -Environment TEST -ArtifactPath ./out/ContosoService_managed.zip -ExpectedVersion 2.4.1.0
+                  displayName: Install or upgrade solution from target state
 ```
 
-Use Azure DevOps `condition`, `dependsOn`, deployment jobs and environment checks, or GitHub `needs`, `if`, matrices, reusable workflows and environment protection rules. In either provider, avoid giant inline shell blocks: pass values as parameters, escape expression inputs, fail on non-zero exit codes and publish reports as artefacts. Pin PAC CLI, the PowerShell module and actions or tasks. Test scripts with Pester where possible and against a disposable Dataverse environment, using the least-privilege identity each operation needs.
+Use Azure DevOps `condition`, `dependsOn`, deployment jobs and environment checks, or GitHub `needs`, `if`, matrices, reusable workflows and environment protection rules. In both, avoid threading live state through output variables and conditions: pass values as script parameters, read secrets from protected stores, fail on non-zero exit codes and publish the JSON report as an artefact. Pin PAC CLI, the PowerShell module and actions or tasks. Test the script with Pester and against a disposable Dataverse environment using the least-privilege identity each operation needs.
 
 ## References and implementation resources
 
-- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - lifecycle, admin, data and checker commands.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - lower-level list, lifecycle, admin, data and checker commands.
+- [Microsoft Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools), [Build tool tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) and [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) - platform tasks, actions and inputs.
+- [Dataverse PowerShell solution management](https://alm4dataverse.github.io/powershell/v4.1.1/core-concepts/solution-management/) and [Rnwood.Dataverse.Data.PowerShell](https://alm4dataverse.github.io/powershell/v4.1.1/) - solution reads, imports, staged upgrades and cmdlet reference; pin the version you use.
 - [Azure Pipelines YAML schema](https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/) and [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) - conditions, jobs, matrices, expressions and secrets.
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) and [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) - expression injection, permissions and runner security.
-- [Rnwood.Dataverse.Data.PowerShell](https://alm4dataverse.github.io/powershell/v4.1.1/) - the ALM4Dataverse PowerShell module for Dataverse operations; pin the version you use.
 - [Pester](https://pester.dev/) and [Fake4Dataverse](https://alm4dataverse.github.io/fake4dataverse/) - PowerShell test framework and in-memory Dataverse fake for testable helpers.
 - [Dependencies and pinning](dependencies-and-pinning.md), [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and [tools and building blocks](tools-and-building-blocks.md) - pinning, hooks and the building-block catalogue.
 
@@ -193,6 +214,8 @@ Use Azure DevOps `condition`, `dependsOn`, deployment jobs and environment check
 
 - [Delivery pipeline](delivery-pipeline.md)
 - [Build process](build-process.md)
+- [Solutions and packages](artifacts/solutions-and-packages.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
 - [Dependencies and pinning](dependencies-and-pinning.md)
 - [Testing and validation](testing-validation.md)

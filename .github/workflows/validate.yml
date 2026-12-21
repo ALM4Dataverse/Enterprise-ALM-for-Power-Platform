@@ -75,6 +75,7 @@ jobs:
           test -f docs/assets/diagrams/automation-composition-layers.svg
           test -f docs/assets/diagrams/automation-approach-pros-cons.svg
           test -f docs/assets/diagrams/automation-decision-path.svg
+          test -f docs/assets/diagrams/automation-script-boundary.svg
           test -f docs/assets/diagrams/composed-delivery-flow.svg
           test -f docs/assets/diagrams/solution-integration-models.svg
           test -f docs/assets/diagrams/solution-integration-decision.svg

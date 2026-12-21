@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 740" width="1160" height="740" role="img">
+<title>From tangled pipeline steps to one reviewed script</title>
+<desc>When a decision spans several steps, move the whole block into a script</desc>
+<rect width="1160" height="740" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">From tangled pipeline steps to one reviewed script</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">When a decision spans several steps, move the whole block into a script</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="120" width="516" height="524" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="68" y="144" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">TANGLED - YAML AND INLINE POWERSHELL TAKE TURNS</text>
+<rect x="592" y="120" width="516" height="524" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="608" y="144" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">CLEAN - ONE SCRIPT OWNS THE DECISION</text>
+<rect x="72" y="160" width="476" height="46" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="86" y="179" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 1: list solutions in target and capture output</text>
+<text x="536" y="179" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#085c51" text-anchor="end">YAML</text>
+<rect x="72" y="216" width="476" height="46" rx="6" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="86" y="235" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 2: parse CLI output into pipeline variables</text>
+<text x="536" y="235" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#7a4d0c" text-anchor="end">INLINE PS</text>
+<rect x="72" y="272" width="476" height="46" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="86" y="291" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 3: condition compares versions and selects path</text>
+<text x="536" y="291" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#085c51" text-anchor="end">YAML</text>
+<rect x="72" y="328" width="476" height="46" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="86" y="347" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 4: import task or inline script for staged</text><text x="86" y="360" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">upgrade</text>
+<text x="536" y="347" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#085c51" text-anchor="end">YAML</text>
+<rect x="72" y="384" width="476" height="46" rx="6" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="86" y="403" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 5: inline script reconciles data and writes</text><text x="86" y="416" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">variables</text>
+<text x="536" y="403" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#7a4d0c" text-anchor="end">INLINE PS</text>
+<rect x="72" y="440" width="476" height="46" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="86" y="459" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Step 6: condition promotes, retries or masks failure</text>
+<text x="536" y="459" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.2" font-weight="700" fill="#085c51" text-anchor="end">YAML</text>
+<rect x="72" y="524" width="476" height="90" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(88 558) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="120" y="565" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">Output variables, conditions and inline scripts multiply;</text><text x="120" y="581" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">the decision cannot be tested locally or reused.</text>
+<rect x="612" y="160" width="476" height="52" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.7"/>
+<g transform="translate(626 172) scale(0.8333)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="9" y="15" width="6" height="5" rx="1.5"/><path d="M6 9v3h12V9M12 12v3"/></g>
+<text x="658" y="187" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.8" font-weight="700" fill="#085c51" text-anchor="start">YAML selects target, approval and identity; calls the</text><text x="658" y="200.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.8" font-weight="700" fill="#085c51" text-anchor="start">script</text>
+<line x1="850" y1="212" x2="850" y2="228" stroke="#10233f" stroke-width="2.2" marker-end="url(#flow-arrow)"/>
+<rect x="612" y="230" width="476" height="228" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(628 242) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/></g>
+<text x="662" y="260" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Deploy-DataverseSolution.ps1</text>
+<text x="628" y="280" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#60707e" text-anchor="start">One reviewed PowerShell file, tested with Pester</text>
+<circle cx="638" cy="310" r="2.8" fill="#085c51"/>
+<text x="650" y="314" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.3" font-weight="500" fill="#2d3f56" text-anchor="start">connect using the environment-scoped identity</text>
+<circle cx="638" cy="336" r="2.8" fill="#085c51"/>
+<text x="650" y="340" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.3" font-weight="500" fill="#2d3f56" text-anchor="start">read package metadata and live target state</text>
+<circle cx="638" cy="362" r="2.8" fill="#085c51"/>
+<text x="650" y="366" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.3" font-weight="500" fill="#2d3f56" text-anchor="start">choose install, update, upgrade, skip or fail</text>
+<circle cx="638" cy="388" r="2.8" fill="#085c51"/>
+<text x="650" y="392" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.3" font-weight="500" fill="#2d3f56" text-anchor="start">stage upgrade, run data migration, promote</text>
+<circle cx="638" cy="414" r="2.8" fill="#085c51"/>
+<text x="650" y="418" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.3" font-weight="500" fill="#2d3f56" text-anchor="start">verify final state and write a JSON report</text>
+<line x1="850" y1="458" x2="850" y2="474" stroke="#10233f" stroke-width="2.2" marker-end="url(#flow-arrow)"/>
+<rect x="612" y="476" width="476" height="52" rx="8" fill="#10233f" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(626 488) scale(0.8333)" fill="none" stroke="#a7d9d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="658" y="503" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.8" font-weight="700" fill="#ffffff" text-anchor="start">YAML publishes report; non-zero exit blocks promotion</text>
+<rect x="612" y="552" width="476" height="66" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<g transform="translate(628 574) scale(0.9167)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="660" y="581" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#085c51" text-anchor="start">Test against a disposable target, review one file and</text><text x="660" y="597" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#085c51" text-anchor="start">change release policy in one place.</text>
+<rect x="52" y="662" width="1056" height="56" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 679) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="686" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">If a condition parses command output or one decision drives several steps, move the whole block into a script with one</text><text x="100" y="702" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">exit code.</text>
+</svg>

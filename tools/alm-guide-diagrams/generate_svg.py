@@ -12,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = ROOT / "docs/assets/diagrams"
 OUTPUT = OUTPUT_DIR / "alm-lifecycle.svg"
 
+
+def _guide_version() -> str:
+    version_file = ROOT / "VERSION"
+    if version_file.is_file():
+        version = version_file.read_text(encoding="utf-8").strip()
+        if version:
+            return version
+    return "2.2.0"
+
 INK = "#10233f"
 LINE = "#10233f"
 SOFT = "#f1f5f4"
@@ -191,7 +200,7 @@ def build() -> str:
   <rect width="1100" height="880" fill="{PAPER}"/>
   <rect x="0" y="0" width="8" height="880" fill="{HILITE}"/>
   <text x="86" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="{HILITE}" letter-spacing="0.6">ENTERPRISE ALM FOR POWER PLATFORM</text>
-  <text x="1034" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="{MUTED}" letter-spacing="0.6" text-anchor="end">EDITION 1.0 / 2026</text>
+  <text x="1034" y="34" font-family="{MONO}" font-size="10" font-weight="700" fill="{MUTED}" letter-spacing="0.6" text-anchor="end">VERSION {escape(_guide_version())} / 2026</text>
   <text x="86" y="87" font-family="{SERIF}" font-size="40" font-weight="700" fill="{INK}">The ALM lifecycle</text>
   <text x="86" y="121" font-family="{BODY}" font-size="14.5" fill="{MUTED}">A repeatable path from change intent to production evidence - and back again.</text>
 
