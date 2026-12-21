@@ -27,6 +27,10 @@ Applying a template twice should repair drift, not undo someone's work. The fix 
 
 **Verify the site after provisioning.** Check pages, lists, permissions, web parts and external connections. Record the applied template version, target site and any manual prerequisites such as site creation or term store setup. A green pipeline only proves the template applied, not that the site works.
 
+![SharePoint template release flow from reviewed PnP template through packaged artefact to application against a target site and verification of site content and permissions](../assets/diagrams/sharepoint-template-release.svg)
+
+*Figure 1. Package the PnP template with the release, apply it to the target site with scoped identity and permissions, then verify the provisioned content.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

@@ -192,6 +192,7 @@ ALM4Dataverse is a framework, not a cure. It doesn't remove production access, d
 - [Power Platform ALM approaches compared](approach-comparison.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
 - [Building releases reproducibly](build-process.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Settings, values and secrets](settings-and-secrets.md)
 - [Approvals and promotion](approvals-and-promotion.md)
 - [Release supply chain security](release-supply-chain.md)

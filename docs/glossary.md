@@ -48,8 +48,14 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 - **Managed solution**: installed as a managed layer downstream. Components can be locked down, and deployment can update, upgrade or uninstall it; the default for test and production.
 - **Production environment**: the live environment serving users and automation; approved managed builds only, with maker write access blocked.
 - **Solution**: the transport unit for Dataverse components such as tables, columns, forms, views, apps, flows, web resources, plug-ins and security roles; metadata and behaviour, not business records.
+- **Publisher prefix**: the short customisation prefix a publisher stamps on component names. One publisher per application keeps ownership and layering flexible; moving a component to another publisher usually requires deleting and recreating it.
+- **Runtime integration**: composing separately built solutions in a target environment through ordered deployment and layers. Suits genuine independent ownership or release cadence; creates dependency, prefix and layer interactions to test. See [integrating changes](solutions-and-branching.md#integrating-changes-runtime-composition-or-source-control).
+- **Source integration**: merging separate contributions in Git through branches and review, then building once from the integrated source. Finds conflicts before build and removes runtime layers between integrated changes, at the cost of a shared release cadence and source merge work. See [integrating changes](solutions-and-branching.md#integrating-changes-runtime-composition-or-source-control).
+- **Root component behaviour**: the solution metadata setting that controls which subcomponents travel with a root component: **Include Subcomponents** (0), **Do not include subcomponents** (1) or **Include As Shell Only** (2). It is separate from managed versus unmanaged state. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
+- **Solution layer**: one level in a component's per-environment history: the system base layer, ordered managed solution layers, or the shared unmanaged layer. The active layer is the highest layer containing the component; most types use top-layer-wins while model-driven apps, forms and site maps merge. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
 - **Solution version**: the four-part Dataverse version of one solution, such as `1.4.0.7`, used to decide install, update, upgrade or skip; not the build version.
 - **Tenant**: the Microsoft Entra organisation boundary owning environments, identities and users. Environments belong to one tenant and region.
+- **Unmanaged layer**: the single layer shared by every unmanaged solution and portal edit in an environment. It sits above managed layers, survives managed imports and is not owned by one publisher. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
 - **Unmanaged solution**: an editable solution used in development; importing merges customisations and can conflict. IMPORT uses unmanaged packages, while downstream targets should receive managed.
 
 ## Source control and repositories
@@ -195,7 +201,9 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 - **PAC CLI (Power Platform CLI, `pac`)**: Microsoft's command-line tool for exporting, importing, packing, unpacking, checking and versioning solutions, plus data, environments, Power Pages and code apps.
 - **Pro-code**: building and changing an application through source files, code projects, scripts, YAML or XML definitions and tested build steps, usually reviewed in Git. AI coding agents can speed authoring and help teams without a coding background contribute, but do not remove the need for review, skills support and release controls. See [The pro-code shift](pro-code-shift.md).
 - **Power Platform Build Tools**: Microsoft's Azure DevOps extension and tasks for export, pack, import, checker, environment, data and portal operations; uses service connection authentication and supports client secrets.
+- **Pipeline YAML**: provider-specific declarative workflow configuration for triggers, jobs, stages, conditions, matrices, approvals and permissions. Suits orchestration; complex data loops and transforms belong in reviewed scripts called from it. See [Composing delivery actions](composing-delivery-actions.md).
 - **Power Platform ToolBox**: a desktop host for Power Platform tools, including the ALM4Dataverse setup tool and the Rnwood PowerShell scripting workspace; interactive and onboarding tooling, not a pipeline step. XrmToolBox is the older community desktop host for similar plugins.
+- **Rnwood.Dataverse.Data.PowerShell**: the ALM4Dataverse project's open-source PowerShell module for Dataverse metadata, records, security and configuration operations. Pin the module version, use non-interactive scoped authentication and test scripts before running them in a pipeline. See [Composing delivery actions](composing-delivery-actions.md).
 - **Platform choice**: deciding whether ALM4Dataverse runs on Azure DevOps or GitHub Actions, based on plan limits, runners, approval features, storage and cost; distinct from choosing an approach. See [choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md).
 - **Scaling across repositories**: keeping many application repositories thin and pinned to one shared implementation, so platform owners upgrade lifecycle behaviour deliberately while application teams own their configuration, values and hooks. See [scaling ALM across repositories and projects](scaling-across-repositories.md).
 - **SolutionPackager**: Microsoft's tool that unpacks a Dataverse solution zip into source files and packs them back, applying mappings; PAC CLI wraps the same packing model.
@@ -263,11 +271,13 @@ These are the words ALM4Dataverse's configuration and generated files use.
 - [Power Platform ALM principles and assessment](principles.md)
 - [Power Platform environment roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Source control and repository structure](repository-structure.md)
 - [Branches, reviews and repository hygiene](branches-and-reviews.md)
 - [Power Platform ALM approaches compared](approach-comparison.md)
 - [Choosing an approach](choosing-an-approach.md)
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md)
 - [Delivery pipeline](delivery-pipeline.md)
 - [Building releases reproducibly](build-process.md)
 - [Managing release artefacts](artifact-management.md)

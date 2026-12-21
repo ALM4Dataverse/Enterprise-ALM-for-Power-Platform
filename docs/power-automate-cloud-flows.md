@@ -75,6 +75,10 @@ Flows can cause real side effects on their first run: sending emails, posting to
 
 Remember the evaluation gap: a successful import or a green flow checker doesn't prove a scheduled or event-triggered flow will work at 2 a.m. or handle a real payload. Add target smoke tests and meaningful alerts.
 
+![Solution-aware cloud flow release showing definitions, connection references and environment variables in the solution, with connections, activation, ownership and monitoring applied per target](assets/diagrams/cloud-flow-release-view.svg)
+
+*Figure 1. The solution carries the flow definition and references; each environment supplies connections, activation and ownership, then verifies run behaviour.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

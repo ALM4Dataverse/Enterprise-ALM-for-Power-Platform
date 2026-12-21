@@ -78,6 +78,10 @@ Yes, that deliberately deploys an unmanaged solution downstream, normally an ant
 
 Keep the exception scoped: definitions stay reviewed in source control, target edits are connection-only, and every deployment repeats steps 3–5 as a checklist with evidence. If a future platform change makes dataflow connections bindable like other components, retire the exception and use the normal managed path.
 
+![Diagram showing a managed dataflow definition layer beneath an unmanaged maker-portal fix-up layer containing connection credentials, incremental refresh and linked-dataflow connections](assets/diagrams/dataflow-layer-and-portal-fixup.svg)
+
+*Figure 1. A deployed dataflow can keep running an older definition when an unmanaged portal fix-up layer sits above the managed solution layer.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

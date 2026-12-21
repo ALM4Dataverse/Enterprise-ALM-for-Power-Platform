@@ -46,6 +46,10 @@ permissions separately for each target, and create each environment's federated 
 credential from the signing certificate and environment ID. Rotate and revoke credentials
 deliberately.
 
+![Compiled component flow from source project through build and sign, solution mapping into the package and deployment with target plug-in managed identity applied](../assets/diagrams/plugin-build-map-and-identity.svg)
+
+*Figure 1. Build and sign compiled components, map their output into the solution package and patch runtime managed identity values per target at deployment.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

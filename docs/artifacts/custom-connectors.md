@@ -112,6 +112,10 @@ The connector definition and its environment values are only half the configurat
 
 If several environments use the same custom connector, expect a separate connection and usually separate connector sharing per environment. A connector defined once should not mean one connection shared across development, test and production.
 
+![Release order showing the custom connector solution deployed with target values before consuming apps, flows and agents verify their connection](../assets/diagrams/connector-deployment-order.svg)
+
+*Figure 1. Deploy the connector solution first, bind environment-specific values, then deploy consuming solutions and verify authentication.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

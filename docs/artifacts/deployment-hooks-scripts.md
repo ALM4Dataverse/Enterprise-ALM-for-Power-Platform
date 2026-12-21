@@ -116,6 +116,7 @@ Package scripts into the artefact and execute that copy. Make every hook repeata
 
 ## Related reading
 
+- [Composing delivery actions: YAML, PAC CLI and PowerShell](../composing-delivery-actions.md)
 - [Enterprise ALM for Power Platform](../overview.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)

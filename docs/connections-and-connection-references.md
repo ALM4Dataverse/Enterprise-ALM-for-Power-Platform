@@ -121,6 +121,10 @@ Record which target, solution version, connection references, connection IDs and
 - **Environment variable changed directly but flows still use the old value.** In Power Automate solution flows, direct environment-variable changes aren't picked up until the flow is saved or turned off and on again; prefer ALM import or re-publish affected flows.
 - **Personal account owns the connection.** The flow works until the owning user leaves or consent expires; use owned service accounts or application identities and plan rotation.
 
+![Diagram showing a solution package carrying a connector, connection reference and environment variable definitions, with each environment supplying its own authorised connection ID at deployment](assets/diagrams/connection-vs-connection-reference.svg)
+
+*Figure 1. The solution carries the reference definitions; each target supplies its own authorised connection, bound at deployment.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

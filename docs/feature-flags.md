@@ -47,6 +47,10 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 - **Keep operational kill switches separate from release flags.** A long-lived switch that disables an integration or expensive process is an operational control and needs an owner, documentation and regular testing. Don't mix it with rollout flags that are meant to be removed.
 - **Plan the rollback story.** Turning a flag off stops the new behaviour, but it doesn't undo records created, emails sent or data migrated while it was on. Decide how those side effects are handled, and keep forward-fix and environment recovery options ready.
 
+![Feature flag lifecycle from reviewed source through one built artefact, staged exposure by ring, monitoring and retirement of the flag](assets/diagrams/feature-flag-rollout.svg)
+
+*Figure 1. Flags separate deployment from exposure: the same build reaches every target, then controlled enablement by audience decides who sees the behaviour.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

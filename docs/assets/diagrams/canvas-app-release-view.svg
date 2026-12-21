@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 590" width="1160" height="590" role="img">
+<title>Canvas app release view</title>
+<desc>The app and its metadata travel in the solution; connections, sharing and runtime data stay target-specific</desc>
+<rect width="1160" height="590" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Canvas app release view</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">The app and its metadata travel in the solution; connections, sharing and runtime data stay target-specific</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="128" width="500" height="344" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<text x="68" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#085c51" text-anchor="start">IN THE SOLUTION</text>
+<rect x="68" y="162" width="468" height="64" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 174) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/></g>
+<text x="114" y="189" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">App definition and source</text>
+<text x="82" y="212.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Solution component and source files managed in Git</text>
+<rect x="68" y="237" width="468" height="64" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 249) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/></g>
+<text x="114" y="264" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connection references</text>
+<text x="82" y="287.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Definitions for connectors used by the app</text>
+<rect x="68" y="312" width="468" height="64" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 324) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+<text x="114" y="339" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Environment variables</text>
+<text x="82" y="362.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Per-target values without secrets in source</text>
+<rect x="68" y="387" width="468" height="64" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 399) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="114" y="414" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">App metadata</text>
+<text x="82" y="437.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">App module, sitemap and component relationships</text>
+<rect x="600" y="128" width="508" height="344" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="616" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">PER ENVIRONMENT AFTER DEPLOYMENT</text>
+<rect x="616" y="162" width="476" height="64" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(630 174) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></g>
+<text x="662" y="189" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connections and sharing</text>
+<text x="630" y="212.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Create, share with users and process owners; consent where</text><text x="630" y="226.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">required</text>
+<rect x="616" y="237" width="476" height="64" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(630 249) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="662" y="264" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Publish and access</text>
+<text x="630" y="287.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Publish app version and check user/security-group access</text>
+<rect x="616" y="312" width="476" height="64" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(630 324) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/></g>
+<text x="662" y="339" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Data and permissions</text>
+<text x="630" y="362.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Check data sources, roles and environment access</text>
+<rect x="616" y="387" width="476" height="64" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(630 399) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="m8.5 11 1.8 1.8 3.2-3.2"/><path d="M8.5 16h7"/></g>
+<text x="662" y="414" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Smoke test journeys</text>
+<text x="630" y="437.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Test key screens and connector calls with representative</text><text x="630" y="451.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">personas</text>
+<rect x="52" y="500" width="1056" height="58" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 518) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">A canvas app can import cleanly and still fail on connection, sharing or data permissions. Test with a real user</text><text x="100" y="541" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">persona in the target.</text>
+</svg>

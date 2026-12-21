@@ -85,6 +85,10 @@ Treat fixtures as part of the change. When a table gains a column your code read
 
 Resist promoting every rule to an error on day one. Start with the small set that prevents your recurring incidents, watch the warnings for a release or two, then tighten. A gate that blocks merges for noise will be bypassed within a month. A gate that blocks only real defects becomes the thing developers run locally before they push.
 
+![Four code checks - static analyzers, Solution Checker, unit tests with test doubles and deployment or integration tests - comparing what each sees, catches well and misses](assets/diagrams/code-check-coverage.svg)
+
+*Figure 1. Code-level checks are complementary: source analysis, package analysis, fake-based unit tests and real-environment tests see different layers of the problem.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

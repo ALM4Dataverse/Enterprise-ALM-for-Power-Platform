@@ -76,6 +76,10 @@ When several applications share a tenant, repeating topology decisions and deliv
 
 ALM4Dataverse keeps each application repository thin. `alm-config.psd1` records its configuration, `solutions/` holds exported source, `assets/`, `data/` and `hooks/` hold application content, and small generated workflow and pipeline files are pinned by `repository` and `ref` to one shared implementation. Platform maintainers own the shared implementation and its deliberate upgrades; application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
 
+![Nested controls around an environment: tenant and Entra policy, environment groups and DLP, managed environment limits, environment data and pipeline approvals and identity](assets/diagrams/managed-environment-controls.svg)
+
+*Figure 2. Tenant, group, managed-environment and pipeline controls layer together; licensing and admin-centre policy remain outside YAML.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -162,6 +166,7 @@ Neither file provisions anything. Both assume that Dev, Test and Prod exist with
 - [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git and how application repositories are laid out.
 - [Power Platform ALM approaches compared](approach-comparison.md) - why the enterprise route is ALM4Dataverse and how the options differ.
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md) - thin application repositories pinned to one shared implementation.
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Power Platform ALM anti-patterns](anti-patterns.md) - the shortcuts that undermine environment and release controls.
 - [Power Platform builds, packages, and release artefacts](build-process.md) - how source becomes an immutable package.
 - [Settings and secrets](settings-and-secrets.md) - deployment settings, connections and target values.

@@ -34,6 +34,10 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
 
+![Migration lifecycle from mapping and baseline through rehearsal, freeze and cutover, reconciliation and sign-off or recovery, with exceptions looping back](assets/diagrams/migration-rehearsal-cutover-reconciliation.svg)
+
+*Figure 1. Rehearse the same load sequence, cut over in a controlled window and reconcile until every exception has an owner and the business can use the data.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

@@ -68,3 +68,39 @@ jobs:
           test -f docs/assets/diagrams/adoption-roadmap.svg
           test -f docs/assets/diagrams/team-measures.svg
           test -f docs/assets/diagrams/agent-assisted-delivery-controls.svg
+          test -f docs/assets/diagrams/solution-layer-stack.svg
+          test -f docs/assets/diagrams/base-and-application-layer-ownership.svg
+          test -f docs/assets/diagrams/component-inclusion-modes.svg
+          test -f docs/assets/diagrams/unmanaged-layer-shadow-sequence.svg
+          test -f docs/assets/diagrams/automation-composition-layers.svg
+          test -f docs/assets/diagrams/automation-approach-pros-cons.svg
+          test -f docs/assets/diagrams/automation-decision-path.svg
+          test -f docs/assets/diagrams/composed-delivery-flow.svg
+          test -f docs/assets/diagrams/solution-integration-models.svg
+          test -f docs/assets/diagrams/solution-integration-decision.svg
+          test -f docs/assets/diagrams/solution-install-update-upgrade-decision.svg
+          test -f docs/assets/diagrams/connection-vs-connection-reference.svg
+          test -f docs/assets/diagrams/connector-deployment-order.svg
+          test -f docs/assets/diagrams/code-app-publish-routes.svg
+          test -f docs/assets/diagrams/desktop-flow-release-dependencies.svg
+          test -f docs/assets/diagrams/dataflow-layer-and-portal-fixup.svg
+          test -f docs/assets/diagrams/agent-source-authority.svg
+          test -f docs/assets/diagrams/agent-release-boundaries.svg
+          test -f docs/assets/diagrams/cmr-git-to-target.svg
+          test -f docs/assets/diagrams/fabric-workspace-release.svg
+          test -f docs/assets/diagrams/infrastructure-and-solution-order.svg
+          test -f docs/assets/diagrams/sharepoint-template-release.svg
+          test -f docs/assets/diagrams/code-check-coverage.svg
+          test -f docs/assets/diagrams/plugin-build-map-and-identity.svg
+          test -f docs/assets/diagrams/role-definition-vs-assignment.svg
+          test -f docs/assets/diagrams/shared-implementation-upgrade.svg
+          test -f docs/assets/diagrams/review-and-protection-gates.svg
+          test -f docs/assets/diagrams/power-pages-site-models.svg
+          test -f docs/assets/diagrams/pinned-inputs-to-lock-to-deployment.svg
+          test -f docs/assets/diagrams/managed-environment-controls.svg
+          test -f docs/assets/diagrams/harness-choice-and-upgrade.svg
+          test -f docs/assets/diagrams/cloud-flow-release-view.svg
+          test -f docs/assets/diagrams/canvas-app-release-view.svg
+          test -f docs/assets/diagrams/feature-flag-rollout.svg
+          test -f docs/assets/diagrams/frontend-build-map.svg
+          test -f docs/assets/diagrams/migration-rehearsal-cutover-reconciliation.svg

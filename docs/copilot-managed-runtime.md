@@ -60,6 +60,10 @@ Target connection IDs differ by environment. In the external-artefact workflow, 
 
 Service-principal permissions depend on environment type — Dataverse-enabled environments need an application user with broad roles, sandbox-SKU environments grant `EnvironmentAdmin` differently — and the app-creation and external-artefact governance settings must be enabled in the target. Those prerequisites are per-target provisioning, documented in Microsoft's [GitHub Actions deployment guide](https://learn.microsoft.com/en-us/copilot/managed-runtime/developer/apps/deploy-managed-apps-github-actions); prepare them before deployment, not during it.
 
+![Copilot Managed Runtime release flow from reviewed Git commit through build and named target to approval, deployment and verified status, under environment governance](assets/diagrams/cmr-git-to-target.svg)
+
+*Figure 1. CMR uses a Git-native build and target flow: the commit builds once, the named target deploys within the environment boundary, and deployment status is verified.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

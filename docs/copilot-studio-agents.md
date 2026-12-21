@@ -62,6 +62,10 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 
 A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
+![Agent release boundaries showing agent definition, connectors, environment variable definitions and solution components in the package, while connections, channels, publishing, sharing, authentication, policy and harness stay environment-specific](assets/diagrams/agent-release-boundaries.svg)
+
+*Figure 1. The solution carries the agent definition; target connections, channels, publishing, sharing, authentication, policy and harness availability must be configured and verified per environment.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

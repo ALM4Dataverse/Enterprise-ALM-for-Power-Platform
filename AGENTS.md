@@ -101,14 +101,14 @@ intent distinct:
   repository structure, branches and reviews, platform choice, why ALM4Dataverse and how
   alternatives compare, alternatives/coexistence/migration, and scaling across
   repositories.
-- **Delivery lifecycle** — `delivery-pipeline.md` landing. The path from reproducible
-  builds through artefacts and evidence, target settings and identities, data and
-  hooks, testing, approvals, release cadence and recovery.
-- **Components and platforms** — `components-and-platforms.md` landing. Playbooks for how
-  a component or platform surface changes the release contract: solutions, connectors,
-  plug-ins/controls, web resources, Code Apps, Power Pages, desktop flows, canvas apps,
-  cloud flows, Copilot Studio agents (including harness quirks) and Copilot Managed
-  Runtime.
+- **Delivery lifecycle** - `delivery-pipeline.md` landing. The path from reproducible
+  builds and composing delivery actions through artefacts and evidence, target settings
+  and identities, data and hooks, testing, approvals, release cadence and recovery.
+- **Components and platforms** - `components-and-platforms.md` landing. Playbooks for how
+  a component or platform surface changes the release contract: solutions and solution
+  layers, publishers and component inclusion, connectors, plug-ins/controls, web
+  resources, Code Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot
+  Studio agents (including harness quirks) and Copilot Managed Runtime.
 - **Adjacent technologies** — `adjacent-technologies.md` landing. Fabric and Power BI,
   Azure infrastructure and SharePoint templates managed alongside solutions.
 - **Operations and security** - `operations.md` landing. AI-assisted delivery and agent
@@ -272,9 +272,10 @@ so and give key points only.
 
 - Do not add inline Mermaid blocks. Every diagram is a committed SVG generated from
   sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
-  `generate_sequences.py` for sequence flows and `generate_pro_code_diagrams.py` for
+  `generate_sequences.py` for sequence flows, `generate_pro_code_diagrams.py` for
   briefing infographics such as the support matrix, check ladder, review funnel, roadmap
-  and team measures.
+  and team measures, and `generate_topic_diagrams.py` for chapter concept diagrams such
+  as layer stacks, ownership maps, component inclusion modes and release flows.
 - Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
 - All diagrams share the Modern Technical Press visual identity and Systems Blueprint
   language: light canvas, deep navy ink, teal stage shapes, amber gate accents, thin
@@ -290,6 +291,7 @@ python generate_svg.py
 python generate_sequences.py
 python generate_branch_diagrams.py
 python generate_pro_code_diagrams.py
+python generate_topic_diagrams.py
 ```
 
 - D2 v0.11.0 or newer is required. Set `D2_BIN` to its executable or put `d2` on PATH.

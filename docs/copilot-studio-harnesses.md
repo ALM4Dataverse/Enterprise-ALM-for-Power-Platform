@@ -58,6 +58,10 @@ Evaluations and AI-based review consume Copilot Credits or Copilot Studio messag
 
 Large evaluation suites and mandatory AI review on every commit are a cost decision, so distinguish smoke checks from full regression suites. Agent Evaluation results are kept for 89 days, so export them with release evidence.
 
+![Three Copilot Studio harnesses - standard, Customer Conversation and Microsoft Copilot - comparing capabilities, billing and upgrade behaviour](assets/diagrams/harness-choice-and-upgrade.svg)
+
+*Figure 1. Match the harness to the job, then treat an upgrade as a migration: capabilities, billing, connected agents and upgrade behaviour differ by harness.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

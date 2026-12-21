@@ -63,6 +63,10 @@ clear the server-side cache if changes don't appear. Record which profile applie
 environment as release evidence. A successful import or upload doesn't tell you whether
 the site actually works.
 
+![Three Power Pages release models - standard data model, enhanced data model and code site - showing their different packaging, upload and verification steps](../assets/diagrams/power-pages-site-models.svg)
+
+*Figure 1. Standard, enhanced and code-based Power Pages sites store and release content differently; every model still needs target settings and post-deployment verification.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

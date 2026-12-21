@@ -48,6 +48,10 @@ Checks, gates and recovery plans prove that the build that was reviewed is the b
 - [Feature flags in Power Platform ALM](feature-flags.md) covers separating deployment from release: mechanisms, audience rules, expiry and honest rollback.
 - [Recovery](recovery.md) covers backups, restore, disaster recovery, rollback limits and what evidence you need to retain and communicate.
 
+## Composing the delivery steps
+
+- [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md) compares pipeline YAML, PAC CLI scripts and PowerShell with the ALM4Dataverse PowerShell module for loops, conditions and complex actions, with pros, cons and a worked composition.
+
 ## How the stages connect
 
 The order matters. A build should be produced once and retained before anything is promoted. Target settings and identities are resolved for each environment before import, not baked into the package.
@@ -77,6 +81,7 @@ ALM4Dataverse keeps each application repository thin: configuration, unpacked so
 ## Related reading
 
 - [Enterprise ALM for Power Platform overview](overview.md)
+- [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md)
 - [Foundations](foundations.md)
 - [Components and platforms](components-and-platforms.md)
 - [Adjacent technologies](adjacent-technologies.md)

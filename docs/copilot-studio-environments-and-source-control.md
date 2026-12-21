@@ -39,6 +39,10 @@ Keep secrets, token caches, machine-specific registration files, private convers
 
 When AI agents or contributors new to pro-code also edit local files, authority is even more important: a local agent can propose a clean-looking change against a stale clone while the cloud agent has moved on. Name the authoritative surface, pull before editing and reconcile conflicts in one reviewed source. [Who is the source of truth?](pro-code/source-of-truth.md) covers the team decision, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers confirmation fatigue and identity limits.
 
+![Three candidate sources for one Copilot Studio agent - cloud authoring, solution Git integration and local agent definition files - pointing to one explicitly chosen authoritative source](assets/diagrams/agent-source-authority.svg)
+
+*Figure 1. Choose one authoritative source per agent and reconcile the others through a deliberate pull, review and publish process.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

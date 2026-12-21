@@ -14,7 +14,7 @@ A Dataverse solution is the transport unit for tables, columns, forms, views, ap
 
 ### Managed and unmanaged solutions
 
-Development uses unmanaged solutions so makers can edit them; downstream environments receive managed solutions built from source. Unmanaged customisations share one unmanaged layer; managed solutions occupy ordered layers with the last installed or upgraded on top. For most components the top layer wins; model-driven apps, forms and site maps use merge rules. See [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm).
+Development uses unmanaged solutions so makers can edit them; downstream environments receive managed solutions built from source. Unmanaged customisations share one unmanaged layer; managed solutions occupy ordered layers with the last installed or upgraded on top. For most components the top layer wins; model-driven apps, forms and site maps use merge rules. See [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) and [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md) for how layers stack, why an unmanaged layer can hide a managed update, and how deployment actions change the stack.
 
 | Action on a managed solution | Effect | Limits |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ You can't import a managed solution into the environment containing its originat
 
 Every solution has a publisher that owns its components. Create a meaningful custom publisher and prefix before creating metadata. Once a component enters a managed environment through a publisher, it can't be changed in place; moving between publishers usually means deleting and recreating components, risking data loss.
 
-One publisher per application keeps layering flexible. If publishers coexist, avoid extending each other's components in both directions, which creates a circular dependency where neither solution can be uninstalled. See [Managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm).
+One publisher per application keeps layering flexible. If publishers coexist, avoid extending each other's components in both directions, which creates a circular dependency where neither solution can be uninstalled. See [Managed properties](https://learn.microsoft.com/en-us/power-platform/alm/managed-properties-alm) and [Base and application layer ownership](artifacts/solution-layers-and-component-inclusion.md#publishers-base-and-customisation-ownership) for who owns each layer, managed properties and the development versus downstream split.
 
 ### Splitting or combining solutions
 
@@ -41,16 +41,41 @@ Microsoft's [Organise your solutions](https://learn.microsoft.com/en-us/power-pl
 | Multiple solutions, one environment | Independent functional areas | Dependency and layering conflicts; edits affect everything | Independent areas sharing no components |
 | Multiple solutions, dedicated environments | Parallel teams; smaller deployments | More environments and dependency coordination | Large apps, multiple teams, strict CI/CD |
 
-With several solutions in one environment, use one publisher, never include the same unmanaged component in two solutions and avoid inter-solution dependencies. For modular architectures, deploy a managed base solution into each app development environment and layer each app's unmanaged changes on top.
+If you keep several solutions composed at runtime, use one publisher, never include the same unmanaged component in two solutions and avoid unnecessary inter-solution dependencies. For modular architectures, deploy a managed base solution into each app development environment and layer each application's unmanaged changes on top.
 
 > [!IMPORTANT]
-> **Keep one publisher and one source of truth per component.** Deploy the managed base first and layer each app's unmanaged changes on top in its own environment.
+> **When you split into several solutions, keep one publisher and one source of truth per component.** Deploy the managed base first and layer each application's unmanaged changes on top in its own environment, or integrate the changes in source control first as described below.
 
-Table segmentation is finer: for existing system tables include only the changed objects, because an unchanged view can layer over another solution's customisation and make it inactive. Avoid `Include all objects` unless the table is new; see [Use table segmentation in solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm).
+Table segmentation is finer: for existing system tables include only the changed objects, because an unchanged view can layer over another solution's customisation and make it inactive. Avoid `Include all objects` unless the table is new; see [Use table segmentation in solutions](https://learn.microsoft.com/en-us/power-platform/alm/segmented-solutions-alm). The three root component inclusion modes and their trade-offs are covered in [Three ways a component can enter a solution](artifacts/solution-layers-and-component-inclusion.md#the-three-ways-a-component-can-enter-a-solution).
 
 ![Decision path for splitting or combining solutions by shared components, release cadence, ownership, compliance scope, dependencies and team isolation](assets/diagrams/solution-boundaries.svg)
 
 *Figure 1. Weigh shared components, release cadence, ownership and team isolation.*
+
+## Integrating changes: runtime composition or source control
+
+Traditional Power Platform solution design treats each team's solution as an integration boundary: separate teams export and deploy separate solutions, and ordered deployment plus layers compose them inside the target environment. That model remains valid when ownership and release cadence genuinely differ, or when platform segmentation or size limits require a split.
+
+The alternative is **source integration**. Teams work on branches or folders in a shared source tree, resolve metadata conflicts and review changes in pull requests before merging, build once from the integrated source and deploy one managed solution (or a deliberately small number of solutions split for a real platform reason). Integration happens before the build rather than in the target's layer stack.
+
+![Side-by-side comparison of runtime integration through separate solutions and layers, and source integration through branches, merged review, one build and one package](assets/diagrams/solution-integration-models.svg)
+
+*Figure 2. Runtime integration composes separately built solutions in the target; source integration resolves changes in Git and builds one package from the merged source.*
+
+| Question | Runtime integration: separate solutions | Source integration: merge in Git first |
+| --- | --- | --- |
+| Where teams integrate | In each target through ordered deployment and layers | In the repository through branches, pull requests and review |
+| Release cadence | Teams can release independently where dependencies allow | Shared release unit; flags or deliberate splits decouple exposure |
+| Ownership | Solution boundary is visible in the maker portal and deployment history | Path ownership through CODEOWNERS and reviewers, not a separate solution |
+| Conflicts | Surface as overlapping components, layer precedence, unmanaged shadows or dependency order problems at runtime | Appear as merge conflicts in XML or YAML source and must be resolved before build |
+| Package size and limits | Smaller packages, but more solutions to order and test together | One larger package; platform size limits or distinct lifecycles can still require splitting |
+| Review strength | Strong for independent teams; cross-team runtime interactions need extra environment testing | Strong for coupled change; reviewers see the combined source diff before one build |
+
+![Decision path choosing source integration when changes share schema or cadence, and separate solutions only for genuine owner, cadence or platform boundaries](assets/diagrams/solution-integration-decision.svg)
+
+*Figure 3. Prefer source integration for coupled change. Reserve runtime composition for genuine independent ownership, release cadence or platform limits.*
+
+Do not split into separate solutions just to avoid collaborating in Git, and do not force genuinely independent teams into one release merely to avoid ordering solutions. In practice the answer is often a hybrid: integrate tightly coupled tables, apps, flows and components in source, then split off a solution only where a platform limit, segmentation concern or genuinely independent release cadence requires it. Whichever integration point you choose, use Git as the source of truth, build once and keep one publisher and ownership model clear. [Repository structure and source control](repository-structure.md) covers the shared-source layout that makes source integration workable.
 
 ### Dependencies, versioning and quality checks
 
@@ -160,5 +185,6 @@ On GitHub Actions the same steps are `pac solution export`, the `pack-solution` 
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)
 - [Power Platform ALM anti-patterns](anti-patterns.md)
 - [Power Platform builds, packages, and release artefacts](build-process.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
 - [Glossary](glossary.md)

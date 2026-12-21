@@ -124,6 +124,10 @@ you update on purpose. A team that pins everything and never updates has traded 
 chain attack for unpatched vulnerabilities and a build that breaks during the first urgent
 upgrade.
 
+![Inventory of dependency versions is pinned in source, resolved and recorded at BUILD, carried in the immutable artefact and read by DEPLOY without re-resolving](assets/diagrams/pinned-inputs-to-lock-to-deployment.svg)
+
+*Figure 1. Pinning is applied at build time: the resolved dependency lock travels in the artefact and deployment reads it unchanged.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
