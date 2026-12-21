@@ -30,7 +30,9 @@ This section explains those challenges in plain language for teams and their lea
 
 Read it in two ways. If you need the overall picture for a discussion with your team, read the pages in order and use the diagrams as conversation starters. If you are already working through a specific problem, start at the matching page and follow its links into the technical chapters.
 
-Each page opens with **The short version**, uses plain language and ends with **Questions for your team**. The technical detail lives elsewhere in the guide: the editing, source control and review chapters under [Foundations](foundations.md); the build, test, identity, approval and recovery chapters under [Delivery lifecycle](delivery-pipeline.md); and the [AI-assisted delivery and agent trust boundaries](ai-agents-in-delivery.md) chapter. Those chapters use the normal **Configuring in ALM4Dataverse** section when a concept has a platform implementation.
+Each page opens with **The short version** and uses plain language. It then ends with **Questions for your team** and short **Configuring in ALM4Dataverse** and **Implementing this in your own Azure DevOps or GitHub pipelines** sections that connect the challenge to ALM4Dataverse and to a custom pipeline route. In ALM4Dataverse, guided setup and `alm-config.psd1` turn the shared approach into generated workflow and pipeline files; the sections name the relevant **PREVIEW** or experimental capability where it matters.
+
+The technical detail lives elsewhere in the guide: the editing, source control and review chapters under [Foundations](foundations.md); the build, test, identity, approval and recovery chapters under [Delivery lifecycle](delivery-pipeline.md); and the [AI-assisted delivery and agent trust boundaries](ai-agents-in-delivery.md) chapter. Those chapters use the same **Configuring in ALM4Dataverse** pattern when a concept has a platform implementation.
 
 ## What this section does not claim
 

@@ -74,6 +74,59 @@ A slow or noisy gate gets bypassed. Checks should finish quickly enough to run o
 - Who owns warnings and suppressions, and when were they last reviewed?
 - Are experienced reviewers spending time on substance, or correcting avoidable mistakes that automation could catch?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse turns review support into mapped build steps. At BUILD it runs declared test and build commands and can fail on failing tests or error-level analyser findings before packing; the packed solution can be checked separately at a configured threshold. Optional Solution Checker and deployment validation add package and target checks. Guided setup records component mappings and analysis settings in `alm-config.psd1`. Repository configuration warnings with stable documentation links and scoped suppressions, and a separate read-only pull-request validation job, are **PREVIEW** additions; confirm current availability before relying on them. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Make checks layered by cost in custom pipelines: fast source checks and tests first, package checks next, shared-environment validation only after those pass, and approval before production. Run pull-request gates with read-only permissions; keep release publishing, tags and deployment on protected branches. Record a warning only when it has a stable identifier, a linked explanation, a narrow scope and a review date; reject blanket suppressions.
+
+```yaml
+# GitHub Actions - pull-request checks without release side effects
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - run: dotnet test ./tests/Contoso.Tests.csproj --configuration Release
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
+```
+
+```yaml
+# Azure DevOps - branch validation, then a separate gated deployment stage
+pr:
+  branches:
+    include: [main]
+stages:
+  - stage: Validate
+    jobs:
+      - job: Check
+        pool: { vmImage: windows-latest }
+        steps:
+          - task: PowerPlatformToolInstaller@2
+          - task: PowerPlatformPackSolution@2
+            inputs:
+              solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
+              solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+              SolutionType: Managed
+          - task: PowerPlatformChecker@2
+            inputs:
+              authenticationType: PowerPlatformSPN
+              PowerPlatformSPN: 'PowerPlatform-DEV'
+              FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
+              RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
+              FailOnPowerAppsCheckerAnalysisError: true
+```
+
+Use the platform's branch policy or ruleset to make the fast check required; use environment protection and approvals for the deployment stage on Azure DevOps or GitHub. A green analytical gate still does not prove user behaviour, so keep deployment validation and acceptance testing separate. Do not put credentials for a shared or production environment in a pull-request job that contributors or agents can edit.
+
 ## References and implementation resources
 
 - [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) - unit testing and community test doubles.

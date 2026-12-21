@@ -64,6 +64,45 @@ That is a delivery risk, not a failing of the team. It shows up as experienced r
 - Which people on the team are new to pro-code, and what support do they have besides a tool licence?
 - Which release controls would be easy to bypass under pressure, and how would we notice?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse keeps the shift from multiplying personal pipeline code: guided setup writes `alm-config.psd1`, a standard repository layout and small generated workflow and pipeline files pinned to one shared implementation by `repository` and `ref`. EXPORT captures reviewed source, BUILD packs one numbered artefact and DEPLOY promotes it with target settings, so agent-assisted authoring does not create a second release route. Branch protections, reviewers, identities and validation stay configured where they run. The optional setup assistant is **PREVIEW** and experimental; check current status before enabling it. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Put the same controls around agent-produced changes rather than adopting each agent's preferred workflow. Keep reviewed source in one repository, protect the branch that publishes, and run build and checks on pull requests before any deployment. Let agents prepare branches and pull requests; do not give them deployment credentials. Pin tools, actions and tasks and keep production settings in protected variables.
+
+```yaml
+# GitHub Actions - validate an agent-prepared pull request, never publish from it
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
+```
+
+```yaml
+# Azure DevOps - a branch policy build for review, not deployment
+trigger: none
+pr:
+  branches:
+    include: [main]
+pool:
+  vmImage: windows-latest
+steps:
+  - script: pac solution pack --folder ./solutions/ContosoCore --zipfile $(Build.ArtifactStagingDirectory)/ContosoCore.zip --packagetype Managed
+    displayName: Pack for pull-request validation
+```
+
+Publishing artefacts and environment deployment should run only from protected branches with approval gates. On Azure DevOps use branch policies and deployment approvals with environments; on GitHub use rulesets and deployment environment protection rules. Where an agent can call tools, give it a scoped identity and review its plan rather than sharing a release service connection.
+
 ## References and implementation resources
 
 - [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm), [ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) and [Solution concepts](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) - Microsoft's lifecycle and solution model.

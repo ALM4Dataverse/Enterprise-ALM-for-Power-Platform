@@ -77,6 +77,44 @@ Avoid measuring individuals by how much code an agent produces over a week; volu
 - Which signals would tell us that review, release or support is becoming a bottleneck?
 - What are we deliberately not doing yet, and what would need to be true to start?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse supplies the shared implementation that makes this team model affordable. Guided setup writes `alm-config.psd1`, a standard repository layout and small generated workflow and pipeline files that pin the shared repository by `repository` and `ref`. BUILD packs solutions and mapped code projects once, records a dependency lock, build identity and evidence, and DEPLOY promotes that artefact with target settings and identity. Platform owners can upgrade one shared implementation; application teams own solutions, configuration, values, tests, data and hooks. An opt-in Package Deployer path is **PREVIEW** for cases that need it. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Custom pipelines can keep a mixed estate manageable by reducing duplicated pipeline code. Put shared build and deploy steps in reusable templates or composite actions, version them, and pin applications to reviewed versions. Keep each application repository to source, configuration, tests and hooks; supply environment values and identities from protected platform settings. Define ownership in CODEOWNERS and branch policies so privileged changes have a responsible reviewer. Protect production with environment approvals and a tested recovery plan.
+
+```yaml
+# GitHub Actions - thin caller pinned to a reviewed shared workflow
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    uses: Contoso/shared-alm/.github/workflows/power-platform-release.yml@<full-commit-sha>
+    with:
+      solution-name: ContosoCore
+```
+
+```yaml
+# Azure DevOps - thin pipeline extending a reviewed shared template
+trigger:
+  branches:
+    include: [main]
+extends:
+  template: release/power-platform-release.yml@templates
+  parameters:
+    solutionName: ContosoCore
+```
+
+Measure flow and support rather than individual output: track lead time, review queue, check failures, suppressions and onboarding support. On Azure DevOps, branch policies, environments and approvals carry the controls; on GitHub, rulesets and environment protection rules do. Establish a pilot, review what works and roll the shared template upgrades deliberately. Custom routes leave shared-template versioning, compatibility testing and upgrade communication to your own platform team.
+
 ## References and implementation resources
 
 - [ALM overview](https://learn.microsoft.com/en-us/power-platform/alm/overview-alm) and [Establish effective application lifecycle management practices](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/alm) - Microsoft's lifecycle and adoption guidance.

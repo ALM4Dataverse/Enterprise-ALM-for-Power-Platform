@@ -30,8 +30,8 @@ NON_CHAPTER_PAGES = {
 }
 
 # Plain-language briefing pages for teams moving to pro-code with AI agents. They
-# teach the team challenge and link to technical chapters, so they stay out of the
-# configuration/own-pipelines contract while carrying their own visual and structure checks.
+# teach the team challenge and conclude with the same ALM4Dataverse and own-pipelines
+# contract as chapters, while carrying their own visual and structure checks.
 BRIEFING_LANDING = "docs/pro-code-shift.md"
 BRIEFING_PAGES = {
     BRIEFING_LANDING,
@@ -127,17 +127,20 @@ def main() -> int:
             errors.append(f"{rel}: contains removed capability comparison section")
         if rel in BRIEFING_PAGES:
             briefing_words = len(body.split())
-            if not 400 <= briefing_words <= 2000:
+            if not 400 <= briefing_words <= 2400:
                 errors.append(
-                    f"{rel}: briefing page {briefing_words} words (expected 400-2000)"
+                    f"{rel}: briefing page {briefing_words} words (expected 400-2400)"
                 )
-            if re.search(r"(?m)^\s*```", text):
-                errors.append(f"{rel}: briefing page contains a code block")
-            if (
-                "## Configuring in ALM4Dataverse" in text
-                or "## Implementing this in your own" in text
-            ):
-                errors.append(f"{rel}: briefing page contains a chapter implementation section")
+            if rel == BRIEFING_LANDING:
+                if re.search(r"(?m)^\s*```", text):
+                    errors.append(f"{rel}: briefing landing contains a code block")
+            else:
+                own_marker = "## Implementing this in your own Azure DevOps or GitHub pipelines"
+                before_own = text.split(own_marker, 1)[0] if own_marker in text else text
+                if re.search(r"(?m)^\s*```", before_own):
+                    errors.append(
+                        f"{rel}: briefing prose before own-pipelines section contains a code block"
+                    )
             image_matches = len(re.findall(r"!\[", text))
             if rel == BRIEFING_LANDING:
                 if image_matches < 1:
@@ -149,7 +152,7 @@ def main() -> int:
                     errors.append(f"{rel}: briefing page lacks The short version heading")
                 if "## Questions for your team" not in text:
                     errors.append(f"{rel}: briefing page lacks Questions for your team heading")
-        if rel not in ({"docs/" + page for page in NON_CHAPTER_PAGES} | BRIEFING_PAGES):
+        if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
             if "## Configuring in ALM4Dataverse" not in text:
                 errors.append(f"{rel}: missing Configuring in ALM4Dataverse heading")
             if 'id="how-alm4dataverse-approaches-this"' not in text:

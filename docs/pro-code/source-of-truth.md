@@ -59,6 +59,51 @@ The practical safeguards are procedural and technical together: freeze or avoid 
 - What happens today when a portal change and a Git change touch the same component?
 - Which components still reach production by a second route, and who owns that exception?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse gives the authoritative source a fixed shape: application repositories hold `alm-config.psd1`, unpacked solutions, optional assets, data and hooks plus generated workflow and pipeline files pinned to the shared implementation, while target values and secrets stay in environment stores. EXPORT writes reviewable source to a branch and BUILD reads that source; generated files are treated as machine-managed. Guided setup creates the layout, solution mappings and options recorded in `alm-config.psd1`. Where supported, set `sourceFormat` and `mapFile` per solution through guided setup or `alm-config.psd1` after confirming **PREVIEW** status. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Custom pipelines must choose and enforce the same authority explicitly. Keep one repository as the reviewed source, generate derived files into ignored build output, and let any portal or local tool draft reach that repository through a pull request rather than a second deployment path. Reject commits that contain secrets or target values; supply them from environment configuration.
+
+```yaml
+# GitHub Actions - one review path and one publish path
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - run: echo "Build and retain the numbered artefact here"
+```
+
+```yaml
+# Azure DevOps - review through branch policy; deploy only from the protected branch
+pr:
+  branches:
+    include: [main]
+trigger:
+  branches:
+    include: [main]
+```
+
+Make the protected branch the only trigger for publishing and deployment. Give makers a documented route from the portal or local definition files into Git, and review the actual source diff. Where local definition files or YAML can be regenerated from the portal, pick which side is authoritative before enabling the other. Azure DevOps branch policies or GitHub rulesets enforce reviewers and checks; neither platform can stop someone editing a target directly, so remove standing production write access and monitor drift. A desktop helper or MCP tool is not a release route.
+
 ## References and implementation resources
 
 - [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) - syncing solutions and objects between an environment and Git; comparison context, not a deployment route.
