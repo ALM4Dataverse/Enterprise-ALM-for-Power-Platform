@@ -82,6 +82,46 @@ It also helps to talk openly about roles. A maker becoming a pro-code contributo
 - Are reviewers able to review generated changes properly, or are they under pressure to approve quickly?
 - Do people know they are allowed to ask questions and pause before a high-impact change?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse narrows what a new contributor has to learn by generating the repository layout and workflow or pipeline callers through guided setup, while keeping one shared implementation pinned by `repository` and `ref` in `alm-config.psd1`. Guided setup's component-mappings editor maps build and test commands for code projects, and repeated checks report in predictable terms. Platform owners own upgrades and shared guardrails, so application teams do not write or maintain pipeline mechanics. The optional setup assistant is **PREVIEW** and experimental; check its limits before using it as a teaching aid. For more information see [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [scaling ALM across repositories](../scaling-across-repositories.md).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Custom pipelines should optimise for feedback and safe practice, not just execute steps. Provide a single template with pinned tools, clear job names and short failure messages; expose a local way to run the same fast checks before pushing. Split validation jobs for pull requests from deployment jobs, so less-experienced contributors can see results without touching shared environments.
+
+```yaml
+# GitHub Actions - fast feedback for contributors on every pull request
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  feedback:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - run: dotnet test ./tests/Contoso.Tests.csproj --configuration Release
+      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
+```
+
+```yaml
+# Azure DevOps - separate review checks from protected deployment
+pr:
+  branches:
+    include: [main]
+stages:
+  - stage: Feedback
+    jobs:
+      - job: Tests
+        pool: { vmImage: windows-latest }
+        steps:
+          - script: dotnet test ./tests/Contoso.Tests.csproj --configuration Release
+```
+
+Require reviewers and pair less-experienced contributors on high-impact changes; give newcomers small, owned tasks and a named route for help. Keep production secrets and deployment approvals out of jobs that untrusted pull requests can edit. On Azure DevOps, branch policies and environment checks carry the gates; on GitHub, rulesets and environment protection rules do. Templates, naming and documentation are custom-pipeline work: the platform provides the controls, not the onboarding path.
+
 ## References and implementation resources
 
 - [ALM4Dataverse automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - guided setup and configuration for a working delivery route.

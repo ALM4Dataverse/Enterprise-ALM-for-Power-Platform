@@ -63,6 +63,52 @@ Do not assume a capability is available in your tenant because it appears in a d
 - Are secrets ever pasted into prompts, notes or generated files, and would we notice?
 - What evidence is kept when an assistant suggests a change that later reaches production?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse makes deployment identity an explicit per-environment setup choice. Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on Azure DevOps and GitHub, warns when identities are reused across environments and records the process owner; environment bindings and options live in `alm-config.psd1` and protected platform stores. The optional setup assistant is **PREVIEW** and experimental: it proposes validated plans, requires operator approval for repository edits and high-risk steps, holds no deployment credentials and keeps secrets manual. Separate principals per environment and tenant policy remain your design. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+Create a service connection or app registration per environment and grant its application user only that environment's roles. Prefer workload identity federation or managed identity over stored secrets. Keep authoring tools, MCP endpoints and agent sessions on separate scoped identities; never let them reuse the deployment identity.
+
+```yaml
+# GitHub Actions - job-scoped OIDC identity and explicit permissions
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy-test:
+    runs-on: windows-latest
+    environment: TEST
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: azure/login@<full-commit-sha>
+        with:
+          client-id: ${{ vars.TEST_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+```
+
+```yaml
+# Azure DevOps - environment-bound service connection and approval
+jobs:
+  - deployment: DeployTest
+    environment: TEST
+    pool: { vmImage: windows-latest }
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - task: PowerPlatformImportSolution@2
+              inputs:
+                authenticationType: PowerPlatformSPN
+                PowerPlatformSPN: 'PowerPlatform-TEST'
+                SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+```
+
+On Azure DevOps, scope pipeline authorisation to each service connection and variable group and put approvals on the environment. On GitHub, keep secrets at environment scope and require reviewers where the plan provides them. Do not create one broad service principal reused across development, test and production: a token can reach every environment where that principal has an application user and roles, and a firewall cannot select an environment for it. Remove unused credentials and rotate remaining secrets with an overlap, including any credentials held by desktop helpers or MCP tools.
+
 ## References and implementation resources
 
 - [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - current assistant status, setup options and framework boundaries.

@@ -84,6 +84,46 @@ The practical test is not "did someone click approve?" It is "what would happen 
 - Does each environment have an identity that cannot reach the others if misused?
 - What residual risk have we accepted, who owns it, and when will we review it?
 
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse applies several of these controls in its generated path. Guided setup's authentication step prefers workload identity federation, warns when identities are reused across environments and records identities separately from process owners in `alm-config.psd1`; generated workflow and pipeline files declare narrow job permissions per stage. BUILD validates configuration and content, and **PREVIEW** repository diagnostics and scoped warning suppressions report issues with stable identifiers. The **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and never holds deployment credentials, approves its own plan or receives manual secrets. Separate principals per environment and DLP, Conditional Access, managed environments and environment groups stay platform controls. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+In custom pipelines, treat confirmations as decisions for meaningful risk, not as the main control. Create separate service connections or app identities per environment and grant each only the application-user roles it needs. Keep credentials out of prompts and logs; give AI assistants or MCP tools their own scoped identity or no environment access at all. Prefer federation, pin checksum-verified tool downloads where supported, and record which tools and versions a workflow may use.
+
+```yaml
+# GitHub Actions - each deployment job uses its own environment and credentials
+permissions:
+  contents: read
+jobs:
+  deploy-test:
+    runs-on: windows-latest
+    environment: TEST
+    steps:
+      - uses: actions/checkout@<full-commit-sha>
+      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
+        with:
+          environment-url: ${{ vars.TEST_DATAVERSE_URL }}
+          app-id: ${{ vars.TEST_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          client-secret: ${{ secrets.TEST_CLIENT_SECRET }}
+          solution-file: ./release/ContosoCore.zip
+```
+
+```yaml
+# Azure DevOps - separate service connection per target with environment approval
+- task: PowerPlatformImportSolution@2
+  inputs:
+    authenticationType: PowerPlatformSPN
+    PowerPlatformSPN: 'PowerPlatform-TEST'
+    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
+```
+
+Make production approval and branch protection separate from the identity that can edit workflows and secrets; use Azure DevOps environment checks or GitHub environment protection rules. Restrict who can allow MCP or extension tools and review their permissions. Remember the central API endpoint means a firewall cannot route development traffic away from production: scope each principal and application user per environment, use tenant DLP and Conditional Access, monitor logs, and keep a tested recovery plan. Where a tool or confirmation cannot be assessed, remove the permission or reduce the scope rather than relying on the click.
+
 ## References and implementation resources
 
 - [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - current assistant status, setup controls and what the framework does not enforce.

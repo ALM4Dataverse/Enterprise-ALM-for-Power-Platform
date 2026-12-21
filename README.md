@@ -93,8 +93,9 @@ Read [AGENTS.md](AGENTS.md) before editing. The guide is written in the author's
 English voice: direct, practical, opinionated and clear about ALM4Dataverse as the primary
 route, with contractions allowed and reasons explained in practice. Keep section landings
 focused on orientation and link lists, briefing pages focused on plain-language team
-challenges linked to technical detail, reference pages focused on lookup, and chapters on
-concepts plus short configuration guidance.
+challenges linked to technical detail and ending with short ALM4Dataverse and
+own-pipelines sections, reference pages focused on lookup, and chapters on concepts plus
+short configuration guidance.
 
 ## License
 

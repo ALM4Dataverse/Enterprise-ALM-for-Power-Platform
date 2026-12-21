@@ -64,7 +64,7 @@ Azure DevOps includes environment approvals without a separate premium plan, but
 
 The guide has seven sections plus this start-here page: the pro-code shift, foundations, the delivery lifecycle, component and platform playbooks, adjacent technologies, operations and security, and reference.
 
-[The pro-code shift](pro-code-shift.md) is a plain-language group of briefing pages for teams and their leads moving from low-code to pro-code work with AI agents. It focuses on the decisions, risks and habits, and links to the technical chapters where the standard software engineering concepts and ALM4Dataverse approaches are explained in detail.
+[The pro-code shift](pro-code-shift.md) is a plain-language group of briefing pages for teams and their leads moving from low-code to pro-code work with AI agents. It focuses on the decisions, risks and habits, links to the technical chapters where the standard software engineering concepts and ALM4Dataverse approaches are explained in detail, and concludes each page with short **Configuring in ALM4Dataverse** and **Implementing this in your own Azure DevOps or GitHub pipelines** sections. Those sections name relevant ALM4Dataverse capabilities and describe how to solve the same challenge in custom pipelines.
 
 Technical chapters teach the concept first: why it matters, how to decide, and what fails. A short **Configuring in ALM4Dataverse** section then describes what ALM4Dataverse does during EXPORT, BUILD and DEPLOY, the guided-setup path and options to set in `alm-config.psd1`, naming relevant ALM4Dataverse capabilities where they apply, with links to ALM4Dataverse documentation for detail.
 

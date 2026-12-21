@@ -93,7 +93,9 @@ intent distinct:
   agents and the team operating model. Written for teams and their leads without assuming
   a pro-code background; it explains challenges, decisions and habits, links to technical
   chapters for standard software engineering detail, and never labels itself an executive
-  or board briefing. Use "team" not "board" in this section.
+  or board briefing. Use "team" not "board" in this section. Each non-landing briefing
+  page concludes with short **Configuring in ALM4Dataverse** and **Implementing this in
+  your own Azure DevOps or GitHub pipelines** sections following the chapter pattern.
 - **Foundations** - `foundations.md` landing. Decisions before tooling: principles and
   ownership, environments and topology, solutions and branching, source control and
   repository structure, branches and reviews, platform choice, why ALM4Dataverse and how
@@ -186,9 +188,13 @@ so and give key points only.
   lookup or catalogue material with no repeated chapter boilerplate.
   `scripts/check-docs.py` enforces this distinction.
 - **Briefing pages** (`pro-code-shift.md` and `pro-code/*.md`) are a plain-language team
-  briefing type, not chapters. They have one H1, a 140-160 character description, 400-2000
-  words, `## The short version` (non-landing pages), `## Questions for your team`
-  (non-landing pages), no code blocks and no configuration/own-pipelines sections. Each
+  briefing type, not separate from the chapter rules. They have one H1, a 140-160
+  character description, 400-2400 words, `## The short version` (non-landing pages),
+  `## Questions for your team` (non-landing pages), and, after those questions, the same
+  short `## Configuring in ALM4Dataverse` (with anchor, at most 150 words, guided-setup
+  path and `alm-config.psd1`) and `## Implementing this in your own Azure DevOps or GitHub
+  pipelines` (at most 350 prose words, both platforms named) sections as chapters. Code
+  blocks are allowed only in own-pipelines sections, not earlier briefing prose. Each
   non-landing page needs at least two visuals and the landing at least one route diagram;
   every image carries informative alt text and a numbered caption. They link to the
   technical chapters where standard software engineering concepts and ALM4Dataverse
@@ -338,8 +344,8 @@ git diff --check
 ```
 
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
-briefing-page contract (word range, visuals, required headings, no code blocks or
-configuration sections), the ALM4Dataverse anchor, one H1, 140-160 character frontmatter
+briefing-page contract (word range, visuals, required headings and code blocks only in
+own-pipelines sections), the ALM4Dataverse anchor, one H1, 140-160 character frontmatter
 descriptions, balanced fences, local links and anchors, the implementation-section rules
 (at most 150 words, no fenced code blocks, guided-setup path and `alm-config.psd1` named),
 the own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
