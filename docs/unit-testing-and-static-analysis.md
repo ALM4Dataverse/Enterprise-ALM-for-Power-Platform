@@ -16,6 +16,8 @@ A pull request gate only works if it tells the truth quickly. Environment-bound 
 
 Code-level checks run in the build agent with no Dataverse connection. A failure points at the change that caused it, and the developer who can fix it is usually already looking at the pull request.
 
+They also act as a learning scaffold for teams new to pro-code. A clear failure from an analyser or fake-based test gives a new contributor a concrete next step without sending them away to debug a shared environment. It does not replace pairing or judgement, and a prompt that asks someone to approve generated code they cannot understand is still a weak control; fast checks reduce how often that happens.
+
 That speed changes what you can afford to check. A twenty-minute check that depends on a shared environment gets run nightly, and its results are read late. A one-minute check runs on every commit, and failures are fixed the same day. The expensive environment tests stay for the questions only a real Dataverse can answer: security roles, query behaviour, throttling, plug-in registration and the actual import and upgrade path.
 
 ## Test doubles for Dataverse code
@@ -52,11 +54,11 @@ One caution on specifics: fake behaviour around unpublished records and solution
 
 Static analysis comes in two flavours for Dataverse code, and they catch different things.
 
-**Compile-time analysers** inspect your source while it builds. The ALM4Dataverse project's Roslyn analysers cover Dataverse plug-ins, custom workflow activities and .NET clients. They target mistakes that keep recurring in delivery; secrets in connection strings and plug-ins that store state between calls are the two worth promoting to errors first.
+**Compile-time analysers** inspect your source while it builds. The ALM4Dataverse project's `ALM4Dataverse.DataverseAnalyzers` Roslyn package covers Dataverse plug-ins, custom workflow activities and .NET clients, and the `@alm4dataverse/dataverse-analyzers` ESLint preset covers JavaScript and TypeScript projects. They target mistakes that keep recurring in delivery; secrets in connection strings and plug-ins that store state between calls are the two worth promoting to errors first.
 
 Severities are configurable per rule category, so you can promote the rules that matter and leave the rest as warnings while you tune out false positives.
 
-A rule is a codified incident: bought once and enforced on every change. The full rule list lives with the product documentation. At the time of writing the analyser package had documentation published ahead of its NuGet release, so check current availability before wiring it into a build as a blocking gate.
+A rule is a codified incident: bought once and enforced on every change. The full rule list lives with the product documentation. Check the current package version, rule names and documented preview status before wiring an analyser into a build as a blocking gate.
 
 **Solution Checker** inspects the packed solution instead of your source. It runs Microsoft's best-practice rules over web resources, plug-in registrations, flows, workflow activities and Power Fx. Because it sees the package, it catches registration and component problems that source analysis never sees.
 
@@ -87,9 +89,9 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse runs code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set.
+ALM4Dataverse runs code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set. `ALM4Dataverse.DataverseAnalyzers` supplies Roslyn rules for .NET and the `@alm4dataverse/dataverse-analyzers` ESLint preset for JavaScript and TypeScript; Fake4Dataverse supplies the fake service. Enabling `staticAnalysis.enforce` requires the recommended analyzers and ESLint configuration for detected projects.
 
-Seed fake-service tests from metadata fixtures exported from a development environment, use strict presets in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
+Seed fake-service tests from metadata fixtures exported from a development environment, use the Fake4Dataverse strict preset in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
 
 To configure this, map each test command in guided setup's component-mappings editor (or on the solution entry in `alm-config.psd1`); your tests are application code and stay in source control. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
 
@@ -115,6 +117,9 @@ Three details decide whether the gate stays useful. Seed the fake from metadata 
 - [Dataverse analyzers](https://alm4dataverse.github.io/dataverse-analyzers/stable/) and [analyser rules](https://alm4dataverse.github.io/dataverse-analyzers/stable/rules/) — Roslyn rules for plug-ins, custom workflow activities and clients, with per-rule guidance and severities.
 - [Solution checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) — Microsoft's package-time static analysis rules and severities.
 - [Adding Dataverse components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/), [Playwright tests](https://alm4dataverse.github.io/stable/setup/playwright-tests/) and the [ALM4Dataverse configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) — component build mappings, browser-test configuration and checker configuration in ALM4Dataverse.
+- [Review and quality at agent speed](pro-code/review-and-quality.md)
+- [Teams without a pro-code background](pro-code/skills-and-support.md)
+- [The pro-code shift](pro-code-shift.md)
 - [Testing and validation](testing-validation.md) and [Tools and building blocks](tools-and-building-blocks.md) — where these checks sit in the wider test portfolio, and the catalogue entries for the tools named here.
 
 ## Related reading

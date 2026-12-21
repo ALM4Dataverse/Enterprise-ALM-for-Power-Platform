@@ -17,6 +17,7 @@ HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 # lifecycle stage, so they do not carry the chapter implementation/own-pipelines contract.
 NON_CHAPTER_PAGES = {
     "overview.md",
+    "pro-code-shift.md",
     "foundations.md",
     "delivery-pipeline.md",
     "components-and-platforms.md",
@@ -26,6 +27,21 @@ NON_CHAPTER_PAGES = {
     "anti-patterns.md",
     "tools-and-building-blocks.md",
     "glossary.md",
+}
+
+# Plain-language briefing pages for teams moving to pro-code with AI agents. They
+# teach the team challenge and link to technical chapters, so they stay out of the
+# configuration/own-pipelines contract while carrying their own visual and structure checks.
+BRIEFING_LANDING = "docs/pro-code-shift.md"
+BRIEFING_PAGES = {
+    BRIEFING_LANDING,
+    "docs/pro-code/why-pro-code-with-ai-agents.md",
+    "docs/pro-code/source-of-truth.md",
+    "docs/pro-code/skills-and-support.md",
+    "docs/pro-code/review-and-quality.md",
+    "docs/pro-code/identity-and-trust.md",
+    "docs/pro-code/security-with-ai-agents.md",
+    "docs/pro-code/release-and-team-model.md",
 }
 
 
@@ -109,7 +125,31 @@ def main() -> int:
             errors.append(f"{rel}: contains legacy approach tab blocks")
         if "## Capability and extension comparison" in text:
             errors.append(f"{rel}: contains removed capability comparison section")
-        if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
+        if rel in BRIEFING_PAGES:
+            briefing_words = len(body.split())
+            if not 400 <= briefing_words <= 2000:
+                errors.append(
+                    f"{rel}: briefing page {briefing_words} words (expected 400-2000)"
+                )
+            if re.search(r"(?m)^\s*```", text):
+                errors.append(f"{rel}: briefing page contains a code block")
+            if (
+                "## Configuring in ALM4Dataverse" in text
+                or "## Implementing this in your own" in text
+            ):
+                errors.append(f"{rel}: briefing page contains a chapter implementation section")
+            image_matches = len(re.findall(r"!\[", text))
+            if rel == BRIEFING_LANDING:
+                if image_matches < 1:
+                    errors.append(f"{rel}: briefing landing needs a route diagram")
+            else:
+                if image_matches < 2:
+                    errors.append(f"{rel}: briefing page needs at least two visuals")
+                if "## The short version" not in text:
+                    errors.append(f"{rel}: briefing page lacks The short version heading")
+                if "## Questions for your team" not in text:
+                    errors.append(f"{rel}: briefing page lacks Questions for your team heading")
+        if rel not in ({"docs/" + page for page in NON_CHAPTER_PAGES} | BRIEFING_PAGES):
             if "## Configuring in ALM4Dataverse" not in text:
                 errors.append(f"{rel}: missing Configuring in ALM4Dataverse heading")
             if 'id="how-alm4dataverse-approaches-this"' not in text:

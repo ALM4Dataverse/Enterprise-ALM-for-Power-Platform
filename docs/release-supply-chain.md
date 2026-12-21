@@ -65,6 +65,14 @@ Reviewing application changes isn't enough if someone can alter a workflow, hook
 - Pin third-party GitHub actions to full commit SHAs and review updates with Dependabot or similar tools. On Azure DevOps, review marketplace extensions and task versions, and pin runtime dependencies such as PAC CLI, PowerShell modules, Node.js and NuGet packages where supported.
 - Review shared automation, forks and upstream releases like application code; a template change affects every application following that ref.
 
+### Include AI assistants and tools in the supply chain
+
+AI assistants add a new layer of executable dependencies: a model endpoint or local client helper, MCP servers, plugins, prompt and skill packages, and the tools they call. Treat them with the same discipline as workflow actions and NuGet packages. Select approved assistants and tools deliberately; review what repositories, credentials or environments each can reach; pin versions where the platform supports it; verify downloaded helpers and packages; and watch for updates that add permissions. Do not let a desktop helper become an unreviewed route around pipeline controls. [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md) covers the trust model, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers the team view.
+
+![Supply chain from model and assistant through tools and MCP servers, dependencies, and build and release, with controls to select, pin, scope secrets and monitor changes](assets/diagrams/ai-tooling-supply-chain.svg)
+
+*Figure 1. Models, MCP tools, client helpers and packages are part of the release supply chain. Each layer needs deliberate selection, pinned versions, scoped credentials and an update routine.*
+
 ### Trust the runner and preserve artefact integrity
 
 Hosted runners are short-lived and platform-maintained, reducing persistence risk, but still protect job credentials. Self-hosted runners are common for private network access or long jobs and add risk: a job can leave credentials, files, caches or Terraform state on disk for a later untrusted job. Isolate self-hosted agents by trust level and never run untrusted pull-request code on them.
@@ -89,7 +97,7 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds strong supply-chain controls into its generated pipelines. Job permissions such as `contents: write` restricted per stage are written into generated workflow and pipeline files from `alm-config.psd1` for review; packages snapshot shared scripts and the dependency lock; downloads are checksum-verified against published sums; and the stable pointer moves only after validation.
+ALM4Dataverse builds strong supply-chain controls into its generated pipelines. Job permissions such as `contents: write` restricted per stage are written into generated workflow and pipeline files from `alm-config.psd1` for review; packages snapshot shared scripts and the dependency lock; downloads are checksum-verified against published sums; and the stable pointer moves only after validation. Where used, the **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and runtime packages on first use and never holds deployment credentials.
 
 To configure this, add each environment's identity and explicitly mapped secrets in guided setup's authentication step (or record them in `alm-config.psd1`). Prefer workload identity federation over client secrets; Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC, and setup warns until reused identities are separated. Tenant governance stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
@@ -152,6 +160,9 @@ These references cover the platform-side controls behind the supply chain; platf
 
 ## Related reading
 
+- [The pro-code shift](pro-code-shift.md)
+- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
+- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
 - [Enterprise ALM for Power Platform](overview.md)
 - [Operations and security](operations.md)
 - [Power Platform ALM governance and operations](governance-and-operations.md)

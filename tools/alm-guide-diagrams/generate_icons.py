@@ -41,6 +41,10 @@ PATHS = {
     "terminal": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
     "gear": '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
     "flag": '<path d="M5 21V4M5 5c5-2 9 2 14 0v9c-5 2-9-2-14 0"/>',
+    "agent": '<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/><circle cx="12" cy="3" r="1"/>',
+    "code": '<path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/>',
+    "mentor": '<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5v-5"/><path d="M22 9v6"/>',
+    "scale": '<path d="M12 4v16M6 20h12M4 8h16M6 8l-2 5a3 3 0 0 0 6 0L8 8M18 8l-2 5a3 3 0 0 0 6 0l-2-5"/>',
 }
 
 

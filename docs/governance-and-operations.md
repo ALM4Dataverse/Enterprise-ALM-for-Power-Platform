@@ -41,6 +41,8 @@ Operations turn controls into daily practice. At a minimum you need a named owne
 
 Version and pin shared templates, review updates, test them on representative applications, and roll them out deliberately. Onboarding covers repository and environment access, approved identities, and runbook training. Offboarding removes repository access, approver membership, application users, service accounts, connections, scheduled jobs, and stale environments or backups. Document deployment, recovery, rotation, and incident procedures, and revisit them after incidents.
 
+**Make room for AI tools and new contributors.** When AI assistants and teams new to pro-code enter delivery, extend the operating model rather than pretending the old gate still holds. The platform team selects and pins approved assistants, MCP tools and helpers; security and governance approve their identities, allowlists and residual risk; application teams own their source, tests, hooks and values; and reviewers pair with less-experienced contributors on high-risk work. Do not count confirmation clicks as evidence of review. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) and [Teams without a pro-code background](pro-code/skills-and-support.md) cover the team design.
+
 ### Alert on what changes risk
 
 Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Platform audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
@@ -49,7 +51,7 @@ Monitor failed or unexpected production deployments, approval rejections or bypa
 
 *Figure 1. Governance is a feedback loop. Policies shape pipeline configuration and runtime controls; evidence from releases and audits shows whether the controls work and where policy must change.*
 
-Useful measures include deployment frequency, lead time from merge to production, failed or reversed changes, time to restore service, approval waiting time, confirmed drift findings, secret age and expiry, unmanaged solutions, and whether recovery packages are still retained. Choose a small set, review trends, and avoid using them as individual performance targets.
+Useful measures include deployment frequency, lead time from merge to production, failed or reversed changes, time to restore service, approval waiting time, confirmed drift findings, secret age and expiry, unmanaged solutions, active warning suppressions and their age or justification, contributor onboarding time and help load, and whether recovery packages are still retained. Choose a small set, review trends, and avoid using them as individual performance targets.
 
 > [!TIP]
 > **Review a few meaningful signals.** Failed production deployments, approval bypasses,

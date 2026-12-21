@@ -25,6 +25,10 @@ Teams in shared environments often export to `develop` and merge to `main` throu
 
 Workflow files and templates are privileged code because they execute hooks and use deployment identities. Require review for `.github/workflows`, shared actions, `pipelines/`, hooks and `alm-config.psd1` as strictly as for app code. Confirm who can approve deployments: approvals and required reviewers are plan-dependent. On private GitHub repositories, plans below Enterprise Cloud may provide environments without required-reviewer approvals; ALM4Dataverse's manual gate-tag mode records order, not independent approval. See [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations).
 
+### Reviewing AI-assisted changes
+
+AI coding agents raise the number of pull requests a small team can produce, not the number of hours its reviewers have. Keep review focused on the change's intent, the actual diff, its tests and its blast radius rather than an assistant's summary. Account for reviewer capacity: if every generated change needs line-by-line correction, the queue becomes the bottleneck or reviewers start rubber-stamping. Use fast automated checks to take routine mistakes off people, keep specialist ownership for hooks, pipeline definitions and configuration, and pair on high-risk changes, especially for contributors new to pro-code. [Review and quality at agent speed](pro-code/review-and-quality.md) and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) cover the team practices.
+
 > [!IMPORTANT]
 > **Workflow files and hooks are privileged code.** Anyone able to change them can influence
 > what runs with deployment credentials. Protect workflow, pipeline, hook and configuration
@@ -88,7 +92,7 @@ Ownership is deliberately split. Platform maintainers own the shared templates, 
 
 ALM4Dataverse keeps branch and review controls clear by generating the pipeline and workflow files that run your releases. After guided setup writes `alm-config.psd1` and those generated files, protect release branches, require reviews and build status checks, and attach approvals or locks to deployment environments in Azure DevOps or GitHub.
 
-Review generated files, hooks and shared-reference changes like application code; where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval.
+Review generated files, hooks and shared-reference changes like application code; where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval. The same applies to AI-assisted pull requests: review the source diff, and keep specialist owners on privileged files.
 
 To configure this, set repository intent in `alm-config.psd1` through guided setup and apply protection in Azure DevOps or GitHub. For more information see [branching and promotion models](branching-and-promotion-models.md) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
 

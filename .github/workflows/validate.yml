@@ -45,3 +45,26 @@ jobs:
           test -f docs/assets/diagrams/release-package-anatomy.svg
           test -f docs/assets/diagrams/repository-topology.svg
           test -f docs/assets/diagrams/trust-boundaries.svg
+          test -f docs/assets/diagrams/pro-code-shift-route.svg
+          test -f docs/assets/diagrams/low-code-pro-code-spectrum.svg
+          test -f docs/assets/diagrams/bottleneck-shift.svg
+          test -f docs/assets/diagrams/competing-sources.svg
+          test -f docs/assets/diagrams/source-authority-decision.svg
+          test -f docs/assets/diagrams/source-conflict-sequence.svg
+          test -f docs/assets/diagrams/safe-pro-code-onramp.svg
+          test -f docs/assets/diagrams/support-matrix.svg
+          test -f docs/assets/diagrams/guardrail-ladder.svg
+          test -f docs/assets/diagrams/review-funnel.svg
+          test -f docs/assets/diagrams/warning-suppression-loop.svg
+          test -f docs/assets/diagrams/agent-trust-boundaries.svg
+          test -f docs/assets/diagrams/agent-plan-approve-sequence.svg
+          test -f docs/assets/diagrams/agent-authority-matrix.svg
+          test -f docs/assets/diagrams/confirmation-fatigue.svg
+          test -f docs/assets/diagrams/security-in-depth-ai-change.svg
+          test -f docs/assets/diagrams/ai-tooling-supply-chain.svg
+          test -f docs/assets/diagrams/central-api-network-boundary.svg
+          test -f docs/assets/diagrams/mixed-pro-code-release.svg
+          test -f docs/assets/diagrams/team-ownership-lanes.svg
+          test -f docs/assets/diagrams/adoption-roadmap.svg
+          test -f docs/assets/diagrams/team-measures.svg
+          test -f docs/assets/diagrams/agent-assisted-delivery-controls.svg

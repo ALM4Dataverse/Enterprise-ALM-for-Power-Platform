@@ -54,6 +54,7 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 
 ## Source control and repositories
 
+- **Authoritative source**: the one copy of a component, solution, definition or asset the build reads. Other surfaces are working drafts, generated views or machine-managed output; resolve conflicts in the authoritative source rather than in an environment. See [Who is the source of truth?](pro-code/source-of-truth.md).
 - **Branch**: a movable line of Git history. Short-lived feature branches isolate work; protected integration or release branches feed builds and deployments.
 - **Branch policy**: Azure Repos branch controls such as required reviewers, linked work items and build validation; Azure DevOps's counterpart to GitHub rulesets and protected branches.
 - **Dataverse Git integration**: built-in syncing of unmanaged solutions and objects between a developer environment and Azure DevOps or GitHub; source control for makers, not deployment. It is comparison context only, not an enterprise deployment route, so use it alongside ALM4Dataverse rather than relying on it for deployment.
@@ -79,7 +80,10 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 - **Gate tag**: in GitHub promotion without enforced reviewers (manual stage ordering), a tag recording a build's success in a stage and required by the next; it records order, not independent approval.
 - **Mapping**: a SolutionPackager rule (`Folder`, `FileToFile`, `FileToPath`) injecting built output such as a plug-in assembly or web resource when a solution is packed; ALM4Dataverse component mappings do the same.
 - **Pinning**: locking actions, tasks, CLIs, modules, runtimes and shared automation to exact versions or commit SHAs so what runs can't change silently.
+- **Pull-request validation**: fast build and check stages run on a pull request with read-only permissions and no artefact publishing, tag movement or deployment side effects. It proves the change builds and passes checks before merge, not that it deploys. See [build process](build-process.md).
 - **Release evidence**: the retained proof tying an approved build identity to a target environment and its verification result, such as tags, deployment pointers, approvals, logs, reports and smoke-test results; keep secrets and personal data out of it. See [managing release artefacts](artifact-management.md).
+- **Repository configuration warning**: an advisory diagnostic about repository source or `alm-config.psd1`, such as a missing component mapping or unsupported setting, ideally carrying a stable warning ID and documentation link. Fix it or record a narrow, justified, reviewed suppression. See [Review and quality at agent speed](pro-code/review-and-quality.md).
+- **Solution map file**: a reviewed SolutionPackager mapping file passed when packing or unpacking that decides which source or built files enter a solution package. Treat it as code; check whether the installed ALM4Dataverse release supports map files before using one.
 
 ## Deployment settings, connections and identities
 
@@ -89,6 +93,7 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 - **Deployment settings**: values bridging one artefact and many targets: connection IDs, variable values, process ownership and identity. The **deployment settings file** is Microsoft's plaintext JSON for connection references and environment variables, generated with `pac solution create-settings` and passed to `pac solution import --settings-file`.
 - **Entra app registration**: the application definition in Microsoft Entra ID; pipelines authenticate as it via workload identity federation, client secret or certificate.
 - **Environment variable (Dataverse)**: a solution component with a schema name, definition and default, whose value is target-specific and supplied at deployment; never put production values or secrets in defaults.
+- **Environment-scoped identity**: a distinct principal and application user granted roles in one environment only. Power Platform requests share a central API host, so network rules do not bound a token to one environment; separate principals reduce blast radius. See [deployment identities](deployment-identities.md).
 - **Environment value source**: where a target value is read from at deployment - platform variables and secrets, a repository file, or (for secrets) Azure Key Vault - declared in application configuration, with per-environment overrides. Repository files hold values, not secrets. See [settings and secrets](settings-and-secrets.md).
 - **Managed identity**: an Azure-managed identity for compute such as a self-hosted agent, with no secret to store; distinct from a plug-in managed identity and unavailable to hosted runners.
 - **Plug-in managed identity**: a Dataverse runtime identity for signed plug-ins calling Azure resources, with environment-specific application IDs and federated credentials; not the deployment identity.
@@ -154,15 +159,20 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 
 ## Governance, security and supply chain
 
+- **AI coding agent**: an AI assistant that can read scoped context, propose plans and changes, and call registered tools or prepare source edits. It is an actor with limited delegated access, not an owner or approver; generated change still follows review, build and approval. See [AI-assisted delivery](ai-agents-in-delivery.md).
 - **Auditing**: Dataverse auditing records changes and access where enabled; Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Combine with platform logs to connect approvals to changes.
+- **Confirmation fatigue**: reduced attention when repeated prompts train people to approve without assessing the action. A confirmation is useful only for decisions the person can judge; limit scope and automate verification instead. See [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md).
 - **Data loss prevention (DLP) policy**: a Power Platform policy defining which connectors can be used together and which endpoints are allowed. Check solutions against target policies; tightening one can break running apps.
 - **Least privilege**: giving people and pipeline identities only the access their role needs; start Dataverse roles from real needs and test narrow roles against every enabled operation.
+- **MCP (Model Context Protocol)**: a standard interface that exposes tools and context to AI assistants and agents. Treat each server and client as a supply-chain dependency: scope its access, prefer loopback and a per-session token locally, and review updates. See [AI-assisted delivery](ai-agents-in-delivery.md).
 - **Protection rules and environment approvals**: GitHub environment protection (required reviewers, wait timers, branch or tag policies) and Azure DevOps approvals and checks; they gate deployment and secret access, and depend on plan.
+- **Residual risk**: risk that remains after controls are applied. Accept it explicitly with a named owner, scope and review date rather than treating a prompt click as proof it does not exist. See [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md).
 - **Runner**: the machine executing pipeline jobs. Hosted runners are short-lived and platform-maintained; self-hosted runners add credential and file-persistence risk, so isolate them by trust level.
 - **Security assignment**: applying roles, column security profiles and owner-team membership to principals after deployment, as assignment configuration does; it doesn't create users, teams, roles or connections, and broad rules need care. See [security roles, teams and assignments](artifacts/security-roles-assignments.md).
 - **Security role**: a set of Dataverse privileges defining what a user or application user can do; definitions can ship in a solution, while assignments depend on principals in each environment.
-- **Supply-chain security**: protecting everything that influences what a pipeline runs and deploys: source, review, workflows, hooks, dependencies, secrets, runners and artefacts. The pipeline is part of the security boundary.
+- **Supply-chain security**: protecting everything that influences what a pipeline runs and deploys: source, review, workflows, hooks, dependencies, secrets, runners and artefacts. AI assistants, helpers and MCP tools extend that boundary. The pipeline is part of the security boundary.
 - **System Administrator (and System Customizer)**: broad Dataverse roles standard setup grants a deployment application user; avoid them for makers, approvers or pipelines where narrower roles work, and verify roles per environment.
+- **Tool allowlist**: the explicit set of tools, endpoints or actions an assistant, agent or scoped user may call; unlike a prompt, it still applies when someone clicks through without reading. See [Identity, access and trust boundaries for AI tooling](pro-code/identity-and-trust.md).
 - **Trust boundary**: a point where code or authority passes between control contexts, such as a commit entering a pipeline job or the pipeline authenticating to Entra and Dataverse; each needs a control and record.
 
 ## Platforms, scaling and tooling
@@ -181,7 +191,9 @@ ALM4Dataverse is the primary enterprise route this guide uses and recommends. Cu
 - **GitHub Actions**: GitHub's CI/CD workflows; ALM4Dataverse generates workflow files, and composite actions receive only explicitly mapped secrets.
 - **GitHub Actions for Microsoft Power Platform**: Microsoft's first-party actions for exporting, packing, importing, checking and administering Power Platform solutions and environments.
 - **GitHub Release**: a tagged release with optional assets; ALM4Dataverse attaches `artifacts.zip` and checker reports to a prerelease Release and prefers that asset when deploying.
+- **Low-code**: building apps, flows and agents mainly in visual designers and declarative configuration. It remains a productive way to deliver and coexists with pro-code in a shared lifecycle. See [Why pro-code with AI agents is different](pro-code/why-pro-code-with-ai-agents.md).
 - **PAC CLI (Power Platform CLI, `pac`)**: Microsoft's command-line tool for exporting, importing, packing, unpacking, checking and versioning solutions, plus data, environments, Power Pages and code apps.
+- **Pro-code**: building and changing an application through source files, code projects, scripts, YAML or XML definitions and tested build steps, usually reviewed in Git. AI coding agents can speed authoring and help teams without a coding background contribute, but do not remove the need for review, skills support and release controls. See [The pro-code shift](pro-code-shift.md).
 - **Power Platform Build Tools**: Microsoft's Azure DevOps extension and tasks for export, pack, import, checker, environment, data and portal operations; uses service connection authentication and supports client secrets.
 - **Power Platform ToolBox**: a desktop host for Power Platform tools, including the ALM4Dataverse setup tool and the Rnwood PowerShell scripting workspace; interactive and onboarding tooling, not a pipeline step. XrmToolBox is the older community desktop host for similar plugins.
 - **Platform choice**: deciding whether ALM4Dataverse runs on Azure DevOps or GitHub Actions, based on plan limits, runners, approval features, storage and cost; distinct from choosing an approach. See [choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md).
@@ -207,6 +219,7 @@ These are the words ALM4Dataverse's configuration and generated files use.
 
 - **ALM**: application lifecycle management.
 - **API**: application programming interface.
+- **BYOK**: bring your own key, supplying your own model endpoint, model and API key to an AI assistant instead of using a hosted subscription; keep the key in protected storage and out of source and logs.
 - **CI/CD**: continuous integration and continuous delivery or deployment.
 - **CLI**: command-line interface.
 - **CMR**: Copilot Managed Runtime, Microsoft's managed app hosting and governance platform; distinct from Copilot Studio agents even where the tools overlap. See [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md).
@@ -214,6 +227,7 @@ These are the words ALM4Dataverse's configuration and generated files use.
 - **DLP**: data loss prevention.
 - **ETL**: extract, transform and load.
 - **GUID**: globally unique identifier; primary keys can differ between environments for the same logical record.
+- **MCP**: Model Context Protocol, an interface for exposing tools and context to AI assistants and agents; scope its access and treat servers and clients as supply-chain dependencies.
 - **OIDC**: OpenID Connect, the token standard behind workload identity federation; GitHub jobs request a token with `id-token: write`, while Azure DevOps uses a federated service connection.
 - **PAC CLI**: Power Platform CLI, invoked as `pac`.
 - **PCF**: Power Apps Component Framework, used for custom controls.
@@ -243,6 +257,7 @@ These are the words ALM4Dataverse's configuration and generated files use.
 
 ## Related reading
 
+- [The pro-code shift](pro-code-shift.md)
 - [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
 - [Foundations](foundations.md)
 - [Power Platform ALM principles and assessment](principles.md)

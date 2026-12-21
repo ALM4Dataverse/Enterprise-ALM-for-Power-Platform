@@ -1,0 +1,32 @@
+direction: down
+
+title: |md
+  # The pro-code shift
+  Seven questions for teams working with code and AI agents
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f1f5f4"; stroke: "#b8c7cd"; stroke-width: 1.5; border-radius: 6; font-color: "#10233f" } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  lane: { style: { fill: "#eef3f2"; stroke: "#b8c7cd"; stroke-width: 1.5; stroke-dash: 5; border-radius: 6; font-color: "#10233f"; bold: true } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+}
+
+route: "Start with the question your team is asking" { class: lane
+  grid-rows: 4
+  grid-columns: 2
+  grid-gap: 14
+  why: "1  Why is this different?\nAgents speed authoring; review and release become the queue" { class: gold; icon: ./icons/intent.svg; label.near: top-center; icon.near: bottom-center }
+  source: "2  Who is the source of truth?\nPortal, Git, local files and generated output compete" { class: card; icon: ./icons/scale.svg; label.near: top-center; icon.near: bottom-center }
+  skills: "3  Who can build now?\nTeams with little pro-code experience need support" { class: card; icon: ./icons/mentor.svg; label.near: top-center; icon.near: bottom-center }
+  review: "4  How do we review fast enough?\nLayered checks plus human judgement, not rubber stamps" { class: card; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+  trust: "5  What can AI tools access?\nScoped actors, human approval and protected secrets" { class: card; icon: ./icons/lock.svg; label.near: top-center; icon.near: bottom-center }
+  security: "6  How secure is it really?\nPrompts do not prove review; scope identity, supply chain and limit harm" { class: gold; icon: ./icons/agent.svg; label.near: top-center; icon.near: bottom-center }
+  model: "7  What changes for the team?\nOne release contract, clear ownership and support" { class: accent; icon: ./icons/users-light.svg; label.near: top-center; icon.near: bottom-center }
+  detail: "Technical home\nAI-assisted delivery: agents, tools and trust boundaries" { class: soft; icon: ./icons/book.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+start: "A practical guide for teams, not a vendor choice" { class: soft; icon: ./icons/compass.svg; label.near: top-center; icon.near: bottom-center }
+start -> route: "follow the matching page" { class: flow }

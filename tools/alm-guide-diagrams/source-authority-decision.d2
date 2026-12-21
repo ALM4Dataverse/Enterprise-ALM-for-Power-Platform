@@ -1,0 +1,22 @@
+direction: down
+
+title: |md
+  # Choose one authoritative source
+  Decide per component, not for the whole platform at once
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+}
+
+start: "Pick one app component" { class: accent; icon: ./icons/layers-light.svg; label.near: top-center; icon.near: bottom-center }
+authority: "Can it be changed in more than one place?\nName the authoritative source and its owner" { class: gold; icon: ./icons/scale.svg; label.near: top-center; icon.near: bottom-center }
+housekeeping: "Mark generated output machine-managed\nKeep target values in environment settings" { class: card; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+done: "Review the real diff in Git; use one explained release route\nOne source of truth and one route to production" { class: accent; icon: ./icons/validate-light.svg; label.near: top-center; icon.near: bottom-center }
+
+start -> authority: "for each component" { class: flow }
+authority -> housekeeping: "then" { class: flow }
+housekeeping -> done: "review and release" { class: flow }

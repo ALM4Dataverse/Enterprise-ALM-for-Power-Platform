@@ -56,6 +56,8 @@ Keep **approval** and **technical success** distinct: approval records human jud
 
 Record a reason or linked change item with each approval; a history entry naming only an approver is weak evidence.
 
+**Assistant plan approval is not deployment approval.** When an AI assistant proposes a setup or source plan, the operator confirms high-risk steps so the tool stays within scope; that decision does not approve a deployment or prove the generated change is safe. It still becomes reviewed source, a pinned build and a separate environment approval. Keep prompts for decisions a person can genuinely judge, and rely on scoped permissions and automatic checks for routine steps; [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) explains why repeated confirmations stop being informed review.
+
 ### Release freezes, change windows, and hotfixes
 
 A **release freeze** or **change window** limits when changes may reach an environment, such as during a financial close. A calendar note doesn't enforce it. Enforce it through who may approve and deploy, scheduled controls, or a documented emergency process.

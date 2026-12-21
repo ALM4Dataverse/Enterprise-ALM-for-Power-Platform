@@ -46,6 +46,8 @@ settings in deployment configuration. Include a post-deployment smoke test that 
 app and exercises its connection to the target environment. If the app can't reach its
 environment, you want to know before users do.
 
+**Pair generated code with an explicit release contract.** An AI agent can draft a Code App quickly, and a team new to pro-code can get a working screen fast. That makes the project boundary, lockfile, build command and chosen publish method more important, not less: generated `node_modules` or local build output must not enter source, and a local publish cannot stand in for a reviewed build. [Review and quality at agent speed](../pro-code/review-and-quality.md) applies to the resulting pull request.
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -92,6 +94,8 @@ Pin Node and dependencies, include only declared build output, and smoke-test th
 ## Related reading
 
 - [Enterprise ALM for Power Platform](../overview.md)
+- [The pro-code shift](../pro-code-shift.md)
+- [Review and quality at agent speed](../pro-code/review-and-quality.md)
 - [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)

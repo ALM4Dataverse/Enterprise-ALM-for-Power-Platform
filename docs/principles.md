@@ -72,9 +72,12 @@ Principles without owners are wishes. Ownership means someone is accountable for
 | Identities, secrets and target settings | Platform administrator with security | Per-environment identities, scoped roles, federated credentials where possible, values validated per target |
 | Validation and approvals | Quality lead and release manager | Checks mapped to risk, results visible at the gate, named approvers, failures block promotion |
 | Backup, restore drills, incident response and audit | Platform administrator with governance | Retention understood, restore steps tested, escalation documented, evidence searchable |
+| AI assistants, MCP tools and generated changes | Platform team with security; application team for outputs | Approved and pinned tools, scoped identities, changes reviewed as source, no self-approval, residual risk owned |
 
 > [!IMPORTANT]
 > **Name one accountable owner per control.** Ownership covers branch protection, build definitions, environment settings, approvals, secrets and recovery testing. Shared responsibility without a named owner is where controls lapse.
+
+AI assistants and agents act on someone's behalf, but they cannot be accountable owners. When generated changes and automated helpers enter delivery, keep a human owner for the tool, its identity and the change it produces. Do not treat an approval click as proof that someone assessed the risk; scope the access and checks so a mistaken or uncomprehending confirmation cannot reach production on its own. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers that design.
 
 ## Common anti-patterns and what they cost
 

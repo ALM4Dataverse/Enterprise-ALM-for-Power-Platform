@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 700" width="1160" height="700" role="img">
+<title>Why approval prompts are not a security control</title>
+<desc>When people cannot judge every generated action, design must limit the harm of a wrong click</desc>
+<defs><marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#c47a1a"/></marker></defs>
+<rect width="1160" height="700" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Why approval prompts are not a security control</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">When people cannot judge every generated action, design must limit the harm of a wrong click</text>
+<rect x="55" y="130" width="492" height="486" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="52" y="126" width="492" height="486" rx="8" fill="#ffffff" stroke="#ead2a8" stroke-width="2"/>
+<rect x="52" y="126" width="492" height="42" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 136) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="98" y="153" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#7a4d0c" text-anchor="start">Prompts alone under delivery pressure</text>
+<rect x="72" y="184" width="452" height="68" rx="6" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.4"/>
+<g transform="translate(84 194) scale(0.9167)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/><circle cx="12" cy="3" r="1"/></g>
+<text x="514" y="209" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end">01</text>
+<text x="118" y="206" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#10233f" text-anchor="start">Many actions ask for approval</text>
+<text x="118" y="227" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Tool calls, source edits, setup changes and</text><text x="118" y="242.525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">deployments</text>
+<path d="M 298 252 v 10" stroke="#c47a1a" stroke-width="2" marker-end="url(#arrow-amber)"/>
+<rect x="72" y="264" width="452" height="68" rx="6" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.4"/>
+<g transform="translate(84 274) scale(0.9167)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g>
+<text x="514" y="289" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end">02</text>
+<text x="118" y="286" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#10233f" text-anchor="start">Context is thin and repetitive</text>
+<text x="118" y="307" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Allow this? Continue? Approve again? The</text><text x="118" y="322.525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">prompt looks like the last one</text>
+<path d="M 298 332 v 10" stroke="#c47a1a" stroke-width="2" marker-end="url(#arrow-amber)"/>
+<rect x="72" y="344" width="452" height="68" rx="6" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.4"/>
+<g transform="translate(84 354) scale(0.9167)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></g>
+<text x="514" y="369" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end">03</text>
+<text x="118" y="366" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#10233f" text-anchor="start">Attention drops</text>
+<text x="118" y="387" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">People who cannot assess the output learn to</text><text x="118" y="402.525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">click through it</text>
+<path d="M 298 412 v 10" stroke="#c47a1a" stroke-width="2" marker-end="url(#arrow-amber)"/>
+<rect x="72" y="424" width="452" height="68" rx="6" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.4"/>
+<g transform="translate(84 434) scale(0.9167)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="514" y="449" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end">04</text>
+<text x="118" y="446" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#10233f" text-anchor="start">A plausible wrong action passes</text>
+<text x="118" y="467" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">A broad scope, hidden dependency or wrong</text><text x="118" y="482.525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">target looks normal</text>
+<path d="M 298 492 v 10" stroke="#c47a1a" stroke-width="2" marker-end="url(#arrow-amber)"/>
+<rect x="72" y="504" width="452" height="68" rx="6" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.4"/>
+<g transform="translate(84 514) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="m9 10 2 2 4-4"/><path d="m8.5 15-1 6 4.5-2 4.5 2-1-6"/></g>
+<text x="514" y="529" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end">05</text>
+<text x="118" y="526" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#7a4d0c" text-anchor="start">Security becomes hope</text>
+<text x="118" y="547" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Safety now depends on every person catching</text><text x="118" y="562.525" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">every subtle case</text>
+<rect x="603" y="130" width="508" height="486" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="600" y="126" width="508" height="486" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="2"/>
+<rect x="600" y="126" width="508" height="42" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<g transform="translate(616 136) scale(0.9167)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="646" y="153" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#085c51" text-anchor="start">Controls that work without perfect vigilance</text>
+<rect x="620" y="184" width="468" height="88" rx="6" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.4"/>
+<g transform="translate(634 198) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/><path d="M12 16.9v1.6"/></g>
+<text x="672" y="212" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Limit what can happen</text>
+<text x="672" y="234" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Scoped tools and identities; no standing</text><text x="672" y="250" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">secrets; safe defaults</text>
+<rect x="620" y="282" width="468" height="88" rx="6" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.4"/>
+<g transform="translate(634 296) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="672" y="310" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Verify automatically</text>
+<text x="672" y="332" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Analyzers, tests with fakes, pull-request checks</text><text x="672" y="348" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">and deployment validation</text>
+<rect x="620" y="380" width="468" height="88" rx="6" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.4"/>
+<g transform="translate(634 394) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="m9 10 2 2 4-4"/><path d="m8.5 15-1 6 4.5-2 4.5 2-1-6"/></g>
+<text x="672" y="408" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Make high-risk steps deliberate</text>
+<text x="672" y="430" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Named owner, paired review, staged rollout and</text><text x="672" y="446" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">explicit environment approval</text>
+<rect x="620" y="478" width="468" height="88" rx="6" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.4"/>
+<g transform="translate(634 492) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></g>
+<text x="672" y="506" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Detect and recover</text>
+<text x="672" y="528" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Audit logs, monitoring, drift checks and a</text><text x="672" y="544" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">tested recovery plan</text>
+<rect x="52" y="632" width="1056" height="44" rx="6" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<text x="580" y="658" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#7a4d0c" text-anchor="middle">Use a prompt where a person can genuinely judge the decision. Design away the rest.</text>
+</svg>

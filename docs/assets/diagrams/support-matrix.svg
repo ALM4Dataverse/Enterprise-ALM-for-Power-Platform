@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 690" width="1040" height="690" role="img">
+<title>Match support to experience and impact</title>
+<desc>Use support as a moving scaffold, not a permanent label on a person</desc>
+<rect width="1040" height="690" fill="#f7f9f8"/>
+<text x="520" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Match support to experience and impact</text>
+<line x1="486" y1="62" x2="554" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="520" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Use support as a moving scaffold, not a permanent label on a person</text>
+<rect x="153" y="154" width="390" height="205" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="150" y="150" width="390" height="205" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="2"/>
+<g transform="translate(170 170) scale(1.0833)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5v-5"/><path d="M22 9v6"/></g>
+<text x="206" y="186" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#085c51" text-anchor="start">New to pro-code · higher impact</text>
+<text x="170" y="242" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#085c51" text-anchor="start">Break the change down, pair with an owner and</text><text x="170" y="262" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#085c51" text-anchor="start">agree validation and recovery before starting.</text>
+<rect x="559" y="154" width="390" height="205" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="556" y="150" width="390" height="205" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="2"/>
+<g transform="translate(576 170) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="612" y="186" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#10233f" text-anchor="start">Experienced · higher impact</text>
+<text x="576" y="242" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">Normal workflow plus risk-based review and</text><text x="576" y="262" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">validation. Use the change as a teaching</text><text x="576" y="282" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">example.</text>
+<rect x="153" y="375" width="390" height="205" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="150" y="371" width="390" height="205" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="2"/>
+<g transform="translate(170 391) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="206" y="407" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#10233f" text-anchor="start">New to pro-code · lower impact</text>
+<text x="170" y="463" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">Guided template, plain-language checks, a</text><text x="170" y="483" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">branch and practice in a non-production</text><text x="170" y="503" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">environment.</text>
+<rect x="559" y="375" width="390" height="205" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="556" y="371" width="390" height="205" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="2"/>
+<g transform="translate(576 391) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></g>
+<text x="612" y="407" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#10233f" text-anchor="start">Experienced · lower impact</text>
+<text x="576" y="463" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">Standard checks and review. Free up support</text><text x="576" y="483" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#10233f" text-anchor="start">time for a contributor who needs it.</text>
+<text x="548" y="124" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#60707e" text-anchor="middle" letter-spacing="0.6">HIGHER POTENTIAL IMPACT</text>
+<text x="548" y="618" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#60707e" text-anchor="middle" letter-spacing="0.6">LOWER POTENTIAL IMPACT</text>
+<text x="40" y="367" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#60707e" text-anchor="middle" transform="rotate(-90 40 363)" letter-spacing="0.6">EXPERIENCE WITH PRO-CODE</text>
+<text x="238" y="652" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#60707e" text-anchor="middle" letter-spacing="0.6">NEWER</text>
+<text x="858" y="652" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#60707e" text-anchor="middle" letter-spacing="0.6">MORE EXPERIENCED</text>
+<rect x="150" y="672" width="796" height="42" rx="6" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<text x="548" y="698" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#7a4d0c" text-anchor="middle">The support should move with the person and the change.</text>
+</svg>

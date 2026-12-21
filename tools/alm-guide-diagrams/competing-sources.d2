@@ -1,0 +1,33 @@
+direction: down
+
+title: |md
+  # Competing sources of truth
+  Several editable surfaces, one application
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f1f5f4"; stroke: "#b8c7cd"; stroke-width: 1.5; border-radius: 6; font-color: "#10233f" } }
+  warn: { style: { fill: "#fbf2e2"; stroke: "#c47a1a"; stroke-width: 2; border-radius: 6; font-color: "#7a4d0c"; bold: true; shadow: true } }
+  lane: { style: { fill: "#eef3f2"; stroke: "#b8c7cd"; stroke-width: 1.5; stroke-dash: 5; border-radius: 6; font-color: "#10233f"; bold: true } }
+  dash: { style: { stroke: "#c47a1a"; stroke-width: 2.5; stroke-dash: 5; font-color: "#7a4d0c"; font-size: 13 } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+}
+
+sources: "Places that can look editable" { class: lane
+  grid-rows: 2
+  grid-columns: 2
+  grid-gap: 14
+  portal: "Maker portal\nFlows, forms, agents and canvas apps" { class: soft; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+  git: "Git repository\nSolutions, code and configuration" { class: card; icon: ./icons/branch.svg; label.near: top-center; icon.near: bottom-center }
+  local: "Local files\nAgent definitions and developer drafts" { class: card; icon: ./icons/terminal.svg; label.near: top-center; icon.near: bottom-center }
+  generated: "Generated output\nBuild bundles, exports and mapped files" { class: card; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+app: "The same application\nOne component, several candidate truths" { class: accent; icon: ./icons/layers-light.svg; label.near: top-center; icon.near: bottom-center }
+risk: "When authority is unclear\nDrift · overwritten edits · unclear review" { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+
+sources -> app: "each surface can look authoritative" { class: dash }
+app -> risk: "conflict surfaces later" { class: flow }
+
