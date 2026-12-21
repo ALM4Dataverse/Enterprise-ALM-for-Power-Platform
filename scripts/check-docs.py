@@ -241,6 +241,22 @@ def main() -> int:
                 if fragment not in heading_slugs(page_text(resolved)):
                     errors.append(f"{rel}: missing anchor {raw_target}")
 
+    version_file = ROOT / "VERSION"
+    if not version_file.is_file():
+        errors.append("VERSION file missing")
+    else:
+        guide_version = version_file.read_text(encoding="utf-8").strip()
+        if not guide_version:
+            errors.append("VERSION is empty")
+        else:
+            expected_label = f"VERSION {guide_version}"
+            for rel in ("brand/social-card.svg", "docs/assets/diagrams/alm-lifecycle.svg"):
+                asset = ROOT / rel
+                if not asset.is_file():
+                    errors.append(f"{rel}: missing guide version asset")
+                elif expected_label not in asset.read_text(encoding="utf-8"):
+                    errors.append(f"{rel}: lacks {expected_label} label from VERSION")
+
     if errors:
         print("Documentation checks failed:", file=sys.stderr)
         for error in errors:

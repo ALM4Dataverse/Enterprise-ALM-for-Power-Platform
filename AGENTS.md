@@ -310,6 +310,11 @@ python generate_topic_diagrams.py
   `social-card.svg`/`social-card.png`, using the deep navy cover style, teal lifecycle path
   and check mark. Keep the SVG sources and generated PNGs in step; the docs-site build
   copies logo, favicon and social card from this folder.
+- `VERSION` holds the guide's current release version (`2.2.0`), bumped with each release
+  tag. It drives the version labels on the landing page, PDF and EPUB covers and front
+  matter, the lifecycle diagram (`VERSION X.Y.Z / 2026`) and `brand/social-card.svg`/`.png`.
+  Regenerate the lifecycle diagram and social card PNG when bumping it; the docs-site
+  resolves the same version for landing and ebook labels through `resolve_guide_version`.
 - The landing page lives in the docs-site repository at
   `projects/enterprise-alm-for-power-platform/templates/index.md` and is only the entry
   point. Keep it short, voice-consistent and focused on helping readers choose where to

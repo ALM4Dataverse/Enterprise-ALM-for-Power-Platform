@@ -944,7 +944,12 @@ def solution_integration_decision() -> str:
 
 def automation_composition_layers() -> str:
     w, h = 1160, 630
-    parts = base(w, h, "Three layers for composing delivery actions", "YAML orchestrates, PAC CLI handles the solution lifecycle and PowerShell works on Dataverse objects")
+    parts = base(
+        w,
+        h,
+        "Three layers for a state-aware release",
+        "YAML orchestrates; PPBT tasks and PAC CLI give lower-level pieces; PowerShell wraps state-aware actions",
+    )
     bands = [
         (
             130,
@@ -954,48 +959,71 @@ def automation_composition_layers() -> str:
             TEAL_SOFT,
             TEAL_BORDER,
             TEAL_TEXT,
-            ["Triggers, stages and jobs", "Conditions, matrices and dependsOn", "Approvals, environments and permissions", "Calls scripts and tasks"],
-            "Keep it thin: provider expressions are not a programming language for data transforms.",
+            [
+                "Triggers, stages and jobs",
+                "Target matrix and simple conditions",
+                "Approvals, environments and permissions",
+                "Calls one reviewed state-aware deploy script",
+            ],
+            "YAML chooses where, when and who approves; not state-aware decisions.",
         ),
         (
             272,
-            "PAC CLI SCRIPT",
-            "Solution lifecycle",
+            "PPBT TASKS AND PAC CLI",
+            "Lower-level pieces",
             "terminal",
             NOTE,
             INK,
             INK,
-            ["pack, unpack, check, import/export", "admin, data, pages and code commands", "Shell or PowerShell loops and conditions", "Same CLI in Azure DevOps and GitHub"],
-            "Wrap commands in reviewed scripts; check exit codes and pin the CLI version.",
+            [
+                "List solutions, import, pack and check",
+                "Separate operations for import and upgrade",
+                "Command output parsed by your wrapper script",
+                "Same CLI on Azure DevOps and GitHub",
+            ],
+            "One task or command does one operation; joining them needs a script.",
         ),
         (
             414,
-            "POWERSHELL",
-            "Dataverse objects",
+            "POWERSHELL MODULE",
+            "State-aware actions",
             "code",
             AMBER_SOFT,
             AMBER_BORDER,
             AMBER_TEXT,
-            ["Rnwood.Dataverse.Data.PowerShell cmdlets", "Records, metadata and security", "Loops, filters, transforms and reports", "Structured objects and assertions"],
-            "Pin the module, use non-interactive auth, batch large work and test before production.",
+            [
+                "Get-DataverseSolution reads target state",
+                "Get-DataverseSolutionFile reads package metadata",
+                "Import-DataverseSolution imports or stages upgrade",
+                "Invoke-DataverseSolutionUpgrade promotes a staged upgrade",
+            ],
+            "Cmdlets wrap solution mechanics; your script still owns release policy.",
         ),
     ]
     for y, title, sub, icon, fill, stroke, color, items, note in bands:
         parts.extend(rounded_card(52, y, 1056, 122, fill, stroke, 1.6, 8, shadow=False))
         parts.append(icon_use(icon, 70, y + 18, 28, color))
-        parts.append(text_lines(108, y + 34, [title], 14, color, weight="700"))
+        parts.append(text_lines(108, y + 34, [title], 13.5, color, weight="700"))
         parts.append(text_lines(70, y + 62, [sub], 11.5, TEXT_SOFT, weight="600"))
         parts.append(text_lines(70, y + 88, wrap(note, 36), 10.5, TEXT_SOFT, leading=13.5))
-        cx = 330
-        cw = 182
         for i, item in enumerate(items):
             col = i % 2
             row = i // 2
-            x = cx + col * (cw + 10)
-            cy = y + 14 + row * (44 + 8)
-            parts.extend(rounded_card(x, cy, cw, 44, NOTE, stroke, 1.1, 5, shadow=False))
-            parts.append(text_lines(x + 10, cy + 18, wrap(item, 29), 10.5, TEXT_SOFT, leading=13))
-    note_strip(parts, 52, 556, 1056, 54, "Each lower layer is called by the one above. Keep lifecycle controls in YAML, command choreography in scripts and complex Dataverse logic in PowerShell.", wrap_chars=122)
+            x = 300 + col * 400
+            cy = y + 14 + row * 52
+            parts.extend(rounded_card(x, cy, 390, 44, NOTE, stroke, 1.1, 5, shadow=False))
+            lines = wrap(item, 54)
+            ty = cy + (26 if len(lines) == 1 else 19)
+            parts.append(text_lines(x + 12, ty, lines, 10.8, TEXT_SOFT, leading=13.5))
+    note_strip(
+        parts,
+        52,
+        556,
+        1056,
+        54,
+        "Move the whole state-check and import block into one reviewed script; keep gates in YAML and reports as evidence.",
+        wrap_chars=122,
+    )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -1012,21 +1040,41 @@ def automation_approach_pros_cons() -> str:
             TEAL_SOFT,
             TEAL_BORDER,
             TEAL_TEXT,
-            ["Visible stage and job graph; reviewable in source", "Native approvals, environments, permissions and audits", "Matrices and simple conditions across jobs", "No data loops or custom network logic needed"],
-            ["Provider-specific syntax and expression quirks", "Large loops, JSON transforms and pagination become opaque", "Hard to unit test locally; every change runs in CI", "Expression injection and shell interpolation need care"],
-            "Use for: triggers, gates, approvals, ordering, matrices and simple conditions.",
+            [
+                "Visible stage, job and environment graph in source",
+                "Approvals, permissions, identities and audit built in",
+                "Matrices and simple conditions choose target or job",
+                "Thin boundary: call one script, publish its report",
+            ],
+            [
+                "No loops, JSON transforms or data joins in expressions",
+                "Joining list output to import paths needs many steps",
+                "Output variables and conditions become a fragile tangle",
+                "YAML expressions cannot be unit tested locally",
+            ],
+            "Use for: triggers, target selection, gates, approvals and calling reviewed scripts.",
         ),
         (
             412,
-            "PAC CLI scripts",
-            "Solution and environment commands",
+            "PPBT tasks and PAC CLI",
+            "Lower-level solution operations",
             "terminal",
             NOTE,
             INK,
             INK,
-            ["Official export, import, pack, unpack and checker commands", "Same `pac` commands on Azure DevOps and GitHub", "Familiar script loops and conditions around commands", "Covers admin, data, pages and code command groups"],
-            ["Not every Dataverse operation has a CLI command", "Output formats and preview commands can change", "Auth mode and interactive prompts vary by command", "Scripts need review, version pins and exit-code checks"],
-            "Use for: official lifecycle commands wrapped in reviewed scripts with explicit error handling.",
+            [
+                "Tasks and CLI list, import, pack, unpack and check",
+                "Official commands for both Azure DevOps and GitHub",
+                "Explicit import and upgrade commands for your script",
+                "Keeps archive and solution handling on Microsoft tooling",
+            ],
+            [
+                "Does not decide install, upgrade, skip or fail for you",
+                "Output formats and preview commands can change",
+                "Auth mode and interactive prompts vary by command",
+                "Needs wrapper scripts for loops, checks and exit codes",
+            ],
+            "Use for: one operation per step, or raw commands called by a reviewed script.",
         ),
         (
             772,
@@ -1036,59 +1084,332 @@ def automation_approach_pros_cons() -> str:
             AMBER_SOFT,
             AMBER_BORDER,
             AMBER_TEXT,
-            ["Rich cmdlets for records, metadata, security and configuration", "Structured objects, loops, filters and reusable functions", "Good for reconciliation, reports and complex conditions", "Works well alongside Pester tests and disposable targets"],
-            ["Extra module install, version pin and startup time", "Risks of broad write access, accidental output or secret leaks", "Large operations need batching, throttling and idempotency", "Not a replacement for YAML gates or PAC packaging"],
-            "Use for: Dataverse object loops, metadata transforms, data reconciliation and complex conditional logic.",
+            [
+                "Get-DataverseSolution returns structured target state",
+                "Get-DataverseSolutionFile reads package metadata",
+                "Import-DataverseSolution chooses import or upgrade",
+                "Invoke-DataverseSolutionUpgrade applies staged upgrades",
+            ],
+            [
+                "Intelligent defaults do not encode your release policy",
+                "Check same version, newer target and unmanaged state",
+                "Module install, version pin and startup cost on runners",
+                "Broad access needs scoped identity and Pester tests",
+            ],
+            "Use for: state-aware decisions, imports, staged upgrades, data work and reports.",
         ),
     ]
     for x, title, sub, icon, fill, stroke, color, pros, cons, use in columns:
         parts.extend(rounded_card(x, 126, 336, 566, NOTE, INK, 1.7, 8, shadow=False))
         parts.append(icon_use(icon, x + w * 0 + 16, 144, 28, color))
-        parts.append(text_lines(x + 54, 164, [title], 14.5, INK, weight="700"))
+        parts.append(text_lines(x + 54, 164, [title], 14, INK, weight="700"))
         parts.append(text_lines(x + 16, 190, [sub], 11.5, color, weight="600"))
         list_box(parts, x + 16, 212, 304, 152, "STRENGTHS", pros, fill, stroke, color, wrap_chars=38)
         list_box(parts, x + 16, 376, 304, 164, "TRADE-OFFS AND LIMITS", cons, AMBER_SOFT, AMBER_BORDER, AMBER_TEXT, wrap_chars=38)
         parts.extend(rounded_card(x + 16, 552, 304, 112, SOFT, SOFT_BORDER, 1.2, 6, shadow=False))
         parts.append(text_lines(x + 26, 574, ["USE IT FOR"], 9.5, MUTED, weight="700", family=MONO))
         parts.append(text_lines(x + 26, 596, wrap(use, 40), 11.5, TEXT_SOFT, leading=15))
-    note_strip(parts, 52, 708, 1056, 48, "The best composition keeps YAML orchestration thin, solution lifecycle in PAC scripts and object-heavy loops or transforms in PowerShell.", wrap_chars=126)
+    note_strip(
+        parts,
+        52,
+        708,
+        1056,
+        48,
+        "Keep YAML thin, use PPBT tasks or PAC CLI for raw operations and move multi-step state decisions into one reviewed script.",
+        wrap_chars=126,
+    )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
 
 def automation_decision_path() -> str:
     w, h = 1160, 650
-    parts = base(w, h, "Where should a complex action live?", "Match loops and conditions to the layer that makes them visible and testable")
-    card(parts, 400, 118, 360, 54, "What is the action doing?", None, icon="compass", fill=INK, title_color="#ffffff", title_size=13.5, wrap_title=34)
+    parts = base(w, h, "Where should this logic live?", "Match orchestration, raw commands and state-aware decisions to their layer")
+    card(
+        parts,
+        280,
+        114,
+        600,
+        58,
+        "Install or upgrade a solution based on target state",
+        None,
+        icon=None,
+        fill=INK,
+        title_color="#ffffff",
+        title_size=13.5,
+        wrap_title=50,
+        title_align="center",
+    )
     for tx in (220, 580, 940):
-        arrow(parts, 580, 176, tx, 216)
+        arrow(parts, 580, 174, tx, 214)
     paths = [
-        (52, "Stage, job or gate logic", "Pipeline YAML", "triggers, conditions, matrices, dependsOn, approvals, environments, permissions", "Keep expressions simple; call a script for data or API logic.", "pipeline", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
-        (412, "Official solution lifecycle command", "PAC CLI in a reviewed script", "export, pack, unpack, check, import, admin, data, pages and code commands", "Loop over commands in a script; check exit codes and pin the CLI version.", "terminal", NOTE, INK, INK),
-        (772, "Loops, transforms or reconciliation over Dataverse", "PowerShell with Rnwood.Dataverse.Data.PowerShell", "filtered queries, batched upserts, metadata transforms, assertion reports, retries", "Use structured objects and Pester; target a disposable environment first.", "code", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
+        (
+            52,
+            "Choose target, run gate or approve a stage",
+            "Pipeline YAML",
+            "triggers, matrices, conditions, environments, permissions",
+            "Keep expressions simple; call a script for live state.",
+            "pipeline",
+            TEAL_SOFT,
+            TEAL_BORDER,
+            TEAL_TEXT,
+        ),
+        (
+            412,
+            "List, pack, check or import one solution",
+            "PPBT task or PAC CLI command",
+            "lower-level pieces: list, import, pack, unpack, check, export",
+            "Good inside a wrapper script; not a policy engine alone.",
+            "terminal",
+            NOTE,
+            INK,
+            INK,
+        ),
+        (
+            772,
+            "Compare state; install, upgrade, skip or fail",
+            "PowerShell script with the module",
+            "Get-DataverseSolution, Get-DataverseSolutionFile, Import-DataverseSolution",
+            "Whole decision belongs in one script, with one exit code.",
+            "code",
+            AMBER_SOFT,
+            AMBER_BORDER,
+            AMBER_TEXT,
+        ),
     ]
     for x, question, answer, detail, note, icon, fill, stroke, color in paths:
-        card(parts, x, 222, 336, 244, question, answer, icon=icon, fill=fill, stroke=stroke, title_color=color, title_size=13.5, body_size=12, wrap_title=30, wrap_body=42, icon_color=color)
+        card(
+            parts,
+            x,
+            222,
+            336,
+            244,
+            question,
+            answer,
+            icon=icon,
+            fill=fill,
+            stroke=stroke,
+            title_color=color,
+            title_size=13.5,
+            body_size=12,
+            wrap_title=30,
+            wrap_body=42,
+            icon_color=color,
+        )
         parts.append(text_lines(x + 16, 356, wrap(detail, 44), 11, TEXT_SOFT, leading=14.5))
         parts.append(text_lines(x + 16, 420, wrap(note, 42), 10.5, color, leading=13.5, weight="600"))
-    note_strip(parts, 52, 500, 1056, 64, "A hybrid is normal and often best: YAML selects the target and gate, PAC handles packaging and import, PowerShell handles the data loops. Keep each script in reviewed source.", wrap_chars=122)
-    note_strip(parts, 52, 574, 1056, 46, "Check for a platform task or action first. Prefer direct Web API calls over custom code only when their auth, permissions, pagination and retry rules are explicit.", wrap_chars=128, fill=SOFT, stroke=SOFT_BORDER, color=TEXT_SOFT, icon="eye")
+    note_strip(
+        parts,
+        52,
+        500,
+        1056,
+        64,
+        "A hybrid is normal: YAML selects the target and gate, one script owns the state check, decision, import, verification and report.",
+        wrap_chars=122,
+    )
+    note_strip(
+        parts,
+        52,
+        574,
+        1056,
+        46,
+        "If YAML and inline PowerShell keep taking turns for one decision, stop adding conditions and move the block into a script.",
+        wrap_chars=126,
+        fill=SOFT,
+        stroke=SOFT_BORDER,
+        color=TEXT_SOFT,
+        icon="eye",
+    )
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def automation_script_boundary() -> str:
+    w, h = 1160, 740
+    parts = base(
+        w,
+        h,
+        "From tangled pipeline steps to one reviewed script",
+        "When a decision spans several steps, move the whole block into a script",
+    )
+    panel(parts, 52, 120, 516, 524, "TANGLED - YAML AND INLINE POWERSHELL TAKE TURNS", fill=SOFT, stroke=SOFT_BORDER)
+    panel(parts, 592, 120, 516, 524, "CLEAN - ONE SCRIPT OWNS THE DECISION", fill=SOFT, stroke=SOFT_BORDER)
+    steps = [
+        ("YAML", "Step 1: list solutions in target and capture output"),
+        ("INLINE PS", "Step 2: parse CLI output into pipeline variables"),
+        ("YAML", "Step 3: condition compares versions and selects path"),
+        ("YAML", "Step 4: import task or inline script for staged upgrade"),
+        ("INLINE PS", "Step 5: inline script reconciles data and writes variables"),
+        ("YAML", "Step 6: condition promotes, retries or masks failure"),
+    ]
+    for index, (layer, body) in enumerate(steps):
+        y = 160 + index * 56
+        is_yaml = layer == "YAML"
+        fill = TEAL_SOFT if is_yaml else AMBER_SOFT
+        stroke = TEAL_BORDER if is_yaml else AMBER_BORDER
+        color = TEAL_TEXT if is_yaml else AMBER_TEXT
+        parts.extend(rounded_card(72, y, 476, 46, fill, stroke, 1.2, 6, shadow=False))
+        parts.append(text_lines(86, y + 19, wrap(body, 54), 10.8, TEXT_SOFT, leading=13))
+        parts.append(
+            text_lines(536, y + 19, [layer], 9.2, color, anchor="end", weight="700", family=MONO)
+        )
+    note_strip(
+        parts,
+        72,
+        524,
+        476,
+        90,
+        "Output variables, conditions and inline scripts multiply; the decision cannot be tested locally or reused.",
+        wrap_chars=58,
+    )
+
+    card(
+        parts,
+        612,
+        160,
+        476,
+        52,
+        "YAML selects target, approval and identity; calls the script",
+        None,
+        icon="pipeline",
+        fill=TEAL_SOFT,
+        stroke=TEAL_BORDER,
+        title_color=TEAL_TEXT,
+        title_size=11.8,
+        wrap_title=56,
+        icon_size=20,
+        icon_color=TEAL_TEXT,
+    )
+    arrow(parts, 850, 212, 850, 228)
+    parts.extend(rounded_card(612, 230, 476, 228, NOTE, INK, 1.7, 8, shadow=False))
+    parts.append(icon_use("code", 628, 242, 24, INK))
+    parts.append(text_lines(662, 260, ["Deploy-DataverseSolution.ps1"], 14, INK, weight="700"))
+    parts.append(text_lines(628, 280, ["One reviewed PowerShell file, tested with Pester"], 11, MUTED, weight="600"))
+    script_items = [
+        "connect using the environment-scoped identity",
+        "read package metadata and live target state",
+        "choose install, update, upgrade, skip or fail",
+        "stage upgrade, run data migration, promote",
+        "verify final state and write a JSON report",
+    ]
+    for i, item in enumerate(script_items):
+        yy = 314 + i * 26
+        parts.append(f'<circle cx="638" cy="{yy - 4:g}" r="2.8" fill="{TEAL_TEXT}"/>')
+        parts.append(text_lines(650, yy, [item], 11.3, TEXT_SOFT, weight="500"))
+    arrow(parts, 850, 458, 850, 474)
+    card(
+        parts,
+        612,
+        476,
+        476,
+        52,
+        "YAML publishes report; non-zero exit blocks promotion",
+        None,
+        icon="validate",
+        fill=INK,
+        title_color="#ffffff",
+        title_size=11.8,
+        wrap_title=54,
+        icon_size=20,
+        icon_color="#a7d9d0",
+    )
+    note_strip(
+        parts,
+        612,
+        552,
+        476,
+        66,
+        "Test against a disposable target, review one file and change release policy in one place.",
+        wrap_chars=58,
+        fill=TEAL_SOFT,
+        stroke=TEAL_BORDER,
+        color=TEAL_TEXT,
+        icon="validate",
+    )
+    note_strip(
+        parts,
+        52,
+        662,
+        1056,
+        56,
+        "If a condition parses command output or one decision drives several steps, move the whole block into a script with one exit code.",
+        wrap_chars=122,
+    )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
 
 def composed_delivery_flow() -> str:
-    w, h = 1160, 670
-    parts = base(w, h, "A composed release: orchestration, CLI and cmdlets", "Each layer owns what it does best, with errors and evidence crossing the boundary")
+    w, h = 1160, 640
+    parts = base(
+        w,
+        h,
+        "A state-aware release: install, upgrade or skip",
+        "YAML orchestrates; one script checks target state, chooses the action and reports evidence",
+    )
     items = [
-        {"title": "YAML pipeline", "body": "Choose target, run matrix, enforce gate and permissions, call scripts", "icon": "pipeline", "fill": TEAL_SOFT, "stroke": TEAL_BORDER, "title_color": TEAL_TEXT},
-        {"title": "PAC CLI wrapper script", "body": "Pack and import base then app; check exit codes; bounded retries", "icon": "terminal"},
-        {"title": "PowerShell data script", "body": "Query and filter records in batches; upsert, reconcile counts and write a JSON report", "icon": "code"},
-        {"title": "Target and evidence", "body": "Dataverse target updated; report retained; non-zero exit fails the build", "icon": "validate", "fill": INK, "title_color": "#ffffff", "body_color": "#dbe8ec"},
+        {
+            "title": "YAML pipeline",
+            "body": "Pick target, apply approval and permissions, call one reviewed deploy script",
+            "icon": "pipeline",
+            "fill": TEAL_SOFT,
+            "stroke": TEAL_BORDER,
+            "title_color": TEAL_TEXT,
+        },
+        {
+            "title": "State check",
+            "body": "Read package metadata and target state: installed, version, managed or unmanaged, upgrade staged",
+            "icon": "eye",
+        },
+        {
+            "title": "Script decision",
+            "body": "Missing: import. Older: update or staged upgrade. Same: skip. Newer or unmanaged: fail",
+            "icon": "code",
+            "fill": AMBER_SOFT,
+            "stroke": AMBER_BORDER,
+            "title_color": AMBER_TEXT,
+        },
+        {
+            "title": "Verified evidence",
+            "body": "Expected version active, JSON report retained, non-zero exit blocks promotion",
+            "icon": "validate",
+            "fill": INK,
+            "title_color": "#ffffff",
+            "body_color": "#dbe8ec",
+        },
     ]
-    flow_row(parts, 52, 146, 250, 264, 20, items)
-    note_strip(parts, 52, 440, 1056, 64, "Do not hide loops and conditions inside YAML expressions. YAML selects the target and gate; scripts keep the logic reviewable, testable and repeatable.", wrap_chars=120)
-    note_strip(parts, 52, 520, 1056, 64, "Pin pac and module versions, pass environment values through protected configuration, avoid secrets in arguments or logs, and test scripts on a disposable target.", wrap_chars=120, fill=SOFT, stroke=SOFT_BORDER, color=TEXT_SOFT, icon="lock")
+    flow_row(parts, 52, 146, 250, 210, 20, items)
+    note_strip(
+        parts,
+        52,
+        390,
+        1056,
+        64,
+        "YAML owns target, approval and identity; one script owns state check, action selection, data migration, verification and exit code.",
+        wrap_chars=120,
+    )
+    note_strip(
+        parts,
+        52,
+        470,
+        1056,
+        64,
+        "Do not wire list, import and upgrade steps through YAML outputs and conditions. Move the decision into the script and publish its report.",
+        wrap_chars=120,
+    )
+    note_strip(
+        parts,
+        52,
+        550,
+        1056,
+        64,
+        "In the script: Get-DataverseSolutionFile and Get-DataverseSolution read state; Import-DataverseSolution imports or stages; Invoke-DataverseSolutionUpgrade promotes a staged upgrade.",
+        wrap_chars=120,
+        fill=TEAL_SOFT,
+        stroke=TEAL_BORDER,
+        color=TEAL_TEXT,
+        icon="code",
+    )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -1097,6 +1418,7 @@ GENERATORS = {
     "automation-composition-layers": automation_composition_layers,
     "automation-approach-pros-cons": automation_approach_pros_cons,
     "automation-decision-path": automation_decision_path,
+    "automation-script-boundary": automation_script_boundary,
     "composed-delivery-flow": composed_delivery_flow,
     "solution-integration-models": solution_integration_models,
     "solution-integration-decision": solution_integration_decision,

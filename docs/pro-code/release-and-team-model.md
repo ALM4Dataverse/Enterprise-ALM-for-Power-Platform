@@ -88,7 +88,7 @@ ALM4Dataverse supplies the shared implementation that makes this team model affo
 Custom pipelines can keep a mixed estate manageable by reducing duplicated pipeline code. Put shared build and deploy steps in reusable templates or composite actions, version them, and pin applications to reviewed versions. Keep each application repository to source, configuration, tests and hooks; supply environment values and identities from protected platform settings. Define ownership in CODEOWNERS and branch policies so privileged changes have a responsible reviewer. Protect production with environment approvals and a tested recovery plan.
 
 ```yaml
-# GitHub Actions - thin caller pinned to a reviewed shared workflow
+# GitHub Actions - thin workflow calling a reviewed shared workflow
 name: Release
 on:
   push:
