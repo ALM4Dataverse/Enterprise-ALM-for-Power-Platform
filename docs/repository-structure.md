@@ -71,6 +71,12 @@ Practical rules follow from the pack and unpack boundary:
 - **Increment solution versions deliberately.** Changed content needs a new version. EXPORT increments versions and BUILD guards content collisions; see [version increments](https://alm4dataverse.github.io/stable/usage/exporting-changes/#version-increments) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 - **Handle binaries and canvas apps consciously.** Build assemblies and bundles from source where possible. Azure DevOps has an effective single-file Git limit around 17 MB, so large canvas apps or assemblies can fail; split components. With Git integration, publish canvas apps before committing and avoid hand-editing `.pa.yaml` when code components exist.
 
+## One authoritative source per component
+
+More authoring tools do not have to mean more confusion, provided the team names the authoritative source for each component. A maker portal can remain the productive way to edit a flow or agent, a code project can be the source of an app or plug-in, and YAML or XML can hold solution definitions, but only one of those is the source the build reads. Treat exports, generated bundles and local copies as derived views with a controlled route back into the authoritative source.
+
+This matters more when AI agents and makers edit in parallel. Two plausible changes to the same component are not a merge; they are competing candidate truths, and whichever export or import runs last wins. Agree the authority, review the real diff in Git, mark generated files as machine-managed, and keep one release route to production. [Who is the source of truth?](pro-code/source-of-truth.md) is the plain-language briefing for teams; [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md) covers the cloud-versus-local decision for agents.
+
 ## Repository structures: single-app, monorepo and shared automation
 
 Repository structure determines who reviews a change, how independently an application releases, and how much automation is duplicated. Three patterns cover most Power Platform organisations.
@@ -109,7 +115,7 @@ One shared implementation is upgraded deliberately and tested once. Ownership is
 
 ALM4Dataverse gives every application the same clean repository layout through guided setup, which discovers or creates it — export-owned solution source, configuration, data, assets and hooks you own, and small generated workflow and pipeline files — all declared in `alm-config.psd1`. Keep target values, secrets and generated output out of source, and treat generated folders as machine-managed.
 
-To configure this, run guided setup once in each application repository to establish that layout and `alm-config.psd1`. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [solutions and branching](solutions-and-branching.md).
+To configure this, run guided setup once in each application repository to establish that layout and `alm-config.psd1`. Where the installed ALM4Dataverse release supports YAML solution source or a SolutionPackager map file, set `sourceFormat` and `mapFile` through guided setup or in `alm-config.psd1`; confirm preview status before switching from the documented classic XML layout. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [solutions and branching](solutions-and-branching.md).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

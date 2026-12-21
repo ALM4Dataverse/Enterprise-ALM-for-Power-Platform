@@ -37,6 +37,8 @@ Keep secrets, token caches, machine-specific registration files, private convers
 
 `msagent` doesn't yet support service-principal deployment from CI/CD; Microsoft lists it as on the roadmap. Until then, use Power Platform Build Tools, GitHub Actions or your solution pipeline for unattended deployment. The CLI still requires interactive sign-in, environment access and licensing, and local edits or terminal tests don't bypass cloud billing, connectors or approvals.
 
+When AI agents or contributors new to pro-code also edit local files, authority is even more important: a local agent can propose a clean-looking change against a stale clone while the cloud agent has moved on. Name the authoritative surface, pull before editing and reconcile conflicts in one reviewed source. [Who is the source of truth?](pro-code/source-of-truth.md) covers the team decision, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers confirmation fatigue and identity limits.
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

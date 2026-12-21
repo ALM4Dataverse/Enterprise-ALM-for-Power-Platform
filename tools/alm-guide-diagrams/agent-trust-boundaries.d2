@@ -1,0 +1,31 @@
+direction: down
+
+title: |md
+  # Agent trust boundaries
+  Scoped actors, human decisions and separate deployment authority
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fbf2e2"; stroke: "#c47a1a"; stroke-width: 2; border-radius: 6; font-color: "#7a4d0c"; bold: true; shadow: true } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+  dash: { style: { stroke: "#60707e"; stroke-width: 2; stroke-dash: 5; font-color: "#60707e"; font-size: 13 } }
+}
+
+operator: "Human operator\nReviews plans · confirms high-risk steps\nEnters secrets manually" { class: gold; icon: ./icons/users.svg; label.near: top-center; icon.near: bottom-center }
+assistant: "AI assistant or agent\nReads scoped context\nProposes validated plans" { class: accent; icon: ./icons/agent-light.svg; label.near: top-center; icon.near: bottom-center }
+tools: "Local helper or MCP endpoint\nPinned and verified · loopback\nPer-session token · allowlist" { class: card; icon: ./icons/terminal.svg; label.near: top-center; icon.near: bottom-center }
+repo: "Repository context\nReads only task files\nNo deployment authority" { class: card; icon: ./icons/folder.svg; label.near: top-center; icon.near: bottom-center }
+secrets: "Secrets boundary\nNever in prompts or logs\nManual entry, masked, redacted" { class: warn; icon: ./icons/lock.svg; label.near: top-center; icon.near: bottom-center }
+pipeline: "Deployment pipeline\nSeparate environment identity\nApproval gate and locks" { class: card; icon: ./icons/pipeline.svg; label.near: top-center; icon.near: bottom-center }
+target: "Dataverse target\nReceives approved artefact\nwith target settings" { class: accent; icon: ./icons/database-light.svg; label.near: top-center; icon.near: bottom-center }
+
+operator -> assistant: "asks or approves" { class: flow }
+assistant -> operator: "plan for a human decision" { class: flow }
+assistant -> tools: "scoped tool call" { class: flow }
+tools -> repo: "read context" { class: flow }
+operator -> secrets: "manual entry only" { class: dash }
+assistant -> pipeline: "cannot approve or deploy" { class: dash }
+pipeline -> target: "deploys approved build" { class: flow }

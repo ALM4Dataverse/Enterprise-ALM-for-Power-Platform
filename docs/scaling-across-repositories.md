@@ -78,6 +78,8 @@ An application team
 still owns its solutions, hooks, configuration, identities and release approvals, but it
 doesn't own a private copy of the Power Platform ALM engine.
 
+That shared implementation also reduces the pro-code learning burden. A team with little engineering experience does not need to write and maintain export, build and deployment scripts to start contributing; it works through guided setup, a standard repository shape and checks that fail with repeatable feedback. Platform owners still have to provide plain-language setup and support, and reviewers still need capacity to help contributors grow. [Teams without a pro-code background](pro-code/skills-and-support.md) covers that side of scale.
+
 ## Techniques that work at scale
 
 **Keep application repositories declarative and thin.** Treat `alm-config.psd1` as the

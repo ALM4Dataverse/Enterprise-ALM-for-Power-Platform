@@ -81,13 +81,20 @@ integration, ebook builder and publishing workflows live in
 
 ## Guide architecture and section intent
 
-The guide has six sections plus a start-here overview. Keep each section's
+The guide has seven sections plus a start-here overview. Keep each section's
 intent distinct:
 
-- `overview.md` — start here. The guide's purpose, opinionated position, reading paths, a
+- `overview.md` - start here. The guide's purpose, opinionated position, reading paths, a
   complete map of every page and scope/exclusions. No separate quick-answers or
   choose-a-route pages.
-- **Foundations** — `foundations.md` landing. Decisions before tooling: principles and
+- **The pro-code shift** - `pro-code-shift.md` landing, plus plain-language briefing pages
+  under `pro-code/`: why pro-code with AI agents is different, one source of truth, teams
+  without a pro-code background, review and quality, identity and trust, security with AI
+  agents and the team operating model. Written for teams and their leads without assuming
+  a pro-code background; it explains challenges, decisions and habits, links to technical
+  chapters for standard software engineering detail, and never labels itself an executive
+  or board briefing. Use "team" not "board" in this section.
+- **Foundations** - `foundations.md` landing. Decisions before tooling: principles and
   ownership, environments and topology, solutions and branching, source control and
   repository structure, branches and reviews, platform choice, why ALM4Dataverse and how
   alternatives compare, alternatives/coexistence/migration, and scaling across
@@ -102,8 +109,8 @@ intent distinct:
   Runtime.
 - **Adjacent technologies** — `adjacent-technologies.md` landing. Fabric and Power BI,
   Azure infrastructure and SharePoint templates managed alongside solutions.
-- **Operations and security** — `operations.md` landing. Release supply-chain security,
-  trust boundaries, governance and operations after go-live.
+- **Operations and security** - `operations.md` landing. AI-assisted delivery and agent
+  trust boundaries, release supply-chain security, governance and operations after go-live.
 - **Reference** — `reference.md` landing. Consolidated anti-patterns, tools and building
   blocks catalogue, and glossary.
 
@@ -171,16 +178,29 @@ so and give key points only.
     automate (manual portal edits, identity limits, bespoke reporting), give key
     points only and admit it plainly; never invent a snippet that pretends a
     manual step is automatable.
-- **Section landings and reference pages** (`overview.md`, `foundations.md`,
-  `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
-  `operations.md`, `reference.md`, `anti-patterns.md`, `tools-and-building-blocks.md`,
-  `glossary.md`) are exempt from the configuration/own-pipelines contract. Keep them focused
-  on orientation, signposting, lookup or catalogue material with no repeated chapter
-  boilerplate. `scripts/check-docs.py` enforces this distinction.
+- **Section landings and reference pages** (`overview.md`, `pro-code-shift.md`,
+  `foundations.md`, `delivery-pipeline.md`, `components-and-platforms.md`,
+  `adjacent-technologies.md`, `operations.md`, `reference.md`, `anti-patterns.md`,
+  `tools-and-building-blocks.md`, `glossary.md`) are exempt from the
+  configuration/own-pipelines contract. Keep them focused on orientation, signposting,
+  lookup or catalogue material with no repeated chapter boilerplate.
+  `scripts/check-docs.py` enforces this distinction.
+- **Briefing pages** (`pro-code-shift.md` and `pro-code/*.md`) are a plain-language team
+  briefing type, not chapters. They have one H1, a 140-160 character description, 400-2000
+  words, `## The short version` (non-landing pages), `## Questions for your team`
+  (non-landing pages), no code blocks and no configuration/own-pipelines sections. Each
+  non-landing page needs at least two visuals and the landing at least one route diagram;
+  every image carries informative alt text and a numbered caption. They link to the
+  technical chapters where standard software engineering concepts and ALM4Dataverse
+  approaches are covered. Use plain language, define terms on first use, write for teams
+  and their leads, use "team" not "board", and never label the section an executive
+  briefing. `scripts/check-docs.py` enforces the briefing rules.
 - Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
   setup chapter). Chapter configuration sections name the guided-setup path and the
   options to set, link to that detail, and add only short, topic-specific approach
-  notes, quirks and limits.
+  notes, quirks and limits. Naming the relevant ALM4Dataverse capabilities and tools is
+  welcome there, with explicit **PREVIEW** or experimental status and a link to product
+  documentation for detailed behaviour.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts sparingly for key controls and practical warnings; do not use them for
@@ -222,9 +242,10 @@ so and give key points only.
 
 ## Navigation, section landings and overview map
 
-- The guide has six section landing pages: `foundations.md`, `delivery-pipeline.md`,
-  `components-and-platforms.md`, `adjacent-technologies.md`, `operations.md` and
-  `reference.md`. Each explains its section and links every page in it.
+- The guide has seven section landing pages: `pro-code-shift.md`, `foundations.md`,
+  `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
+  `operations.md` and `reference.md`. Each explains its section and links every page in
+  it.
 - `overview.md` is the start-here page and must name every destination page in its grouped
   guide map. When adding, moving, renaming or removing a page, update:
   1. the relevant section landing;
@@ -245,7 +266,9 @@ so and give key points only.
 
 - Do not add inline Mermaid blocks. Every diagram is a committed SVG generated from
   sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
-  `generate_sequences.py` for sequence flows.
+  `generate_sequences.py` for sequence flows and `generate_pro_code_diagrams.py` for
+  briefing infographics such as the support matrix, check ladder, review funnel, roadmap
+  and team measures.
 - Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
 - All diagrams share the Modern Technical Press visual identity and Systems Blueprint
   language: light canvas, deep navy ink, teal stage shapes, amber gate accents, thin
@@ -260,6 +283,7 @@ python generate.py
 python generate_svg.py
 python generate_sequences.py
 python generate_branch_diagrams.py
+python generate_pro_code_diagrams.py
 ```
 
 - D2 v0.11.0 or newer is required. Set `D2_BIN` to its executable or put `d2` on PATH.
@@ -314,11 +338,13 @@ git diff --check
 ```
 
 `scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
-ALM4Dataverse anchor, one H1, 140-160 character frontmatter descriptions, balanced
-fences, local links and anchors, the implementation-section rules (at most 150
-words, no fenced code blocks, guided-setup path and `alm-config.psd1` named), the
-own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
-and GitHub named), and a ban on setup-baseline references and capability comparison sections. Also check that every new or edited page keeps its
+briefing-page contract (word range, visuals, required headings, no code blocks or
+configuration sections), the ALM4Dataverse anchor, one H1, 140-160 character frontmatter
+descriptions, balanced fences, local links and anchors, the implementation-section rules
+(at most 150 words, no fenced code blocks, guided-setup path and `alm-config.psd1` named),
+the own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
+and GitHub named), and a ban on setup-baseline references and capability comparison
+sections. Also check that every new or edited page keeps its
 section's intent, has no leftover American spellings in prose, no broken anchors, and is
 linked from its section landing and `overview.md` map. For navigation, landing-page,
 stylesheet or ebook changes, run a local guide build from the docs-site repository using

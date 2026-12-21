@@ -1,0 +1,27 @@
+direction: down
+
+title: |md
+  # One accountable owner per control
+  Shared platform, application team, governance and contributors
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f1f5f4"; stroke: "#b8c7cd"; stroke-width: 1.5; border-radius: 6; font-color: "#10233f" } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  lane: { style: { fill: "#eef3f2"; stroke: "#b8c7cd"; stroke-width: 1.5; stroke-dash: 5; border-radius: 6; font-color: "#10233f"; bold: true } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+  dash: { style: { stroke: "#60707e"; stroke-width: 2; stroke-dash: 5; font-color: "#60707e"; font-size: 13 } }
+}
+
+platform: "Platform and shared implementation owners\nShared templates · guided setup · upgrades and security patches · default guardrails" { class: gold; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+security: "Security and governance\nTenant policy · identity standards · environment rules · exceptions and audit" { class: card; icon: ./icons/lock.svg; label.near: top-center; icon.near: bottom-center }
+app: "Application team\nSolutions, code, configuration, values, tests, data, assets and hooks" { class: accent; icon: ./icons/code-light.svg; label.near: top-center; icon.near: bottom-center }
+makers: "Makers and new contributors\nSmall scoped changes · asking for help · pairing and review" { class: card; icon: ./icons/mentor.svg; label.near: top-center; icon.near: bottom-center }
+
+platform -> app: "provides a shared, supported route" { class: flow }
+security -> app: "sets policy and boundaries" { class: flow }
+app -> platform: "requirements, feedback and upgrade planning" { class: dash }
+app -> makers: "supports safe on-ramp" { class: flow }
+makers -> app: "proposes reviewed changes" { class: dash }

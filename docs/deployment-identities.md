@@ -50,6 +50,12 @@ A **plug-in managed identity** is a runtime identity for code inside Dataverse, 
 
 Use a distinct application identity and process owner per environment to limit blast radius and keep production permissions in production only; ALM4Dataverse setup warns when identities are reused until you separate them.
 
+![Path from a developer or agent through the central Power Platform API to shared environment URLs, contrasted with the identity boundary where roles decide which environments a token can reach and separate principals per environment reduce blast radius](assets/diagrams/central-api-network-boundary.svg)
+
+*Figure 2. A network firewall sees the central Power Platform API host, not the individual environment. Environment isolation comes from distinct identities, application users and roles, not from routing.*
+
+**Environment isolation is an identity boundary, not a network boundary.** Clients call a central Power Platform API host and select an environment in the request. A firewall allowing that host does not separate development from production, and a token issued to a principal is valid in every environment where that principal has an application user and role. One shared deployment identity with access to all three environments becomes a single point of compromise. Scope separate principals and application users per environment, give assistants and agent tools their own limited access rather than reusing a pipeline identity, and keep production credentials out of developer tools. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) explains the practical and team limits.
+
 Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
 
 Platform permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only the secrets each stage needs, because its shared actions never enumerate all repository secrets.
@@ -88,7 +94,7 @@ ALM4Dataverse guided setup can create or reuse the app registration and service 
 
 ALM4Dataverse makes deployment and process ownership explicit per environment: one application identity deploys and one licensed process-owner user owns runtime processes.
 
-Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on both Azure DevOps and GitHub (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root).
+Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on both Azure DevOps and GitHub (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root). Treat assistants and agent tools as separate scoped principals, not as users of the deployment identity.
 
 At DEPLOY, plug-in runtime identities are patched per target.
 

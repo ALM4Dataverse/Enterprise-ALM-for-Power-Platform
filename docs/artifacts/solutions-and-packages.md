@@ -26,6 +26,15 @@ Record both, and promote one immutable build instead of rebuilding inside each e
 If validation tested one build and production got a fresh one, you've learned nothing
 useful from your validation.
 
+The unpacked source format and any solution map file belong to that same contract. Choose
+YAML or classic XML per solution and keep it consistent; a SolutionPackager map file should
+be reviewed like code because it decides which compiled or generated files enter the
+package. Mixed repositories and ad hoc pack-time edits make review and reproducibility
+harder. The documented ALM4Dataverse solution layout uses classic XML; check the current
+release for YAML source-format and map-file support before converting a solution. See
+[source control and repository structure](../repository-structure.md) and
+[Who is the source of truth?](../pro-code/source-of-truth.md).
+
 ## Install, update, or upgrade?
 
 The target's installed state decides how an import behaves, not what the pipeline intended.
@@ -60,7 +69,7 @@ path before you need it is time well spent.
 
 ALM4Dataverse gives every solution a controlled lifecycle. EXPORT captures development state into Git with version increments for changed content; BUILD packs both managed and unmanaged forms from reviewed source; DEPLOY installs managed by default, or unmanaged when a solution sets `deployUnmanaged = $true`; IMPORT always installs unmanaged. A same-version package is skipped, and content claims fail the build when different content reuses a claimed version.
 
-To configure this, list each solution by unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+To configure this, list each solution by unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD; where the installed release supports it, set `sourceFormat` and `mapFile` per solution through guided setup or in `alm-config.psd1` and confirm preview status first. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

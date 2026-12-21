@@ -21,6 +21,7 @@ python generate.py         # renders *.d2 to ../../docs/assets/diagrams/*.svg
 python generate_svg.py     # builds the custom lifecycle SVG
 python generate_sequences.py  # builds the sequence-flow SVGs
 python generate_branch_diagrams.py  # builds the Git branch strategy SVGs
+python generate_pro_code_diagrams.py  # builds the briefing infographic SVGs
 ```
 
 `generate.py` uses D2 theme 104 as a structural base, then applies the guide's palette
@@ -35,7 +36,8 @@ last character. Each node that carries an icon uses `label.near: top-center` and
 - `generate_svg.py` - hand-composed lifecycle overview diagram.
 - `generate_sequences.py` - hand-composed sequence-flow diagrams.
 - `generate_branch_diagrams.py` - hand-composed Git branch strategy diagrams pairing branches with development environments.
-- `generate_icons.py` - icon source definitions.
+- `generate_pro_code_diagrams.py` - hand-composed briefing infographics: support matrix, guardrail ladder, review funnel, adoption roadmap, team measures, agent authority matrix and confirmation fatigue.
+- `generate_icons.py` - icon source definitions, including the briefing icons for agents, code, mentoring and scale.
 - `generate.py` - D2 batch renderer and SVG post-processing.
 
 Do not edit files under `docs/assets/diagrams/` by hand; edit the source and regenerate.

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670" role="img">
+<title>Six signals to watch over time</title>
+<desc>Use trends to find bottlenecks and support needs, not to rank individuals</desc>
+<rect width="1120" height="670" fill="#f7f9f8"/>
+<text x="560" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Six signals to watch over time</text>
+<line x1="526" y1="62" x2="594" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="560" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Use trends to find bottlenecks and support needs, not to rank individuals</text>
+<rect x="49" y="136" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="46" y="132" width="326" height="208" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.8"/>
+<g transform="translate(66 152) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></g>
+<text x="352" y="168" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">01</text>
+<text x="66" y="208" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">Change lead time</text>
+<text x="66" y="258" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">Accepted change to production, and</text><text x="66" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">where work waits.</text>
+<rect x="393" y="136" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="390" y="132" width="326" height="208" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.8"/>
+<g transform="translate(410 152) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></g>
+<text x="696" y="168" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">02</text>
+<text x="410" y="208" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">Review turnaround</text>
+<text x="410" y="258" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">Waiting pull requests and reviewer</text><text x="410" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">load.</text>
+<rect x="737" y="136" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="734" y="132" width="326" height="208" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.8"/>
+<g transform="translate(754 152) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="1040" y="168" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">03</text>
+<text x="754" y="208" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">First-pass check success</text>
+<text x="754" y="258" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">How often changes pass without rework</text><text x="754" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">or confusing failures.</text>
+<rect x="49" y="360" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="46" y="356" width="326" height="208" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.8"/>
+<g transform="translate(66 376) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></g>
+<text x="352" y="392" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">04</text>
+<text x="66" y="432" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">Escaped defects and recovery</text>
+<text x="66" y="482" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">Failed deployments, incidents, near</text><text x="66" y="500" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">misses and restore drills.</text>
+<rect x="393" y="360" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="390" y="356" width="326" height="208" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.8"/>
+<g transform="translate(410 376) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="696" y="392" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">05</text>
+<text x="410" y="432" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">Active suppressions</text>
+<text x="410" y="482" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">Count, scope, age and justification of</text><text x="410" y="500" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">warnings being ignored.</text>
+<rect x="737" y="360" width="326" height="208" rx="8" fill="#10233f" opacity="0.10"/>
+<rect x="734" y="356" width="326" height="208" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.8"/>
+<g transform="translate(754 376) scale(1.0833)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5v-5"/><path d="M22 9v6"/></g>
+<text x="1040" y="392" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10" font-weight="700" fill="#60707e" text-anchor="end" letter-spacing="0.5">06</text>
+<text x="754" y="432" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700" fill="#10233f" text-anchor="start">Onboarding and confidence</text>
+<text x="754" y="482" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">Time to a first safe change, and</text><text x="754" y="500" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#2d3f56" text-anchor="start">whether newcomers get help.</text>
+<rect x="46" y="588" width="1028" height="40" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<text x="560" y="614" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#085c51" text-anchor="middle">Signals are conversation starters. Avoid turning them into an individual performance league table.</text>
+</svg>

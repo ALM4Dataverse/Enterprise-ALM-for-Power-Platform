@@ -20,6 +20,12 @@ Security and operations also meet in the other direction. A tightly locked pipel
 
 [Governance and operations](governance-and-operations.md) covers identity, environment and data governance, including managed environments, environment groups, data loss prevention policies, auditing and the multi-team operating model. It also covers monitoring and responding to risky changes: failed or unexpected production deployments, approval bypasses, permission changes, secret expiry, policy changes, confirmed drift and retention gaps.
 
+## Keep AI-assisted delivery inside the controls
+
+[AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md) covers how AI assistants, MCP endpoints and local helpers fit into reviewed source, approval, identity and evidence without becoming an unreviewed route around them. It explains the technical trust model, supply-chain and network limits, and why confirmation prompts do not replace scoped access or automatic checks.
+
+The [security briefing](pro-code/security-with-ai-agents.md) explains the same problem for teams: confirmation fatigue, insecure identity defaults, supply-chain risk and what to do when people cannot assess every prompt.
+
 ## What good looks like day to day
 
 - You have named owners for environments, identities, repositories, pipeline definitions and secret stores.
@@ -46,6 +52,8 @@ The framework records build identities, tags, deployment pointers and deployment
 
 ## Related reading
 
+- [The pro-code shift](pro-code-shift.md)
+- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
 - [Enterprise ALM for Power Platform overview](overview.md)
 - [Foundations](foundations.md)
 - [Delivery pipeline](delivery-pipeline.md)

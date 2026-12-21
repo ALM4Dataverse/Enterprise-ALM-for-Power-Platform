@@ -62,13 +62,15 @@ Azure DevOps includes environment approvals without a separate premium plan, but
 
 ## How the guide is organised
 
-The guide has six sections plus this start-here page: foundations, the delivery lifecycle, component and platform playbooks, adjacent technologies, operations and security, and reference.
+The guide has seven sections plus this start-here page: the pro-code shift, foundations, the delivery lifecycle, component and platform playbooks, adjacent technologies, operations and security, and reference.
 
-Chapters teach the concept first: why it matters, how to decide, and what fails. A short **Configuring in ALM4Dataverse** section then describes what ALM4Dataverse does during EXPORT, BUILD and DEPLOY, the guided-setup path and options to set in `alm-config.psd1`, with links to ALM4Dataverse documentation for detail.
+[The pro-code shift](pro-code-shift.md) is a plain-language group of briefing pages for teams and their leads moving from low-code to pro-code work with AI agents. It focuses on the decisions, risks and habits, and links to the technical chapters where the standard software engineering concepts and ALM4Dataverse approaches are explained in detail.
+
+Technical chapters teach the concept first: why it matters, how to decide, and what fails. A short **Configuring in ALM4Dataverse** section then describes what ALM4Dataverse does during EXPORT, BUILD and DEPLOY, the guided-setup path and options to set in `alm-config.psd1`, naming relevant ALM4Dataverse capabilities where they apply, with links to ALM4Dataverse documentation for detail.
 
 A second short section shows how to build the same control in your own Azure DevOps or GitHub pipelines, including where the platform makes full automation unrealistic.
 
-Setup instructions live in ALM4Dataverse documentation, not here. Section landings explain intent and reading order; reference pages are lookup material.
+Setup instructions live in ALM4Dataverse documentation, not here. Section landings explain intent and reading order; briefing pages explain the team challenge and link out for technical detail; reference pages are lookup material.
 
 The guide does not reproduce Power Platform Pipelines as an implementation manual, a manual-release runbook or a Dataverse Git integration tutorial. [Approaches compared](approach-comparison.md) explains why those routes do not fit enterprise delivery, and where simple cases may still use them.
 
@@ -76,6 +78,7 @@ The guide does not reproduce Power Platform Pipelines as an implementation manua
 
 Most people arrive with a specific decision in front of them. Pick the route that matches your situation and follow the links as far as you need. Every page can be read on its own, and pages cross-reference each other.
 
+- **Planning a move to pro-code with AI agents:** start with [The pro-code shift](pro-code-shift.md), then follow the pages on [why it is different](pro-code/why-pro-code-with-ai-agents.md), [the source of truth](pro-code/source-of-truth.md), [teams without a pro-code background](pro-code/skills-and-support.md), [review and quality](pro-code/review-and-quality.md), [identity and trust](pro-code/identity-and-trust.md), [security with AI agents](pro-code/security-with-ai-agents.md) and the [team operating model](pro-code/release-and-team-model.md). Use [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md) for the technical detail.
 - **New to Power Platform ALM:** start with [principles and assessment](principles.md), then [environment roles and topology](environment-topology.md) and [solutions and branching](solutions-and-branching.md). Those pages establish the vocabulary and design choices later pages build on. Keep the [glossary](glossary.md) open when a term is ambiguous.
 - **Choosing an approach:** start with [approaches compared](approach-comparison.md) and the [decision guide](choosing-an-approach.md), then read [scaling ALM across repositories](scaling-across-repositories.md) before copying a pipeline into every repository. Read [choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md) before setting up either platform.
 - **Implementing with ALM4Dataverse:** work through the [delivery lifecycle](delivery-pipeline.md) from [build process](build-process.md) through [settings and secrets](settings-and-secrets.md), [data, assets and hooks](data-assets-hooks.md), [testing and validation](testing-validation.md) and [approvals and promotion](approvals-and-promotion.md). For compiled code, add [unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md). Use [components and platforms](components-and-platforms.md) when your solution includes a particular component or platform surface.
@@ -94,6 +97,7 @@ It is written for several readers who share responsibility for that path.
 | Reader | Typical concerns | Useful starting point |
 | --- | --- | --- |
 | Makers and citizen developers | Moving work out of a personal environment without losing control of changes | [Principles](principles.md), then [Environment roles and topology](environment-topology.md) |
+| Teams moving into pro-code with AI agents | Source of truth, limited pro-code experience, review capacity, tool access and team ownership | [The pro-code shift](pro-code-shift.md), then [Teams without a pro-code background](pro-code/skills-and-support.md) |
 | Professional developers | Source layout, build automation, code components, tests and release pipelines | [Repository structure](repository-structure.md), [Build process](build-process.md), [Testing and validation](testing-validation.md) |
 | Environment and platform administrators | Tenant topology, security groups, capacity, managed environments, identities and audit | [Environment roles and topology](environment-topology.md), [Governance and operations](governance-and-operations.md) |
 | Release managers and technical leads | Approval gates, release windows, hotfixes, evidence and recovery plans | [Approvals and promotion](approvals-and-promotion.md), [Recovery](recovery.md) |
@@ -130,11 +134,12 @@ The map below names every destination page. Each section landing explains the in
 | Section | Pages |
 | --- | --- |
 | Start here | [Enterprise ALM for Power Platform overview](overview.md) |
+| The pro-code shift | [The pro-code shift](pro-code-shift.md) · [Why pro-code with AI agents is different](pro-code/why-pro-code-with-ai-agents.md) · [Who is the source of truth?](pro-code/source-of-truth.md) · [Teams without a pro-code background](pro-code/skills-and-support.md) · [Review and quality at agent speed](pro-code/review-and-quality.md) · [Identity, access and trust boundaries for AI tooling](pro-code/identity-and-trust.md) · [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) · [Release discipline and the team operating model](pro-code/release-and-team-model.md) |
 | Foundations | [Foundations](foundations.md) · [Principles and assessment](principles.md) · [Assessing an existing process](assessing-an-existing-process.md) · [Environment roles and topology](environment-topology.md) · [Solutions and branching](solutions-and-branching.md) · [Branching and promotion models](branching-and-promotion-models.md) · [Repository structure](repository-structure.md) · [Branches and reviews](branches-and-reviews.md) · [Choosing Azure DevOps or GitHub](choosing-azure-devops-or-github.md) · [Approaches compared](approach-comparison.md) · [Choosing an approach](choosing-an-approach.md) · [Scaling across repositories](scaling-across-repositories.md) |
 | Delivery lifecycle | [Delivery pipeline](delivery-pipeline.md) · [Build process](build-process.md) · [Artefact management](artifact-management.md) · [Dependencies and pinning](dependencies-and-pinning.md) · [Settings and secrets](settings-and-secrets.md) · [Connections and connection references](connections-and-connection-references.md) · [Deployment identities](deployment-identities.md) · [Security roles and assignments](artifacts/security-roles-assignments.md) · [Data, assets and hooks](data-assets-hooks.md) · [Data migration and reconciliation](data-migration-and-reconciliation.md) · [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) · [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) · [Testing and validation](testing-validation.md) · [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md) · [Test data, validation environments and quality gates](test-data-and-quality-gates.md) · [Approvals and promotion](approvals-and-promotion.md) · [Release cadence and feature flags](release-cadence-and-feature-flags.md) · [Feature flags in Power Platform ALM](feature-flags.md) · [Recovery](recovery.md) |
 | Components and platforms | [Components and platforms](components-and-platforms.md) · [Solutions and packages](artifacts/solutions-and-packages.md) · [Custom connectors](artifacts/custom-connectors.md) · [Plug-ins, controls and identities](artifacts/plugins-controls-identities.md) · [Web resources and front-end assets](artifacts/web-resources-frontend.md) · [Power Apps Code Apps](artifacts/code-apps.md) · [Power Pages sites](artifacts/power-pages-sites.md) · [Desktop flows and RPA](artifacts/desktop-flows-rpa.md) · [Power Apps canvas apps](power-apps-canvas.md) · [Power Automate cloud flows](power-automate-cloud-flows.md) · [Power Platform dataflows](power-platform-dataflows.md) · [Copilot Studio agents](copilot-studio-agents.md) · [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) · [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md) · [Copilot Managed Runtime apps](copilot-managed-runtime.md) |
 | Adjacent technologies | [Adjacent technologies](adjacent-technologies.md) · [Fabric and Power BI](adjacent/fabric-and-power-bi.md) · [Azure infrastructure](adjacent/azure-infrastructure.md) · [SharePoint templates](adjacent/sharepoint-templates.md) |
-| Operations and security | [Operations, security and governance](operations.md) · [Release supply chain security](release-supply-chain.md) · [Governance and operations](governance-and-operations.md) |
+| Operations and security | [Operations, security and governance](operations.md) · [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md) · [Release supply chain security](release-supply-chain.md) · [Governance and operations](governance-and-operations.md) |
 | Reference | [Reference](reference.md) · [Anti-patterns](anti-patterns.md) · [Tools and building blocks](tools-and-building-blocks.md) · [Glossary](glossary.md) |
 
 ## References and implementation resources
@@ -157,6 +162,8 @@ The map below names every destination page. Each section landing explains the in
 
 ## Related reading
 
+- [The pro-code shift](pro-code-shift.md)
+- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
 - [Foundations](foundations.md)
 - [Principles and assessment](principles.md)
 - [Environment roles and topology](environment-topology.md)

@@ -1,0 +1,40 @@
+direction: down
+
+title: |md
+  # The bottleneck moves
+  Agents accelerate authoring; safe release becomes the constraint
+| { near: top-center }
+
+classes: {
+  card: { style: { fill: "#ffffff"; stroke: "#10233f"; stroke-width: 2; border-radius: 6; font-color: "#10233f"; bold: true; shadow: true } }
+  accent: { style: { fill: "#10233f"; stroke: "#10233f"; border-radius: 6; font-color: "#ffffff"; bold: true; shadow: true } }
+  soft: { style: { fill: "#f1f5f4"; stroke: "#b8c7cd"; stroke-width: 1.5; border-radius: 6; font-color: "#10233f" } }
+  gold: { style: { fill: "#e3f2ef"; stroke: "#e3c18a"; stroke-width: 2; border-radius: 6; font-color: "#085c51"; bold: true; shadow: true } }
+  warn: { style: { fill: "#fbf2e2"; stroke: "#c47a1a"; stroke-width: 2; border-radius: 6; font-color: "#7a4d0c"; bold: true; shadow: true } }
+  lane: { style: { fill: "#eef3f2"; stroke: "#b8c7cd"; stroke-width: 1.5; stroke-dash: 5; border-radius: 6; font-color: "#10233f"; bold: true } }
+  flow: { style: { stroke: "#10233f"; stroke-width: 2.5; font-color: "#60707e"; font-size: 13 } }
+}
+
+before: "Before agents: authoring is the visible bottleneck" { class: lane
+  grid-rows: 1
+  grid-columns: 4
+  grid-gap: 14
+  b1: "1  Agree the change" { class: card; icon: ./icons/intent.svg; label.near: top-center; icon.near: bottom-center }
+  b2: "2  Build or edit by hand" { class: gold; icon: ./icons/gear.svg; label.near: top-center; icon.near: bottom-center }
+  b3: "3  Review and check" { class: card; icon: ./icons/validate.svg; label.near: top-center; icon.near: bottom-center }
+  b4: "4  Release with evidence" { class: card; icon: ./icons/deploy.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+after: "With agents: change arrives faster and waits downstream" { class: lane
+  grid-rows: 1
+  grid-columns: 4
+  grid-gap: 14
+  a1: "1  Many proposed changes" { class: soft; icon: ./icons/agent.svg; label.near: top-center; icon.near: bottom-center }
+  a2: "2  Fast agent-assisted edits" { class: gold; icon: ./icons/code.svg; label.near: top-center; icon.near: bottom-center }
+  a3: "3  Review, trust and skills" { class: accent; icon: ./icons/validate-light.svg; label.near: top-center; icon.near: bottom-center }
+  a4: "4  Identity, build and release" { class: accent; icon: ./icons/pipeline-light.svg; label.near: top-center; icon.near: bottom-center }
+}
+
+before -> after: "faster authoring moves the queue to review, testing, identity and release" { class: flow }
+note: "Do not respond by removing the controls. Remove avoidable waits and make the checks fast and clear." { class: warn; icon: ./icons/warning.svg; label.near: top-center; icon.near: bottom-center }
+after -> note: "the team's next decision" { class: flow }

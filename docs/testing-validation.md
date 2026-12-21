@@ -39,6 +39,8 @@ A test portfolio only earns its keep when it fits how your app is built and what
 
 The familiar test pyramid still helps, but this mix of technologies means ordering checks by speed and cost: fast static checks on every change, slower environment tests before promotion, and human acceptance for judgement, risk and usability.
 
+When changes arrive faster, or from contributors and agents with limited testing experience, put more weight on the cheap, deterministic end of the portfolio. A fast fake-based test or analyser finding teaches and blocks at the same time; a long environment test queue becomes easy to ignore. A confirmation prompt is not a test. [Review and quality at agent speed](pro-code/review-and-quality.md) covers reviewer capacity, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers what happens when people cannot judge every prompt.
+
 | Layer | What it answers | Typical tools or techniques | When and where |
 | --- | --- | --- | --- |
 | Static and packaging | Does the solution follow rules and pack correctly? | Solution Checker, compiler and linter output, package inspection | Every build and pull request; no target environment needed |
@@ -140,6 +142,8 @@ These official references map to the validation, testing and platform layers des
 ## Related reading
 
 - [Enterprise ALM for Power Platform](overview.md)
+- [Review and quality at agent speed](pro-code/review-and-quality.md)
+- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
 - [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
 - [Test data, validation environments and quality gates](test-data-and-quality-gates.md)
 - [Power Platform ALM principles and assessment](principles.md)
