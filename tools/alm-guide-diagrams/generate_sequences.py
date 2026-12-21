@@ -43,6 +43,7 @@ PARTICIPANT_ICONS = {
     "maker": "users",
     "merge": "sliders",
     "portal": "gear",
+    "layers": "layers",
 }
 
 INK = "#10233f"
@@ -461,6 +462,31 @@ DIAGRAMS = [
             ("msg", "gate", "pipeline", "Approve or reject", "return"),
             ("msg", "pipeline", "target", "Deploy the same artefact with target identity and settings", "call"),
             ("msg", "target", "operator", "Result and evidence", "return"),
+        ],
+    },
+    {
+        "slug": "unmanaged-layer-shadow-sequence",
+        "title": "How an unmanaged layer hides a managed update",
+        "subtitle": "A downstream edit keeps winning after the managed solution is upgraded",
+        "participants": [
+            ("maker", "Maker"),
+            ("target", "Test or production environment"),
+            ("repo", "Reviewed Git source"),
+            ("pipeline", "Build and deployment pipeline"),
+            ("layers", "Solution layers"),
+        ],
+        "items": [
+            ("msg", "maker", "target", "Customise a managed form or view directly in the target", "call"),
+            ("note", 1, 2, "Creates or updates the shared unmanaged layer above the managed layers"),
+            ("msg", "repo", "pipeline", "Merge the next reviewed managed app build", "call"),
+            ("msg", "pipeline", "target", "Import the managed upgrade, adding a layer below the unmanaged one", "call"),
+            ("msg", "target", "pipeline", "Import succeeds; solution history looks clean", "return"),
+            ("note", 1, 4, "Users still see the old unmanaged customisation; the managed change is hidden"),
+            ("msg", "pipeline", "layers", "Compare source, active layer and observed behaviour", "call"),
+            ("msg", "layers", "maker", "Drift is explained by an unmanaged layer above the managed solution", "return"),
+            ("msg", "maker", "repo", "Reconcile the customisation into reviewed source", "call"),
+            ("msg", "repo", "pipeline", "Build the reconciled change", "call"),
+            ("msg", "pipeline", "target", "Deploy to a copy with the unmanaged layer removed; verify then promote", "call"),
         ],
     },
 ]

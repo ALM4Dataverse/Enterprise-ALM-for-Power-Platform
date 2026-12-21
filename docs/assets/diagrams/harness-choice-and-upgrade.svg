@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 640" width="1160" height="640" role="img">
+<title>Choose a Copilot Studio harness and plan upgrades</title>
+<desc>Harness changes capabilities, billing and upgrade behaviour; check the current comparison</desc>
+<rect width="1160" height="640" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Choose a Copilot Studio harness and plan upgrades</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Harness changes capabilities, billing and upgrade behaviour; check the current comparison</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="130" width="336" height="388" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.7"/>
+<g transform="translate(66 142) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></g>
+<text x="98" y="157" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#085c51" text-anchor="start">Standard harness</text>
+<text x="66" y="182" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Bounded, rule-based topics and actions</text>
+<circle cx="74" cy="244" r="3" fill="#085c51"/>
+<text x="84" y="248" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Component collections: topics,</text><text x="84" y="263" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">knowledge, actions, entities</text>
+<circle cx="74" cy="291" r="3" fill="#085c51"/>
+<text x="84" y="295" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Uses existing Copilot Studio</text><text x="84" y="310" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">licensing</text>
+<circle cx="74" cy="338" r="3" fill="#085c51"/>
+<text x="84" y="342" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">No skills or memory</text>
+<circle cx="74" cy="370" r="3" fill="#085c51"/>
+<text x="84" y="374" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Upgrade creates a new agent copy</text>
+<rect x="412" y="130" width="336" height="388" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(426 142) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="458" y="157" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Customer Conversation harness</text>
+<text x="426" y="182" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">External voice and chat scenarios</text>
+<circle cx="434" cy="244" r="3" fill="#10233f"/>
+<text x="444" y="248" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Multi-agent escalation</text>
+<circle cx="434" cy="276" r="3" fill="#10233f"/>
+<text x="444" y="280" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Uses Copilot Credits</text>
+<circle cx="434" cy="308" r="3" fill="#10233f"/>
+<text x="444" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Match channels, authentication and</text><text x="444" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">telemetry</text>
+<circle cx="434" cy="355" r="3" fill="#10233f"/>
+<text x="444" y="359" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Evaluate before production</text>
+<rect x="772" y="130" width="336" height="388" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.7"/>
+<g transform="translate(786 142) scale(1.0000)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/><circle cx="12" cy="3" r="1"/></g>
+<text x="818" y="157" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#7a4d0c" text-anchor="start">Microsoft Copilot harness</text>
+<text x="786" y="182" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Long-running, reasoning-heavy processes</text>
+<circle cx="794" cy="244" r="3" fill="#7a4d0c"/>
+<text x="804" y="248" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Instructions, knowledge, tools,</text><text x="804" y="263" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">skills, workflows, MCP servers,</text><text x="804" y="278" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">connected agents and memory</text>
+<circle cx="794" cy="306" r="3" fill="#7a4d0c"/>
+<text x="804" y="310" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Usage-based Copilot Credits</text>
+<circle cx="794" cy="338" r="3" fill="#7a4d0c"/>
+<text x="804" y="342" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Connected agents delegate only to</text><text x="804" y="357" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">same harness</text>
+<circle cx="794" cy="385" r="3" fill="#7a4d0c"/>
+<text x="804" y="389" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">No upgrade path back to standard</text>
+<rect x="52" y="546" width="1056" height="64" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 567) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="574" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">Model changes are releases: evaluate against the new default, record harness and model in evidence and keep the</text><text x="100" y="590" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">old agent available until the new copy is proven.</text>
+</svg>

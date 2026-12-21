@@ -72,6 +72,10 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 - Source control tools built around legacy XML unpacking may not support YAML canvas source; check pipeline compatibility before adopting them.
 - Large apps and component libraries can exceed repository or tool file-size limits; modularise or split them.
 
+![Canvas app release view showing the app definition, connection references, environment variables and metadata in the solution, with connections, sharing, access, data and smoke tests applied per environment](assets/diagrams/canvas-app-release-view.svg)
+
+*Figure 1. Canvas app source and metadata travel in the solution; target connections, sharing, permissions and user-journey checks are completed per environment.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

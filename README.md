@@ -18,12 +18,14 @@ The guide has seven sections, plus a single start-here overview:
   repository structure, reviews, choosing Azure DevOps or GitHub, why ALM4Dataverse and
   how alternatives compare, alternatives and migration, and scaling across repositories.
 - **Delivery lifecycle** - the ALM4Dataverse stage-by-stage path from reproducible
-  builds through release artefacts and pinning, target settings and identities,
-  data and hooks, testing and code-level checks, approvals, release cadence and recovery.
+  builds and composing delivery actions through release artefacts and pinning, target
+  settings and identities, data and hooks, testing and code-level checks, approvals,
+  release cadence and recovery.
 - **Components and platforms** - playbooks for how each component or platform surface
-  changes the release contract: solutions, connectors, plug-ins, web resources, Code
-  Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot Studio agents,
-  harnesses and environments, and Copilot Managed Runtime.
+  changes the release contract: solutions and solution layers, publishers and component
+  inclusion, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows,
+  canvas apps, cloud flows, Copilot Studio agents, harnesses and environments, and
+  Copilot Managed Runtime.
 - **Adjacent technologies** - Microsoft Fabric and Power BI workspaces, Azure
   infrastructure and SharePoint templates managed alongside Dataverse solutions.
 - **Operations and security** - AI-assisted delivery and agent trust boundaries, release
@@ -68,8 +70,8 @@ Modern Technical Press visual identity and Systems Blueprint diagram language: a
 canvas, deep navy and teal stage shapes with amber gate accents, thin connectors, mono
 labels and serif titles. Flow diagrams live as D2 sources, sequence diagrams are built by
 `generate_sequences.py`, the lifecycle overview is built by `generate_svg.py`, the Git
-branch strategy diagrams are built by `generate_branch_diagrams.py`, and the pro-code
-briefing infographics are built by `generate_pro_code_diagrams.py`.
+branch strategy diagrams are built by `generate_branch_diagrams.py`, and the concept and briefing infographics are built by
+`generate_pro_code_diagrams.py` and `generate_topic_diagrams.py`.
 
 See [tools/alm-guide-diagrams/README.md](tools/alm-guide-diagrams/README.md) for the
 regeneration workflow.

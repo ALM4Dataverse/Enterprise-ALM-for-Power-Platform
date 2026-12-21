@@ -17,6 +17,7 @@ They divide into two broad groups: core solution and solution artefacts, which l
 These pages cover the solution package itself and the components whose source, build or deployment order needs deliberate handling inside solutions.
 
 - [Solutions and packages](artifacts/solutions-and-packages.md) covers what travels inside a solution, install, update and upgrade decisions, managed layers, dependency order, versioning, rollback limits and recovery paths.
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md) covers layer order, publisher and base/customisation ownership, the three root component inclusion modes and unmanaged-layer drift.
 - [Custom connectors and API integrations](artifacts/custom-connectors.md) covers keeping a connector in its own solution, deploying it before consuming solutions, and configuring per-environment hosts, authentication, sharing and secrets.
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md) covers building compiled components from repository source, signing, mapping build output into packages and handling environment-specific Dataverse managed identities.
 - [Web resources and bundled front-end assets](artifacts/web-resources-frontend.md) covers deterministic front-end builds from pinned dependencies, reviewing generated output and mapping bundles into solution packages.
@@ -62,5 +63,6 @@ The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologie
 - [Reference](reference.md)
 - [Data, assets and hooks](data-assets-hooks.md)
 - [Solutions and packages](artifacts/solutions-and-packages.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Testing and validation](testing-validation.md)
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)

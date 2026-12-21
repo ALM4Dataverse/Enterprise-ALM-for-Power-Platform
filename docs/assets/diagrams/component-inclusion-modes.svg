@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 740" width="1160" height="740" role="img">
+<title>Three ways a component enters a solution</title>
+<desc>Root component behaviour decides which subcomponents travel - choose deliberately</desc>
+<rect width="1160" height="740" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Three ways a component enters a solution</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Root component behaviour decides which subcomponents travel - choose deliberately</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="126" width="336" height="392" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.7"/>
+<g transform="translate(66 138) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="98" y="153" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#085c51" text-anchor="start">Include Subcomponents</text>
+<text x="66" y="178" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Root and all child components travel</text><text x="66" y="193" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">together</text>
+<rect x="68" y="240" width="304" height="41" rx="5" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="82" y="266" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Table metadata</text>
+<rect x="68" y="289" width="304" height="41" rx="5" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="82" y="315" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Columns</text>
+<rect x="68" y="338" width="304" height="41" rx="5" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="82" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Forms and views</text>
+<rect x="68" y="387" width="304" height="41" rx="5" fill="#ffffff" stroke="#b7d9d2" stroke-width="1.2"/>
+<text x="82" y="413" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Relationships</text>
+<text x="68" y="462" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#085c51" text-anchor="start">Fits: new table or wholly owned component</text>
+<text x="68" y="484" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#7a4d0c" text-anchor="start">Risk: can over-include existing objects</text>
+<rect x="412" y="126" width="336" height="392" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(426 138) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></g>
+<text x="458" y="153" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Do not include subcomponents</text>
+<text x="426" y="178" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Only the root component travels</text>
+<rect x="428" y="240" width="304" height="41" rx="5" fill="#ffffff" stroke="#10233f" stroke-width="1.2"/>
+<text x="442" y="266" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Table root only</text>
+<rect x="428" y="289" width="304" height="41" rx="5" fill="#ffffff" stroke="#10233f" stroke-width="1.2"/>
+<text x="442" y="315" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Children stay outside</text>
+<rect x="428" y="338" width="304" height="41" rx="5" fill="#ffffff" stroke="#10233f" stroke-width="1.2"/>
+<text x="442" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Another solution owns children</text>
+<rect x="428" y="387" width="304" height="41" rx="5" fill="#ffffff" stroke="#10233f" stroke-width="1.2"/>
+<text x="442" y="413" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Target must already have them</text>
+<text x="428" y="462" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#10233f" text-anchor="start">Fits: deliberate split of ownership</text>
+<text x="428" y="484" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#7a4d0c" text-anchor="start">Risk: target misses children or dependencies</text>
+<rect x="772" y="126" width="336" height="392" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.7"/>
+<g transform="translate(786 138) scale(1.0000)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="818" y="153" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#7a4d0c" text-anchor="start">Include As Shell Only</text>
+<text x="786" y="178" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">A minimal shell or reference, not the full</text><text x="786" y="193" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">definition</text>
+<rect x="788" y="240" width="304" height="41" rx="5" fill="#ffffff" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="802" y="266" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Table shell</text>
+<rect x="788" y="289" width="304" height="41" rx="5" fill="#ffffff" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="802" y="315" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">No full metadata</text>
+<rect x="788" y="338" width="304" height="41" rx="5" fill="#ffffff" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="802" y="364" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Dependency / reference use</text>
+<rect x="788" y="387" width="304" height="41" rx="5" fill="#ffffff" stroke="#ead2a8" stroke-width="1.2"/>
+<text x="802" y="413" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Verify what import creates</text>
+<text x="788" y="462" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7a4d0c" text-anchor="start">Fits: lightweight dependency reference</text>
+<text x="788" y="484" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#7a4d0c" text-anchor="start">Risk: not a working component on its own</text>
+<rect x="52" y="548" width="1056" height="76" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<g transform="translate(68 575) scale(0.9167)" fill="none" stroke="#2d3f56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.3 3 7.5 7.5 9 4.5-1.5 7.5-4.7 7.5-9V6z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></g>
+<text x="100" y="582" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">For an existing table, include only changed objects (table segmentation). Check dependencies, export the</text><text x="100" y="598" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">solution and verify what imports before promoting; a successful package can still be incomplete.</text>
+<text x="580" y="672" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="middle">The three values are recorded as root component behaviour in solution metadata; availability can vary by component type.</text>
+</svg>

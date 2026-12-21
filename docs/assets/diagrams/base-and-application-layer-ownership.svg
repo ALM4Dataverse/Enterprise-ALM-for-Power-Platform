@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680" role="img">
+<title>Base and application layer ownership</title>
+<desc>Keep the base reusable and the application customisation in a separate layer</desc>
+<rect width="1160" height="680" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Base and application layer ownership</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Keep the base reusable and the application customisation in a separate layer</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="132" width="336" height="316" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<text x="68" y="156" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#085c51" text-anchor="start">DEVELOPMENT</text>
+<rect x="68" y="206" width="304" height="78" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.7"/>
+<g transform="translate(82 218) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+<text x="114" y="233" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Unmanaged app layer</text>
+<text x="82" y="257" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Application team - editable</text>
+<rect x="68" y="296" width="304" height="78" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 308) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="114" y="323" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Managed base layer</text>
+<text x="82" y="347" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Platform / base owner</text>
+<text x="68" y="404" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2d3f56" text-anchor="start">Export only the app solution you own</text>
+<rect x="404" y="132" width="336" height="316" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.5"/>
+<text x="420" y="156" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">TEST</text>
+<rect x="420" y="206" width="304" height="78" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(434 218) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></g>
+<text x="466" y="233" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Managed app 1.0</text>
+<text x="434" y="257" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Application team</text>
+<rect x="420" y="296" width="304" height="78" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(434 308) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="466" y="323" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Managed base 1.0</text>
+<text x="434" y="347" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Base owner</text>
+<text x="420" y="404" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2d3f56" text-anchor="start">Install base first, then app; verify</text>
+<rect x="756" y="132" width="336" height="316" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.5"/>
+<text x="772" y="156" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">PRODUCTION</text>
+<rect x="772" y="206" width="304" height="78" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(786 218) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></g>
+<text x="818" y="233" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Managed app 1.0</text>
+<text x="786" y="257" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Application team</text>
+<rect x="772" y="296" width="304" height="78" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(786 308) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="818" y="323" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Managed base 1.0</text>
+<text x="786" y="347" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Base owner</text>
+<text x="772" y="404" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2d3f56" text-anchor="start">Same build, approved and verified</text>
+<line x1="390" y1="360" x2="401" y2="360" stroke="#10233f" stroke-width="2.2" marker-end="url(#flow-arrow)"/>
+<line x1="742" y1="360" x2="753" y2="360" stroke="#10233f" stroke-width="2.2" marker-end="url(#flow-arrow)"/>
+<text x="392" y="336" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#60707e" text-anchor="middle">build once</text>
+<text x="742" y="336" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="600" fill="#60707e" text-anchor="middle">promote</text>
+<rect x="52" y="482" width="1040" height="64" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 503) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="510" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">Publisher ownership: one publisher and prefix per application, shared by base and app components. Managed</text><text x="100" y="526" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">properties decide whether another solution may customise a managed component.</text>
+<rect x="52" y="562" width="1040" height="64" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<g transform="translate(68 583) scale(0.9167)" fill="none" stroke="#2d3f56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/><path d="M12 16.9v1.6"/></g>
+<text x="100" y="590" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">Avoid circular customisation between publishers; moving a component to another publisher usually means deleting</text><text x="100" y="606" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2d3f56" text-anchor="start">and recreating it, risking data loss.</text>
+</svg>

@@ -86,6 +86,10 @@ ALM4Dataverse keeps each application repository thin. It holds `alm-config.psd1`
 
 Ownership is deliberately split. Platform maintainers own the shared templates, scripts, actions and cross-repository security controls. Application teams own their configuration, solution source, data, assets, hooks and repository-level policies. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) explores this operating model in depth.
 
+![Release protection path from feature branch through pull-request checks and reviewers, protected branch, build once, then environment gate and deployment](assets/diagrams/review-and-protection-gates.svg)
+
+*Figure 1. Source review protects merges; environment approvals and protection rules separately gate deployment. Privileged files need specialist review.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

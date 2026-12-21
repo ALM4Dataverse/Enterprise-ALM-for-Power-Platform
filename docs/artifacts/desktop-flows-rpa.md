@@ -59,6 +59,10 @@ The usual pipeline checks need extensions for RPA:
 - **Queue, concurrency and maintenance.** Monitor queues and machine health, and check that maintenance windows don't clash with scheduled unattended runs. Document how stuck sessions, locked screens or missing UI elements are cleared, and make failed runs visible to someone who can act.
 - **Change control on the machine.** Application updates, browser updates and Windows patches can break selectors or change dialogs. Include machine images and target applications in the release notes and in regression tests, not only the Power Automate solution.
 
+![Split view of desktop flow release dependencies: flow definition, calling cloud flow, connection references and environment variables travel in the solution, while machines, sessions, connections and applications are prepared per target](../assets/diagrams/desktop-flow-release-dependencies.svg)
+
+*Figure 1. A desktop flow release includes both the solution package and the machine runtime, sessions, connections and applications it depends on.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

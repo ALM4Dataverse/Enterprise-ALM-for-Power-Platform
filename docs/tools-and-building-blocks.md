@@ -119,6 +119,7 @@ You also own target values in variable groups, Key Vault or environment variable
 ## Related reading
 
 - [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md)
 - [Approaches compared](approach-comparison.md)
 - [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
 - [Scaling ALM across repositories and projects](scaling-across-repositories.md)

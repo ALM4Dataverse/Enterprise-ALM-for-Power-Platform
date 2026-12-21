@@ -145,6 +145,10 @@ clearly owned repositories and list them in dependency order. Avoid both a singl
 repository that every team must coordinate through and hundreds of tiny repositories
 with no shared standards.
 
+![One shared implementation release feeding multiple thin application repositories with different pins and adoption timing](assets/diagrams/shared-implementation-upgrade.svg)
+
+*Figure 1. Platform owners release one shared implementation; each thin application repository adopts a pinned version through a reviewed change.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

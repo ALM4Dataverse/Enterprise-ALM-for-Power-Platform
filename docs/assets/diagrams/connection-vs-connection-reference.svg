@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 640" width="1160" height="640" role="img">
+<title>Connection references bind solutions to target connections</title>
+<desc>The solution carries a reference; each environment supplies its own authorised connection</desc>
+<rect width="1160" height="640" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">Connection references bind solutions to target connections</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">The solution carries a reference; each environment supplies its own authorised connection</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="128" width="300" height="374" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="68" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">SOLUTION PACKAGE - TRAVELS</text>
+<rect x="68" y="164" width="268" height="88" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 176) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/></g>
+<text x="114" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Custom connector</text>
+<text x="82" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2d3f56" text-anchor="start">API definition and policies</text>
+<rect x="68" y="268" width="268" height="88" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 280) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/></g>
+<text x="114" y="295" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connection reference</text>
+<text x="82" y="318.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2d3f56" text-anchor="start">Schema name + connector identity</text>
+<rect x="68" y="372" width="268" height="88" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 384) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+<text x="114" y="399" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Environment variable</text>
+<text x="82" y="422.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2d3f56" text-anchor="start">Target host and setting definitions</text>
+<rect x="400" y="128" width="338" height="374" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="416" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">DEVELOPMENT</text>
+<rect x="416" y="164" width="306" height="94" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.7"/>
+<g transform="translate(430 176) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></g>
+<text x="462" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#085c51" text-anchor="start">Connection created here</text>
+<text x="430" y="215" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">DevConnection</text>
+<rect x="416" y="274" width="306" height="82" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(430 286) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="462" y="301" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Authorised and shared with</text>
+<text x="430" y="325" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Dev owner + makers</text>
+<text x="416" y="386" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2d3f56" text-anchor="start">Deployment supplies this connection ID</text>
+<rect x="770" y="128" width="338" height="374" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="786" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">TEST / PRODUCTION</text>
+<rect x="786" y="164" width="306" height="94" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.7"/>
+<g transform="translate(800 176) scale(1.0000)" fill="none" stroke="#085c51" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></g>
+<text x="832" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#085c51" text-anchor="start">Connection created here</text>
+<text x="800" y="215" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">ProdConnection</text>
+<rect x="786" y="274" width="306" height="82" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(800 286) scale(1.0000)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="832" y="301" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#10233f" text-anchor="start">Authorised and shared with</text>
+<text x="800" y="325" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#2d3f56" text-anchor="start">Process owner + support</text>
+<text x="786" y="386" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#2d3f56" text-anchor="start">Deployment supplies this connection ID</text>
+<line x1="354" y1="300" x2="397" y2="300" stroke="#10233f" stroke-width="2.2" marker-end="url(#flow-arrow)"/>
+<line x1="354" y1="360" x2="397" y2="360" stroke="#10233f" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#flow-arrow)"/>
+<line x1="354" y1="420" x2="767" y2="420" stroke="#10233f" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#flow-arrow)"/>
+<text x="560" y="408" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#60707e" text-anchor="middle">target connection ID applied at deployment</text>
+<rect x="52" y="528" width="1056" height="64" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 549) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="556" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">Connections are created, consented and shared per environment outside deployment. A schema name and</text><text x="100" y="572" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">authorisation must match the target; deployment does not create the connection or grant access.</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 650" width="1160" height="650" role="img">
+<title>What travels with a Copilot Studio agent</title>
+<desc>The solution carries the definition; runtime and channel dependencies stay environment-specific</desc>
+<rect width="1160" height="650" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">What travels with a Copilot Studio agent</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">The solution carries the definition; runtime and channel dependencies stay environment-specific</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="128" width="512" height="398" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<text x="68" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#085c51" text-anchor="start">IN THE SOLUTION PACKAGE</text>
+<rect x="68" y="164" width="480" height="74" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 176) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/><circle cx="12" cy="3" r="1"/></g>
+<text x="114" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Agent definition</text>
+<text x="82" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Instructions, components, topics or skills that are</text><text x="82" y="228.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">solution-aware</text>
+<rect x="68" y="250" width="480" height="74" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 262) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></g>
+<text x="114" y="277" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connectors and flow references</text>
+<text x="82" y="300.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Definitions and connection references travel</text>
+<rect x="68" y="336" width="480" height="74" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 348) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+<text x="114" y="363" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Environment variable definitions</text>
+<text x="82" y="386.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Schema and defaults, not target values</text>
+<rect x="68" y="422" width="480" height="74" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 434) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></g>
+<text x="114" y="449" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Solution components</text>
+<text x="82" y="472.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Agent and reusable components included in the solution</text>
+<rect x="596" y="128" width="512" height="398" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="612" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">SUPPLIED OR VERIFIED PER ENVIRONMENT</text>
+<rect x="612" y="164" width="480" height="74" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 176) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></g>
+<text x="658" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connections and variables</text>
+<text x="626" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Bind target connections and values; complete consent and</text><text x="626" y="228.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">sharing</text>
+<rect x="612" y="250" width="480" height="74" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 262) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></g>
+<text x="658" y="277" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Channels and publishing</text>
+<text x="626" y="300.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Publish drafts and configure deployed channels deliberately</text>
+<rect x="612" y="336" width="480" height="74" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 348) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M17 14.5a5.5 5.5 0 0 1 4 5.5"/></g>
+<text x="658" y="363" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Sharing and authentication</text>
+<text x="626" y="386.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Sharing rules, manual authentication and telemetry stay</text><text x="626" y="400.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">target-specific</text>
+<rect x="612" y="422" width="480" height="74" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 434) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/><path d="M12 16.9v1.6"/></g>
+<text x="658" y="449" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Policy and harness</text>
+<text x="626" y="472.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Knowledge source policy, DLP, model and harness availability</text><text x="626" y="486.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">and licensing</text>
+<rect x="52" y="552" width="1056" height="64" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 573) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="580" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">Deploy the solution, then configure connections, channels, sharing and knowledge policy. Changes made in the</text><text x="100" y="596" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">cloud UI after export create drift until reconciled.</text>
+</svg>

@@ -150,6 +150,7 @@ On Azure DevOps the equivalents are branch policies with build validation, envir
 
 - [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
 - [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
+- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
 - [Power Platform ALM anti-patterns](anti-patterns.md)
 - [Power Platform environments, roles and topology](environment-topology.md)
 - [Designing Power Platform solutions and branching models](solutions-and-branching.md)

@@ -42,6 +42,10 @@ solution component. A static migration script, template or helper file that depl
 runs outside solution import belongs in deployment assets and must be packaged explicitly.
 See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
+![Front-end project and lockfile built with pinned Node, mapped into a solution component, packed and deployed with target runtime endpoints](../assets/diagrams/frontend-build-map.svg)
+
+*Figure 1. Build front-end assets from a lockfile, map only declared output into the solution package and keep environment endpoints in target configuration.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

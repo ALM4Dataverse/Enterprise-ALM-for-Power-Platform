@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" role="img">
+<title>What travels with a desktop flow - and what does not</title>
+<desc>Solution packaging is only half of an unattended release</desc>
+<rect width="1160" height="660" fill="#f7f9f8"/>
+<text x="580" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="29" font-weight="700" fill="#10233f" text-anchor="middle">What travels with a desktop flow - and what does not</text>
+<line x1="546" y1="62" x2="614" y2="62" stroke="#0d7668" stroke-width="3"/>
+<text x="580" y="88" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#2d3f56" text-anchor="middle">Solution packaging is only half of an unattended release</text>
+<defs><marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#10233f"/></marker><marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="#c47a1a"/></marker></defs>
+<rect x="52" y="128" width="512" height="392" rx="8" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
+<text x="68" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#085c51" text-anchor="start">TRAVELS IN THE SOLUTION</text>
+<rect x="68" y="164" width="480" height="72" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 176) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-4 5 4 5M16 7l4 5-4 5M14 4l-4 16"/></g>
+<text x="114" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Desktop flow definition</text>
+<text x="82" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Including binary components captured by Add required objects</text>
+<rect x="68" y="249" width="480" height="72" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 261) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="5" rx="1.5"/><rect x="15" y="4" width="6" height="5" rx="1.5"/><rect x="9" y="15" width="6" height="5" rx="1.5"/><path d="M6 9v3h12V9M12 12v3"/></g>
+<text x="114" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Calling cloud flow</text>
+<text x="82" y="299.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Created in the same solution from the start</text>
+<rect x="68" y="334" width="480" height="72" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 346) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/></g>
+<text x="114" y="361" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Connection references</text>
+<text x="82" y="384.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">For the cloud flow and the desktop flow</text>
+<rect x="68" y="419" width="480" height="72" rx="8" fill="#ffffff" stroke="#10233f" stroke-width="1.7"/>
+<g transform="translate(82 431) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>
+<text x="114" y="446" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Environment variables</text>
+<text x="82" y="469.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Per-target values; no secrets in source</text>
+<rect x="596" y="128" width="512" height="392" rx="8" fill="#f1f5f4" stroke="#b8c7cd" stroke-width="1.5"/>
+<text x="612" y="152" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#60707e" text-anchor="start">PREPARED AND VERIFIED PER TARGET</text>
+<rect x="612" y="164" width="480" height="72" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 176) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m6 12 3-3 3 2 4-4"/></g>
+<text x="658" y="191" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Machines and machine groups</text>
+<text x="626" y="214.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Runtime installed, online, capacity and maintenance windows</text>
+<rect x="612" y="249" width="480" height="72" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 261) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2"/></g>
+<text x="658" y="276" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Signed-in session and credentials</text>
+<text x="626" y="299.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Attended or unattended run owner; Key Vault-backed secret where</text><text x="626" y="313.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">supported</text>
+<rect x="612" y="334" width="480" height="72" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 346) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/></g>
+<text x="658" y="361" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Target connections</text>
+<text x="626" y="384.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Connection IDs are environment-specific and shared with the run</text><text x="626" y="398.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">owner</text>
+<rect x="612" y="419" width="480" height="72" rx="8" fill="#ffffff" stroke="#b8c7cd" stroke-width="1.7"/>
+<g transform="translate(626 431) scale(0.8333)" fill="none" stroke="#10233f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></g>
+<text x="658" y="446" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#10233f" text-anchor="start">Applications and display</text>
+<text x="626" y="469.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#2d3f56" text-anchor="start">Target app versions, add-ins, locale and resolution</text>
+<rect x="52" y="546" width="1056" height="66" rx="8" fill="#fbf2e2" stroke="#ead2a8" stroke-width="1.5"/>
+<g transform="translate(68 568) scale(0.9167)" fill="none" stroke="#7a4d0c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></g>
+<text x="100" y="575" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">A green import does not prove an unattended run works. Test the queue and run history on a target machine and</text><text x="100" y="591" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7a4d0c" text-anchor="start">record the runtime and app versions.</text>
+</svg>

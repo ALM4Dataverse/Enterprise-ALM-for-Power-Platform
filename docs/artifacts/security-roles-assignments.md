@@ -51,6 +51,10 @@ memberships and process-owner access in the target environment. Record what was 
 without exposing personal data in broad logs. A role assigned in a pipeline log isn't the
 same thing as a permission that works.
 
+![Security role and profile definitions travel in the solution, while principals, direct roles, profile assignments and owner-team membership are applied per target after deployment](../assets/diagrams/role-definition-vs-assignment.svg)
+
+*Figure 1. Solution packages carry security definitions; target environments receive principal assignments, profiles and owner-team membership after deployment.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

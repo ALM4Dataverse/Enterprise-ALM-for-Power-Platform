@@ -27,6 +27,10 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 
 **Order infrastructure relative to solutions.** Deploy prerequisites before solution import; run dependent Azure or DNS changes after as appropriate. Test reruns and partial failures, because Azure changes may already have applied when a later step fails. A failed pipeline doesn't mean Azure quietly undid everything for you.
 
+![Release order showing infrastructure deployed and verified before the Dataverse solution import, with separate non-transactional failure and recovery paths](../assets/diagrams/infrastructure-and-solution-order.svg)
+
+*Figure 1. Deploy and verify Azure infrastructure before solution import; the two layers have separate state, tooling and recovery paths.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 

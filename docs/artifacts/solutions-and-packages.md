@@ -63,6 +63,12 @@ forward fix, a tested restore or a recreation plan for recovery; see
 [Recovering from a failed Power Platform deployment](../recovery.md). Testing that restore
 path before you need it is time well spent.
 
+![Decision grid showing target solution state leading to install, skip, update, upgrade, resolve pending upgrade or remediate unmanaged customisations](../assets/diagrams/solution-install-update-upgrade-decision.svg)
+
+*Figure 1. The target's installed state and layer state decide whether an import installs, updates, upgrades, skips or needs remediation.*
+
+How layers stack, why an unmanaged layer can hide a managed update, how publishers own base and application layers, and what the three root component inclusion modes carry are covered in [Solution layers, publishers and component inclusion](solution-layers-and-component-inclusion.md).
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -115,4 +121,5 @@ Version discipline is yours to implement. Export increments versions on change a
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
 - [Deployment hooks and scripts](deployment-hooks-scripts.md)
 - [Security roles, teams and assignments](security-roles-assignments.md)
+- [Solution layers, publishers and component inclusion](solution-layers-and-component-inclusion.md)
 - [Packaging, storing, and promoting Power Platform release artefacts](../artifact-management.md)

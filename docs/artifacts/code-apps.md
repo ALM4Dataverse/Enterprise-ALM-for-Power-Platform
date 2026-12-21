@@ -48,6 +48,10 @@ environment, you want to know before users do.
 
 **Pair generated code with an explicit release contract.** An AI agent can draft a Code App quickly, and a team new to pro-code can get a working screen fast. That makes the project boundary, lockfile, build command and chosen publish method more important, not less: generated `node_modules` or local build output must not enter source, and a local publish cannot stand in for a reviewed build. [Review and quality at agent speed](../pro-code/review-and-quality.md) applies to the resulting pull request.
 
+![Two Code App publish routes from a reviewed project and lockfile: mapping built output into the solution before import, or importing metadata then pushing with the Power Apps CLI after import](../assets/diagrams/code-app-publish-routes.svg)
+
+*Figure 1. Choose one publish route per solution: patch the built app into the solution before import, or push it after the solution establishes its metadata.*
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>

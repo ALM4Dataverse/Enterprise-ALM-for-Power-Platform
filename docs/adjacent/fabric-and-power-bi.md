@@ -52,6 +52,10 @@ Supply target workspace GUIDs and parameter values from each target's Azure DevO
 [Tools and building blocks](../tools-and-building-blocks.md) catalogues the wider set of
 Microsoft and community tools used across the guide.
 
+![Fabric and Power BI workspace release flow from Git-format source through pinned build, artefact, target workspace parameters and verified deployment](../assets/diagrams/fabric-workspace-release.svg)
+
+*Figure 1. Fabric and Power BI items deploy from Git-format definitions to a selected target workspace, with target-specific parameters and post-deployment verification.*
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
