@@ -36,7 +36,7 @@ Leave with three decisions written against that change: where edits start, who c
 
 This is not a claim that low-code is obsolete or that every team must become a software engineering team. Visual makers, code components, code-first apps and agents will coexist in the same organisation, often in the same release. Nor is it a promise that AI agents replace review, testing, identity controls or approval, or that a confirmation dialog makes an unsafe change secure.
 
-Some capabilities discussed here are **PREVIEW** or experimental in ALM4Dataverse or the underlying platforms. The relevant chapters flag those limits and links to the current product documentation for exact status, limits and configuration. Check that detail before making a commitment.
+Some capabilities discussed here are **PREVIEW** or experimental in ALM4Dataverse or the underlying platforms. The relevant chapters flag those limits and link to the current product documentation for exact status, limits and configuration. Check that detail before making a commitment.
 
 ## References and implementation resources
 

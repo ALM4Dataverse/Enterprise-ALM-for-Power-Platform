@@ -87,7 +87,7 @@ ALM4Dataverse keeps branch and review controls clear by generating the pipeline 
 
 Review generated files, hooks and shared-reference changes like application code; where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval. The same applies to AI-assisted pull requests: review the source diff, and keep specialist owners on privileged files.
 
-To configure this, set repository intent in `alm-config.psd1` through guided setup and apply protection in Azure DevOps or GitHub. For more information see [branching and promotion models](branching-and-promotion-models.md) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+To configure this, set repository intent in `alm-config.psd1` through guided setup and apply protection in Azure DevOps or GitHub. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -68,7 +68,7 @@ Useful measures include deployment frequency, lead time from merge to production
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps security assignments consistent across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks, and creates no principals. Optional preview comparison reports drift and assignment changes read-only, and opt-in deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
+ALM4Dataverse keeps security assignments consistent across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks, and creates no principals. **PREVIEW** Environment Analysis reports drift and assignment changes but can be incomplete or incorrect. Opt-in **PREVIEW** deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
 
 To configure this, add each rule in guided setup's security-assignments step (or under `securityAssignments` in `alm-config.psd1`); scheduled analysis is opted in per branch and environment during setup. Prefer Entra group teams and treat broad replace rules as a warning sign. Tenant policy, backups, branch policies and environment lifecycle stay yours. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
 

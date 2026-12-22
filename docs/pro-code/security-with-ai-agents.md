@@ -53,7 +53,7 @@ Adding an assistant adds dependencies. A hosted coding model, a desktop client h
 Apply the practices from [release supply chain security](../release-supply-chain.md):
 
 - **Select deliberately.** Approve which assistants, MCP servers and extensions a team may use. Review what files or environments each can reach and who publishes it. Do not treat a marketplace listing or an impressive demo as a security review.
-- **Pin and verify where you run it.** Prefer exact versions or commit SHAs, checksum or signature verification and a recorded dependency lock. For the optional ALM4Dataverse setup assistant (**PREVIEW** and experimental), helper packages and runtime downloads are pinned and checksum-verified before use; that reduces one risk but does not make every future assistant trustworthy.
+- **Pin and verify what you run.** Use reviewed versions, check published signatures or checksums where available and inspect changes to the agent's tools before updating them.
 - **Keep credentials scoped and out of context.** An API key for a model endpoint, a GitHub sign-in token or a Power Platform credential should never be embedded in prompts, source files or screenshots. Prefer workload identity federation or short-lived tokens and isolated secret stores.
 - **Watch and update.** Record which tools and versions the team enabled, watch for advisories and removal, and re-review when an integration gains new permissions. A tool that was safe for reading files is not automatically safe when it can call an environment.
 
@@ -83,7 +83,9 @@ Suppose the assistant asks to “synchronise changes” and shows a production t
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse applies several of these controls in its generated path. Guided setup's authentication step prefers workload identity federation, warns when identities are reused across environments and records identities separately from process owners in `alm-config.psd1`; generated workflow and pipeline files declare narrow job permissions per stage. BUILD validates configuration and content, and **PREVIEW** repository diagnostics and scoped warning suppressions report issues with stable identifiers. The **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and never holds deployment credentials, approves its own plan or receives manual secrets. Separate principals per environment and DLP, Conditional Access, managed environments and environment groups stay platform controls. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Guided setup's authentication step lets you configure a separate identity for each target. Check the generated workflow and pipeline files alongside `alm-config.psd1`. Keep an external coding agent's access separate from BUILD and DEPLOY. Have an operator review the exact plan, including any file writes, and investigate an unconfirmed result before retrying.
+
+Permissions to run commands, read secrets and approve production remain your responsibility. For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) and [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -91,7 +93,7 @@ In Azure DevOps, deny the agent's validation pipeline access to deployment servi
 
 ## References and implementation resources
 
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - current assistant status, setup controls and what the framework does not enforce.
+- [Using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) — checking plans, actions and partial results.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - scoped, short-lived deployment and tool identities.
 - [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) and [Data loss prevention](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) - tenant policy, environment groups, connectors and data controls.
 - [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) - environment-level governance capabilities and licensing context.

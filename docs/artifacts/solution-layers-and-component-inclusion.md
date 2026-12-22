@@ -115,7 +115,9 @@ Check these for every environment that receives the package:
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse carries solution definitions, publishers and root-component choices in reviewed source. EXPORT captures development state into Git with version increments; BUILD packs managed and unmanaged forms from that source in dependency order; DEPLOY installs managed by default unless a solution explicitly uses `deployUnmanaged = $true`; IMPORT remains development-only. Guided setup's solutions step builds that order and records it in `alm-config.psd1`. The framework does not choose a publisher, change component inclusion modes, or clean up unmanaged layers; layer remediation, publisher ownership and clean-target verification stay with the team. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+EXPORT captures the publisher and component choices. BUILD packs both forms. DEPLOY uses managed solutions by default; IMPORT synchronises development unmanaged.
+
+In guided setup's solutions editor, review `unmanagedCleanup` per solution in `alm-config.psd1`. For unmanaged imports, `Remove` unlinks omitted components from that solution. `Delete` can also delete eligible unshared components from the environment. Check dependencies and rehearse on a copy. Neither setting is a general fix for unmanaged layers hiding managed updates. For more information see [unmanaged cleanup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

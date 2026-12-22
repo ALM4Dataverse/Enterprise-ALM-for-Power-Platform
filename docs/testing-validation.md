@@ -92,11 +92,9 @@ ALM proves a specific artefact can be built, moved and applied under defined con
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds validation into the pipeline where it is cheapest. Enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch during guided setup; at BUILD the pipeline checks the packed artefact and can prove it imports, hooks included.
+In guided setup, enable Solution Checker as needed and choose a branch validation environment in `alm-config.psd1`. BUILD can check the package and rehearse deployment. In the Playwright editor, select accounts, environments and stages. `preDeploy` tests what's already there; choose `postDeploy` to test the imported app. Check `failOperation` before relying on a failed test to stop promotion.
 
-Optional preview comparison shows drift and impact read-only and gates nothing; opt-in deployment assurance adds read-only preflight before any mutation and verification after, publishing receipts even on failure.
-
-To configure this, enable each check you rely on in guided setup's build and validation choices (or in `alm-config.psd1`). Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+**PREVIEW** Environment Analysis is advisory and may be incomplete or incorrect. **PREVIEW** deployment assurance adds optional preflight and verification. For more information see [quality and validation](https://alm4dataverse.github.io/stable/usage/quality-and-validation/) and [Playwright UI tests](https://alm4dataverse.github.io/stable/usage/adding-ui-tests/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -88,7 +88,9 @@ I'd let a contributor take the next low-impact change independently when they ca
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse narrows what a new contributor has to learn by generating the repository layout and workflow or pipeline callers through guided setup, while keeping one shared implementation pinned by `repository` and `ref` in `alm-config.psd1`. Guided setup's component-mappings editor maps build and test commands for code projects, and repeated checks report in predictable terms. Platform owners own upgrades and shared guardrails, so application teams do not write or maintain pipeline mechanics. The optional setup assistant is **PREVIEW** and experimental; check its limits before using it as a teaching aid. For more information see [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [scaling ALM across repositories](../scaling-across-repositories.md).
+Guided setup writes `alm-config.psd1` and generates the workflow or pipeline files. In the component mappings editor, connect a project to the solution it belongs to. Let a new contributor follow one mapped change from EXPORT through BUILD and inspect the packaged output with a reviewer before deploying to test.
+
+Ask them to explain one configuration warning and demonstrate its fix. For more information see [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

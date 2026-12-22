@@ -97,9 +97,9 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds strong supply-chain controls into its generated pipelines. Job permissions such as `contents: write` restricted per stage are written into generated workflow and pipeline files from `alm-config.psd1` for review; packages snapshot shared scripts and the dependency lock; downloads are checksum-verified against published sums; and the stable pointer moves only after validation. Where used, the **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and runtime packages on first use and never holds deployment credentials.
+In guided setup, select a reviewed shared repository and pin its `ref` in `alm-config.psd1`. Use the authentication step to separate each target's identity and prefer federation. Review changes to the generated workflow or pipeline files, particularly permissions to write source, publish or deploy.
 
-To configure this, add each environment's identity and explicitly mapped secrets in guided setup's authentication step (or record them in `alm-config.psd1`). Prefer workload identity federation over client secrets; Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC, and setup warns until reused identities are separated. Tenant governance stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+BUILD packages the shared runtime and records resolved dependencies. DEPLOY uses that retained build. Review changes to the shared pin separately from changes to historic packages. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and [updating](https://alm4dataverse.github.io/stable/usage/updating/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

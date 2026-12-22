@@ -61,7 +61,7 @@ Some checks find things the team cannot fix immediately: an unmapped component, 
 
 *Figure 3. A warning should lead either to a fix or to a scoped, justified suppression with an owner and review date. Blanket suppression hides the next real failure.*
 
-Good warning handling has four properties: a **stable identifier** and documentation link so people can look it up; a **narrow scope** so suppressing one solution does not silence the rest; a **mandatory justification** recorded with the exception; and **periodic review** so it is removed when the reason goes away. [Build process](../build-process.md) and [test data and quality gates](../test-data-and-quality-gates.md) describe how ALM4Dataverse surfaces warnings and suppressions, and what is preview or still developing.
+Good warning handling has four properties: a **stable identifier** and documentation link so people can look it up; a **narrow scope** so suppressing one solution does not silence the rest; a **mandatory justification** recorded with the exception; and **periodic review** so it is removed when the reason goes away. [Build process](../build-process.md) and [test data and quality gates](../test-data-and-quality-gates.md) describe how ALM4Dataverse surfaces warnings and suppressions.
 
 ## Keep the gate fast and honest
 
@@ -80,7 +80,9 @@ The change says “notify the customer on closure”. Every check passes. The re
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse turns review support into mapped build steps. At BUILD it runs declared test and build commands and can fail on failing tests or error-level analyser findings before packing; the packed solution can be checked separately at a configured threshold. Optional Solution Checker and deployment validation add package and target checks. Guided setup records component mappings and analysis settings in `alm-config.psd1`. Repository configuration warnings with stable documentation links and scoped suppressions, and a separate read-only pull-request validation job, are **PREVIEW** additions; confirm current availability before relying on them. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+Use guided setup's component mappings and static analysis settings in `alm-config.psd1`. BUILD checks project declarations. Your project commands must actually run the tests and analysers. Choose which warning IDs block BUILD with `warningErrors`. Optional Solution Checker and deployment validation test the package separately.
+
+The default GitHub BUILD checks pushed commits. Add a separate pull-request check if you must test the proposed merge. For more information see [quality and validation](https://alm4dataverse.github.io/stable/usage/quality-and-validation/) and [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

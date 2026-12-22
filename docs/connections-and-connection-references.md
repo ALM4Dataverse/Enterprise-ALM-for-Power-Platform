@@ -133,7 +133,7 @@ A valid reference ID can still produce a failed run. In test, let the intended o
 
 ALM4Dataverse connects solutions to the right environment cleanly. In guided setup's environment-values editor, setup discovers each selected solution's connection references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores it in your Azure DevOps or GitHub configuration, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
 
-To configure this, provide a target connection ID for each connection reference in guided setup. Creating, consenting and sharing connections remain your prerequisites. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [settings and secrets](settings-and-secrets.md).
+To configure this, provide a target connection ID for each connection reference in guided setup. Creating, consenting and sharing connections remain your prerequisites. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

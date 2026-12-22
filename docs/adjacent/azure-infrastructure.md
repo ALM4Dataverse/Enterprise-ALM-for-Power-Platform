@@ -34,9 +34,9 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse brings Azure infrastructure into the same release as your Power Apps. It validates Bicep modules with `az bicep` or runs Terraform init and validate at BUILD, then applies modules before solution imports at DEPLOY, so infrastructure is promoted with the build that needs it.
+Use guided setup's infrastructure modules editor to add each Bicep or Terraform module (`modules` in `alm-config.psd1`). Supply target parameters separately. BUILD validates the modules. By default DEPLOY applies them before solution imports. Azure changes can survive a failed import.
 
-To configure this, add each module in guided setup's infrastructure-modules step (or under top-level `modules` in `alm-config.psd1`) with its `type`, repository `path` and `scope`, and list local dependencies in `assets`. Parameters name CI environment variables rather than holding values. Deployments are non-transactional, so review partial changes before retrying; state and credential files are filtered from assets. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
+Terraform runs with `apply -auto-approve`. A release approval doesn't bind that command to a reviewed saved plan. If you require that control, use a separate gated infrastructure step and don't also apply the module through DEPLOY. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

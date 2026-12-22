@@ -89,7 +89,7 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse brings Copilot Managed Runtime apps into the same numbered build and ordered deployment as your other apps. EXPORT clones the source app to `cmr-apps/<key>`, and DEPLOY maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` targets `POWER_PLATFORM_ENVIRONMENT_ID` instead.
+ALM4Dataverse support is **PREVIEW** and **experimental**. It brings Copilot Managed Runtime apps into the same numbered build and ordered deployment as your other apps. EXPORT clones the source app to `cmr-apps/<key>`, and DEPLOY maps shared connections through one per-environment JSON variable, `CMR_CONNECTION_REF_<app-key>`, applies `roleAssignments` and per-environment overrides, and with `requiresDataverse = $false` targets `POWER_PLATFORM_ENVIRONMENT_ID` instead.
 
 To configure this, add each app in guided setup's **Configure Copilot Managed Runtime apps** step (or under `cmrApps` in `alm-config.psd1`) with a stable `key`, a `displayName` template such as `Customer Contacts - $(ALM_ENVIRONMENT_NAME)`, and a `deploymentMode` of `source` or `artifact`. Projects, targets and approvals are not managed, and comparison doesn't inspect overrides. For more information see [Copilot Managed Runtime apps](https://alm4dataverse.github.io/stable/usage/copilot-managed-runtime-apps/).
 

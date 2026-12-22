@@ -27,7 +27,7 @@ Local assistants may use a helper compiled on the machine, a loopback-only MCP e
 
 ## Plan approval is not deployment approval
 
-A helpful pattern is **plan, then approve, then apply**. The assistant assembles a proposed plan from actions or tools the setup actually knows about. The operator reviews the plan, confirms high-risk steps and only then allows the change to proceed. Some steps, such as editing repository files or changing setup options, need an explicit plan approval of their own.
+A useful pattern is **plan, review, then apply**. Ask for a proposal that names the target and the files or actions involved. Check those details yourself. If another change lands before you act, review the new proposal rather than carrying the old decision forward.
 
 ![Sequence showing an operator asking for a change, an agent returning a validated plan, explicit confirmations and approval, then execution or a pull request and a separate deployment identity and approval](../assets/diagrams/agent-plan-approve-sequence.svg)
 
@@ -50,9 +50,9 @@ The same thinking applies to connections. If an assistant or MCP server can quer
 
 A maker asks an assistant to change the case form. The assistant edits local files using the maker's file access. A reviewer approves the change in Git. A separate build job reads the reviewed commit. Only the protected deployment job can use the production identity. Ask who could change that last job. If the assistant can grant itself access by editing a file, the earlier prompts offer little protection.
 
-## Preview status and practical limits
+## Which account will the tool use?
 
-Assistant and MCP integrations are evolving quickly. In ALM4Dataverse, the optional setup assistant is **PREVIEW** and experimental, and its hosting, model choice, MCP and local helper behaviour carry limits described in the product documentation. Some features depend on service sign-in, organisation policy or licensing. Its saved choices and sign-in state are kept for the user on the local machine rather than being written into the application repository.
+A local agent may be able to run a command using your existing sign-in. Try the task in a separate workspace with limited credentials. Ask the operator to show the account and target before any write, then check the resulting activity log.
 
 Do not assume a capability is available in your tenant because it appears in a demonstration. Check current status, supported hosts, permission needs and data-handling behaviour before enabling it, and keep the normal pull-request, build and approval controls in place regardless of which assistant produced a change. **PREVIEW** comparisons such as Environment Analysis can also be incomplete or incorrect; treat them as evidence to investigate, not permission.
 
@@ -67,7 +67,9 @@ Do not assume a capability is available in your tenant because it appears in a d
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes deployment identity an explicit per-environment setup choice. Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on Azure DevOps and GitHub, warns when identities are reused across environments and records the process owner; environment bindings and options live in `alm-config.psd1` and protected platform stores. The optional setup assistant is **PREVIEW** and experimental: it proposes validated plans, requires operator approval for repository edits and high-risk steps, holds no deployment credentials and keeps secrets manual. Separate principals per environment and tenant policy remain your design. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Guided setup's authentication step configures each environment's deployment identity and process owner. Use workload identity federation where supported. Keep the branch mapping in `alm-config.psd1` and credentials in protected platform stores. A coding agent preparing a change doesn't need the identity that DEPLOY uses.
+
+Review the actual target and plan before applying a configuration change. Approval of that plan doesn't approve a release. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [CLI plans](https://alm4dataverse.github.io/stable/cli/agents/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -75,7 +77,7 @@ In Azure DevOps, authorise a service connection for the deployment pipeline only
 
 ## References and implementation resources
 
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - current assistant status, setup options and framework boundaries.
+- [Using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) — what a command can change and what its result tells you.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - short-lived, scoped deployment identities.
 - [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) - tenant policy and Conditional Access context.
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) and [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) - permissions, secrets and runner controls.

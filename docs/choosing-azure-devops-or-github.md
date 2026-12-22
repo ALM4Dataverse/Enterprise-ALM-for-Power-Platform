@@ -65,7 +65,7 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 
 ALM4Dataverse supports both Azure DevOps and GitHub with the same thin repository and shared implementation. Choose Azure DevOps or GitHub at the start of guided setup; the choice is recorded in `alm-config.psd1`, and after that every feature works the same way, with values stored in that platform's environments and variable groups.
 
-To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/).
+To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform pricing and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

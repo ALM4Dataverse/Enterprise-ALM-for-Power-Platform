@@ -51,9 +51,9 @@ The rehearsal fixture mapped one owner to the wrong team. The data owner correct
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports safe migration rehearsal outside the release path. At BUILD it uses the branch's own validation environment (`validationEnvironment` in `alm-config.psd1`) or a disposable target you provide, and DEPLOY applies solutions and configuration around the migration. Reconcile counts, keys and business assertions into an owned exception register.
+Choose the validation environment in guided setup's branch editor (`branches.<branch>.buildValidation.environmentName` in `alm-config.psd1`). BUILD can deploy a baseline and candidate there. It won't reset the target or reconcile a business migration for you. Serialise builds sharing a target or assign separate ones.
 
-To configure this, add a validation environment for each rehearsing branch in guided setup's branch step (or as `validationEnvironment` in `alm-config.psd1`). A dedicated migration engine's run history becomes retained evidence, and preview comparison never substitutes for row-level proof. For more information see [data migration and reconciliation](data-migration-and-reconciliation.md) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+Run your migration and reconciliation against a known starting state. Keep the migration engine's report alongside the deployment record. For more information see [BUILD validation](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

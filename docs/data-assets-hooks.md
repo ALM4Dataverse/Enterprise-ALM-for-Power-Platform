@@ -84,9 +84,9 @@ Deployment hooks also run during build deployment validation, validation deploym
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds one composite release artefact from your configuration data, assets and hooks. At BUILD it packages all three; at DEPLOY declarative data entries match records on stable natural keys, apply in dependency order and follow each entry's removal rule — delete, deactivate or leave alone — while hooks run from packaged assets at fixed stages before build, before deploy, after deploy and during migration.
+BUILD packages configuration data, assets and scripts. DEPLOY matches records on stable keys and applies each entry's removal rule. In guided setup's deployment order editor, use `dependsOn` for items or named hooks that need explicit dependencies. Check the resulting order before adding a dependency to every item.
 
-To configure this, add each entry in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+Add each entry in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/) and [deployment ordering](https://alm4dataverse.github.io/stable/setup/deployment-ordering/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

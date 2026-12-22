@@ -40,7 +40,7 @@ The decision is easier when it is made per component rather than for the whole p
 
 *Figure 2. Pick one authoritative source per component. Generated files are machine-managed, target values live with the environment, and reviewed changes travel through one release route.*
 
-Text-based source formats help this work because they produce readable diffs. YAML is used by native Dataverse Git integration and some current authoring tools; the classic XML layout remains common. The format only helps when it is the canonical source, not a second export. [Repository structure](../repository-structure.md) explains the source formats and their trade-offs, and notes where ALM4Dataverse support for YAML source and solution map files is preview or still developing.
+[Repository structure](../repository-structure.md) explains the difference between a solution source format and a mapping that puts compiled output into a solution.
 
 ## What happens when a maker and an agent edit at once
 
@@ -65,7 +65,9 @@ If both edits have happened, the component owner calls a pause. Save the maker's
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives the authoritative source a fixed shape: application repositories hold `alm-config.psd1`, unpacked solutions, optional assets, data and hooks plus generated workflow and pipeline files pinned to the shared implementation, while target values and secrets stay in environment stores. EXPORT writes reviewable source to a branch and BUILD reads that source; generated files are treated as machine-managed. Guided setup creates the layout, solution mappings and options recorded in `alm-config.psd1`. Where supported, set `sourceFormat` and `mapFile` per solution through guided setup or `alm-config.psd1` after confirming **PREVIEW** status. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+In guided setup's branch and environment editor, map the integration branch to its development environment in `alm-config.psd1`. EXPORT writes directly to that branch. If changes need review before they reach `main`, export to `develop` and raise a pull request. BUILD reads the selected commit. IMPORT writes unmanaged changes back into development; capture outstanding maker work first.
+
+For more information see [exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/) and [importing changes](https://alm4dataverse.github.io/stable/usage/importing-changes/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

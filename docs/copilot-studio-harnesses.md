@@ -71,7 +71,7 @@ ALM4Dataverse supports Copilot Studio harness changes through the carrying solut
 
 To configure this, list each agent solution in guided setup's solutions step (or in `alm-config.psd1`).
 
-Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
+Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [configuring the carrying solution](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

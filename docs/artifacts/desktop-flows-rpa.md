@@ -73,7 +73,7 @@ Submit one synthetic case to the intended production machine group under the una
 
 ALM4Dataverse brings desktop flows into the same solution release as your cloud apps. BUILD packages the carrying solution, and DEPLOY applies target connection values on import and activates processes under the licensed process owner.
 
-To configure this, put the desktop flow, its calling cloud flow and their connection references in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers its connection references and environment variables per target. Add read-only `preDeploy` or `postDeploy` hooks for readiness checks, repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. For more information see [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/) and [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+To configure this, put the desktop flow, its calling cloud flow and their connection references in a solution listed in `alm-config.psd1`; guided setup's solutions step discovers its connection references and environment variables per target. Add read-only `preDeploy` or `postDeploy` hooks for readiness checks, and make them repeatable because validation and import rerun them. Machine runtime, machine groups, connections and unattended capacity remain environment preparation. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

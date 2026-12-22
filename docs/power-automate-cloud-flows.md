@@ -94,7 +94,7 @@ Don't replay a failed run until you know whether the destination accepted the fi
 
 ALM4Dataverse deploys cloud flows inside the configured solutions. At DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
 
-To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [connections](connections-and-connection-references.md) and [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

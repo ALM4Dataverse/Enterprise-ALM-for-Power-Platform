@@ -117,9 +117,9 @@ Keep the application's configuration, tests and hooks in its repository. Put com
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives every application the same clean repository layout through guided setup, which discovers or creates it — export-owned solution source, configuration, data, assets and hooks you own, and small generated workflow and pipeline files — all declared in `alm-config.psd1`. Keep target values, secrets and generated output out of source, and treat generated folders as machine-managed.
+Guided setup writes `alm-config.psd1` and generates workflow or pipeline files in the application repository. List each solution in the solutions editor. EXPORT recreates its unpacked source under `solutions/`. In the component mappings editor, connect projects to their packaged outputs. BUILD runs the configured commands and packs the results.
 
-To configure this, run guided setup once in each application repository to establish that layout and `alm-config.psd1`. Where the installed ALM4Dataverse release supports YAML solution source or a SolutionPackager map file, set `sourceFormat` and `mapFile` through guided setup or in `alm-config.psd1`; confirm preview status before switching from the documented classic XML layout. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [solutions and branching](solutions-and-branching.md).
+Don't assume a source format supported by a standalone Microsoft tool is interchangeable with the framework's export layout. For more information see [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

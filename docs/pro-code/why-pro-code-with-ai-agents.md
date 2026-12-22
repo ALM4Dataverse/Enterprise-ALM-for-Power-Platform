@@ -70,7 +70,9 @@ Take a change to the resolution category on a case form. In the designer you can
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps the shift from multiplying personal pipeline code: guided setup writes `alm-config.psd1`, a standard repository layout and small generated workflow and pipeline files pinned to one shared implementation by `repository` and `ref`. EXPORT captures reviewed source, BUILD packs one numbered artefact and DEPLOY promotes it with target settings, so agent-assisted authoring does not create a second release route. Branch protections, reviewers, identities and validation stay configured where they run. The optional setup assistant is **PREVIEW** and experimental; check current status before enabling it. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/).
+Guided setup records solutions, branches and environments in `alm-config.psd1` and generates the workflow and pipeline files. EXPORT captures changes for review, BUILD produces a numbered artefact and DEPLOY promotes it with target settings. Keep agent-authored changes on the same review path as maker changes. Application repositories include `AGENTS.md` to orient external coding agents; it doesn't enforce permissions.
+
+For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

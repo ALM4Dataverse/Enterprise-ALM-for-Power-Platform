@@ -75,7 +75,7 @@ ALM4Dataverse supports Power Pages both as solution components and as file-based
 
 To configure this, add each classic site in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`) with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`; sites already managed as solution components need no entry.
 
-List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
+List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) and [code sites](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

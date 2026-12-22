@@ -95,11 +95,9 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse runs code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set. `ALM4Dataverse.DataverseAnalyzers` supplies Roslyn rules for .NET and the `@alm4dataverse/dataverse-analyzers` ESLint preset for JavaScript and TypeScript; Fake4Dataverse supplies the fake service. Enabling `staticAnalysis.enforce` requires the recommended analyzers and ESLint configuration for detected projects.
+Use **Advanced > Static analysis** in guided setup to configure `staticAnalysis.ecosystems` in `alm-config.psd1`. BUILD checks the project declarations and reports missing prerequisites. Add selected warning IDs to `warningErrors` to block packaging. Your projects still need to install the analysers and run lint, compilation and tests. Map those commands to the relevant component in guided setup and propagate failures.
 
-Seed fake-service tests from metadata fixtures exported from a development environment, use the Fake4Dataverse strict preset in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
-
-To configure this, map each test command in guided setup's component-mappings editor (or on the solution entry in `alm-config.psd1`); your tests are application code and stay in source control. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+For more information see [recommended static analysis](https://alm4dataverse.github.io/stable/setup/static-analysis/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

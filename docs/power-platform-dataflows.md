@@ -85,7 +85,7 @@ If policy forbids the unmanaged exception, stop and rehearse a managed route wit
 
 Don't send a dataflow through a service-principal DEPLOY. In guided setup's solutions step, list the prerequisite schema and monitoring solutions in `alm-config.psd1` for normal EXPORT, BUILD and DEPLOY. Keep the dataflow in a separate release path with a reviewed package and a named user for import. Setting `deployUnmanaged = $true` changes the package type, not the identity.
 
-Hold promotion until the operator has restored settings and proved a new refresh. For more information see [deployment behaviour](https://alm4dataverse.github.io/stable/usage/deploying/).
+Hold promotion until the operator has restored settings and proved a new refresh. For more information see [the automated deployment sequence for prerequisites](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-sequence).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
