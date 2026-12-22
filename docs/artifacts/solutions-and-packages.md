@@ -37,24 +37,20 @@ release for YAML source-format and map-file support before converting a solution
 
 ## Install, update, or upgrade?
 
-The target's installed state decides how an import behaves, not what the pipeline intended.
-That's why a release can behave differently in a clean environment than in one that's been
-patched for months.
+For a managed solution, inspect the target **and** decide what should happen to components missing from the candidate. Dataverse offers update, upgrade and stage for upgrade. Your release policy chooses between them. A change in a particular version segment doesn't instruct Dataverse to delete anything.
 
-| Target state | Decision | Main risk or check |
+| Check in this order | Decision | What to verify |
 | --- | --- | --- |
-| Solution not installed | Install | Check dependencies, publisher, prerequisites and any data that must follow |
-| Same version already installed | Skip | A retry should leave the target unchanged; bump the version when content changes |
-| Different version with the same major and minor | Update | Typically additive; confirm the package does not need to remove components or reshape data |
-| Different major or minor version | Upgrade | Applies a new managed layer and can remove components omitted from the package |
-| Pending upgrade already staged | Resolve first | Apply or deliberately remove it before another conflicting upgrade |
-| Unmanaged customisation in the target | Remediate | Managed import can overwrite or conflict with unmanaged changes |
+| Import active, upgrade pending or unexpected unmanaged changes | Stop and investigate | Identify the operation and affected layers before applying or removing anything |
+| Absent | Install | Check dependencies, publisher and data prerequisites |
+| Installed version newer than candidate | Refuse the downgrade | Check the target and selected build; use the recovery plan |
+| Same version | Verify before skipping | Match the recorded package identity. Reject different content under one version. Check unfinished work after import separately. |
+| Candidate newer; keep omitted components | Update | Omitted components remain. Will the old flow still run? |
+| Candidate newer; remove omitted components | Upgrade | Check dependencies and data loss. Stage for upgrade if you need old and new components together during migration. Apply the upgrade after reconciliation. |
 
-**Prefer additive upgrades and explicit migrations.** Keep schema changes additive where
-practical, run data migrations while old and new components coexist, and verify the target
-after the upgrade applies. When an upgrade removes a table, column or component, test with
-production-like data first and record what's intentionally removed or transformed. It's a
-lot easier to reason about an upgrade that only adds things.
+Suppose `2.4.1.1` omits a column shipped in `2.4.1.0`. An update leaves it in place. An upgrade can delete it and its data. If you expected the column to disappear just because the ZIP changed, a clean install will give you false confidence. Rehearse the actual operation on a copy of the old schema.
+
+Unmanaged imports change the shared unmanaged layer. Leaving a component out of an unmanaged package doesn't give you managed upgrade semantics.
 
 **Keep recovery separate from deployment.** Retained older packages help with baselines
 and investigation, but an older solution package isn't a guaranteed downgrade. Use a
@@ -65,43 +61,26 @@ path before you need it is time well spent.
 
 ![Decision grid showing target solution state leading to install, skip, update, upgrade, resolve pending upgrade or remediate unmanaged customisations](../assets/diagrams/solution-install-update-upgrade-decision.svg)
 
-*Figure 1. The target's installed state and layer state decide whether an import installs, updates, upgrades, skips or needs remediation.*
+*Figure 1. Check for drift and pending work before using the intended treatment of omissions to choose an operation.*
 
 How layers stack, why an unmanaged layer can hide a managed update, how publishers own base and application layers, and what the three root component inclusion modes carry are covered in [Solution layers, publishers and component inclusion](solution-layers-and-component-inclusion.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives every solution a controlled lifecycle. EXPORT captures development state into Git with version increments for changed content; BUILD packs both managed and unmanaged forms from reviewed source; DEPLOY installs managed by default, or unmanaged when a solution sets `deployUnmanaged = $true`; IMPORT always installs unmanaged. A same-version package is skipped, and content claims fail the build when different content reuses a claimed version.
+ALM4Dataverse EXPORT captures changed solution source and increments versions. BUILD packs managed and unmanaged forms and checks version claims. For a managed solution, DEPLOY installs when absent, skips the installed version, updates within the same major/minor pair and stages an upgrade when the pair differs. That's framework policy. Check for downgrades before promotion. An unmerged upgrade for another version blocks deployment.
 
-To configure this, list each solution by unique name in dependency order in `alm-config.psd1`; guided setup's solutions step sets that order. Mapped build output joins the package at BUILD; where the installed release supports it, set `sourceFormat` and `mapFile` per solution through guided setup or in `alm-config.psd1` and confirm preview status first. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+List solutions in dependency order in guided setup's solutions step (`alm-config.psd1`). Managed is the default; reserve `deployUnmanaged = $true` for an agreed exception. IMPORT synchronises development unmanaged. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pack both forms from the same source, then let deployment choose per solution: managed downstream, unmanaged for development sync.
+Use `PowerPlatformPackSolution@2` in Azure DevOps or `pac solution pack` in GitHub Actions to produce the intended package type from compatible source. Record solution versions and fingerprints before publishing. Refuse different content under an existing version.
 
-```yaml
-# GitHub Actions
-- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore_unmanaged.zip --packagetype Unmanaged
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip
-```
-
-```yaml
-# Azure DevOps
-- task: PowerPlatformPackSolution@2
-  inputs:
-    solutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
-    solutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    SolutionType: Managed
-- publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-  artifact: ContosoCore
-```
-
-Version discipline is yours to implement. Export increments versions on change and same-version imports skip, so hash each packed zip per version and fail the build on a mismatch. Two builds claiming one version with different content must not both reach a target, or the second silently deploys as a phantom change.
+In a protected job, use a reviewed script to check the installed solution, publisher, dependencies and pending upgrades. Select explicit import options from the table above. If you've staged an upgrade, require migration and reconciliation to pass before applying it. Test a missing component against an installed baseline, then repeat with a newer target and confirm the script refuses to write.
 
 ## References and implementation resources
+
+- [Update or upgrade a solution](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions) — what each import option does to omitted components.
 
 - [Solution concepts for ALM](https://learn.microsoft.com/en-us/power-platform/alm/solution-concepts-alm) and [Solution layers](https://learn.microsoft.com/en-us/power-platform/alm/solution-layers-alm) - managed and unmanaged packaging, upgrade and layering behaviour.
 - [SolutionPackager tool](https://learn.microsoft.com/en-us/power-platform/alm/solution-packager-tool) and [Microsoft Power Platform CLI solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) - pack, unpack, import, upgrade, version and checker commands.
@@ -112,14 +91,6 @@ Version discipline is yours to implement. Export increments versions on change a
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Power Platform environment roles and topology](../environment-topology.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Building and validating a Power Platform release](../build-process.md)
-- [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
-- [Custom connectors and API integrations](custom-connectors.md)
-- [Web resources and bundled front-end assets](web-resources-frontend.md)
-- [Deployment hooks and scripts](deployment-hooks-scripts.md)
-- [Security roles, teams and assignments](security-roles-assignments.md)
 - [Solution layers, publishers and component inclusion](solution-layers-and-component-inclusion.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](../artifact-management.md)
+- [Data movement, migration and reconciliation](../data-migration-and-reconciliation.md)
+- [Recovering from a failed Power Platform deployment](../recovery.md)

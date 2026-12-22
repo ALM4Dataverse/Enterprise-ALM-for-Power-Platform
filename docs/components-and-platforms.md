@@ -4,13 +4,18 @@ description: "Playbooks for how Power Platform components and platforms change t
 
 # Components and platforms
 
-A canvas app, a compiled plug-in, a Power Page, a desktop flow and a Copilot Managed Runtime app all need source control, a build, target settings, approval and evidence. Each also has its own authoring model, source format, deployment order, runtime dependency or verification step.
+What could still be broken after a successful import? Start with the missing piece and put a name against it in the release plan.
 
-The [delivery lifecycle](delivery-pipeline.md) sets out the shared path from reviewed source to a production environment. These playbooks show how specific components and platform surfaces change that path, so you don't treat every release as if it were just a solution file.
+| Component | What the package can't prove | Who checks it | Acceptance test |
+| --- | --- | --- | --- |
+| Plug-in or control | Right binary and registration | Developer | Run the affected operation as a user |
+| Cloud flow | Consent, owner and trigger | Process owner | One closure produces one receipt |
+| Desktop flow | Machine and session readiness | Machine operator | Run unattended on the intended group |
+| Dataflow | Working connections and schedule | Dataflow owner | Reconcile a fresh load |
+| Site or app | Sharing and target bindings | Application owner | Sign in with a restricted role |
+| Agent | Channel, model and knowledge access | Channel owner | Check an allowed answer and a refused request |
 
-They are not a second pipeline. Each playbook shows where a component or platform tests the shared release contract and what you must add or verify for that surface. Use them alongside the delivery lifecycle, not instead of it.
-
-They divide into two broad groups: core solution and solution artefacts, which live mainly inside Dataverse solutions and follow solution packaging and ordering rules; and apps, flows and agents, which add their own projects, runtimes, publication models or hosting services on top of, or alongside, solutions.
+Use the [delivery lifecycle](delivery-pipeline.md) for the common steps. Pick the playbooks below for the parts that change your release.
 
 ## Core solution and solution artefacts
 
@@ -32,9 +37,10 @@ These pages cover application surfaces with their own authoring tools, build pro
 - [Power Automate desktop flows and RPA](artifacts/desktop-flows-rpa.md) covers solution packaging and runtime preparation together: machine groups, desktop flow connections, signed-in sessions, screen-dependent behaviour and unattended verification.
 - [Power Apps Code Apps](artifacts/code-apps.md) covers versioning a code-first app project, choosing one publish method per solution, deterministic builds, runtime configuration and promotion alongside Dataverse solutions.
 - [Power Pages sites](artifacts/power-pages-sites.md) covers standard, enhanced and code-based site models, including deployment profiles, solution packaging, site uploads, activation and verification.
-- [Microsoft Copilot Studio agents](copilot-studio-agents.md) covers the agent release path: what a release contains, deployment, channels, evaluation and quality gates, export limits and the release checklist.
+- [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md) covers where to author and reconcile changes before export.
+- [Microsoft Copilot Studio agents](copilot-studio-agents.md) covers publication, channel checks, evaluation and the release checklist.
 - [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md) covers harness choice and the lifecycle behaviours that change how a normal solution behaves: harness names, upgrade copies, read-only managed agents, connected-agent limits, model-change windows and evaluation billing.
-- [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md) covers environment traps, solution discipline, and choosing what is authoritative between cloud authoring, Dataverse Git and local agent-definition files.
+
 - [Copilot Managed Runtime apps](copilot-managed-runtime.md) covers Microsoft-managed hosting and governance, Git-backed projects, builds, deployment targets, approvals, shared connections, the `ms` CLI and ALM4Dataverse CMR automation.
 
 ## How to use these playbooks
@@ -55,14 +61,6 @@ The [data, assets and hooks](data-assets-hooks.md) hub and [adjacent technologie
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Foundations](foundations.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Adjacent technologies](adjacent-technologies.md)
-- [Operations, security and governance](operations.md)
-- [Reference](reference.md)
-- [Data, assets and hooks](data-assets-hooks.md)
-- [Solutions and packages](artifacts/solutions-and-packages.md)
-- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Testing and validation](testing-validation.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
+- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
+- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)

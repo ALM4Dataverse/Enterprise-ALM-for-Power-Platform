@@ -15,14 +15,14 @@ That makes dataflows the component where "deploy the solution and you're done" i
 | Part of a dataflow | Travels in the solution? | Consequence |
 | --- | --- | --- |
 | Query definition and table mappings | Yes | Author once in development; deploy the definition, don't recreate it per target |
-| Destination tables | Only if you add them yourself | Dataflows don't pull in required components; add the tables they load to the solution explicitly |
+| Destination tables | Only if you add them yourself | Dataflows don't pull in required components; supply tables explicitly in this solution or as a tested prerequisite |
 | Loaded data | No | Definitions only — refresh after deployment to recreate the data |
 | Connection credentials | No | Edit connections in the maker portal after import, on updates and upgrades too, even when the definition didn't change |
 | Incremental refresh configuration | No | Reapply after deployment |
 | Links to other dataflows | No | Edit the connection after deployment |
 | Schedule | Only once connections work | A dataflow can't be scheduled to run until its connections are edited |
 
-Two absences decide everything else. Dataflows **can't use connection references for any connector** and **can't use environment variables** — the two mechanisms every other component uses to bind target values at deployment simply don't exist here. There is no deployment-settings file that fixes a dataflow's source connection for you. The target connection is created with real credentials, by a real user, in the target environment, every time.
+Two absences decide everything else. Dataflows **can't use connection references for any connector** and **can't use environment variables** — two mechanisms commonly used to bind target values at deployment simply don't exist here. There is no deployment-settings file that fixes a dataflow's source connection for you. The target connection is created with real credentials, by a real user, in the target environment, every time.
 
 ## Connections are a post-deployment step, not a deployment setting
 
@@ -34,7 +34,7 @@ Treat it accordingly:
 
 - **Name the owner of the edit.** A named person with access to the target source, permissions to consent the connection, and time in the release window does the edit immediately after deployment — and again after every update or upgrade, because connections must be updated on both import modes whether or not the dataflow changed.
 - **Budget it in the release plan.** Cutover, communications and go/no-go (see [migration rehearsal and reconciliation](migration-rehearsal-and-reconciliation.md)) aren't finished when the import succeeds. They're finished when connections are edited, the dataflow is published, a first refresh succeeds and row counts reconcile.
-- **Keep the edit to connections.** Definition changes belong in development and go through a new build. If the post-deployment edit drifts into redesigning queries, the target is forking from source and the next deployment will fight it (see ownership below).
+- **Limit edits to target settings.** Definition changes belong in development and go through a new build. If the post-deployment edit drifts into redesigning queries, the target is forking from source and the next deployment will fight it (see ownership below).
 
 > [!WARNING]
 > **A successful import is not a working dataflow.** The import can succeed while the dataflow has no usable connection, no schedule and no data. Verify a real refresh in the target before calling the release done.
@@ -47,7 +47,7 @@ Dataflow ownership is where managed deployment quietly breaks down. Microsoft's 
 - **Updating a dataflow owned by another user in the target isn't supported** and can mislead: the import reports success, the new definition sits in the managed layer, and the dataflow keeps running the *previous* unmanaged definition.
 - To import at all, the dataflow plugin performs **unmanaged customisations** during the asynchronous import step — and dataflows aren't blocked even in environments with *Block unmanaged customizations* enabled. Managed lockdown, the control you'd normally rely on downstream, does not apply here.
 
-So the managed-deployment pattern fights the component: import creates an unmanaged layer anyway, your connection edit creates or edits another one, and ownership mismatches can leave you running the old definition under a green pipeline.
+So the managed-deployment pattern fights the component: import creates an unmanaged layer anyway, your connection edit can change that shared unmanaged layer, and ownership mismatches can leave you running the old definition under a green pipeline.
 
 Ownership also drifts operationally: the dataflow belongs to whoever created or last edited it, scheduled refresh depends on that owner's connections and access, and when that person leaves, changes team or loses source permission, refreshes fail with nobody obviously accountable.
 
@@ -57,7 +57,7 @@ This is also why **preferred solutions are unsupported for dataflows** — don't
 
 ## Monitoring in the maker portal
 
-A dataflow that isn't monitored fails silently: stale data, wrong numbers, and nobody paged. Monitoring is maker-portal work, owned by the same service account:
+Name the support team that investigates a missed load. Give them access to the evidence as well as a way to reach the dataflow owner:
 
 - **Refresh history in the Dataflows list.** The last-refresh status (including the warning icon and downloadable report on failure) is the first place to look — and the place most teams never look after go-live.
 - **Refresh history tables.** Each refresh writes history you can report over (`DataflowRefreshHistory` and `EntityRefreshHistory`), but only the last 50 refreshes and roughly 90 days are retained. Extract what you need into your own table or report if you need a longer trail; don't discover the retention limit during an audit.
@@ -66,17 +66,15 @@ A dataflow that isn't monitored fails silently: stale data, wrong numbers, and n
 
 ## The recommended pattern: deploy unmanaged, then fix connections
 
-The pattern follows from those constraints:
+I'd isolate the dataflow definition in a small solution and treat unmanaged deployment as an exception, not a requirement of the platform. Keep shared table definitions and the notification flow in managed solutions where possible. Install the schema first and test the split in a clean target. If a table has to travel with the dataflow, include it explicitly and review the extra unmanaged scope before approving it.
 
-1. **Author in development** in an unmanaged solution, with the destination tables added to the solution by hand. Test a full refresh there.
-2. **Deploy the solution unmanaged** to the target (unmanaged for that solution, or an import-style deployment), through a user-capable deployment identity — not a service principal.
-3. **Immediately edit the dataflow in the maker portal**: fix every connection's credentials, reapply incremental refresh, repair links to other dataflows, publish.
-4. **Refresh and reconcile**: run a first refresh, check counts and business assertions against expectations ([migration rehearsal and reconciliation](migration-rehearsal-and-reconciliation.md)), then schedule.
-5. **Monitor as operations**: dedicated service-account ownership, failure notifications, periodic refresh-history review.
+1. **Prepare the hand-off.** Retain the reviewed package, record its identity and name the licensed operator who can import and maintain the dataflow. Rehearse with that account, including an update, in test.
+2. **Pause automated promotion.** Have the authorised user import the selected unmanaged package. Record the import result and verify the active definition and owner. Don't give the operator a different export to use on the night.
+3. **Restore target settings.** Edit credentials, incremental refresh and linked sources as required, then publish. A query or mapping change goes back to development.
+4. **Run a new refresh.** Record its start time, outcome, row counts and a business check. An earlier successful run doesn't qualify. Restore the schedule and check alert delivery before releasing the hold.
+5. **Watch for silence.** If no completion arrives by the agreed deadline, alert support even if there's no failure event. Check the schedule, owner and source access.
 
-Yes, that deliberately deploys an unmanaged solution downstream, normally an anti-pattern this guide warns against (see [principles](principles.md)). Here it is the honest exception: the managed path buys a lockdown the dataflow import bypasses anyway, plus a stale-definition risk when owners mismatch, while still forcing the same post-import edits.
-
-Keep the exception scoped: definitions stay reviewed in source control, target edits are connection-only, and every deployment repeats steps 3–5 as a checklist with evidence. If a future platform change makes dataflow connections bindable like other components, retire the exception and use the normal managed path.
+If policy forbids the unmanaged exception, stop and rehearse a managed route with consistent ownership and verification of the effective definition, or choose another data movement mechanism. Don't weaken the policy for the whole environment.
 
 ![Diagram showing a managed dataflow definition layer beneath an unmanaged maker-portal fix-up layer containing connection credentials, incremental refresh and linked-dataflow connections](assets/diagrams/dataflow-layer-and-portal-fixup.svg)
 
@@ -85,35 +83,15 @@ Keep the exception scoped: definitions stay reviewed in source control, target e
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse deploys dataflows through the solution that contains them, then leaves the target-side steps to you: edit connections in the maker portal, reapply incremental refresh and linked-dataflow connections, publish, refresh and reconcile before scheduling. Application users and service principals cannot deploy dataflows, so that stage needs a user-capable identity path; prove it in a test target first. Loaded data is recreated by refresh, not carried in the artefact.
+Don't send a dataflow through a service-principal DEPLOY. In guided setup's solutions step, list the prerequisite schema and monitoring solutions in `alm-config.psd1` for normal EXPORT, BUILD and DEPLOY. Keep the dataflow in a separate release path with a reviewed package and a named user for import. Setting `deployUnmanaged = $true` changes the package type, not the identity.
 
-To configure this, put each dataflow and its destination tables in a solution listed in `alm-config.psd1` (guided setup's solutions step discovers it), choose `deployUnmanaged = $true` for that solution, and deploy the failure-notification flow in the same solution. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+Hold promotion until the operator has restored settings and proved a new refresh. For more information see [deployment behaviour](https://alm4dataverse.github.io/stable/usage/deploying/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-No YAML fixes a dataflow's connections: the platform offers no bindable mechanism here, and forbids service-principal deployment. Your pipeline can deploy the unmanaged solution through an identity allowed to, then gate the release on verified refresh evidence.
+In Azure DevOps, end the automated stage after prerequisites and use a server job with `ManualValidation@1` before verification. Set a timeout that rejects the run. In GitHub Actions, put verification behind a protected environment with required reviewers where the plan supports it. Otherwise require a recorded external decision that the next job checks.
 
-```yaml
-# GitHub Actions — import unmanaged, then the manual portal step
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoDataflows.zip
-  # requires a user-capable identity: application users and service principals cannot deploy dataflows
-# runbook: Dataflows -> Edit -> fix connection credentials -> publish -> first refresh
-- run: pwsh ./scripts/verify-dataflow-refresh.ps1
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps — same shape, with the portal step kept in the checklist
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoDataflows.zip'
-- pwsh: ./scripts/verify-dataflow-refresh.ps1
-  displayName: Verify first refresh and counts after portal edit
-```
-
-The connection edit stays a named person's portal task. Budget it, evidence it, and don't let a green import step close the release. The notification flow that alerts on failed refreshes deploys with the solution or alongside it.
+Give the operator the target, package digest and checklist. Require evidence of the user import, settings, owner and new refresh before resuming. Check the refresh belongs to this target and occurred after publication. Reject a missing report, an old success or incorrect totals. Neither an approval nor a service connection performs the portal work.
 
 ## References and implementation resources
 
@@ -126,12 +104,6 @@ The connection edit stays a named person's portal task. Budget it, evidence it, 
 
 ## Related reading
 
-- [Data movement, migration and reconciliation](data-migration-and-reconciliation.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
 - [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)
-- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
-- [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Deployment identities and authentication](deployment-identities.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
 - [Power Platform ALM governance and operations](governance-and-operations.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)

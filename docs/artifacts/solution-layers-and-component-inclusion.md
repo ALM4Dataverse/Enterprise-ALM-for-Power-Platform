@@ -33,9 +33,10 @@ Different actions change a target's layers differently. The [solution package de
 | Action | What happens to the stack | Main caution |
 | --- | --- | --- |
 | Install | Adds the solution's managed layer above existing managed layers | Publisher, dependencies and data prerequisites still apply |
-| Update | Changes that solution's managed layer within the same major and minor line | Typically additive; confirm the package does not rely on removing components |
-| Upgrade | Adds a new managed layer above earlier layers for the solution | Components omitted from the new version are removed; pending upgrades and unmanaged layers can block or hide changes |
-| Skip | Same version is already installed and the import is skipped | Bump the version when content changes or nothing reaches the target |
+| Update | Changes the managed layer and retains omitted components | Check that retained components won't conflict with new behaviour |
+| Upgrade | Replaces the previous version and rolls up patches on completion | Omitted components can be removed; check dependencies and data first |
+| Skip by policy | No import; layers stay as they were | Verify content identity and any incomplete post-import work |
+
 | Uninstall | Removes that solution's layer for the components it supplies | Removes customisations and can remove components or data; it is not the same as a rollback |
 | Unmanaged edit | Creates or changes the shared unmanaged layer above managed layers | Survives future managed imports and hides upstream fixes |
 
@@ -78,7 +79,7 @@ This is most visible with tables. Adding every object of an existing table can p
 
 Do not confuse inclusion with dependency. A solution can depend on a component that another solution supplies, and a component can depend on another component inside the same solution. Component inclusion controls what is in this package; dependency tracking tells you what it requires from elsewhere. Check both before export, and verify the result in a clean target rather than assuming the portal display tells the whole story.
 
-## How an unmanaged layer shadows a managed update
+A maker edits a JavaScript web resource directly in test. The next managed release contains a fix but the unmanaged copy still wins. Compare that with the case form: fields contributed by another layer can remain visible alongside the new section. Inspect the merged form and the user's assigned form as well as the top layer. Removing a layer without looking at its contents can discard somebody else's fix.
 
 The most common layer failure looks like this: a maker fixes a form or view directly in test or production. That creates an unmanaged layer above every managed solution. Later, the team builds a managed fix from source and imports it successfully; the solution history shows the new version, but users still see the local customisation because the unmanaged layer is higher.
 
@@ -118,31 +119,9 @@ ALM4Dataverse carries solution definitions, publishers and root-component choice
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pipelines package and deploy what source declares; they cannot infer publisher ownership, root component behaviour or remove a shadowing layer. Keep solution definitions and publisher metadata in reviewed source, order base solutions before extensions, deploy managed downstream and reserve unmanaged imports for development. Inspect target layers and test a clean import before promotion.
+Inspect the unpacked component list in Azure DevOps build validation or a required GitHub Actions check. Flag changes to publishers, root components and inclusion modes for specialist review. Run the base solution before extensions.
 
-```yaml
-# GitHub Actions - managed base then application solution in dependency order
-- run: pac solution pack --folder ./solutions/ContosoBase --zipfile ./out/ContosoBase.zip --packagetype Managed
-- run: pac solution pack --folder ./solutions/ContosoApp --zipfile ./out/ContosoApp.zip --packagetype Managed
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoBase.zip
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoApp.zip
-```
-
-```yaml
-# Azure DevOps - deploy the base managed package before the application package
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-TEST'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoBase.zip'
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-TEST'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoApp.zip'
-```
-
-On Azure DevOps the branch policy and environment approvals gate promotion; on GitHub the ruleset and environment protection rules do. Do not add overlapping roots for the same unmanaged component to two solutions, and do not select unmanaged deployment for test or production when the team expects managed updates. When a layer conflict occurs, handle it as an environment remediation with a backup and validation plan; republishing the same package over the drift does not fix it.
+Test the upgrade on a representative target with existing layers. Compare the actual form seen by the intended role with a clean installation. Stop on unexplained differences. Don't automatically remove an unmanaged layer as part of a retry.
 
 ## References and implementation resources
 
@@ -157,11 +136,4 @@ On Azure DevOps the branch policy and environment approvals gate promotion; on G
 
 - [Solutions and packages in ALM](solutions-and-packages.md)
 - [Designing Power Platform solutions and branching models](../solutions-and-branching.md)
-- [Environment roles and topology](../environment-topology.md)
-- [Custom connectors and API integrations](custom-connectors.md)
-- [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
-- [Security roles, teams and assignments](security-roles-assignments.md)
-- [Anti-patterns](../anti-patterns.md)
-- [Governance and operations](../governance-and-operations.md)
-- [Who is the source of truth?](../pro-code/source-of-truth.md)
-- [Glossary](../glossary.md)
+- [Recovering from a failed Power Platform deployment](../recovery.md)

@@ -21,6 +21,16 @@ CMR uses two authentication and authorisation layers you must keep separate:
 
 An administrator role doesn't make someone a production approver, and a GitHub reviewer doesn't replace a CMR approval assignment. Plan each role deliberately.
 
+## Which release record will you have?
+
+| Repository choice | Who builds? | Where is approval recorded? | What to retain |
+| --- | --- | --- | --- |
+| Platform-managed Git | CMR | For a project, the production target approval (**PREVIEW**) | Commit, platform build, target and deployment result |
+| Organisation GitHub repository | CMR | GitHub review for source; project approval for production where configured | Repository commit and corresponding CMR identifiers |
+| External artefact, no repository in CMR | Your build system | Your release gate; app-only, outside project approvals | Source commit, package digest, upload and deployment result |
+
+Choose the app-only route deliberately. An approval in your pipeline doesn't create a CMR project approval.
+
 ## Projects, targets, builds and approvals
 
 In December 2026 Microsoft introduced preview **projects and ALM capabilities** for CMR through the `ms` CLI. CMR itself remains generally available; projects, deployment targets and approvals are preview and CLI-only at present.
@@ -64,6 +74,17 @@ Service-principal permissions depend on environment type — Dataverse-enabled e
 
 *Figure 1. CMR uses a Git-native build and target flow: the commit builds once, the named target deploys within the environment boundary, and deployment status is verified.*
 
+## Limits and release checklist
+
+1. Decide whether the app is **project-backed** (Git repo, platform builds, targets and approvals) or **external-artefact** (build outside CMR with `repoType: none`). Don't mix them or expect project features in external-artefact mode.
+2. Choose the repository mode at app creation; it can't be changed later. Confirm GitHub Enterprise Cloud organisation ownership and GitHub App installation if bringing your own GitHub repository.
+3. Update the CLI: project features need `@microsoft/cmr-cli` 1.2.0 or later (run `ms -v`). Run `ms config upgrade` to split config files and move GUIDs before using project commands.
+4. Configure governance policies, connector/MCP allow lists, sharing and content security policy in the environment group, and enable app creation or external-artefact settings only where required.
+5. Prepare target connections, shared-connection `allowedActions`, app sharing and service-principal permissions before deployment. Connection IDs are environment-specific; test targets don't create separate data stores unless you override bindings.
+6. For projects only, keep test and production clean: deploy a specific pushed commit to `test`, share the `/target/test` play link with selected testers, validate data bindings, then deploy that exact commit to `prod`. Production approvals protect `prod` only; one approver decides.
+7. Record the commit, build and deployment IDs, target, approver decision and verification result. Check `ms deployment status` and the portal until the deployment is **Succeeded**, not merely submitted or awaiting approval.
+8. Re-check preview limits: one app per project, no external artefacts for projects/approvals, no cross-environment deployments, no approvals for Fabric Rayfin dependencies and no project/approval support in sovereign clouds.
+
 ## Configuring in ALM4Dataverse
 
 <span id="how-alm4dataverse-approaches-this"></span>
@@ -78,20 +99,9 @@ Neither platform has a task equivalent to the shared CMR automation; you assembl
 
 Wrap `ms` in a job pinned to the CLI version and Node.js 24.11 or newer. Read the build and deployment commands from the CLI reference for the version you pin, because preview commands change.
 
-Keep the artifact-mode target pre-created; service principals cannot create it in the public cloud today. Validate that every target connection ID exists and is shared before deployment, apply role assignments separately, and run the same steps on Azure DevOps through a `pwsh` task.
+For external artefacts, keep the target pre-created; service principals cannot create it in the public cloud today. Validate that every target connection ID exists and is shared before deployment, apply role assignments separately, and run the same steps on Azure DevOps through a `pwsh` task.
 
-On both platforms, gate production on the CMR approval rather than duplicating it in the pipeline; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
-
-## Limits and release checklist
-
-1. Decide whether the app is **project-backed** (Git repo, platform builds, targets and approvals) or **external-artefact** (build outside CMR with `repoType: none`). Don't mix them or expect project features in external-artefact mode.
-2. Choose the repository mode at app creation; it can't be changed later. Confirm GitHub Enterprise Cloud organisation ownership and GitHub App installation if bringing your own GitHub repository.
-3. Update the CLI: project features need `@microsoft/cmr-cli` 1.2.0 or later (run `ms -v`). Run `ms config upgrade` to split config files and move GUIDs before using project commands.
-4. Configure governance policies, connector/MCP allow lists, sharing and content security policy in the environment group, and enable app creation or external-artefact settings only where required.
-5. Prepare target connections, shared-connection `allowedActions`, app sharing and service-principal permissions before deployment. Connection IDs are environment-specific; test targets don't create separate data stores unless you override bindings.
-6. Keep test and production clean: deploy a specific pushed commit to `test`, share the `/target/test` play link with selected testers, validate data bindings, then deploy that exact commit to `prod`. Production approvals protect `prod` only; one approver decides.
-7. Record the commit, build and deployment IDs, target, approver decision and verification result. Check `ms deployment status` and the portal until the deployment is **Succeeded**, not merely submitted or awaiting approval.
-8. Re-check preview limits: one app per project, no external artefacts for projects/approvals, no cross-environment deployments, no approvals for Fabric Rayfin dependencies and no project/approval support in sovereign clouds.
+For projects, wait for the CMR production decision. For external artefacts, use an Azure DevOps environment check or a protected GitHub deployment environment; projects, targets and approvals are preview platform features, not YAML constructs. Record the commit, build ID and deployment status as evidence, and check the deployment reached `Succeeded` before calling it done.
 
 ## References and implementation resources
 
@@ -109,16 +119,6 @@ On both platforms, gate production on the CMR approval rather than duplicating i
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
-- [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Deployment identities and authentication](deployment-identities.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Testing and validation](testing-validation.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
-- [Power Apps canvas apps in ALM](power-apps-canvas.md)
-- [Glossary](glossary.md)
-- [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md)

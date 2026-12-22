@@ -38,6 +38,10 @@ Microsoft's canvas app source format has changed enough that older tutorials can
 - **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet. Verify that your pipeline's pack and unpack path supports the format before moving canvas apps; a pipeline that only unpacks XML isn't ready for them.
 - **Large apps hit source-control limits.** Git integration batches and squash-merges solution commits, but an individual file that exceeds platform limits can still fail a commit; Azure DevOps base64-encodes files, reducing the practical limit to roughly 17 MB. Large canvas apps, PCF bundles and binaries are common culprits. Split oversized apps into component libraries or smaller apps where practical.
 
+### Prove a round trip before adopting the format
+
+Change the category label and required-field rule in Studio, publish in development and review the resulting diff. Use the supported solution path to package and import into test. Reopen the app as a case worker. Confirm the new label appears, a missing category blocks closure and a valid one saves. If the change is readable in Git but can't make that journey, you've proved reviewability only.
+
 ## Environment configuration, connections and deployment
 
 A canvas app's data sources are the usual source of environment leakage. Follow the connection procedure before deploying:
@@ -82,23 +86,13 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 
 ALM4Dataverse treats canvas apps as solution components: EXPORT captures their solution, BUILD packs it and DEPLOY installs it with target settings. Check the source format before choosing this path: Microsoft's current guidance points at YAML canvas components, while ALM4Dataverse's documented default layout is XML; where your pipeline packs XML only, keep the canvas app on a YAML-capable Git route promoted alongside it.
 
-To configure this, list each canvas app's solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution it uses first. For more information see [repository structure](repository-structure.md) and [solutions and packages](artifacts/solutions-and-packages.md).
+To configure this, list each canvas app's solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution it uses first. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Canvas apps ride the solution pipeline like everything else. The pipeline-specific risk is source format, so verify it in CI rather than at pack time.
+On Azure DevOps and GitHub Actions, pin a PAC CLI version compatible with the source layout. Validate the expected app files before packaging and test that the packed solution actually contains the app. Make the round trip a required Azure Repos build-validation result or GitHub status check using an isolated test environment where appropriate.
 
-```yaml
-# GitHub Actions — check the source, pack, then import with target settings
-- run: |
-    if (-not (Test-Path ./solutions/ContosoCanvas)) { throw 'Canvas solution source missing' }
-    pac solution pack --folder ./solutions/ContosoCanvas --zipfile ./out/ContosoCanvas.zip --packagetype Managed
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCanvas.zip --settings-file ./deployment-settings/prod.json
-```
-
-On Azure DevOps the same two steps are `PowerPlatformPackSolution@2` (`SolutionSourceFolder`, `SolutionOutputFile`, `SolutionType`) and `PowerPlatformImportSolution@2`, which signs in with a `PowerPlatformSPN` connection and takes `UseDeploymentSettingsFile` and `DeploymentSettingsFile`.
-
-Confirm that your pack tooling supports the canvas source format you committed before building a release path on it. List connector solutions first, and smoke-test opening the published app in each target: import success says nothing about whether the app loads its data.
+Keep the maker's publication and real-user test as explicit hand-offs. Don't rebuild deprecated canvas source formats in a deployment job.
 
 ## References and implementation resources
 
@@ -113,14 +107,6 @@ Confirm that your pack tooling supports the canvas source format you committed b
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
+- [Source control and repository structure](repository-structure.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
-- [Power Apps Code Apps in ALM](artifacts/code-apps.md)
-- [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Environment roles and topology](environment-topology.md)
-- [Glossary](glossary.md)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

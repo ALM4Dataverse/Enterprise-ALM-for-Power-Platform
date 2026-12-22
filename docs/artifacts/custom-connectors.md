@@ -100,6 +100,8 @@ Custom connector environment variable values are resolved when the connector is 
 
 Account for that in deployment and verification. After importing the connector solution with target values, open and save the connector where the platform requires it, or have an explicit post-deployment step and check. Your smoke test should call an operation against the target host and confirm the response, rather than relying on import success alone.
 
+After a host change, the connector owner checks the saved definition in the target and resaves it if required. Have the process owner call a harmless operation through the consuming flow. Confirm the request reached the intended host under the expected identity. A successful test in the connector editor alone doesn't prove the binding used by the flow.
+
 ### Wire up connections and connection references
 
 The connector definition and its environment values are only half the configuration. Apps, flows and agents don't call the connector definition directly; they use a connection reference that points to an authenticated connection in the environment.
@@ -126,33 +128,9 @@ To configure this, add the connector's host and security values for each target 
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Order is the whole implementation: connector solution first, consumers after, with target values bound at import.
+Put the connector solution in an earlier Azure DevOps stage or a separate GitHub job. Use `dependsOn` or `needs` for the consumer. Wait for registration, resolve the target host and credentials and test the connector before importing consumers.
 
-```yaml
-# GitHub Actions — connector solution first, consuming solution with rendered settings
-- run: |
-    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoConnector.zip --publish-changes
-    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip --settings-file ./deployment-settings/prod.json --publish-changes
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps — connector first; consuming solution gets deployment settings
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoConnector.zip'
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-    UseDeploymentSettingsFile: true
-    DeploymentSettingsFile: '$(Pipeline.Workspace)/release/prod-settings.json'
-```
-
-Keep the connector out of consuming solutions so it has one owner and one upgrade path. Host and authentication values are environment variables set per target, never repository files. Connections themselves are environment preparation: create and consent to them, then share them with the process owner, because no import step does that. Smoke-test an API call in the target; a successful import proves only that the definition landed.
+If the connector needs resaving or consent, hold the next stage for the named operator. Render the consumer's settings using the target connection ID and verify a real call. A second import in the same shell block won't wait for a person to finish.
 
 ## References and implementation resources
 
@@ -165,16 +143,6 @@ Keep the connector out of consuming solutions so it has one owner and one upgrad
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Power Apps Code Apps in ALM](code-apps.md)
-- [Power Pages sites in ALM](power-pages-sites.md)
-- [Azure infrastructure in ALM](../adjacent/azure-infrastructure.md)
-- [Testing and validation](../testing-validation.md)
-- [Power Platform release supply chain security](../release-supply-chain.md)
-- [Approvals and promotion](../approvals-and-promotion.md)
-- [Glossary](../glossary.md)
-- [Configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/)
-- [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
+- [Connections and connection references in ALM](../connections-and-connection-references.md)
+- [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
+- [Power Automate cloud flows in ALM](../power-automate-cloud-flows.md)

@@ -19,7 +19,7 @@ output on top. Without a deliberate build contract, you'll run into problems lik
   package.
 - Hard-coded URLs or keys bake development assumptions into production behaviour.
 
-## Techniques that work across tools
+## Map the bundle the browser should load
 
 **Keep source and lockfiles in Git.** Commit the front-end project, package manifest and
 lockfile, not installed dependency folders. Pin the Node.js version and install from the
@@ -42,6 +42,8 @@ solution component. A static migration script, template or helper file that depl
 runs outside solution import belongs in deployment assets and must be packaged explicitly.
 See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
+Suppose the case form still shows the old category list. Inspect the request for the script in the browser's network tools. Compare the returned file with the mapped bundle in build 184. A fresh session loading the new file points to caching. If both sessions fetch the old file, inspect the form library reference, published layer and packaged path before asking everyone to clear their cache.
+
 ![Front-end project and lockfile built with pinned Node, mapped into a solution component, packed and deployed with target runtime endpoints](../assets/diagrams/frontend-build-map.svg)
 
 *Figure 1. Build front-end assets from a lockfile, map only declared output into the solution package and keep environment endpoints in target configuration.*
@@ -58,32 +60,9 @@ Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching Solu
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Front-end builds are ordinary CI steps whose output must land inside the solution package. The mapping step is the part custom pipelines forget.
+Run `npm ci` and the production build in the front-end project using Azure DevOps script steps or GitHub Actions `working-directory`. Stage the exact bundle at its declared web resource path before packing. Keep development settings and `node_modules` out.
 
-```yaml
-# GitHub Actions
-- run: |
-    npm ci
-    npm run build
-    Copy-Item ./dist/* ./solutions/ContosoCore/WebResources/ -Recurse -Force
-  shell: pwsh
-- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-```
-
-```yaml
-# Azure DevOps
-- task: Npm@1
-  inputs: { command: ci }
-- script: npm run build
-- task: CopyFiles@2
-  inputs:
-    SourceFolder: '$(Build.SourcesDirectory)/dist'
-    TargetFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore/WebResources'
-    Contents: '**/*'
-  displayName: Map built web resources into solution source before packing
-```
-
-Install from the lockfile (`npm ci`), commit source rather than output, and exclude `node_modules` and stray generated files from the artefact. Keep runtime endpoints in configuration: a bundle with a development URL baked in deploys beautifully and fails quietly.
+Extract the resource from the ZIP and compare its digest with the build output. A missing mapping should fail here. After publishing, verify the file actually served to the case form, including the cache behaviour described above.
 
 ## References and implementation resources
 
@@ -96,11 +75,6 @@ Install from the lockfile (`npm ci`), commit source rather than output, and excl
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
-- [Plug-ins, custom controls and managed identities](plugins-controls-identities.md)
+- [Source control and repository structure](../repository-structure.md)
 - [Power Apps Code Apps in ALM](code-apps.md)
-- [Power Pages sites in ALM](power-pages-sites.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Structuring a Power Platform source repository](../repository-structure.md)
+- [Power Platform ALM testing and validation](../testing-validation.md)

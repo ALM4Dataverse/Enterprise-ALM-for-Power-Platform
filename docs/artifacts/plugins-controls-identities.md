@@ -23,7 +23,7 @@ again and again:
   assignments shouldn't be baked into the managed solution you share across every
   environment.
 
-## Techniques that work across tools
+## Which output belongs in the solution?
 
 **Build from repository source.** Keep the project, package references and lockfiles in version control. Let the pipeline build assemblies, plug-in packages or control bundles from pinned inputs, then map only the required output into the solution package. If you can't rebuild an artefact from the repository, it isn't a reproducible release.
 
@@ -32,10 +32,9 @@ destination makes the package reproducible and reviewable. Don't treat an unpack
 folder or a hand-registered development environment as the source of truth — that's how
 source and package drift apart in the first place.
 
-**Sign after build and before packing.** Use the platform's signing tools in the build
-stage, supply the certificate and password from protected CI secrets, and keep the private
-key out of source and artefacts. Then verify the signed result in a disposable
-environment rather than straight in production.
+**Which signature do you need?** A strong name identifies a .NET assembly. For an individually registered plug-in assembly, configure strong naming in the project build. Plug-in packages have different [assembly signing requirements](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/build-and-package). Certificate signing for a plug-in managed identity is a separate operation on the built output, before packing. Keep the private key outside the artefact.
+
+A Power Apps component framework control has a different output: build its production bundle and map the control files, not a DLL. For either route, inspect the packed solution to prove the mapping picked up the new output rather than an old export.
 
 **Test the code before the package.** Run plug-in logic against a fake Dataverse service in unit tests and apply compile-time analyser rules for the recurring patterns — stateless plug-ins, depth checks, filtering attributes — instead of discovering them through a failed registration or a throttled production call. [Unit testing, test doubles and static analysis](../unit-testing-and-static-analysis.md) covers the pattern and its limits.
 
@@ -48,7 +47,7 @@ deliberately.
 
 ![Compiled component flow from source project through build and sign, solution mapping into the package and deployment with target plug-in managed identity applied](../assets/diagrams/plugin-build-map-and-identity.svg)
 
-*Figure 1. Build and sign compiled components, map their output into the solution package and patch runtime managed identity values per target at deployment.*
+*Figure 1. Map the final output, including any required signature. Signing a DLL elsewhere on the runner won't change the copy inside the solution.*
 
 ## Configuring in ALM4Dataverse
 
@@ -60,27 +59,9 @@ To configure this, declare each component's mapping under `mappings` on its solu
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Compiled components follow a build-map-sign-pack order your pipeline enforces explicitly.
+Build the plug-in project with `DotNetCoreCLI@2` in Azure DevOps or `dotnet build` in GitHub Actions. Restore locked dependencies and fail on any required signing failure. Restrict signing credentials to the protected build. Build controls separately from their lockfile.
 
-```yaml
-# GitHub Actions
-- run: dotnet build ./src/Contoso.Plugins -c Release
-- run: signtool sign /fd SHA256 /f ./cert.pfx /p $env:SIGNING_PASSWORD ./src/Contoso.Plugins/bin/Release/net462/Contoso.Plugins.dll
-  shell: pwsh
-  env:
-    SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-- run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-```
-
-```yaml
-# Azure DevOps
-- task: DotNetCoreCLI@2
-  inputs: { command: build, projects: '**/*.csproj', arguments: '--configuration Release' }
-- script: signtool sign /fd SHA256 /f $(SigningCertificatePath) /p $(SigningPassword) $(System.DefaultWorkingDirectory)/src/**/Contoso.Plugins.dll
-  displayName: Sign plug-in assemblies after build, before packing
-```
-
-Map deterministic build output into unpacked solution source with SolutionPackager mappings or the platform equivalent. Keep `bin/`, `obj/` and local SDK folders out of the artefact, and patch per-target runtime identity values at deployment rather than baking application IDs into managed packages. Supply signing secrets from protected CI configuration. A signing failure should fail the build, because a wrongly signed deployment is a failed deployment discovered late.
+Map the final output with a reviewed SolutionPackager mapping or stage it at the expected unpacked component path before packing. Extract the packaged binary in a clean directory and compare its digest with the final build output. Deliberately leave an old export in the source tree when testing this check. Verify registration, execution and managed identity access in a disposable target.
 
 ## References and implementation resources
 
@@ -93,11 +74,6 @@ Map deterministic build output into unpacked solution source with SolutionPackag
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
+- [Unit testing, test doubles and static analysis for Dataverse code](../unit-testing-and-static-analysis.md)
+- [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Security roles, teams and assignments](security-roles-assignments.md)
-- [Testing and validation](../testing-validation.md)
-- [Power Platform release supply chain security](../release-supply-chain.md)

@@ -319,16 +319,16 @@ def component_inclusion_modes() -> str:
 
 def solution_install_update_upgrade() -> str:
     w, h = 1160, 720
-    parts = base(w, h, "What Dataverse does with an incoming solution", "The target's installed state decides install, update, upgrade, skip or remediation")
+    parts = base(w, h, "Which managed import should you authorise?", "Check the target first, then choose how to handle components omitted from the package")
     card(parts, 360, 122, 440, 64, "Incoming managed package", "Publisher + solution version + build identity", icon="package", fill=INK, title_color="#ffffff", body_color="#dbe8ec", title_size=14, body_size=11.5, wrap_title=32, wrap_body=48)
     arrow(parts, 580, 188, 580, 214)
     cells = [
         ("INSTALL", "Not installed", "Adds a managed layer; check publisher, dependencies and data prerequisites", "download", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
-        ("SKIP", "Same version installed", "Target unchanged; bump the version when content changes", "clock", NOTE, INK, INK),
-        ("UPDATE", "Same major and minor", "Changes that solution layer; typically additive, confirm no removals", "package", NOTE, INK, INK),
-        ("UPGRADE", "Different major or minor", "Adds a new managed layer above; can remove components omitted from the package", "layers", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
+        ("VERIFY", "Same version", "Skip only after matching content; reject a version collision", "clock", NOTE, INK, INK),
+        ("UPDATE", "Keep omissions", "Retain components missing from the new package; check old behaviour", "package", NOTE, INK, INK),
+        ("UPGRADE", "Remove omissions", "Check dependencies and data first; stage if migration must precede removal", "layers", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
         ("RESOLVE FIRST", "Pending upgrade staged", "Apply or deliberately remove the pending upgrade before another import", "warning", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
-        ("REMEDIATE", "Unmanaged customisation present", "Reconcile or remove the unmanaged layer on a safe copy; do not import over drift", "warning", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
+        ("STOP", "Newer target or drift", "Refuse a downgrade. Investigate unmanaged changes on a safe copy.", "warning", AMBER_SOFT, AMBER_BORDER, AMBER_TEXT),
     ]
     x0, y0, cw, ch, gap = 52, 234, 338, 148, 18
     for i, (label, state, body, icon, fill, stroke, color) in enumerate(cells):
@@ -337,7 +337,7 @@ def solution_install_update_upgrade() -> str:
         y = y0 + row * (ch + gap)
         card(parts, x, y, cw, ch, label, body, icon=icon, fill=fill, stroke=stroke, title_color=color, title_size=14, body_size=11.5, wrap_title=26, wrap_body=42, number=None)
         parts.append(text_lines(x + cw - 14, y + 26, [state], 10, MUTED if color != AMBER_TEXT else AMBER_TEXT, anchor="end", weight="600"))
-    note_strip(parts, 52, 574, 1056, 72, "A solution version selects the transition; the build identity records which commit and pinned inputs produced the package. A failed import can still leave a pending upgrade or partial change.", wrap_chars=112)
+    note_strip(parts, 52, 574, 1056, 72, "Version numbers are inputs to your deployment policy. Rehearse the chosen operation against the previous release and check the resulting schema and data.", wrap_chars=112)
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 

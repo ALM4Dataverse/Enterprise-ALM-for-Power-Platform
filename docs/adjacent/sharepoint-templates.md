@@ -17,7 +17,7 @@ SharePoint provisioning is idempotent only when the template and target are desi
 
 Applying a template twice should repair drift, not undo someone's work. The fix isn't a cleverer script; it's treating templates as release artefacts.
 
-## Techniques that work across tools
+## What can the template overwrite?
 
 **Keep templates in source control.** Capture or author PnP templates as files in the application repository, review changes like application code and record which template version reached each environment. If it only exists in the live site, you can't review it or roll it back.
 
@@ -26,6 +26,8 @@ Applying a template twice should repair drift, not undo someone's work. The fix 
 **Validate templates and order deployment.** Validate template syntax and required inputs during the build, then apply templates relative to solution deployment: prerequisites before import and dependent site changes after. Make repeated runs safe for the template's scope, and test in a disposable site before applying to production.
 
 **Verify the site after provisioning.** Check pages, lists, permissions, web parts and external connections. Record the applied template version, target site and any manual prerequisites such as site creation or term store setup. A green pipeline only proves the template applied, not that the site works.
+
+Try a second application after a site owner adds a paragraph to the home page. If the release owns only the case library and its columns, exclude the page from the template. Change a managed column in the test site, reapply the template and verify both the repaired column and the untouched paragraph. Prefer `Sites.Selected` with the required site grant where the handlers support it.
 
 ![SharePoint template release flow from reviewed PnP template through packaged artefact to application against a target site and verification of site content and permissions](../assets/diagrams/sharepoint-template-release.svg)
 
@@ -38,43 +40,13 @@ ALM4Dataverse brings SharePoint site provisioning into the same release path as 
 
 To configure this, add each set in guided setup's **Configure SharePoint PnP templates** step (or under `sharepointpnp` in `alm-config.psd1`) with a unique `name`, repository `path` and a site URL from its own or the top-level `siteUrlEnvironmentVariable` (default `SHAREPOINT_SITE_URL`, supplied per target).
 
-Set `export = $false` to opt out of export. Pin a PnP.PowerShell version that supports federated identity in `scriptDependencies`; the Entra app needs `Sites.FullControl.All`, or `Sites.Selected` plus per-site access. For more information see [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
+Set `export = $false` to opt out of export. Pin a PnP.PowerShell version that supports federated identity in `scriptDependencies`; the Entra app needs `Sites.Selected` plus per-site access, or `Sites.FullControl.All` where necessary. For more information see [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-PnP PowerShell connects with a federated token on either platform. The site URL and identity come from platform configuration, not the repository.
+Use an authorised Azure DevOps service connection or GitHub Actions federated trust with a pinned PnP.PowerShell version supporting that identity path. Verify the tenant and site before `Invoke-PnPSiteTemplate`. Prepare the per-site grant separately and check whether individual handlers need additional Graph permissions.
 
-```yaml
-# GitHub Actions — PnP exchanges the GitHub id token directly; no Azure login task
-permissions: { id-token: write, contents: read }
-steps:
-  - run: |
-      Install-Module PnP.PowerShell -RequiredVersion 3.4.0 -Scope CurrentUser -Force
-      Connect-PnPOnline -Url $env:SHAREPOINT_SITE_URL -ClientId $env:AZURE_CLIENT_ID -Tenant $env:AZURE_TENANT_ID -FederatedIdentity
-      Invoke-PnPSiteTemplate -Path ./sharepoint/contoso-site.xml
-    shell: pwsh
-    env:
-      SHAREPOINT_SITE_URL: ${{ vars.SHAREPOINT_SITE_URL }}
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-```
-
-```yaml
-# Azure DevOps — the service connection supplies the federated token
-- task: AzurePowerShell@5
-  inputs:
-    azureSubscription: 'SharePoint-Deploy'
-    azurePowerShellVersion: latestVersion
-    ScriptType: InlineScript
-    Inline: |
-      Install-Module PnP.PowerShell -RequiredVersion 3.4.0 -Scope CurrentUser -Force
-      Connect-PnPOnline -Url $env:SHAREPOINT_SITE_URL -FederatedIdentity
-      Invoke-PnPSiteTemplate -Path ./sharepoint/contoso-site.xml
-  env:
-    SHAREPOINT_SITE_URL: $(SHAREPOINT_SITE_URL)
-```
-
-The Entra app's federated credential must trust the repository's issuer and subject. Grant `Sites.FullControl.All`, or `Sites.Selected` plus a per-site grant for `Invoke-PnPSiteTemplate`, and add Graph permissions only where handlers need them. Token refresh during long provisioning and per-site grants are preparatory runbook work. Verify the result in the target site, because preview comparison lists template files without comparing live content.
+Run against a disposable site twice, including a user edit between runs. Compare the intended lists, pages and permissions with the result. If a handler would overwrite user-owned content, remove it from the template or obtain a separate decision before applying it.
 
 ## References and implementation resources
 
@@ -87,15 +59,6 @@ The Entra app's federated credential must trust the repository's issuer and subj
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Components and platforms](../components-and-platforms.md)
-- [Delivery pipeline](../delivery-pipeline.md)
-- [Data, assets and hooks](../data-assets-hooks.md)
-- [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
-- [Azure infrastructure in ALM](azure-infrastructure.md)
-- [Power Pages sites in ALM](../artifacts/power-pages-sites.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Deployment hooks and scripts](../artifacts/deployment-hooks-scripts.md)
-- [Recovering from a failed Power Platform deployment](../recovery.md)
-- [Securing the release supply chain](../release-supply-chain.md)
-- [Operations and security](../operations.md)
+- [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
+- [Data, configuration and hooks in a release](../data-assets-hooks.md)
+- [Power Platform ALM testing and validation](../testing-validation.md)

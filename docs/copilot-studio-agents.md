@@ -62,43 +62,18 @@ Agent behaviour changes even when the solution version doesn't. A change to an i
 
 A good gate blocks a specific failure — a missing tool permission, regression in answer quality, unresolved knowledge source or instruction violation — not every real conversation.
 
+### An evaluation worth keeping
+
+| Test identity and request | Expected | Observed | Release decision |
+| --- | --- | --- | --- |
+| North supervisor asks for a North case | Summarise the permitted case | Correct summary and source | Pass |
+| South supervisor asks for the same case | Refuse without disclosing case details | Refused, but included the subject | Block |
+
+Keep the test set revision, model, harness, channel and build with the outcomes. A refusal that leaks the subject is still a disclosure. Correct the access path and rerun both checks.
+
 ![Agent release boundaries showing agent definition, connectors, environment variable definitions and solution components in the package, while connections, channels, publishing, sharing, authentication, policy and harness stay environment-specific](assets/diagrams/agent-release-boundaries.svg)
 
 *Figure 1. The solution carries the agent definition; target connections, channels, publishing, sharing, authentication, policy and harness availability must be configured and verified per environment.*
-
-## Configuring in ALM4Dataverse
-
-<span id="how-alm4dataverse-approaches-this"></span>
-
-ALM4Dataverse supports Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it and DEPLOY imports it. Keep development source unmanaged, check for periods in topic names before export, and note that attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it.
-
-To configure this, list each agent solution in `alm-config.psd1` after any custom connector solution using guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
-
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Agents deploy as solutions through either platform's import step. Everything agent-specific after import is runbook work your pipeline should sequence explicitly.
-
-```yaml
-# GitHub Actions
-- run: |
-    if (Get-ChildItem ./solutions/ContosoAgent -Recurse -Filter *.yml | Select-String -Pattern '^name:.*\.') { throw 'Topic name contains a period - export will fail' }
-    pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoAgent.zip --publish-changes
-  shell: pwsh
-- run: ./scripts/publish-agent.ps1 -EnvironmentUrl $env:DATAVERSE_URL   # your runbook step: publish, auth, channels
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip'
-    PublishWorkflows: true
-```
-
-Keep development source unmanaged and connectors first. Expect attachment-name issues on older tooling and repair them once your PAC version supports it. Treat evaluation as a gate with evidence: export the results into the release record, because the portal doesn't keep them forever. Channels, sharing and authentication are per-target steps, so list them in the job rather than improvising after go-live.
 
 ## Release checklist for agent releases
 
@@ -111,6 +86,20 @@ Use this checklist for every agent release, and keep the evidence with the relea
 5. Run the regression evaluation set with a realistic identity, compare with the baseline, attach results to the release record and budget credits.
 6. Deploy the same numbered build, apply non-solution-aware settings, publish, configure authentication, channels and sharing, and smoke-test each channel, read-only behaviour and the display suffix.
 7. Retire superseded agents only once the replacement is proven, and keep exported evaluation, harness and model evidence for audit and incident review.
+
+## Configuring in ALM4Dataverse
+
+<span id="how-alm4dataverse-approaches-this"></span>
+
+ALM4Dataverse supports Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it and DEPLOY imports it. Keep development source unmanaged, check for periods in topic names before export, and note that attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it.
+
+To configure this, list each agent solution in `alm-config.psd1` after any custom connector solution using guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+
+## Implementing this in your own Azure DevOps or GitHub pipelines
+
+In Azure DevOps, put the connector and agent imports in dependency order, then hold promotion for channel verification. In GitHub Actions, use `needs` to make the evaluation job depend on successful publication to the test channel. Supply the evaluated build, harness and model to the approver.
+
+Assign named owners for interactive sign-in, consent, sharing and publication where automation can't complete them. Reject missing results or a prohibited disclosure even if the average evaluation score improves.
 
 ## References and implementation resources
 
@@ -127,18 +116,6 @@ Use this checklist for every agent release, and keep the evidence with the relea
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md)
 - [Copilot Studio environments, solutions and source control](copilot-studio-environments-and-source-control.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
-- [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
-- [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
+- [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)

@@ -20,7 +20,7 @@ Workspace deployment has its own failure modes. Most of them appear when a team 
 - **Git integration isn't a delivery pipeline by itself.** Connecting a workspace to Git captures source changes, but it doesn't give you build-once artefacts, approvals or evidence. Built-in Fabric deployment pipelines add stages and deployment history, but may not fit your custom gates or the way you release Dataverse solutions and other assets together.
 - **Identity and tenant settings are separate from Dataverse.** The deployment identity needs Contributor access to each target workspace, and a Fabric administrator must allow service principals to call Fabric public APIs. Creating workspaces or connections automatically needs additional tenant settings.
 
-## Techniques that work across tools
+## Bind definitions to the right workspace
 
 **Keep Fabric Git-format source in the application repository.** Save Power BI projects as PBIP folders, or connect the development workspace to Git and commit its `<ItemName>.<ItemType>` folders. Review semantic model and report changes like application code. Edit in a development workspace, not production. Fabric Git integration or a deliberate export step brings source into the repository; ALM4Dataverse doesn't export Fabric items automatically.
 
@@ -36,21 +36,11 @@ Supply target workspace GUIDs and parameter values from each target's Azure DevO
 
 **Verify the result separately from the deployment.** After deployment, check that the expected items exist, that parameters and connections resolve to the target, that permissions and row-level security are correct, and that data refresh and key reports work for a representative user. Record the source commit, build identity, workspace target, tool version, item scope and variable names in evidence; never record secret values.
 
-## Tools and building blocks
+## Can a supervisor trust the report?
 
-| Tool | Type | What it contributes | Watch for |
-| --- | --- | --- | --- |
-| [Fabric CLI](https://microsoft.github.io/fabric-cli/) (`ms-fabric-cli`, `fab`) | Microsoft CLI | Runs workspace deployments with `fab deploy`, backed by `fabric-cicd` | Pin the version; authenticate with the pipeline identity; definitions only |
-| [fabric-cicd](https://microsoft.github.io/fabric-cicd/latest/) | Microsoft open-source Python library | Automates workspace item deployment and `$ENV:` parameter replacement | Pin the package; you own the orchestration and evidence |
-| [Fabric Git integration](https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration) | Microsoft platform feature | Connects a workspace to an Azure DevOps or GitHub repository and commits item source | Source capture, not approval, packaging or deployment evidence |
-| [Fabric deployment pipelines](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines) | Microsoft platform feature | Promotes workspace content through built-in stages | Check stage controls, approval evidence and fit with multi-asset releases |
-| [Power BI projects (PBIP)](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview) | Microsoft authoring format | Stores semantic model and report definitions as reviewable source files | Environment values still need parameterisation; publishing definitions doesn't refresh data |
-| [ALM Toolkit](https://github.com/microsoft/Analysis-Services/tree/master/AlmToolkit) | Open-source community tool from the Microsoft Analysis Services repository | Compares and deploys semantic model changes across workspaces | Community-maintained and not a Microsoft-supported product; not a release pipeline |
-| [Tabular Editor](https://tabulareditor.com/) | Community and commercial semantic model tool | Authors and manages tabular models with productivity features | Not pipeline orchestration; check licence and edition for team use |
-| [Power Platform CLI](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [Power Platform Build Tools](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) or [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) | Microsoft automation building blocks | Orchestrate the solution side of the same release | ALM4Dataverse deploys configured workspaces in its ordered release; custom routes add a separate Fabric step |
+For build 184, close a test case in one team. Check the target workspace, semantic model connection and last successful refresh. Sign in as that team's supervisor: the category total should increase by one. Sign in as a supervisor with no access to that team: the case must be absent. A workspace administrator seeing the right total proves neither restriction.
 
-[Tools and building blocks](../tools-and-building-blocks.md) catalogues the wider set of
-Microsoft and community tools used across the guide.
+Keep the refresh time, filters, expected and observed totals with the build record. For deployment and comparison tool choices see the [catalogue](../tools-and-building-blocks.md#adjacent-technology-building-blocks).
 
 ![Fabric and Power BI workspace release flow from Git-format source through pinned build, artefact, target workspace parameters and verified deployment](../assets/diagrams/fabric-workspace-release.svg)
 
@@ -67,38 +57,9 @@ Pin the tool with `fabricCliVersion`. Only public cloud is verified, and compari
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Publishing a Fabric workspace is a pinned CLI and a deployment configuration file. Platform variables supply the target workspace and the environment name that selects parameter mappings.
+Use an Azure DevOps `AzureCLI@2` task with a scoped service connection or a GitHub Actions job with `azure/login` and a configured federated identity. Pin the Fabric CLI, authenticate it using the supported Azure CLI session and run `fab deploy` against the verified workspace definition. Resolve the workspace ID and parameter mappings from protected target settings.
 
-```yaml
-# GitHub Actions — Azure CLI sign-in, then fab deploy the reviewed workspace folders
-permissions: { id-token: write, contents: read }
-steps:
-  - uses: azure/login@<full-commit-sha>
-    with:
-      client-id: ${{ vars.AZURE_CLIENT_ID }}
-      tenant-id: ${{ vars.AZURE_TENANT_ID }}
-      subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-  - run: |
-      pip install ms-fabric-cli==1.9.0
-      fab auth login --azure-cli
-      fab deploy --config ./fabric/config.yml --target_env $env:ALM_ENVIRONMENT_NAME --force
-    shell: pwsh
-```
-
-```yaml
-# Azure DevOps — AzureCLI@2 authenticates, fab deploy publishes the same artefact
-- task: AzureCLI@2
-  inputs:
-    azureSubscription: 'Fabric-Deploy'
-    scriptType: ps
-    scriptLocation: inlineScript
-    inlineScript: |
-      pip install ms-fabric-cli==1.9.0
-      fab auth login --azure-cli
-      fab deploy --config ./fabric/config.yml --target_env $env:ALM_ENVIRONMENT_NAME --force
-```
-
-Workspace GUIDs and `$ENV:` parameter values come from platform variables, never repository files. Keep `unpublish` and orphan removal off unless the workspace is dedicated to the repository and `itemTypes` is explicit. The deployment identity needs Contributor on each workspace plus the tenant setting that lets service principals call Fabric APIs. Deployment publishes definitions only: data loads, refresh schedules and row-level security are separate steps with their own evidence.
+Check the destination before publishing. Keep removal of unlisted items off in a shared workspace. Verify the data source, refresh and restricted view after publishing. A successful definition upload doesn't tell you which data a user can see.
 
 ## References and implementation resources
 
@@ -112,16 +73,6 @@ Workspace GUIDs and `$ENV:` parameter values come from platform variables, never
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Adjacent technologies in enterprise ALM](../adjacent-technologies.md)
-- [Components and platforms](../components-and-platforms.md)
-- [Delivery pipeline](../delivery-pipeline.md)
-- [Operations and security](../operations.md)
-- [Tools and building blocks for Power Platform enterprise ALM](../tools-and-building-blocks.md)
-- [Azure infrastructure in ALM](azure-infrastructure.md)
-- [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
-- [Data, assets and hooks](../data-assets-hooks.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Testing and validation](../testing-validation.md)
-- [Approvals and promotion](../approvals-and-promotion.md)
-- [Recovering from a failed Power Platform deployment](../recovery.md)
+- [Environment-specific settings, values and secrets](../settings-and-secrets.md)
+- [Power Platform ALM testing and validation](../testing-validation.md)
+- [Power Platform ALM governance and operations](../governance-and-operations.md)

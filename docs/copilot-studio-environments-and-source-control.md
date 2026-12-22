@@ -39,6 +39,8 @@ Keep secrets, token caches, machine-specific registration files, private convers
 
 When AI agents or contributors new to pro-code also edit local files, authority is even more important: a local agent can propose a clean-looking change against a stale clone while the cloud agent has moved on. Name the authoritative surface, pull before editing and reconcile conflicts in one reviewed source. [Who is the source of truth?](pro-code/source-of-truth.md) covers the team decision, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers confirmation fatigue and identity limits.
 
+A maker changes the escalation topic in the portal whilst a developer edits its local definition. Pause both. Capture the portal version separately and compare both changes with the last published version. If the portal is authoritative, reapply the intended logic there and export again. If local files are authoritative, reconcile there and use the supported synchronisation path. Publish the reconciled version in test and exercise both escalation routes before reopening edits.
+
 ![Three candidate sources for one Copilot Studio agent - cloud authoring, solution Git integration and local agent definition files - pointing to one explicitly chosen authoritative source](assets/diagrams/agent-source-authority.svg)
 
 *Figure 1. Choose one authoritative source per agent and reconcile the others through a deliberate pull, review and publish process.*
@@ -52,31 +54,9 @@ To configure this, list each agent solution in `alm-config.psd1` after connector
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Delivery is solution import either way. The pipeline decisions are which definition source is authoritative and how it reaches the pipeline without interactive sign-in.
+Keep interactive `msagent` authoring on the contributor's machine. In Azure DevOps, require review of the exported solution or reconciled definition files through branch policies. In GitHub, use a ruleset and path owners to protect the authoritative files. Exclude transcripts, secrets and token caches.
 
-```yaml
-# GitHub Actions — solution pipeline carries the definition; CLI authoring stays interactive
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-    solution-file: ./out/ContosoAgent.zip
-- run: ./scripts/publish-and-smoke.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoAgent.zip'
-```
-
-The definition CLI (`msagent`) is an interactive authoring loop. Pull cloud changes before local work, keep secrets, transcripts and token caches out of Git, and review pull requests for behaviour rather than file diffs alone. Until unattended deployment exists there, solution pipelines are the CI/CD path; record that boundary in the runbook instead of scripting around an interactive sign-in.
+Build only from the agreed source. Test a simultaneous portal and local edit in development. If your process silently discards either change, stop and fix the hand-off before automating publication.
 
 ## References and implementation resources
 
@@ -87,11 +67,6 @@ The definition CLI (`msagent`) is an interactive authoring loop. Pull cloud chan
 
 ## Related reading
 
+- [Who is the source of truth when code and makers both edit?](pro-code/source-of-truth.md)
 - [Microsoft Copilot Studio agents and harness lifecycle in ALM](copilot-studio-agents.md)
 - [Copilot Studio harnesses and model lifecycle](copilot-studio-harnesses.md)
-- [Power Platform environments, roles and topology](environment-topology.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Branches, reviews and repository hygiene](branches-and-reviews.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-

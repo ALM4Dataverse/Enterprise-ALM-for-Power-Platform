@@ -59,6 +59,10 @@ The usual pipeline checks need extensions for RPA:
 - **Queue, concurrency and maintenance.** Monitor queues and machine health, and check that maintenance windows don't clash with scheduled unattended runs. Document how stuck sessions, locked screens or missing UI elements are cleared, and make failed runs visible to someone who can act.
 - **Change control on the machine.** Application updates, browser updates and Windows patches can break selectors or change dialogs. Include machine images and target applications in the release notes and in regression tests, not only the Power Automate solution.
 
+### Would you start the unattended run?
+
+Submit one synthetic case to the intended production machine group under the unattended identity. Check the queue, session start, desktop application version and resulting record. In rehearsal take a machine out of service. If work stalls, the machine operator restores capacity and checks for a partly processed case before requeueing it. Hold release if nobody can tell whether the first run committed the transaction.
+
 ![Split view of desktop flow release dependencies: flow definition, calling cloud flow, connection references and environment variables travel in the solution, while machines, sessions, connections and applications are prepared per target](../assets/diagrams/desktop-flow-release-dependencies.svg)
 
 *Figure 1. A desktop flow release includes both the solution package and the machine runtime, sessions, connections and applications it depends on.*
@@ -73,32 +77,9 @@ To configure this, put the desktop flow, its calling cloud flow and their connec
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pipelines can deliver the flow solution and check readiness, but they can't install machine runtime or create a signed-in session. That preparation is environment work the pipeline can verify, not perform.
+Use an Azure DevOps environment check or a protected GitHub deployment job to confirm machine readiness before enabling traffic. The operator supplies evidence of registration, runtime version, session capacity, sharing and consent. A solution import won't establish any of these.
 
-```yaml
-# GitHub Actions — verify readiness, deploy, then prove a run
-- run: pwsh ./scripts/assert-machine-groups.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoRpa.zip --publish-changes
-- run: pwsh ./scripts/smoke-desktop-flow.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps — verify readiness, import, then smoke-test on a real machine group
-- pwsh: ./scripts/assert-machine-groups.ps1 -EnvironmentUrl $(DATAVERSE_URL)
-  displayName: Pre-flight machine group and connection check
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoRpa.zip'
-    PublishWorkflows: true
-- pwsh: ./scripts/smoke-desktop-flow.ps1 -EnvironmentUrl $(DATAVERSE_URL)
-  displayName: Smoke-test desktop flow on a real machine group
-```
-
-Connection consent and sharing, machine-group registration and signed-in sessions are target preparation with named owners. Screen-dependent flows fail differently on different hardware, so test on representative machines. If the pipeline can't reach the machines because they sit in a private network, run the verification job on a self-hosted agent inside that network. That agent touches both worlds, so treat its credential isolation as a supply-chain decision.
+Run a synthetic case through the intended unattended route. Record the queue delay, machine group, outcome and destination receipt. If the run exceeds its deadline, inspect the queue and desktop session before resubmitting.
 
 ## References and implementation resources
 
@@ -113,15 +94,6 @@ Connection consent and sharing, machine-group registration and signed-in session
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
-- [Power Platform ALM testing and validation](../testing-validation.md)
-- [Release cadence, release trains and feature flags](../release-cadence-and-feature-flags.md)
-- [Recovering from a failed Power Platform deployment](../recovery.md)
-- [Power Platform release supply chain security](../release-supply-chain.md)
-- [Glossary](../glossary.md)
-- [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+- [Power Automate cloud flows in ALM](../power-automate-cloud-flows.md)
+- [Connections and connection references in ALM](../connections-and-connection-references.md)
+- [Power Platform ALM governance and operations](../governance-and-operations.md)
