@@ -71,7 +71,7 @@ AI assistants add a new layer of executable dependencies: a model endpoint or lo
 
 ![Supply chain from model and assistant through tools and MCP servers, dependencies, and build and release, with controls to select, pin, scope secrets and monitor changes](assets/diagrams/ai-tooling-supply-chain.svg)
 
-*Figure 1. Models, MCP tools, client helpers and packages are part of the release supply chain. Each layer needs deliberate selection, pinned versions, scoped credentials and an update routine.*
+*Figure 3. A trusted model can still invoke an untrusted tool. Review the packages, permissions and update path separately.*
 
 ### Trust the runner and preserve artefact integrity
 
@@ -97,36 +97,17 @@ Artefacts are executable release content because they include deployment scripts
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds strong supply-chain controls into its generated pipelines. Job permissions such as `contents: write` restricted per stage are written into generated workflow and pipeline files from `alm-config.psd1` for review; packages snapshot shared scripts and the dependency lock; downloads are checksum-verified against published sums; and the stable pointer moves only after validation. Where used, the **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and runtime packages on first use and never holds deployment credentials.
+In guided setup, select a reviewed shared repository and pin its `ref` in `alm-config.psd1`. Use the authentication step to separate each target's identity and prefer federation. Review changes to the generated workflow or pipeline files, particularly permissions to write source, publish or deploy.
 
-To configure this, add each environment's identity and explicitly mapped secrets in guided setup's authentication step (or record them in `alm-config.psd1`). Prefer workload identity federation over client secrets; Azure DevOps federation uses the default ALM4Dataverse task, GitHub uses OIDC, and setup warns until reused identities are separated. Tenant governance stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+BUILD packages the shared runtime and records resolved dependencies. DEPLOY uses that retained build. Review changes to the shared pin separately from changes to historic packages. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and [updating](https://alm4dataverse.github.io/stable/usage/updating/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Supply-chain hardening is concrete in both dialects: least-privilege tokens, pinned actions and tools, federated identities, and evidence published per run.
+Treat pull-request results as feedback. In GitHub Actions, give the validation job `contents: read`, no deployment secrets and no permission to mint identity tokens. In Azure DevOps, deny the validation pipeline access to release service connections, signing keys and production variable groups. Keep untrusted code off privileged runners.
 
-```yaml
-# GitHub Actions — declare permissions explicitly and pin by commit SHA
-permissions: { contents: read, id-token: write }  # drop id-token where federation is unused
-steps:
-- uses: actions/checkout@<full-commit-sha>
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    solution-file: ./out/ContosoCore.zip
-```
+Build the release from the reviewed commit on a protected branch. Restrict writes to the package store and record the digest separately under protected permissions. The deployment job checks the originating run, commit, digest and target approval. Test with an artefact from a pull request: it must be rejected even if its filename matches.
 
-On Azure DevOps, give each target its own service connection and review it like code. The import task signs in with that connection, and the connection's permissions decide what the job can reach:
-
-```yaml
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-```
-
-Have an update bot propose pinned-version updates as reviewed pull requests rather than merging them silently. Isolate self-hosted agents by trust level and never run untrusted pull-request code on them with deployment credentials. Publish checksums for artefacts you hand downstream. None of this is exotic. It is the accumulation of boring controls that decides whether a compromised action becomes a production incident.
+Grant `id-token: write` only to a job that actually exchanges a GitHub identity token through a supported sign-in path. That permission doesn't authenticate an import action. Check the [authentication requirements](deployment-identities.md) of the pinned tool.
 
 ## References and implementation resources
 
@@ -160,14 +141,6 @@ These references cover the platform-side controls behind the supply chain; platf
 
 ## Related reading
 
-- [The pro-code shift](pro-code-shift.md)
-- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
-- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
-- [Enterprise ALM for Power Platform](overview.md)
-- [Operations and security](operations.md)
-- [Power Platform ALM governance and operations](governance-and-operations.md)
 - [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
-- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
+- [Power Platform branches, reviews, and repository hygiene](branches-and-reviews.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)

@@ -15,7 +15,7 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 - A pipeline uses a broad credential instead of a least-privilege identity.
 - A module changes before a dependent solution is ready, or runs after import when the solution expected it first.
 
-## Techniques that work across tools
+## Which changes must precede import?
 
 **Keep modules in version control and state remote.** Store Bicep files or Terraform root modules in Git, pin Terraform plugin and CLI versions, and use a protected remote state backend with locking and separate state for each target. Never package Terraform state, plans, variable files or credentials as deployment assets. State files aren't release artefacts, and they've got no business in a package.
 
@@ -34,32 +34,17 @@ Infrastructure changes can outlive a failed release because Azure deployment isn
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse brings Azure infrastructure into the same release as your Power Apps. It validates Bicep modules with `az bicep` or runs Terraform init and validate at BUILD, then applies modules before solution imports at DEPLOY, so infrastructure is promoted with the build that needs it.
+Use guided setup's infrastructure modules editor to add each Bicep or Terraform module (`modules` in `alm-config.psd1`). Supply target parameters separately. BUILD validates the modules. By default DEPLOY applies them before solution imports. Azure changes can survive a failed import.
 
-To configure this, add each module in guided setup's infrastructure-modules step (or under top-level `modules` in `alm-config.psd1`) with its `type`, repository `path` and `scope`, and list local dependencies in `assets`. Parameters name CI environment variables rather than holding values. Deployments are non-transactional, so review partial changes before retrying; state and credential files are filtered from assets. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
+Terraform runs with `apply -auto-approve`. A release approval doesn't bind that command to a reviewed saved plan. If you require that control, use a separate gated infrastructure step and don't also apply the module through DEPLOY. For more information see [adding Azure resources](https://alm4dataverse.github.io/stable/usage/adding-azure-resources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Infrastructure steps are conventional on both platforms; the hard parts are ordering and partial failure.
+Publish the reviewed Bicep or Terraform module with the build. Generate a separate plan for each target using its protected parameters and remote state. For Terraform, store the saved plan in restricted, short-lived storage. It can contain secrets. Give reviewers a sanitised change summary tied to the plan digest, build, target and state.
 
-```yaml
-# Azure DevOps — validate in build, deploy before solutions, expect partial failure
-- script: az bicep build --file ./infra/main.bicep
-  displayName: Validate Bicep
-- script: az deployment group create --resource-group $(ResourceGroup) --template-file ./infra/main.bicep --parameters @./infra/params/prod.json
-  displayName: Deploy infrastructure (not transactional with solution import)
-```
+In Azure DevOps, gate the apply stage with checks on the deployment environment. In GitHub Actions, use a separate job with required reviewers on its environment where supported. Configure the check after planning. Starting a workflow manually cannot approve a plan it hasn't produced yet.
 
-```yaml
-# GitHub Actions — Terraform: init/validate/plan in build, apply the reviewed plan in deploy
-- run: terraform init -input=false && terraform validate && terraform plan -out=tfplan
-  working-directory: ./infra
-- run: terraform apply tfplan
-  working-directory: ./infra
-  if: github.event_name == 'workflow_dispatch'
-```
-
-Parameters name CI variables; values stay out of config files. State lives in a protected remote backend with locking and is never packaged. Pin Bicep and Terraform versions like any other tool. Deploying infrastructure before solution imports and reviewing partial changes on retry is runbook discipline that neither platform's tasks absorb.
+Verify the plan identity, then apply that saved plan under the backend lock. If state or relevant live resources have changed, stop, regenerate and seek a new decision. For Bicep, check the target and review the proposed changes again if inputs drift. A failed solution import doesn't undo infrastructure writes.
 
 ## References and implementation resources
 
@@ -72,15 +57,6 @@ Parameters name CI variables; values stay out of config files. State lives in a 
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Components and platforms](../components-and-platforms.md)
-- [Delivery pipeline](../delivery-pipeline.md)
-- [Data, assets and hooks](../data-assets-hooks.md)
-- [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
-- [SharePoint templates and site artefacts in ALM](sharepoint-templates.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Deployment hooks and scripts](../artifacts/deployment-hooks-scripts.md)
-- [Approvals and promotion](../approvals-and-promotion.md)
+- [Dependencies and pinning in Power Platform ALM](../dependencies-and-pinning.md)
+- [Promoting one build through ordered environments in Power Platform](../approvals-and-promotion.md)
 - [Recovering from a failed Power Platform deployment](../recovery.md)
-- [Securing the release supply chain](../release-supply-chain.md)
-- [Operations and security](../operations.md)

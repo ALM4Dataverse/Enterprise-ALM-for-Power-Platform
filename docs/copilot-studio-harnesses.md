@@ -34,6 +34,8 @@ Upgrading a standard harness agent to the Microsoft Copilot harness creates a **
 
 Agents created on the Microsoft Copilot harness can't be transferred back to the standard harness.
 
+Give each channel an owner. First test the replacement on a restricted channel and check sign-in, knowledge access and telemetry. Repoint one channel at a time. Confirm a new conversation reaches the new agent identifier and that the old one stops receiving new traffic on that channel. Keep a route back until the owner accepts the result. Then retire the old channel bindings, permissions and monitoring deliberately.
+
 ### Connected agents and feature gaps
 
 Microsoft Copilot harness connected agents can delegate only to other Microsoft Copilot harness agents; there is currently no supported way for a standard agent and a Microsoft Copilot harness agent to invoke each other. That limits multi-agent designs and complicates a partial migration: upgrading one agent may require upgrading its connected agents too.
@@ -69,29 +71,13 @@ ALM4Dataverse supports Copilot Studio harness changes through the carrying solut
 
 To configure this, list each agent solution in guided setup's solutions step (or in `alm-config.psd1`).
 
-Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/) and the parent chapter [Copilot Studio agents](copilot-studio-agents.md).
+Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [configuring the carrying solution](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Neither platform knows what a harness is. Your pipeline can still refuse to release unless the harness, model and evaluation evidence are recorded.
+Store the harness, model, evaluation set revision and expected thresholds with the reviewed change. In Azure DevOps, publish sanitised evaluation results as pipeline artefacts. In GitHub Actions, summarise the decision in the run and retain the report. Have a required check reject a stale report, a missing scenario or a prohibited answer. A file-existence check alone would pass yesterday's results.
 
-```yaml
-# GitHub Actions — record harness/model and require evaluation evidence
-- run: |
-    "## Agent release`nHarness: $env:AGENT_HARNESS`nModel: $env:AGENT_MODEL" >> $env:GITHUB_STEP_SUMMARY
-    if (-not (Test-Path ./evidence/evaluation-results.json)) { throw 'Evaluation evidence missing' }
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps — same gate, build summary dialect
-- pwsh: |
-    if (-not (Test-Path ./evidence/evaluation-results.json)) { throw 'Evaluation evidence missing' }
-    Write-Host "##[section]Harness: $env:AGENT_HARNESS / Model: $env:AGENT_MODEL"
-  displayName: Require harness/model record and evaluation evidence
-```
-
-A harness upgrade is a migration release: new agent copy, evaluated, old agent kept until proven. Treat harness or model changes in a diff like breaking changes, because behaviour is the change. When the platform moves a default model, the 30-day stay window is a release-calendar item you track and act on.
+Hold production until channel owners confirm the new agent identifier and the route back to the old one.
 
 ## References and implementation resources
 
@@ -103,9 +89,5 @@ A harness upgrade is a migration release: new agent copy, evaluated, old agent k
 ## Related reading
 
 - [Microsoft Copilot Studio agents and harness lifecycle in ALM](copilot-studio-agents.md)
-- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-
+- [Power Platform ALM governance and operations](governance-and-operations.md)

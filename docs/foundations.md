@@ -16,7 +16,7 @@ Getting the foundations clear makes the delivery chapters much easier to apply, 
 
 Good delivery doesn't come from a tool. It comes from a handful of controls applied consistently, with someone accountable for each one.
 
-- [Principles and assessment](principles.md) introduces the control points behind trustworthy delivery and shows how ALM4Dataverse implements them. Start here if you're new to ALM or want to find the weakest control in something that already runs.
+- [Principles and ownership](principles.md) introduces the control points behind trustworthy delivery and shows how ALM4Dataverse implements them. Start here if you're new to ALM or want to find the weakest control in something that already runs.
 - [Assessing an existing process](assessing-an-existing-process.md) shows how to trace one recent change end to end, place the process on a maturity scale, and sequence the first fixes at the weakest control.
 
 ## Decide environments, solutions and branching
@@ -40,14 +40,21 @@ Source control records what you intended to build. It doesn't, on its own, turn 
 Fit depends on your team, constraints, platform investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends. It supplies a maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong platform primitives, but you build and own the ALM layer yourself.
 
 - [Approaches compared](approach-comparison.md) explains where each route fits: why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple single-solution or prototype cases may still use them, and what custom pipelines give natively versus what you would have to build.
-- [Choosing an approach](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.
+- [Alternatives, coexistence and migration](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.
 - [Scaling across repositories](scaling-across-repositories.md) explains why copied or bespoke pipelines in many repositories become large codebases to maintain, with drifting controls, repeated tooling upgrades and duplicated expertise, and how ALM4Dataverse keeps each application repository thin and pinned to one shared implementation.
 
 ## What to settle before moving on
 
-You don't need every answer before reading the delivery chapters, but a few decisions make them much easier to apply. Decide which environments exist and who can change production. Agree where source lives and how solutions are split. Decide whether one build can be promoted to more than one target.
+Write down a decision record short enough to put beside the application source. Here's one for Contoso's case service:
 
-Choose whether you're adopting ALM4Dataverse or keeping or building a custom pipeline route, and name who owns the pipeline and its upgrade path. Write down what happens after a failed deployment and how you'll recover. If a current process feels painful, use the [principles assessment](assessing-an-existing-process.md#assessing-an-existing-process) and the [anti-patterns](anti-patterns.md) to find the weakest control before redesigning everything.
+| Decision | Agreement |
+| --- | --- |
+| Source and ownership | The case team exports the form from development for review. The plug-in project in Git owns the assembly. |
+| Release boundary | The case solution, notification flow and report travel under one build number. The platform team maintains the shared automation. |
+| Promotion | Test the upgrade from the live version. The service owner approves that exact build for production. |
+| Recovery and exceptions | The incident lead can pause notifications. The data owner must agree any restore. The service owner records exceptions with an expiry date. |
+
+If a decision is missing, [trace the last release](assessing-an-existing-process.md) before guessing.
 
 Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md) turns them into a repeatable path from export through build, deployment, testing, approval and recovery.
 
@@ -65,11 +72,6 @@ Once those decisions are recorded, the [delivery lifecycle](delivery-pipeline.md
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Components and platforms](components-and-platforms.md)
-- [Adjacent technologies](adjacent-technologies.md)
-- [Operations, security and governance](operations.md)
-- [Reference](reference.md)
-- [Anti-patterns](anti-patterns.md)
-- [Glossary](glossary.md)
+- [Principles and ownership for trustworthy delivery](principles.md)
+- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
+- [Power Platform ALM delivery pipeline](delivery-pipeline.md)

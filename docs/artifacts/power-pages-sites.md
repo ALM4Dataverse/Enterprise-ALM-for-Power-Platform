@@ -20,7 +20,7 @@ All three models include site URLs, customer-visible content, authentication set
 secrets. Assuming solution import carries everything isn't safe for any of them. You need a
 deliberate path for the site itself, not just for the solution around it.
 
-## Techniques that work across tools
+## What to capture, publish and verify
 
 **Keep downloaded site source or code project in Git.** Review site changes like
 application code. For standard data model sites, treat the exported site folder as
@@ -75,34 +75,13 @@ ALM4Dataverse supports Power Pages both as solution components and as file-based
 
 To configure this, add each classic site in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`) with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`; sites already managed as solution components need no entry.
 
-List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic Power Pages setup](https://alm4dataverse.github.io/stable/setup/classic-power-pages/).
+List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) and [code sites](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Classic sites and code sites take different pipeline paths. Mixing the two models is the common failure.
+Separate source capture from deployment. In GitHub Actions, use a development-only workflow for `pac pages download`. Review the resulting site files and profiles in a pull request. A different job downloads the approved build and uses `pac pages upload` with the explicit target URL and profile. Don't let the production job download a fresh copy from a live site.
 
-```yaml
-# GitHub Actions — classic site: download in the dev workflow, upload per profile in deploy
-- run: pac pages download --environment $env:DATAVERSE_URL --webSiteId $env:WEBSITE_ID --path ./sites/ContosoPortal --overwrite
-  if: github.event_name == 'workflow_dispatch'
-- run: pac pages upload --environment $env:DATAVERSE_URL --path ./sites/ContosoPortal --deploymentProfile prod
-  shell: pwsh
-```
-
-```yaml
-# Azure DevOps — code site: build, pack in the solution, upload after publishing
-- script: npm ci && npm run build
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoSite.zip'
-    PublishWorkflows: true
-- pwsh: pac pages upload-code-site --rootPath ./powerpages/contoso --compiledPath ./dist --siteName ContosoPortal
-  displayName: Upload compiled code site, then activate it before any next upload
-```
-
-Classic sites use deployment profiles, so keep per-target values and `${OS.VARIABLE}` placeholders in the reviewed profile files rather than editing source per environment. Code sites have no profiles, so environment values must be runtime configuration. Activate a new upload before repeating, or you accumulate inactive duplicate sites. Enhanced-model sites managed as solution components need neither step, only the right import order and environment values.
+In Azure DevOps, bind each deployment job to its target and service connection. For an enhanced-model site packaged in a solution, import the reviewed solution and check activation and access. For a code site, promote the compiled output, run `pac pages upload-code-site` against the intended target and verify activation before repeating the upload. Test an anonymous request and a restricted page with the intended web roles.
 
 ## References and implementation resources
 
@@ -115,11 +94,6 @@ Classic sites use deployment profiles, so keep per-target values and `${OS.VARIA
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
 - [Web resources and bundled front-end assets](web-resources-frontend.md)
-- [Power Apps Code Apps in ALM](code-apps.md)
-- [SharePoint templates and site artefacts in ALM](../adjacent/sharepoint-templates.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Security roles, teams and assignments](security-roles-assignments.md)
+- [Environment-specific settings, values and secrets](../settings-and-secrets.md)
+- [Security roles, teams and assignments in ALM](security-roles-assignments.md)

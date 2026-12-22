@@ -80,7 +80,14 @@ regeneration workflow.
 
 ```powershell
 python scripts/check-docs.py
+git diff --check
 ```
+
+For a paired release, run `python scripts/check-docs.py --product-root ../ALM4Dataverse`
+with the path to the corresponding product checkout. This checks cross-project pages
+and anchors, including two-way links for branching, connections, testing, approval
+and external coding agents. Use the companion branch while preparing both PRs and
+the release tag when publishing. Check the generated site for redirects and layout.
 
 The documentation site build also runs from
 [ALM4Dataverse/alm4dataverse.github.io](https://github.com/ALM4Dataverse/alm4dataverse.github.io).
@@ -97,7 +104,10 @@ route, with contractions allowed and reasons explained in practice. Keep section
 focused on orientation and link lists, briefing pages focused on plain-language team
 challenges linked to technical detail and ending with short ALM4Dataverse and
 own-pipelines sections, reference pages focused on lookup, and chapters on concepts plus
-short configuration guidance.
+short configuration guidance. Follow [the cross-repository review procedure](AGENTS.md#keeping-the-guide-and-the-product-in-step)
+when changing product guidance. Check the behaviour against a released tag and follow
+the links in both directions. The [worked release](docs/delivery-pipeline.md#follow-build-184)
+connects the decision, evidence, failure and recovery across chapters.
 
 ## License
 

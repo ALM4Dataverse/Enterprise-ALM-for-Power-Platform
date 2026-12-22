@@ -27,6 +27,8 @@ Most teams need a small set of recognisable roles. The names do not matter much.
 | Production | Production | Live service for end users and automation | Approved managed builds only; block direct edits |
 | Default | Default | Shared space for personal productivity | Not a delivery target; no manual backups |
 
+Start with development, test and production. A small team can schedule integration checks and user acceptance in the same test environment if the data stays stable and neither interrupts the other. Give destructive upgrade rehearsals a disposable target. Add development environments when work must proceed in parallel, and separate regional targets where residency rules demand it. Budget for storage, copies and licences before promising each branch its own environment.
+
 ### Default, developer and team environments
 
 The default environment is shared by every tenant user, and new users join its Environment Maker role. It suits personal productivity and is unsuitable for controlled delivery. Administrators can restrict creation and use [environment routing](https://learn.microsoft.com/en-us/power-platform/admin/default-environment-routing) to send makers to personal developer environments. Microsoft also recommends [securing the default environment](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/secure-default-environment).
@@ -72,9 +74,7 @@ Plan when branch environments are retired and when backups expire.
 
 ## Scaling topology decisions across applications
 
-When several applications share a tenant, repeating topology decisions and delivery code in every repository adds avoidable cost. Copied pipelines create large divergent codebases, repeat platform and plugin upgrades and security fixes, and let environment inventory, access and approval evidence drift.
-
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` records its configuration, `solutions/` holds exported source, `assets/`, `data/` and `hooks/` hold application content, and small generated workflow and pipeline files are pinned by `repository` and `ref` to one shared implementation. Platform maintainers own the shared implementation and its deliberate upgrades; application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
+Keep a register of which applications share each target. If the case service and finance app share test, agree who can reset it and who restores the baseline. A disposable environment for one team may hold another team's only rehearsal data. See [scaling across repositories](scaling-across-repositories.md).
 
 ![Nested controls around an environment: tenant and Entra policy, environment groups and DLP, managed environment limits, environment data and pipeline approvals and identity](assets/diagrams/managed-environment-controls.svg)
 
@@ -90,47 +90,9 @@ To configure this, list each environment you want to deploy to in guided setup's
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Topology becomes pipeline structure: one stage or job per environment, with the branch-to-environment mapping written down rather than remembered.
+Use an Azure DevOps deployment job for each target and bind it to a preconfigured environment and authorised service connection. In GitHub Actions, set the job's `environment` and order promotion with `needs`. Keep a reviewed mapping from those names to actual Dataverse targets.
 
-```yaml
-# Azure DevOps — stages per target, approvals on the production environment
-stages:
-- stage: DeployTest
-  jobs:
-  - deployment: DeployTest
-    environment: TEST
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - task: PowerPlatformImportSolution@2
-            inputs:
-              authenticationType: PowerPlatformSPN
-              PowerPlatformSPN: 'PowerPlatform-TEST'
-              SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-              UseDeploymentSettingsFile: true
-              DeploymentSettingsFile: '$(Pipeline.Workspace)/settings/TEST.json'
-- stage: DeployProd
-  dependsOn: DeployTest
-  jobs:
-  - deployment: DeployProd
-    environment: PROD   # approvals and locks live on the environment
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - task: PowerPlatformImportSolution@2
-            inputs:
-              authenticationType: PowerPlatformSPN
-              PowerPlatformSPN: 'PowerPlatform-PROD'
-              SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-              UseDeploymentSettingsFile: true
-              DeploymentSettingsFile: '$(Pipeline.Workspace)/settings/PROD.json'
-```
-
-GitHub Actions expresses the same shape with `environment:` on each job and `needs:` between them. The environment name carries the mapping, and branch protection guards the workflow file.
-
-Neither file provisions anything. Both assume that Dev, Test and Prod exist with the right identities attached. Creating and recreating environments per branch is admin-centre or API work you orchestrate separately. Put that in the runbook, or you will discover the gap at the first deployment.
+Before writing, compare the authenticated organisation with the expected target. Test with two bindings deliberately swapped in a disposable setup. A label saying TEST doesn't prevent a connection pointing elsewhere. Provisioning, licensing, seeding and retiring the Dataverse environments remain separate work.
 
 ## References and implementation resources
 
@@ -160,22 +122,6 @@ Neither file provisions anything. Both assume that Dev, Test and Prod exist with
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-- [Principles, ownership and assessment for trustworthy delivery](principles.md) - the eleven principles and who owns each control.
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md) - solution boundaries, the solution artefact, branch models and merging.
-- [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git and how application repositories are laid out.
-- [Power Platform ALM approaches compared](approach-comparison.md) - why the enterprise route is ALM4Dataverse and how the options differ.
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md) - thin application repositories pinned to one shared implementation.
-- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Power Platform ALM anti-patterns](anti-patterns.md) - the shortcuts that undermine environment and release controls.
-- [Power Platform builds, packages, and release artefacts](build-process.md) - how source becomes an immutable package.
-- [Settings and secrets](settings-and-secrets.md) - deployment settings, connections and target values.
-- [Power Platform ALM testing and validation](testing-validation.md) - validation targets, checks and release gates.
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md) - promotion, approvals and evidence.
-- [Glossary](glossary.md)
-- [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-- [Platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/)
-- [Platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/)
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/)
+- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)

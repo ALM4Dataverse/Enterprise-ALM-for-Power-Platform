@@ -73,7 +73,16 @@ Flows can cause real side effects on their first run: sending emails, posting to
 4. **Deploy the managed solution** with target connection references and environment variables rendered for the environment. Confirm the flow is on, its owner is the correct licensed identity, and its connections are shared and consented.
 5. **Smoke test in the target.** Trigger the flow once, check run history and verify the record or message. Watch for flows left in draft or off after import, and check that environment variables took the target values.
 
-Remember the evaluation gap: a successful import or a green flow checker doesn't prove a scheduled or event-triggered flow will work at 2 a.m. or handle a real payload. Add target smoke tests and meaningful alerts.
+### When the notification doesn't arrive
+
+| Symptom | First check | Proof of repair |
+| --- | --- | --- |
+| No run | Activation, trigger filters and subscription | Close a fresh test case and find its run |
+| Run under the wrong account | Owner, licence and connection identity | Confirm the expected identity in the destination audit trail |
+| Failed connector action | Consent, sharing, policy and reference binding | Verify a receipt at the destination |
+| Two messages | Duplicate active flows, repeated triggers or a retry after a timeout | Match the case closure identifier to exactly one delivery receipt |
+
+Don't replay a failed run until you know whether the destination accepted the first request.
 
 ![Solution-aware cloud flow release showing definitions, connection references and environment variables in the solution, with connections, activation, ownership and monitoring applied per target](assets/diagrams/cloud-flow-release-view.svg)
 
@@ -85,42 +94,13 @@ Remember the evaluation gap: a successful import or a green flow checker doesn't
 
 ALM4Dataverse deploys cloud flows inside the configured solutions. At DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
 
-To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [connections](connections-and-connection-references.md) and [configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/).
+To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Flows deploy as solution components. Your pipeline must bind connections and the owner after import, or the flow exists but never runs correctly.
+In Azure DevOps, order connector and flow solution stages with `dependsOn`. In GitHub Actions, use `needs` and a separate verification job after import. Supply [target connection settings](connections-and-connection-references.md) at import. Confirm the intended owner, sharing and activation afterwards.
 
-```yaml
-# GitHub Actions
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-    solution-file: ./out/ContosoFlows.zip
-    use-deployment-settings-file: true
-    deployment-settings-file: ./deployment-settings/prod.json
-- run: pwsh ./scripts/assert-process-owner.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh   # licenced process-owner user owns and activates flows; check, don't assume
-```
-
-```yaml
-# Azure DevOps
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoFlows.zip'
-    UseDeploymentSettingsFile: true
-    DeploymentSettingsFile: '$(Pipeline.Workspace)/deployment-settings/prod.json'
-- pwsh: ./scripts/smoke-test-flows.ps1
-  displayName: Smoke-test critical flows in target
-  condition: succeeded()
-```
-
-Import connector solutions first. Connection references resolve from your settings file, while direct connections still need consent and sharing prepared per target. Drafts don't travel; only published flows do, so publishing in development before export is a release step. A flow that imports green and runs as a departed maker's account is the failure this section exists to prevent.
+Record the test case identifier and count matching destination receipts. Fail on zero or multiple deliveries. Rehearse with a test mailbox and check the trigger conditions before letting a production import activate processing.
 
 ## References and implementation resources
 
@@ -136,15 +116,6 @@ Import connector solutions first. Connection references resolve from your settin
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Power Automate desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md)
-- [Power Apps canvas apps in ALM](power-apps-canvas.md)
-- [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
-- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
-- [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
-- [Glossary](glossary.md)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)

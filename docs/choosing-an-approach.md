@@ -83,7 +83,7 @@ A good approach is one you can leave without losing your application or its hist
 | ALM4Dataverse | Git source, solution packages, data, hook scripts | `alm-config.psd1`, generated workflow and pipeline files, framework conventions; adapt hooks; retain or fork shared code if continuing |
 | Scripts or third-party accelerators | Git and solution artefacts the tool wrote | Tool-specific metadata, orchestration, and support agreements; export before ending a contract |
 
-Move the source of truth first, then a non-production target, then production. Freeze the old path and remove its credentials once the new path has proved repeatable through a repeated deployment and a recovery exercise. Update documentation and training so makers don't keep reaching for a retired button or connection.
+Move the source of truth first, then a non-production target, then production. Prove the new path twice in a representative target and rehearse recovery. At cutover, disable the old triggers and revoke the old production grants before enabling the replacement. Check that only the new path can write. Update documentation and training so makers don't keep reaching for a retired button or connection.
 
 > [!WARNING]
 > **Do not retire the old path until the replacement is proven.** Keep audit access and
@@ -102,39 +102,9 @@ To configure this, run guided setup for each application you bring in and commit
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-A custom route is a build-your-own version of the skeleton in [approaches compared](approach-comparison.md). The migration advice is the same on Azure DevOps and GitHub: prove it on one application, keep the old path frozen while you test repeated deployment and recovery, then widen.
+Pilot the replacement on one application. In Azure DevOps, restrict its service connection to the pilot pipeline and test the new environment checks. In GitHub, review deployment branch rules and the cloud trust assigned to the replacement workflow.
 
-```yaml
-# GitHub Actions — a deliberately custom pipeline
-on: [push]
-jobs:
-  build:
-    runs-on: windows-latest
-    permissions: { contents: read, id-token: write }
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - uses: actions/upload-artifact@<full-commit-sha>
-        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
-  deploy:
-    needs: build
-    environment: TEST
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@<full-commit-sha>
-        with: { name: ContosoCore, path: ./release }
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.DATAVERSE_URL }}
-          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-          solution-file: ./release/ContosoCore.zip
-```
-
-On Azure DevOps the same shape uses `PowerPlatformPackSolution@2`, an artefact publish, then a deployment job whose `environment: TEST` carries the approval and a `PowerPlatformImportSolution@2` step.
-
-Coexistence means both paths exist briefly with one frozen; state which is authoritative per application. Exit is the reverse: source and settings are yours already, so leaving means replacing pipeline logic, not rescuing applications. Budget the pipeline code as a product: upgrades, pin updates and evidence formats are yours for as long as the route runs.
+Compare the resulting build identity, settings, duration and recovery evidence with the old process. At handover, verify the retired pipeline can't deploy even if somebody reruns an earlier job. Keep its history readable for the retention period.
 
 ## References and implementation resources
 
@@ -148,16 +118,12 @@ Coexistence means both paths exist briefly with one frozen; state which is autho
 **ALM4Dataverse and platform setup**
 
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) and [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) — what the primary route automates, what your team owns, and the setup entry points.
-- [Platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) and [platform pricing and limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) - supported tenants, clouds and platform plan limits.
+- [Platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) and [platform pricing and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) - supported tenants, clouds and platform plan limits.
 - [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) — platform differences, free versus paid runner, approval and storage limits, and their effect on setup.
 - [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) — platform tasks, actions, CLIs and community tools.
 
 ## Related reading
 
-- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md) — capabilities, operating characteristics, fit, strengths, and limitations.
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md) — why copied pipelines stop scaling and how shared implementations keep application repositories thin.
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) — platform differences, free versus paid runner, approval and storage limits.
-- [Power Platform ALM principles and assessment](principles.md) — control points, ownership, and anti-patterns behind any approach.
-- [Power Platform environment roles and topology](environment-topology.md) — environment topology and solution segmentation that shape approach fit.
-- [Source control and repository structure](repository-structure.md) — repository layout, formats, secrets hygiene, and Git platform controls.
-- [Power Platform ALM anti-patterns](anti-patterns.md) — common shortcuts that undermine delivery controls and how to fix them.
+- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md)
+- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)

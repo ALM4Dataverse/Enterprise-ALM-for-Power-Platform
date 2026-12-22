@@ -4,7 +4,7 @@ description: "How Power Platform builds turn reviewed source into a reproducible
 
 # Building releases reproducibly
 
-A build turns reviewed source, configuration, data, assets and pinned tooling into one versioned artefact. It is also the point where you prove the package can be produced consistently and installed cleanly before anything reaches a real environment. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk and keeps every later stage predictable.
+A build turns reviewed source, configuration, data, assets and pinned tools into a numbered artefact. Packing proves you can produce it. A clean install proves it can land on an empty target. Neither tells you what happens to a year's worth of cases when you upgrade production.
 
 A build has inputs, triggers and identities, fixed stages, static and deployment validation, reproducible builds and pinned dependencies. It also has pitfalls to control. For what ends up inside the artefact and how to store, retain and promote it, see [Release artefacts, versions and evidence](artifact-management.md). For the wider supply-chain view of tools, packages and repeatability, see [Dependencies and pinning](dependencies-and-pinning.md).
 
@@ -31,7 +31,7 @@ A build only works as well as the inputs it resolves. These are the four that ma
 
 Builds run on branch pushes, manual runs, or an export dispatch on GitHub Actions. A failed build only blocks merges if you've configured a build validation branch policy on Azure DevOps or a required status check on GitHub. Watch out for the generated GitHub workflow: it triggers on pushes rather than `pull_request`, so merge-result validation needs an extra workflow or a merge queue. See [BUILD as a merge gate](https://alm4dataverse.github.io/stable/usage/building-releases/#use-build-as-a-merge-gate).
 
-**Validate pull requests without release side effects.** A pull-request check should run the same build and fast checks with read-only permissions, without publishing artefacts, moving release tags or dispatching deployment. Keep those side effects on protected branches and approved runs. On GitHub, show the read-only pull-request validation job separately from publishing BUILD; on Azure DevOps, use a branch policy build validation. ALM4Dataverse's generated workflows guard publishing and can add a separate pull-request validation path as a preview capability; check the current release notes before relying on it and add an equivalent check if your generated workflow lacks one. [Review and quality at agent speed](pro-code/review-and-quality.md) explains why this split matters when change volume is high.
+**Validate pull requests without release side effects.** Use read-only access for fast checks on proposed changes. Keep release publishing, tag writes and deployment dispatch on protected branches. A passing check on a pushed commit doesn't prove the proposed merge result will build.
 
 The **build identity** is the CI platform identity running the build, not the developer's account. It needs permission to read the repository, publish artefacts or Releases, and create the tags used for build identity and version claims. Solution Checker and deployment validation each need an identity for their service or environment; a package-only build needs no Dataverse target.
 
@@ -59,7 +59,7 @@ Build hooks extend assembly, and deployment hooks also run during validation, so
 
 **Static validation** inspects packages without importing them; **deployment validation** installs them into a disposable or dedicated environment. Neither proves the application works. Functional testing is separate, as covered in [Testing and validation](testing-validation.md).
 
-**Repository configuration warnings** catch problems before a build touches anything: a solution containing a component with no mapping, an unsupported configuration setting or an advisory runtime dependency. Give each warning a stable identifier and documentation link, and treat a suppression as a reviewed decision with a narrow scope, justification and expiry; blanket suppression hides the next real failure. ALM4Dataverse is adding repository configuration diagnostics and warning suppressions as **PREVIEW** capabilities; where available, BUILD reports them as annotations without requiring a Dataverse connection. Until then, rely on configuration validation and the checks below. [Review and quality at agent speed](pro-code/review-and-quality.md) covers the team practice.
+**Repository configuration warnings** catch problems such as a missing mapping or an unsupported setting. Give each warning a stable identifier. Record a narrow scope, reason, owner and review date for any exception. [Review and quality at agent speed](pro-code/review-and-quality.md) covers the team practice.
 
 ![Build validation flow checking solution version collisions, Solution Checker findings and BUILD validation before publishing an immutable artefact and deploying the same build identity](assets/diagrams/build-validation-flow.svg)
 
@@ -75,6 +75,8 @@ If baseline resolution, download or deployment fails, stop before the candidate;
 > **A validation environment is mutated by design.** Imports, hooks and baseline deployments
 > change it. Serialise builds, use a disposable target, and don't treat a successful
 > validation import as proof that users can complete their work.
+
+For [build 184](delivery-pipeline.md#follow-build-184), check the mapped plug-in assembly inside the package. Install it on a clean target to catch missing dependencies. Separately, start from 183 with existing cases and rehearse the upgrade. Record both results against 184, including any check you didn't run.
 
 ## Reproducible builds and dependency pinning
 
@@ -118,51 +120,25 @@ Most build failures are design problems that show up late. The table pairs the c
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes builds repeatable and self-contained. At BUILD it packs solutions in dependency order from the reviewed commit per `alm-config.psd1`, runs mapped build commands, snapshots shared scripts and records the dependency lock and build metadata. Deployment reads the packaged lock, so a change affects the next build, never an older artefact; maintenance folders are excluded and independent code projects build concurrently where paths allow.
+BUILD runs mapped commands, packs solutions, records the dependency lock and snapshots shared runtime files. Configure mappings and runtime versions in guided setup, then review `alm-config.psd1`. Set `warningErrors` for findings that should block BUILD; a suppression won't override an error. Use the branch editor for optional deployment validation.
 
-To configure this, pin tool versions in guided setup's runtime and advanced editors (or in `alm-config.psd1`), using exact versions such as a specific PAC CLI version rather than `latest`. Where the installed release provides the **PREVIEW** pull-request validation job or repository warning diagnostics, enable them through guided setup and record their options in `alm-config.psd1`; publishing stays on protected branches. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+The default GitHub workflow checks pushed commits. Configure pull-request or merge-queue checks separately. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-In your own pipeline the build is the implementation. Pack once, check, and publish the artefact with its identity; deployment jobs only consume that artefact.
+On a protected branch, check out the reviewed commit, restore locked dependencies, build mapped components and install a tested Power Platform CLI version. For a source layout supporting managed packing, the same PowerShell step works in GitHub Actions and Azure DevOps. Replace the paths with yours.
 
 ```yaml
-# GitHub Actions
-on: [push]
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
-        with: { pac-version-override: '1.44.0' }
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-      - uses: actions/upload-artifact@<full-commit-sha>
-        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
+# GitHub Actions step; run from the repository root
+- shell: pwsh
+  run: |
+    New-Item -ItemType Directory -Force -Path ./out
+    pac solution pack --folder ./solutions/ContosoService --zipfile ./out/ContosoService.zip --packagetype Managed
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Get-FileHash ./out/ContosoService.zip -Algorithm SHA256
 ```
 
-```yaml
-# Azure DevOps
-trigger: [main]
-steps:
-- task: PowerPlatformToolInstaller@2
-- task: PowerPlatformPackSolution@2
-  inputs:
-    SolutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
-    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    SolutionType: Managed
-- task: PowerPlatformChecker@2
-  inputs:
-    PowerPlatformSPN: 'PowerPlatform-DEV'
-    FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
-    FailOnPowerAppsCheckerAnalysisError: true
-- publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-  artifact: ContosoCore
-```
-
-You must add build numbering tied to the commit, a collision guard so two builds cannot claim one solution version, deployment validation against a disposable environment, and lockfiles for every tool and package. The tasks move zip files; the identity system is yours.
+In Azure DevOps use `pwsh` or `PowerPlatformPackSolution@2`. Check the contents against expected mappings and fail on a missing assembly. Record the digest of the complete release package separately from the individual ZIP. Run configured checks under appropriate identities, publish their reports, then publish the approved output with `publish` in Azure DevOps Services or a pinned `actions/upload-artifact` in GitHub. Keep validation of untrusted changes separate from release publishing.
 
 ## References and implementation resources
 
@@ -198,10 +174,5 @@ You must add build numbering tied to the commit, a collision guard so two builds
 ## Related reading
 
 - [Release artefacts, versions and evidence](artifact-management.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Environment topology](environment-topology.md)
-- [Repository structure](repository-structure.md)
-- [Testing and validation](testing-validation.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Approaches compared](approach-comparison.md)
-- [Delivery pipeline](delivery-pipeline.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
+- [Power Platform ALM testing and validation](testing-validation.md)

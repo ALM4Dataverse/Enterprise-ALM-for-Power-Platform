@@ -16,7 +16,7 @@ They do not supply the Power Platform ALM layer. Source layout, build-once numbe
 
 That is why platform choice should not be mixed up with the choice of ALM approach. Choose Azure DevOps or GitHub to fit the organisation, then configure ALM4Dataverse for it.
 
-The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) keep the current detailed allowances and advertised prices. The constraints below are the ones that most often change an ALM4Dataverse design.
+The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) keep the current detailed allowances and advertised prices. The constraints below are the ones that most often change an ALM4Dataverse design.
 
 ## What differs in practice
 
@@ -31,7 +31,7 @@ The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-us
 | Tenant and setup boundary | ALM4Dataverse setup expects the setup account, Azure DevOps organisation and Dataverse environments in the same Entra tenant, with other clouds available through cloud selection | GitHub setup uses repositories, environments and Entra application credentials without the same Azure DevOps organisation coupling | Check [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) for cross-tenant or cross-cloud designs before choosing a platform. Neither platform changes your Power Platform licensing |
 | Authentication in the generated workflow and pipeline files | The Azure DevOps extension supports workload identity federation (WIF) and client secret; Build Tools task mode supports client secret only | Generated workflows support OIDC or an application secret according to the setup choice; Microsoft's Power Platform Actions currently use `app-id` and `client-secret` | Review the generated authentication pattern and plan secret rotation or federation support with your security team. The platform choice affects which identity flow is practical |
 
-The pricing figures above summarise advertised prices at the time of writing. They are not a quote. Check the [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/), [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) before committing a budget. Dataverse, Power Platform and service-account licences are separate from platform plans, and ALM4Dataverse does not require Managed Environments for target deployment.
+Pricing and private-repository approval limits checked in December 2026. The figures above are indicative US prices. They are not a quote. Check the [platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/), [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) before committing a budget. Dataverse, Power Platform and service-account licences are separate from platform plans, and ALM4Dataverse does not require Managed Environments for target deployment.
 
 ## Free versus paid limits that change ALM designs
 
@@ -65,32 +65,15 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 
 ALM4Dataverse supports both Azure DevOps and GitHub with the same thin repository and shared implementation. Choose Azure DevOps or GitHub at the start of guided setup; the choice is recorded in `alm-config.psd1`, and after that every feature works the same way, with values stored in that platform's environments and variable groups.
 
-To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/).
+To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform pricing and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-The pipelines differ less than the plans behind them. Both run the same build-and-deploy shape. What changes is which controls you can enforce without buying more plan.
-
-```yaml
-# GitHub Actions — environment protection decides deployability
-jobs:
-  deploy-prod:
-    environment: PROD   # required reviewers and wait timers are plan-dependent settings
-    runs-on: windows-latest
-    steps:
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.DATAVERSE_URL }}
-          solution-file: ./out/ContosoCore.zip
-```
-
-On Azure DevOps the same job is a `deployment` job whose `environment: PROD` carries the approvals and checks. Approvals are included in most plans, but the free hosted job cap of 60 minutes is the limit to watch: a long import or a validation build that deploys a baseline and a candidate can outgrow it.
-
-On GitHub, hosted jobs run for hours on every plan, but enforced private-repository reviewers generally need a paid plan. Without them, manual dispatch ordering records sequence, not independent approval. Choose on those constraints and your existing investment, because the Power Platform steps are nearly identical either way.
+Time a representative baseline and upgrade on your intended Azure DevOps agent pool. Check the single-job limit as well as monthly minutes. On GitHub, use a private repository on the intended plan and demonstrate that a different person must approve a production job. Check whether the initiator can approve or bypass it. If that test fails, price the necessary plan or an independently enforced external gate before deciding.
 
 ## References and implementation resources
 
-- [ALM4Dataverse platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) - advertised plan allowances, hosted-job time limits, paid capacity, seat and storage costs.
+- [ALM4Dataverse platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) - advertised plan allowances, hosted-job time limits, paid capacity, seat and storage costs.
 - [ALM4Dataverse FAQ: Should I use Azure DevOps or GitHub?](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) - platform-fit summary.
 - [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) - approval and setup constraints by platform.
 - [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) - current official prices.
@@ -101,10 +84,6 @@ On GitHub, hosted jobs run for hours on every plan, but enforced private-reposit
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Branches, reviews and repository hygiene](branches-and-reviews.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Tools and building blocks](tools-and-building-blocks.md)
+- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)

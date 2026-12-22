@@ -33,11 +33,13 @@ If a validation target must resemble production, treat resetting and refreshing 
 > data, keep test data out of production artefacts, and prefer disposable targets where
 > hooks, flows or migrations can send real messages or change records.
 
+A cancelled run can skip its cleanup step. Tag synthetic records with a run identifier and expiry, and have a scheduled job remove expired test records only after checking the run is no longer active. Keep the seed version, counts, outcome and cleanup result on success as well as failure. If you can't safely identify the rows, reset a disposable target instead.
+
 ## Where checks run: pull request, scheduled, and release gates
 
 Gates are most useful when they match the risk. Pull request checks should be fast and deterministic enough for every change. Deployment validation should run against a realistic target before promotion. Scheduled checks catch drift and regressions that change-based gates miss. Release gates combine technical evidence with human approval and operational readiness.
 
-**Gate warnings manage exceptions, not noise.** A warning can be fixed or suppressed for a narrow scope with a recorded justification, owner and review date; an invalid or blanket suppression should remain visible. ALM4Dataverse's repository configuration warnings and scoped suppressions are **PREVIEW** capabilities; where available they report stable warning identifiers with documentation links so a team can act on them. A confirmation prompt is not a gate: it does not verify anything and should not be the only barrier protecting a high-impact target.
+**Review each exception.** Record the warning ID, affected solution, justification, owner and review date. Make the team review the exception again when its scope changes.
 
 ![Validation and acceptance sequence from developer commit through pull request checks, Solution Checker, validation environment, test environment, business acceptance and production smoke checks](assets/diagrams/testing-sequence.svg)
 
@@ -77,30 +79,15 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes test data and quality gates part of the same release flow. Declarative `data` entries carry natural keys, `dependsOn` ordering and `dataJobs.maxParallel`; target-aware hooks and pinned scripted loads handle the rest. A baseline deployment updates in place and resets nothing, so give validation its own environment or serialise shared use; place gates by cost — fast checks blocking merges, slow checks before promotion and read-only preflight before anything mutates.
+Add application-owned reference rows in guided setup's data editor. Keep synthetic test fixtures in a separately targeted step. In the branch editor, choose a validation environment that BUILD can safely change. A baseline doesn't reset it.
 
-To configure this, add each data entry in guided setup's data step (or in `alm-config.psd1`); Configuration Migration schemas convert into entries. Where the **PREVIEW** warning diagnostics are available, record scoped suppressions and justifications through guided setup or in `alm-config.psd1`; do not suppress broadly. Generate data per target and skip it in production. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/#identify-the-target).
+In `alm-config.psd1`, use `warningSuppressions` with a reason and a specific solution scope where applicable. Omitting scope makes it global. A matching `warningErrors` entry takes precedence. For more information see [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/) and [BUILD validation](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Gate placement is pipeline structure: fast checks on every pull request, slow checks before promotion, read-only checks before anything mutates.
+Give each test run a unique prefix using `Build.BuildId` in Azure DevOps or `github.run_id` and `github.run_attempt` in GitHub Actions. Check the target against an approved test list before seeding. Serialise destructive suites sharing a target.
 
-```yaml
-# GitHub Actions: seed, test, and keep the evidence
-jobs:
-  validate:
-    runs-on: windows-latest
-    steps:
-      - run: ./scripts/seed-test-data.ps1 -TargetEnvironment $env:TEST_URL   # deterministic, target-aware
-      - run: ./tests/run-integration.ps1
-      - uses: actions/upload-artifact@<full-commit-sha>
-        if: failure()
-        with: { name: gate-evidence, path: ./evidence }
-```
-
-Azure DevOps expresses the same order with stages: `dependsOn` the build, and keep the slow gate behind `condition: succeeded()`.
-
-Seeded data must be deterministic and isolated, with unique prefixes per run and cleanup or disposable targets. A gate whose failures are really collisions trains everyone to ignore it. Publish evidence per build identity, and make failures return to source; retrying the same artefact or editing the target until it passes destroys the signal the gate exists to provide.
+Publish sanitised test results on success and failure. Use `condition: succeededOrFailed()` for the Azure DevOps publishing step or `if: ${{ !cancelled() }}` in GitHub. Let a failed assertion block promotion even if evidence upload succeeds. Keep a separate cleanup job for abandoned runs.
 
 ## References and implementation resources
 
@@ -112,12 +99,6 @@ Seeded data must be deterministic and isolated, with unique prefixes per run and
 
 ## Related reading
 
-- [Review and quality at agent speed](pro-code/review-and-quality.md)
-- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)

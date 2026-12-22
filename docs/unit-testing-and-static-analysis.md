@@ -50,6 +50,8 @@ A good test in this style is dull on purpose:
 
 One caution on specifics: fake behaviour around unpublished records and solution layers was still settling in the first Fake4Dataverse release. Check the current version's documentation for edge cases like that instead of encoding an assumption in your tests, and re-check after you upgrade the package.
 
+The fake returns a case and the plug-in sets the right category. That test still passes if the step was registered on the wrong message or its filtering attributes exclude the change. Deploy the package, close an existing case using the intended role and check the saved value. Keep both tests: they catch different faults.
+
 ## Static analysis: compile-time rules and package-time rules
 
 Static analysis comes in two flavours for Dataverse code, and they catch different things.
@@ -93,15 +95,13 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse runs code-level checks as ordinary build steps. At BUILD it runs mapped build commands on the component's solution entry, so a failing test or an error-level analyser finding fails the build before packaging; the packed solution is checked separately at the threshold you set. `ALM4Dataverse.DataverseAnalyzers` supplies Roslyn rules for .NET and the `@alm4dataverse/dataverse-analyzers` ESLint preset for JavaScript and TypeScript; Fake4Dataverse supplies the fake service. Enabling `staticAnalysis.enforce` requires the recommended analyzers and ESLint configuration for detected projects.
+Use **Advanced > Static analysis** in guided setup to configure `staticAnalysis.ecosystems` in `alm-config.psd1`. BUILD checks the project declarations and reports missing prerequisites. Add selected warning IDs to `warningErrors` to block packaging. Your projects still need to install the analysers and run lint, compilation and tests. Map those commands to the relevant component in guided setup and propagate failures.
 
-Seed fake-service tests from metadata fixtures exported from a development environment, use the Fake4Dataverse strict preset in CI, and keep integration tests against real Dataverse for what fakes cannot prove.
-
-To configure this, map each test command in guided setup's component-mappings editor (or on the solution entry in `alm-config.psd1`); your tests are application code and stay in source control. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+For more information see [recommended static analysis](https://alm4dataverse.github.io/stable/setup/static-analysis/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Code-level checks are ordinary build steps, so a custom pipeline handles them well. The work is consistency: the same test command and the same analyser severities in every repository.
+After checkout and SDK setup, run the tests in the build job. Replace the example solution path with yours. The work is consistency: the same test command and the same analyser severities in every repository.
 
 ```yaml
 # GitHub Actions
@@ -128,8 +128,6 @@ Three details decide whether the gate stays useful. Seed the fake from metadata 
 
 ## Related reading
 
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Building and validating a Power Platform release](build-process.md)
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
+- [Power Platform ALM testing and validation](testing-validation.md)
+- [Test data, validation environments and quality gates](test-data-and-quality-gates.md)

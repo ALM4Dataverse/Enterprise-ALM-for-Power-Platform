@@ -67,6 +67,10 @@ Where test data comes from, how shared validation environments interfere with ea
 > automated check, add monitoring or a manual control instead of pretending the gate
 > covers it.
 
+### Choose checks for the change in front of you
+
+For build 184, the biggest risks are exposing another team's case and notifying a customer twice. Run a fast test for repeated closure, exercise the real plug-in registration on an upgraded target and count deliveries in a test mailbox. Ask a supervisor to check the report, then repeat as someone outside the team. A failed denial or an extra email blocks promotion even if the package passed every static check.
+
 ## What ALM can and cannot prove
 
 Automation is bounded by what it observes. Being explicit about those bounds keeps teams from overstating a green pipeline.
@@ -88,28 +92,26 @@ ALM proves a specific artefact can be built, moved and applied under defined con
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds validation into the pipeline where it is cheapest. Enable the Solution Checker threshold — `Critical` by default, recorded in `alm-config.psd1` — and optionally name a build validation environment per branch during guided setup; at BUILD the pipeline checks the packed artefact and can prove it imports, hooks included.
+In guided setup, enable Solution Checker as needed and choose a branch validation environment in `alm-config.psd1`. BUILD can check the package and rehearse deployment. In the Playwright editor, select accounts, environments and stages. `preDeploy` tests what's already there; choose `postDeploy` to test the imported app. Check `failOperation` before relying on a failed test to stop promotion.
 
-Optional preview comparison shows drift and impact read-only and gates nothing; opt-in deployment assurance adds read-only preflight before any mutation and verification after, publishing receipts even on failure.
-
-To configure this, enable each check you rely on in guided setup's build and validation choices (or in `alm-config.psd1`). Browser tests you author run at the points you choose; unit, load and acceptance testing remain yours. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+**PREVIEW** Environment Analysis is advisory and may be incomplete or incorrect. **PREVIEW** deployment assurance adds optional preflight and verification. For more information see [quality and validation](https://alm4dataverse.github.io/stable/usage/quality-and-validation/) and [Playwright UI tests](https://alm4dataverse.github.io/stable/usage/adding-ui-tests/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Your pipeline owns the gates the shared route builds for you: a checker threshold, deployment validation into a disposable target, and test execution with published reports.
+In Azure DevOps, configure `PowerPlatformChecker@2` to fail on analysis errors and apply a reviewed severity threshold. In GitHub Actions, run the authenticated `pac solution check` command and evaluate findings against the same policy. Check for a missing report as well as an unsuccessful command.
+
+Install or upgrade the retained candidate in a disposable target before running integration tests. Publish results even when tests fail. Prove the gate with a deliberately failing case, then check that no promotion job can run until the failure is resolved.
+
+This GitHub Actions step follows the test command in the same job. Replace the action SHA and report path. A failed test still fails the job even if publishing succeeds.
 
 ```yaml
-# GitHub Actions — pull-request gate: check, test, keep the evidence
-- run: pac solution check --path ./out/ContosoCore_managed.zip --outputDirectory ./reports
-- run: ./tests/run-tests.ps1
 - uses: actions/upload-artifact@<full-commit-sha>
-  if: always()
-  with: { name: checker-report, path: ./reports }
+  if: ${{ !cancelled() }}
+  with:
+    name: checks-${{ github.run_id }}-${{ github.run_attempt }}
+    path: reports/sanitised/
+    if-no-files-found: error
 ```
-
-The Azure DevOps equivalent is `PowerPlatformChecker@2` with `FilesToAnalyze`, `RuleSet`, `ErrorThreshold` and `FailOnPowerAppsCheckerAnalysisError`, followed by a script step for your tests. Branch policies and environment checks decide whether a failure blocks the merge or the promotion.
-
-Deployment validation means importing the same artefact into a disposable environment and running its hooks. Budget a target per stream or serialise shared use, because validation mutates in place. Drift comparison equivalent to Environment Analysis is reporting you assemble from environment snapshots, so schedule it rather than improvising it during an incident.
 
 ## References and implementation resources
 
@@ -141,21 +143,6 @@ These official references map to the validation, testing and platform layers des
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Review and quality at agent speed](pro-code/review-and-quality.md)
-- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
-- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
+- [Unit testing, test doubles and static analysis for Dataverse code](unit-testing-and-static-analysis.md)
 - [Test data, validation environments and quality gates](test-data-and-quality-gates.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Power Platform ALM governance and operations](governance-and-operations.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)

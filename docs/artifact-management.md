@@ -37,11 +37,11 @@ Different versions answer different questions. Confusing them is one of the easi
 
 | Identifier | Example | Assigned by | Scope and use |
 | --- | --- | --- | --- |
-| Solution version | `1.4.0.7` | Export | One solution; Dataverse compares during import and may skip same version |
+| Solution version | `1.4.0.7` | Export | One solution; deployment policy compares it with the installed version |
 | Build version | `2.1.42-main` (ALM4Dataverse example) | Build pipeline, often from branch version line, run number and suffix | One build; recorded in the artefact manifest or `build-version.json` and a source tag |
 | Release or deployment identity | Run ID, build name, or Release tag | Source-control platform | Selects the exact artefact and records what was deployed where |
 
-A **solution version** is the four-part version in `solutions/<name>/Other/Solution.xml`. Export increments it when content changes; one build can contain different versions. Deployment updates on a major-minor match, stages an upgrade otherwise, and skips the installed same version, so changed content needs an increment.
+A **solution version** identifies one solution. In a classic XML layout you'll find it in `solutions/<name>/Other/Solution.xml`. A build can contain several solutions at different versions. Increment the version for changed content and [choose the import operation deliberately](artifacts/solutions-and-packages.md#install-update-or-upgrade).
 
 A **solution version collision guard** prevents two packages claiming the same version: the build fingerprints each package, allows an identical rebuild and fails when content changes under a claimed version. Claims are append-only and may remain after a later failure, intentionally leaving a version gap. See the [deployment sequence](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-sequence); the ALM4Dataverse implementation is below.
 
@@ -57,7 +57,7 @@ The **release or deployment identity** is what an operator selects when promotin
 | --- | --- | --- |
 | Primary use | Downstream test, validation, pre-production, and production targets | Development environments and source exports |
 | Effect of import | Adds or updates a managed layer; upgrade can remove components and data | Merges into the environment and can conflict with existing customisations |
-| Version behaviour | Same-version import is skipped unless an upgrade or holding workflow applies | Synchronises development source but is not a clean reset or three-way merge |
+| Version behaviour | Check the installed version and choose an explicit import operation | Synchronises development source but isn't a clean reset or three-way merge |
 | ALM4Dataverse default | Deployed by `DEPLOY` and build validation | Used by `IMPORT`; a solution can choose unmanaged deployment |
 
 A self-contained artefact packages everything deployment needs: packed managed and unmanaged solutions, configuration keys and templates, configured assets and data, hook scripts, a snapshot of shared deployment scripts, a dependency lock, build metadata, optional managed identity certificate metadata and any Solution Checker reports.
@@ -76,9 +76,21 @@ Evidence has two kinds. **Deployment evidence** includes platform logs and deplo
 
 Capture the first for every deployment and pair it with the second in proportion to release risk. Record settings identifiers and hashes rather than secret values or raw connection IDs, and redact secrets and personal data from anything retained.
 
-Environment Analysis adds a read-only comparison report for solutions, configured data, infrastructure, SharePoint templates and other configured areas, explicitly labelling unassessed effects such as hooks. It's evidence to review, not a substitute for smoke or functional tests. See [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+**PREVIEW** Environment Analysis adds a read-only comparison report for solutions, configured data, infrastructure, SharePoint templates and other configured areas, explicitly labelling unassessed effects such as hooks. It's evidence to review, not a substitute for smoke or functional tests. See [Review the environment analysis report](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
 
 Retained old packages help with baselines and investigation, but an older package isn't a guaranteed rollback. Plan recovery independently: keep a tested restore, forward-fix or recreation plan and know which artefacts and logs recovery needs. See [Recovery](recovery.md).
+
+### What the approver checks for build 184
+
+| Manifest field | Example entry |
+| --- | --- |
+| Source | Reviewed commit `a17c4de` (abbreviated here; store the full value) |
+| Build | 184, case service release pipeline |
+| Contents | `ContosoService` 2.4.1.0, report definition and dependency lock |
+| Integrity | SHA-256 digest of the retained package, also recorded in the protected build record |
+| Validation | Upgrade from 183 and link to the accepted reconciliation report |
+
+Compare the digest of the downloaded package with the protected record before target-specific processing. Two matching files from a location the same person can rewrite prove little. If the package has expired, stop. Retrieve a verified retained copy or qualify a new build and seek fresh approval.
 
 ## Storage, retention and promotion
 
@@ -114,37 +126,43 @@ To configure this, declare each build through guided setup's build and generated
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Artefact handling is where custom pipelines most often cheat: rebuilding per environment or promoting "latest". Both platforms can select an exact prior run. Make your deployment jobs do exactly that.
+In Azure DevOps Services, match `DownloadPipelineArtifact@2` to a **Pipeline Artifact**. Don't mix it with Build Artifacts. This step assumes a protected earlier check resolved `approvedRunId` to the numeric run of a successful, eligible build in the same project. Replace the example definition ID `42` and artefact name with yours.
 
 ```yaml
-# GitHub Actions — deploy a named run's artefact, never a rebuild
+- task: DownloadPipelineArtifact@2
+  inputs:
+    buildType: specific
+    project: '$(System.TeamProjectId)'
+    definition: '42'
+    buildVersionToDownload: specific
+    pipelineId: '$(approvedRunId)'
+    artifactName: release
+    targetPath: '$(Pipeline.Workspace)/release'
+```
+
+For GitHub Actions, use a reviewed commit of `actions/download-artifact`. For a different run in the same repository, grant `actions: read` and pass `github-token`, `name`, `path` and `run-id` explicitly. Check the originating workflow, branch, commit and conclusion before trusting a supplied run ID.
+
+This GitHub step pair expects an earlier trusted check to set `APPROVED_RUN_ID` in the job environment. Replace the SHA placeholder with a reviewed commit. Check the ID before invoking the action: an empty input mustn't fall back to the current run.
+
+```yaml
+- shell: pwsh
+  run: |
+    if ($env:APPROVED_RUN_ID -notmatch '^[1-9][0-9]*$') {
+      throw 'Missing or invalid approved run ID'
+    }
 - uses: actions/download-artifact@<full-commit-sha>
   with:
-    name: ContosoCore
-    run-id: ${{ inputs.build_run_id }}
-    github-token: ${{ secrets.GITHUB_TOKEN }}
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./ContosoCore.zip
+    name: release
+    path: release
+    run-id: ${{ env.APPROVED_RUN_ID }}
+    github-token: ${{ github.token }}
 ```
 
-```yaml
-# Azure DevOps — download the specific pipeline run's artefact
-- task: DownloadBuildArtifacts@2
-  inputs:
-    artifactBuildId: $(buildRunId)
-    artifactName: ContosoCore
-    downloadPath: $(Pipeline.Workspace)
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/ContosoCore/ContosoCore.zip'
-```
-
-Record the build identity — commit, versions and dependency lock — in a manifest published alongside the artefact. Align retention with your approval, audit and recovery windows.
-
-GitHub Actions artefacts expire by default, so Releases or external storage are the durable copy; Azure retention is policy-driven. Never let a deployment pointer double as a backup, and make any cleanup that deletes a baseline you still need an explicit decision in the pipeline rather than a default.
+On both platforms, reject missing IDs before download. Verify the downloaded package digest against the approved record before import. Test with a newer successful run available: selecting the run for build 184 must retrieve 184. If its package has expired and no verified copy remains, promotion must stop.
 
 ## References and implementation resources
+
+- [DownloadPipelineArtifact@2](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/download-pipeline-artifact-v2?view=azure-pipelines) — pipeline definition and specific run selectors.
 
 ### PAC CLI and packaging
 
@@ -172,15 +190,6 @@ GitHub Actions artefacts expire by default, so Releases or external storage are 
 
 ## Related reading
 
-- [Building releases reproducibly](build-process.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Environment-specific settings, values and secrets](settings-and-secrets.md)
-- [Data assets and hooks](data-assets-hooks.md)
-- [Solutions and packages](artifacts/solutions-and-packages.md)
-- [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
-- [Testing and validation](testing-validation.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Recovery](recovery.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Operations](operations.md)
-- [Tools and building blocks](tools-and-building-blocks.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)

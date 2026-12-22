@@ -4,9 +4,9 @@ description: "Why Power Platform ALM manages Fabric and Power BI, Azure infrastr
 
 # Adjacent technologies in enterprise ALM
 
-A real Power Platform system rarely consists of Dataverse solutions alone. It usually depends on other Microsoft cloud services and tools: a Microsoft Fabric workspace or Power BI semantic model behind the reports, an Azure Key Vault or Function App behind a plug-in, a SharePoint site or provisioning template behind a document process.
+Azure, Dataverse, Fabric and SharePoint don't share a transaction. Suppose the Azure deployment and solution upgrade for build 184 succeed, but publishing the report fails. The new plug-in is already writing resolution categories. The old report may still be telling managers they're missing.
 
-None of these are Dataverse solution components. Leaving them outside ALM doesn't make them safer; it creates a second, undocumented release process. Version, build, promote and verify them through the same enterprise lifecycle as your solutions, so the audit trail runs to the edge of the application.
+Record the last successful operation for each service. Warn report users, check the workspace and repair publication from the retained definition. Don't rerun the infrastructure changes just to get another go at the report. Reconcile the totals before lifting the warning.
 
 ## What belongs in this section
 
@@ -28,13 +28,7 @@ The [delivery pipeline](delivery-pipeline.md) and [components and platforms](com
 
 **They don't share the same transaction.** Managing them together doesn't mean pretending they deploy atomically. Azure deployment isn't transactional with Dataverse solution import, Fabric deployment publishes definitions but not data, and SharePoint template application can overwrite later site changes. Each guide keeps its own ordering, idempotency and verification contract, then composes that contract into the shared pipeline.
 
-## Tools and building blocks
-
-One runner or small set takes the place of many copies; pick a small set that fits your route, pin it and give every tool one clear job. The main building blocks are the Fabric CLI and `fabric-cicd` for Fabric and Power BI, Azure CLI and Bicep or Terraform for Azure infrastructure, and PnP provisioning templates with PnP PowerShell for SharePoint.
-
-The [tools and building blocks catalogue](tools-and-building-blocks.md) lists the wider set, with the owner, purpose and boundaries to plan for.
-
-Platform tasks, actions and community tools are building blocks. Assembling them into a separate pipeline in every repository creates many drifting pipelines to maintain. [Scaling across repositories](scaling-across-repositories.md) explains how a shared implementation pinned to one `ref` keeps adjacent delivery consistent.
+See the [tools catalogue](tools-and-building-blocks.md) for ownership, support and version choices.
 
 ## References and implementation resources
 
@@ -47,14 +41,6 @@ Platform tasks, actions and community tools are building blocks. Assembling them
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Foundations](foundations.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Components and platforms](components-and-platforms.md)
-- [Operations, security and governance](operations.md)
-- [Reference](reference.md)
-- [Data, assets and hooks](data-assets-hooks.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
 - [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md)
 - [Azure infrastructure in ALM](adjacent/azure-infrastructure.md)
 - [SharePoint templates and site artefacts in ALM](adjacent/sharepoint-templates.md)

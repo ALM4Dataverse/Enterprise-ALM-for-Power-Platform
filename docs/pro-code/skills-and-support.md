@@ -74,6 +74,8 @@ Skills grow faster when the environment is designed for learning rather than onl
 
 It also helps to talk openly about roles. A maker becoming a pro-code contributor is not pretending to be a senior developer. A developer using an agent is not cheating. The question is whether the team knows who is accountable and whether help is easy to find. [Scaling ALM across repositories and projects](../scaling-across-repositories.md) explains why a shared implementation reduces this support burden, and [AI-assisted delivery: agents, tools and trust boundaries](../ai-agents-in-delivery.md) covers the assistant-specific controls.
 
+I'd let a contributor take the next low-impact change independently when they can explain the diff, deliberately make the relevant check fail, correct it and find the resulting test build without prompting. Keep the first change to a production identity or a destructive upgrade paired, however quickly they got there.
+
 ## Questions for your team
 
 - Who on the team has little pro-code experience, and what is their first safe piece of work?
@@ -86,41 +88,13 @@ It also helps to talk openly about roles. A maker becoming a pro-code contributo
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse narrows what a new contributor has to learn by generating the repository layout and workflow or pipeline callers through guided setup, while keeping one shared implementation pinned by `repository` and `ref` in `alm-config.psd1`. Guided setup's component-mappings editor maps build and test commands for code projects, and repeated checks report in predictable terms. Platform owners own upgrades and shared guardrails, so application teams do not write or maintain pipeline mechanics. The optional setup assistant is **PREVIEW** and experimental; check its limits before using it as a teaching aid. For more information see [automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [scaling ALM across repositories](../scaling-across-repositories.md).
+Guided setup writes `alm-config.psd1` and generates the workflow or pipeline files. In the component mappings editor, connect a project to the solution it belongs to. Let a new contributor follow one mapped change from EXPORT through BUILD and inspect the packaged output with a reviewer before deploying to test.
+
+Ask them to explain one configuration warning and demonstrate its fix. For more information see [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines should optimise for feedback and safe practice, not just execute steps. Provide a single template with pinned tools, clear job names and short failure messages; expose a local way to run the same fast checks before pushing. Split validation jobs for pull requests from deployment jobs, so less-experienced contributors can see results without touching shared environments.
-
-```yaml
-# GitHub Actions - fast feedback for contributors on every pull request
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  feedback:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: dotnet test ./tests/Contoso.Tests.csproj --configuration Release
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-```
-
-```yaml
-# Azure DevOps - separate review checks from protected deployment
-pr:
-  branches:
-    include: [main]
-stages:
-  - stage: Feedback
-    jobs:
-      - job: Tests
-        pool: { vmImage: windows-latest }
-        steps:
-          - script: dotnet test ./tests/Contoso.Tests.csproj --configuration Release
-```
-
-Require reviewers and pair less-experienced contributors on high-impact changes; give newcomers small, owned tasks and a named route for help. Keep production secrets and deployment approvals out of jobs that untrusted pull requests can edit. On Azure DevOps, branch policies and environment checks carry the gates; on GitHub, rulesets and environment protection rules do. Templates, naming and documentation are custom-pipeline work: the platform provides the controls, not the onboarding path.
+Give newcomers an Azure DevOps validation pipeline or a GitHub Actions pull-request workflow that needs no production access. Publish the failed test name, expected result and a link to the owning team. Use a disposable target for paired deployment practice. Protect the real release pipeline separately so practising a retry can't send a customer email.
 
 ## References and implementation resources
 
@@ -131,12 +105,6 @@ Require reviewers and pair less-experienced contributors on high-impact changes;
 
 ## Related reading
 
-- [The pro-code shift](../pro-code-shift.md)
-- [Why pro-code with AI agents is different](why-pro-code-with-ai-agents.md)
 - [Review and quality at agent speed](review-and-quality.md)
-- [Security when AI agents and new contributors join](security-with-ai-agents.md)
-- [AI-assisted delivery: agents, tools and trust boundaries](../ai-agents-in-delivery.md)
-- [Repository structure and source control](../repository-structure.md)
-- [Unit testing, test doubles and static analysis](../unit-testing-and-static-analysis.md)
-- [Principles, ownership and assessment](../principles.md)
-- [Scaling ALM across repositories and projects](../scaling-across-repositories.md)
+- [Identity, access and trust boundaries for AI tooling](identity-and-trust.md)
+- [Release discipline and the team operating model](release-and-team-model.md)

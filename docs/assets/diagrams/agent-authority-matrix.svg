@@ -30,7 +30,7 @@
 <text x="86" y="319" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#10233f" text-anchor="start">Propose a validated plan</text>
 <rect x="352" y="284" width="245" height="62" rx="6" fill="#e3f2ef" stroke="#b7d9d2" stroke-width="1.5"/>
 <text x="366" y="307" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="700" fill="#085c51" letter-spacing="0.4">PROPOSED</text>
-<text x="366" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">From registered actions only</text>
+<text x="366" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Within the agreed scope</text>
 <rect x="609" y="284" width="245" height="62" rx="6" fill="#ffffff" stroke="#10233f" stroke-width="1.5"/>
 <text x="623" y="307" font-family="'Cascadia Mono', Consolas, 'Courier New', monospace" font-size="9.5" font-weight="700" fill="#10233f" letter-spacing="0.4">REVIEW</text>
 <text x="623" y="327" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2d3f56" text-anchor="start">Accept, change or reject</text>

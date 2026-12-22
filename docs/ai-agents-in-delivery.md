@@ -6,7 +6,7 @@ description: "How AI assistants and coding agents fit into Power Platform delive
 
 An AI coding assistant or agent can read repository files, explain them, propose a multi-step plan and call tools to prepare a change. That is useful for experienced developers and for teams moving into pro-code for the first time. It also adds a new actor to the delivery path, so the same questions that apply to a pipeline, a hook or a deployment identity apply to it.
 
-This chapter covers the general concepts: what an assistant may read, propose, change or approve; how human approval and deployment identity stay separate; how secrets and model choice are handled; and what evidence remains. The detailed setup steps live in ALM4Dataverse documentation.
+Suppose you let a coding agent prepare a change to the case service. Can it also write to the protected branch, trigger a deployment or approve that deployment? Check the accounts and tools it can use, including the operator's existing sign-ins.
 
 ## What changes and what does not
 
@@ -14,9 +14,9 @@ Generate-and-review is still authoring. A generated change becomes a release onl
 
 That distinction matters most when the assistant can act beyond suggesting text. A tool that can read files, invoke commands or call an MCP endpoint has a reachable surface. Treat that surface as a trust boundary: define what it can reach, who confirms its actions and what is recorded.
 
-![Control flow around AI-assisted delivery showing user context and read-only repository access, validated plan from registered actions, operator confirmations and approval, constrained host execution and recorded evidence](assets/diagrams/agent-assisted-delivery-controls.svg)
+![An external coding agent proposes a change, an operator reviews the plan ID and a separate deployment path protects the target](assets/diagrams/agent-assisted-delivery-controls.svg)
 
-*Figure 1. Controls around an AI assistant or agent: scoped context, validated plans from registered actions, explicit operator confirmations, bounded execution and recorded evidence.*
+*Figure 1. The reviewer authorises a specific plan. A change to the target calls for a new decision.*
 
 ## Treat the assistant as a scoped actor
 
@@ -25,24 +25,24 @@ Least privilege is not only for pipelines. An assistant or agent should get the 
 - **Separate authoring help from deployment authority.** An assistant helping with setup or source edits should not hold the deployment identity's rights. The generated workflow or pipeline file has its own environment-scoped identity and protection. See [deployment identities and authentication](deployment-identities.md).
 - **Read repository context deliberately.** Context should come from the files or screen state the task needs and be refreshed when the user moves. Do not hand the assistant broad secrets, credentials or unrelated source.
 - **Bound tool surfaces.** Tools should be registered, validated and narrow. For a local MCP integration, bind to loopback and use a per-session bearer token rather than exposing an unauthenticated port on the network. For an MCP server over Dataverse, restrict allowed environment URLs and run the host with a constrained language mode or other scoped controls.
-- **Constrain local helpers.** A helper compiled or downloaded on the machine should be pinned, verified and cached deliberately. Local execution may be suitable for setup helpers; when a host cannot support the helper safely, report the assistant as unavailable and keep normal setup working.
+- **Constrain local tools.** Check which programs an agent can run, which files they can read and whose credentials they inherit. A prompt asking the agent to stay in development isn't an access control.
 - **No self-approval.** If an assistant can propose a plan, it should not also hold an approval or execute bypass. Explicit confirmations for high-risk steps and repository edits should stay with the operator. Approval to edit source is still not deployment approval; that gate remains in the release path.
 
 ## Plan, confirm, approve and execute
 
 A clear sequence is easier to review and defend than an open-ended agent loop.
 
-1. **Assemble a bounded context.** The assistant receives the current screen or dashboard context, the relevant repository view and a refreshed understanding of the setup or task. Sensitive values are excluded.
-2. **Propose a plan from known actions.** The plan is validated against registered tools or actions rather than free-form shell commands. If a step is not supported, say so; do not pretend it happened.
-3. **Let the operator decide.** The operator sees the plan and approves it. High-risk steps, repository file edits and destructive operations need their own confirmation. Secret entry and operator-only confirmations stay manual and are not delegated to the model.
-4. **Execute within a bounded host.** Code runs in a child process or isolated collectible load context with a stop control and bounded loop. Failures are reported clearly and retries do not widen the scope silently.
+1. **Limit the context.** Supply the task, relevant repository files and intended target. Exclude credentials and customer records.
+2. **Inspect the proposal.** Check the actual actions and file changes, not just the agent's explanation. Compare the selected target with the change request.
+3. **Decide what to authorise.** Record the plan identifier and who reviewed it. A tool reporting that a plan is ready hasn't decided whether it's appropriate.
+4. **Apply the reviewed plan.** If the branch or target has changed, stop. Review a replacement plan separately. Don't let an unattended retry authorise new work.
 5. **Record what happened.** Plans, approvals, confirmations, actions and outcomes belong with the delivery evidence. Secrets, tokens and personal data are redacted from logs and prompts.
 
 A plan can be valid and still be wrong for the team's intent. Human review of the resulting source diff and the normal pull-request checks remain necessary.
 
 ## Model choice, data and secrets
 
-Assistants can use a hosted coding subscription, a user-supplied model endpoint and key (bring your own key, or BYOK), or a local MCP connection without a model sign-in. Each has different data-handling and cost implications. The team should agree which options are allowed before rolling them out.
+An external coding agent may use a hosted model or a model you run yourself. A Model Context Protocol (MCP) server exposes tools or data to the agent. Choosing where the model runs doesn't decide which tools it can use.
 
 Key habits:
 
@@ -65,11 +65,13 @@ Design for that reality. Keep prompts for high-risk choices where a person's dec
 
 The assistant is not the only new component. The model endpoint, local helper, MCP servers, tools, packages and client extensions are dependencies in the delivery path. Select and review them deliberately, pin and verify what runs, keep credentials out of prompts and code, and watch for version or permission changes. [Release supply chain security](release-supply-chain.md) covers dependency pinning and integrity; the [briefing page's supply-chain section](pro-code/security-with-ai-agents.md#ai-tools-are-part-of-the-supply-chain) summarises it for teams.
 
-Network segmentation rarely solves environment isolation in Power Platform. Requests reach a central Power Platform API host and the environment is selected by the request, not by a separate network path. A token is valid in every environment where its principal has an application user and roles, so a firewall that allows the service does not stop that token from reaching production. Use a distinct identity per environment where practical, scope roles and application users, and treat agent or MCP identities as additional principals. [Deployment identities and authentication](deployment-identities.md) and the [briefing page's network section](pro-code/security-with-ai-agents.md#network-controls-do-not-isolate-environments) explain the practical limits.
+Allowing the shared Power Platform API host through a firewall doesn't restrict the environment selected by a request. Check the identity that each tool uses, including any delegated user session. [Separate permissions per target](deployment-identities.md) and restrict tool destinations too.
 
-## Preview, limits and support for learning teams
+Try a read-only test with synthetic data. Ask the development assistant to inspect the production case schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
 
-Assistant features move quickly and some are **PREVIEW** or experimental. In ALM4Dataverse, the optional setup assistant is off by default and its feature page records current host support, download behaviour, model options and limits. Do not assume that a feature listed in a demonstration exists in your version or hosting tool; check the current release and product documentation.
+## Helping a team learn
+
+Give a new contributor an exercise in a disposable clone. Have them ask the agent to add a solution, review the proposed files and explain the target. Then change the source before applying. Can they recognise the stale plan and show why the original decision no longer covers the new state?
 
 Be honest about what the assistant cannot do. It cannot guarantee generated code is correct, it may misunderstand the environment, and it does not replace review or target validation. For teams new to pro-code, the assistant can be a useful explainer and first-draft partner, but pairing and fast checks still carry the learning. [Teams without a pro-code background](pro-code/skills-and-support.md) discusses that support model.
 
@@ -77,35 +79,19 @@ Be honest about what the assistant cannot do. It cannot guarantee generated code
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps assistant use optional and separate from deployment authority. Guided setup offers an off-by-default **PREVIEW** assistant for the browser and dashboard: choose GitHub Copilot, a user-supplied model endpoint or a local MCP connection; helpers download lazily, pinned and checksum-verified on first use. The assistant proposes validated plans from registered actions, while repository edits, high-risk steps and secrets still require operator confirmation. It never holds deployment credentials or approves its own plan. Normal setup continues if the host cannot run the helper. Repository-level options such as solution mappings, static analysis enforcement and warning suppressions stay in `alm-config.psd1` through guided setup. Confirm current status and supported hosts in the setup documentation. For more information see [ALM4Dataverse automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/).
+An external coding agent can use the application's `AGENTS.md` and the `alm4d` command-line interface (CLI). Guided setup records branches, solutions and mappings in `alm-config.psd1`. Review proposed changes against the pinned version. Apply the reviewed plan by ID, then review the resulting source before BUILD. Keep DEPLOY and production approval under separate permissions.
+
+An agent with shell access can use whatever credentials you make available. Scope those permissions outside the prompt. For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines do not normally include an in-product assistant. Treat AI-produced changes as ordinary pull requests and enforce the same controls on Azure DevOps and GitHub.
+Separate proposed changes from privileged execution. In Azure DevOps, run build validation on an isolated pool without access to production connections. In GitHub Actions, run `pull_request` validation with a read-only token and no environment secrets. Never check out an untrusted proposal in a privileged job just to collect its output.
 
-- **Authoring stays outside the pipeline.** Developers and agents open pull requests. Required reviewers, CODEOWNERS and branch policies protect hooks, workflow files and configuration on both platforms.
-- **Use scoped identities for automation.** In GitHub, grant `id-token: write` only to the job that needs federation and set explicit `permissions`. In Azure DevOps, use workload identity federation on the service connection and restrict who can approve environments.
-- **Keep secrets out of generated code and logs.** Use platform secret stores, mask outputs and reject committed `.env` files or keys. Review any tool integration or MCP endpoint the team allows for network exposure and token handling.
-
-```yaml
-# GitHub Actions - least-privilege job that validates a PR without deploying
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  validate:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-```
-
-On Azure DevOps, the equivalent is a branch policy build validation using the same pack and check steps, with a narrow service connection for any environment access. Where an assistant or MCP tool is allowed outside the pipeline, isolate its credentials from deployment and log what it proposed.
+Have the release job start from a reviewed commit. Compare assistant tool logs with repository and deployment audit records. If the agent could modify the checks, require a second reviewer responsible for those checks.
 
 ## References and implementation resources
 
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) - current assistant preview, guided setup and repository configuration.
+- [Using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) and [applying a plan](https://alm4dataverse.github.io/stable/cli/apply/) — structured results, stale plans and recovery.
 - [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what remains with the team.
 - [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use), [Deployments and environments in GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) and [Pipeline deployment approvals](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) - platform controls for review, permissions and approvals.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - scoped deployment identities.
@@ -114,14 +100,6 @@ On Azure DevOps, the equivalent is a branch policy build validation using the sa
 
 ## Related reading
 
-- [The pro-code shift](pro-code-shift.md)
-- [The pro-code shift: identity, access and trust boundaries](pro-code/identity-and-trust.md)
-- [The pro-code shift: security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
-- [The pro-code shift: teams without a pro-code background](pro-code/skills-and-support.md)
-- [Deployment identities and authentication](deployment-identities.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Governance and operations](governance-and-operations.md)
-- [Branching, reviews and repository hygiene](branches-and-reviews.md)
-- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
-- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
+- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Securing the release supply chain](release-supply-chain.md)

@@ -8,6 +8,8 @@ AI agents prepare changes and call tools, and people who have never written pro-
 
 Security has to assume that people will sometimes click through a plausible-looking prompt, especially when they lack the experience to assess what the agent produced. That is not a reason to exclude people or ban AI. It is a reason to design controls so that a mistaken click does not hand over the environment.
 
+**What would happen if you clicked approve by mistake?** If one wrong click could change production, fix the permissions before asking people to concentrate harder.
+
 ## The short version
 
 - A confirmation prompt is not a security control when the person cannot judge the output and is asked dozens of times a day. Design safe defaults and limits instead.
@@ -51,7 +53,7 @@ Adding an assistant adds dependencies. A hosted coding model, a desktop client h
 Apply the practices from [release supply chain security](../release-supply-chain.md):
 
 - **Select deliberately.** Approve which assistants, MCP servers and extensions a team may use. Review what files or environments each can reach and who publishes it. Do not treat a marketplace listing or an impressive demo as a security review.
-- **Pin and verify where you run it.** Prefer exact versions or commit SHAs, checksum or signature verification and a recorded dependency lock. For the optional ALM4Dataverse setup assistant (**PREVIEW** and experimental), helper packages and runtime downloads are pinned and checksum-verified before use; that reduces one risk but does not make every future assistant trustworthy.
+- **Pin and verify what you run.** Use reviewed versions, check published signatures or checksums where available and inspect changes to the agent's tools before updating them.
 - **Keep credentials scoped and out of context.** An API key for a model endpoint, a GitHub sign-in token or a Power Platform credential should never be embedded in prompts, source files or screenshots. Prefer workload identity federation or short-lived tokens and isolated secret stores.
 - **Watch and update.** Record which tools and versions the team enabled, watch for advisories and removal, and re-review when an integration gains new permissions. A tool that was safe for reading files is not automatically safe when it can call an environment.
 
@@ -59,22 +61,15 @@ Apply the practices from [release supply chain security](../release-supply-chain
 
 It is natural to ask whether a firewall can limit an agent or a pipeline to the development environment. In Power Platform it usually cannot do that job, because access goes through a central service endpoint shared by environments. A network rule that allows the central host allows the path to every environment; the request body, not the IP route, chooses which environment is the target.
 
-![Network path from a client through the central Power Platform API to shared environment URLs, contrasted with the identity boundary where one token works wherever its principal has roles, and separate principals per environment reduce blast radius](../assets/diagrams/central-api-network-boundary.svg)
+![Network path from a client through the central Power Platform API to shared environment URLs, contrasted with the identity boundary where one shared identity can have roles in several environments, and separate principals per environment reduce blast radius](../assets/diagrams/central-api-network-boundary.svg)
 
 *Figure 4. A firewall sees the central API endpoint, not the individual Dataverse environment. Access boundaries come from identity, application-user roles and platform policy, not from network routing.*
 
-Credential scope follows the same reality. A token issued to an Entra application or agent is valid for every environment where that principal has been granted an application user and role. One shared deployment identity with access to development, test and production means one leaked token or over-broad agent can reach all three. The controls that matter are:
+Give the tool access only to the development environment it needs. Ask the administrator to demonstrate that the same identity can't change production. [AI-assisted delivery](../ai-agents-in-delivery.md) explains the network limits; [deployment identities](../deployment-identities.md) explains what to restrict.
 
-- **One identity per environment where practical**, with only the roles and permissions that environment's job needs. Keep production identities out of developer machines and assistant tools. [Deployment identities and authentication](../deployment-identities.md) covers federation, application users and per-environment isolation.
-- **Treat agents and MCP endpoints as their own principals.** Give a tool a limited identity or allowlist rather than reusing an administrator's session. For local tools, bind MCP endpoints to loopback with a per-session token; do not expose them on the network.
-- **Use tenant controls as additional layers.** Conditional Access, environment security groups, DLP policies, managed environments and connector controls can restrict who and what can reach an environment. They reduce risk but still require roles and identity design; see [governance and operations](../governance-and-operations.md).
-- **Do not rely on egress filtering for environment separation.** A corporate firewall can restrict outbound access to the service, but it cannot tell whether a request is aimed at a development or production environment. That decision happens in identity and platform authorisation.
+## When to stop
 
-## Accept residual risk honestly
-
-Some residual risk will remain. A team that requires certainty before every change will either stop delivering or quietly create bypasses. Decide what risk the team accepts, write down who owns it, review it when the tooling or environment changes and measure how often exceptions or warnings are bypassed.
-
-The practical test is not "did someone click approve?" It is "what would happen if this approval was wrong?" If the answer is that a wrong click could reach production without another barrier, fix the design rather than asking people to concentrate harder. [AI-assisted delivery: agents, tools and trust boundaries](../ai-agents-in-delivery.md) covers the technical controls, and [release supply chain security](../release-supply-chain.md) covers dependencies, permissions and evidence.
+Suppose the assistant asks to “synchronise changes” and shows a production target. Stop. Keep the proposed changes, cancel the operation and have the platform team check the target selection and permissions. If the action has already started, check the run history before anyone tries again. Record what the tool could actually do and who will close the gap.
 
 ## Questions for your team
 
@@ -88,45 +83,17 @@ The practical test is not "did someone click approve?" It is "what would happen 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse applies several of these controls in its generated path. Guided setup's authentication step prefers workload identity federation, warns when identities are reused across environments and records identities separately from process owners in `alm-config.psd1`; generated workflow and pipeline files declare narrow job permissions per stage. BUILD validates configuration and content, and **PREVIEW** repository diagnostics and scoped warning suppressions report issues with stable identifiers. The **PREVIEW** setup assistant pins and checksum-verifies downloaded helpers and never holds deployment credentials, approves its own plan or receives manual secrets. Separate principals per environment and DLP, Conditional Access, managed environments and environment groups stay platform controls. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+Guided setup's authentication step lets you configure a separate identity for each target. Check the generated workflow and pipeline files alongside `alm-config.psd1`. Keep an external coding agent's access separate from BUILD and DEPLOY. Have an operator review the exact plan, including any file writes, and investigate an unconfirmed result before retrying.
+
+Permissions to run commands, read secrets and approve production remain your responsibility. For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) and [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-In custom pipelines, treat confirmations as decisions for meaningful risk, not as the main control. Create separate service connections or app identities per environment and grant each only the application-user roles it needs. Keep credentials out of prompts and logs; give AI assistants or MCP tools their own scoped identity or no environment access at all. Prefer federation, pin checksum-verified tool downloads where supported, and record which tools and versions a workflow may use.
-
-```yaml
-# GitHub Actions - each deployment job uses its own environment and credentials
-permissions:
-  contents: read
-jobs:
-  deploy-test:
-    runs-on: windows-latest
-    environment: TEST
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.TEST_DATAVERSE_URL }}
-          app-id: ${{ vars.TEST_CLIENT_ID }}
-          tenant-id: ${{ vars.TENANT_ID }}
-          client-secret: ${{ secrets.TEST_CLIENT_SECRET }}
-          solution-file: ./release/ContosoCore.zip
-```
-
-```yaml
-# Azure DevOps - separate service connection per target with environment approval
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-TEST'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-```
-
-Make production approval and branch protection separate from the identity that can edit workflows and secrets; use Azure DevOps environment checks or GitHub environment protection rules. Restrict who can allow MCP or extension tools and review their permissions. Remember the central API endpoint means a firewall cannot route development traffic away from production: scope each principal and application user per environment, use tenant DLP and Conditional Access, monitor logs, and keep a tested recovery plan. Where a tool or confirmation cannot be assessed, remove the permission or reduce the scope rather than relying on the click.
+In Azure DevOps, deny the agent's validation pipeline access to deployment service connections and secret variable groups. In GitHub, keep the pull-request token read-only and put production credentials behind a protected environment. Restrict who can change those rules. Test a proposed change that asks for production access and check that it is denied outside the agent's control.
 
 ## References and implementation resources
 
-- [Automated setup](https://alm4dataverse.github.io/stable/setup/automated-setup/) and [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - current assistant status, setup controls and what the framework does not enforce.
+- [Using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) — checking plans, actions and partial results.
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - scoped, short-lived deployment and tool identities.
 - [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) and [Data loss prevention](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) - tenant policy, environment groups, connectors and data controls.
 - [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) - environment-level governance capabilities and licensing context.
@@ -135,12 +102,6 @@ Make production approval and branch protection separate from the identity that c
 
 ## Related reading
 
-- [The pro-code shift](../pro-code-shift.md)
-- [Identity, access and trust boundaries for AI tooling](identity-and-trust.md)
-- [Teams without a pro-code background](skills-and-support.md)
-- [Review and quality at agent speed](review-and-quality.md)
 - [AI-assisted delivery: agents, tools and trust boundaries](../ai-agents-in-delivery.md)
-- [Deployment identities and authentication](../deployment-identities.md)
-- [Release supply chain security](../release-supply-chain.md)
-- [Governance and operations](../governance-and-operations.md)
-- [Approvals and promotion](../approvals-and-promotion.md)
+- [Securing the release supply chain](../release-supply-chain.md)
+- [Release discipline and the team operating model](release-and-team-model.md)

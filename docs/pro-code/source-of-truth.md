@@ -40,7 +40,7 @@ The decision is easier when it is made per component rather than for the whole p
 
 *Figure 2. Pick one authoritative source per component. Generated files are machine-managed, target values live with the environment, and reviewed changes travel through one release route.*
 
-Text-based source formats help this work because they produce readable diffs. YAML is used by native Dataverse Git integration and some current authoring tools; the classic XML layout remains common. The format only helps when it is the canonical source, not a second export. [Repository structure](../repository-structure.md) explains the source formats and their trade-offs, and notes where ALM4Dataverse support for YAML source and solution map files is preview or still developing.
+[Repository structure](../repository-structure.md) explains the difference between a solution source format and a mapping that puts compiled output into a solution.
 
 ## What happens when a maker and an agent edit at once
 
@@ -51,6 +51,8 @@ A common failure is easy to picture. A maker changes a shared flow or form direc
 *Figure 3. A maker edit and an agent pull request touching the same component create two candidate truths. Resolve the conflict in source and rebuild rather than choosing a winner in production.*
 
 The practical safeguards are procedural and technical together: freeze or avoid concurrent edits to the same component, review the actual source diff rather than the agent's summary, compare environments to spot drift, and reconcile into reviewed source before building. Drift comparison such as **PREVIEW** Environment Analysis can help surface differences, but it may be incomplete or incorrect, so it is evidence to investigate rather than a guarantee.
+
+If both edits have happened, the component owner calls a pause. Save the maker's export and the agent's branch separately. Compare each with their last common version, agree the intended behaviour and reapply both changes in the chosen editor. Review the result, refresh development from the agreed source and ask the maker to reopen the form. A second export should show no unexplained difference.
 
 ## Questions for your team
 
@@ -63,46 +65,13 @@ The practical safeguards are procedural and technical together: freeze or avoid 
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives the authoritative source a fixed shape: application repositories hold `alm-config.psd1`, unpacked solutions, optional assets, data and hooks plus generated workflow and pipeline files pinned to the shared implementation, while target values and secrets stay in environment stores. EXPORT writes reviewable source to a branch and BUILD reads that source; generated files are treated as machine-managed. Guided setup creates the layout, solution mappings and options recorded in `alm-config.psd1`. Where supported, set `sourceFormat` and `mapFile` per solution through guided setup or `alm-config.psd1` after confirming **PREVIEW** status. For more information see [application repository](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/).
+In guided setup's branch and environment editor, map the integration branch to its development environment in `alm-config.psd1`. EXPORT writes directly to that branch. If changes need review before they reach `main`, export to `develop` and raise a pull request. BUILD reads the selected commit. IMPORT writes unmanaged changes back into development; capture outstanding maker work first.
+
+For more information see [exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/) and [importing changes](https://alm4dataverse.github.io/stable/usage/importing-changes/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines must choose and enforce the same authority explicitly. Keep one repository as the reviewed source, generate derived files into ignored build output, and let any portal or local tool draft reach that repository through a pull request rather than a second deployment path. Reject commits that contain secrets or target values; supply them from environment configuration.
-
-```yaml
-# GitHub Actions - one review path and one publish path
-on:
-  pull_request:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-jobs:
-  validate:
-    if: github.event_name == 'pull_request'
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-  publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: echo "Build and retain the numbered artefact here"
-```
-
-```yaml
-# Azure DevOps - review through branch policy; deploy only from the protected branch
-pr:
-  branches:
-    include: [main]
-trigger:
-  branches:
-    include: [main]
-```
-
-Make the protected branch the only trigger for publishing and deployment. Give makers a documented route from the portal or local definition files into Git, and review the actual source diff. Where local definition files or YAML can be regenerated from the portal, pick which side is authoritative before enabling the other. Azure DevOps branch policies or GitHub rulesets enforce reviewers and checks; neither platform can stop someone editing a target directly, so remove standing production write access and monitor drift. A desktop helper or MCP tool is not a release route.
+In Azure DevOps, require build validation on the target Azure Repos branch and restrict writes from export automation to a review branch. In GitHub, have the export workflow open a pull request and require the component owner's review through a ruleset. Fail the check if generated files differ from the authoritative source. Never overwrite an outstanding maker change just to get a clean build.
 
 ## References and implementation resources
 
@@ -113,11 +82,6 @@ Make the protected branch the only trigger for publishing and deployment. Give m
 
 ## Related reading
 
-- [The pro-code shift](../pro-code-shift.md)
-- [Repository structure and source control](../repository-structure.md)
-- [Solutions and packages in ALM](../artifacts/solutions-and-packages.md)
-- [Copilot Studio environments, solutions and source control](../copilot-studio-environments-and-source-control.md)
-- [Power Apps Code Apps in ALM](../artifacts/code-apps.md)
-- [Branches, reviews and repository hygiene](../branches-and-reviews.md)
-- [Governance and operations](../governance-and-operations.md)
+- [Source control and repository structure](../repository-structure.md)
+- [Branching and promotion models for Power Platform teams](../branching-and-promotion-models.md)
 - [Review and quality at agent speed](review-and-quality.md)

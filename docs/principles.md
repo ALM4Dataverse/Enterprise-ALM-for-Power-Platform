@@ -2,7 +2,7 @@
 description: "Eleven principles for trustworthy Power Platform delivery and who owns each control, with ALM4Dataverse implementation and custom-route comparisons."
 ---
 
-# Principles, ownership and assessment for trustworthy delivery
+# Principles and ownership for trustworthy delivery
 
 Most ALM failures in Power Platform and Dynamics 365 aren't caused by a missing pipeline step. They come from decisions nobody made explicit: who may change production, packages rebuilt differently per environment, connection references edited by hand after deployment. I've seen each end in an incident call where restoring an environment loses a day of business data.
 
@@ -22,7 +22,7 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 | Small, intentional deployment boundaries | Each release packages a coherent minimal set of components with explicit dependencies | Large risky imports and unrelated changes coupled together |
 | Managed downstream by default | Non-development environments receive managed solutions built from source | Drift, uncontrolled unmanaged layers and difficult upgrades |
 | Build once, deploy many | The same numbered package is promoted to every environment | Rebuilds never tested with their target settings |
-| Immutable and reproducible artefacts | A build records inputs and tools and cannot change after success | The same version identifier means different content |
+| Immutable and reproducible artefacts | Record inputs and tools; protect the published package against replacement | The same version identifier means different content |
 | Environment-specific settings outside source | Connections, values, secrets and process owners are applied per target | Credentials leak into Git, or wrong values reach production |
 | Automate mechanics, keep judgement for risk | Automation repeats routine steps; people decide whether a risky change proceeds | Transcription errors and rubber-stamp approval |
 | Least privilege | People and pipeline identities get only the access their role needs | A stolen token or careless branch change alters production |
@@ -30,7 +30,7 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 | Observability and evidence | Logs, deployment records, drift reports and checks are retained and reviewed | Nobody can say what runs where or who approved it |
 | Honest recovery | Recovery is planned and tested, recognising that rollback is not always possible | The team expects an older package to undo an upgrade |
 
-### Source, packaging and promotion
+### Source: what did we review?
 
 **One source of truth.** Reviewed Git source describes solutions, configuration and deployment assets, with a commit, reviewer and history for every change, and lets you rebuild a development environment from a known state. Microsoft's [ALM basics](https://learn.microsoft.com/en-us/power-platform/alm/basics-alm) calls source control the single source of truth for solution assets. See [repository structure](repository-structure.md).
 
@@ -44,7 +44,7 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 
 **Environment-specific settings outside source.** The same package must work with test connections in test and production connections in production. Connection references, variable values, process owners and secrets belong with the target or CI platform. A default template may live in source, but live credentials and tenant identifiers must not, and secrets committed to Git stay in history. See [settings and secrets](settings-and-secrets.md), [connections and connection references](connections-and-connection-references.md) and [deployment identities](deployment-identities.md).
 
-### Automation, access and evidence
+### Release: who can change the target?
 
 **Automate mechanics, keep judgement for risk.** Automation exports, packs, applies settings, imports in order and records results reliably. People judge business risk, test evidence and release timing. A gate that asks a busy approver to approve routine deployments without a risk summary teaches everyone to click without reading; good gates show the change, evidence and target.
 
@@ -54,9 +54,13 @@ Figure 1 groups the control points along a numbered path from reviewed intent to
 
 **Observability and evidence.** A trustworthy process records source commit, build identity, validation results, approver, target, previous and new state, outcome and post-deployment health signals, which shortens incident diagnosis and supports improvement. Microsoft's [Well-Architected guidance on safe deployments](https://learn.microsoft.com/en-us/power-platform/well-architected/operational-excellence/safe-deployments) connects validation, progressive exposure and observable recovery. See [artefact management](artifact-management.md) and [governance and operations](governance-and-operations.md).
 
+### Recovery: what can we restore?
+
 **Honest recovery.** Redeploying an older package isn't a backup: it may not install over a newer solution, can't restore data deleted by an upgrade or migration, and may not remove components the failed release created.
 
 A recovery plan states what can be reversed, what needs a forward fix, what requires environment restore, the acceptable data loss, who authorises a restore and how it was tested. See [recovering from a failed deployment](recovery.md).
+
+Managed downstream is the default. A [dataflow](power-platform-dataflows.md) may justify a tightly scoped exception. Record who owns it, which components it covers and when you will review it.
 
 ## One accountable owner per control
 
@@ -102,24 +106,9 @@ Reviewed source then builds once into an immutable package at BUILD, DEPLOY bind
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Neither platform enforces ALM principles for you. Both give you the hooks to enforce them yourself. The minimum viable version in either pipeline is protected branches, a build that produces one named artefact from the reviewed commit, per-environment approvals before production, identities scoped per target, and logs and artefacts retained as evidence.
+On Azure DevOps, require branch validation, publish a named Pipeline Artifact from the reviewed commit and protect the production environment and service connection. On GitHub, require pull-request checks, retain the build output and restrict the environment and deployment identity to trusted workflows.
 
-```yaml
-# GitHub Actions — least-privilege job permissions are a one-line version of several principles
-permissions:
-  contents: read
-  id-token: write   # only jobs that federate to Entra should ask for this
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - uses: actions/upload-artifact@<full-commit-sha>
-        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
-```
-
-On Azure DevOps the equivalents are branch policies with build validation, environment approvals and exclusive locks, and pipeline artefacts with retention aligned to your audit window. Everything beyond that skeleton — rendering target settings, binding connection references, ordering data and hooks, producing evidence — is pipeline code you write and maintain.
+Ask a colleague to find the package, reproduce the approval decision and show what actually ran. If the answer depends on the original developer's laptop, start there.
 
 ## References and implementation resources
 
@@ -148,22 +137,6 @@ On Azure DevOps the equivalents are branch policies with build validation, envir
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
 - [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
-- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Power Platform ALM anti-patterns](anti-patterns.md)
 - [Power Platform environments, roles and topology](environment-topology.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-- [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/)
-- [Deploying](https://alm4dataverse.github.io/stable/usage/deploying/)
-- [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/)
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)
-- [Glossary](glossary.md)
+- [Power Platform ALM anti-patterns](anti-patterns.md)

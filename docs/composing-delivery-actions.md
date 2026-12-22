@@ -10,11 +10,11 @@ Three building blocks matter: **pipeline YAML** for orchestration, **Power Platf
 
 ## The state-aware deployment problem
 
-Consider a managed package named `ContosoService`, version `2.4.1.0`, built once and promoted from test to production. Before writing to the target, the release must know its state:
+Consider a managed package named `ContosoService`, version `2.4.1.0`, built once and promoted from test to production. Suppose the previous version contains a column you're retiring. An update will leave it behind. Here's the policy I'd give the script, after checking for pending operations:
 
 - **Not installed**: regular import to create the managed solution.
-- **Older version**: import as an update, or stage an upgrade for a new major or minor version, run data migration, then promote.
-- **Same version**: skip and report a no-op rather than pretend to deploy.
+- **Older installed version**: update to keep omitted components, or stage an upgrade, migrate data and apply it to remove them.
+- **Same version**: verify the content identity before skipping the import. Refuse conflicting content.
 - **Newer version**: fail rather than downgrade or overwrite newer work.
 - **Unmanaged solution of the same name**: fail unless a reviewed cleanup or conversion step belongs to the release.
 
@@ -34,37 +34,13 @@ That is a policy decision from live target state, package metadata and ownership
 
 Both Azure DevOps and GitHub Actions describe workflows as YAML. Azure DevOps has stages, jobs, steps, `condition`, `dependsOn`, deployment jobs and environment checks; GitHub Actions has workflows, jobs, steps, `needs`, `if`, matrices, reusable workflows and environments with protection rules. PPBT tasks and Microsoft's Power Platform actions wrap commands and can call scripts.
 
-**Strengths**
-
-- The stage and job graph is visible in source and in the platform UI.
-- Approvals, environments, permissions, secret masking, artefact handling and audit evidence are built in.
-- Matrices and simple conditions select targets or jobs; reusable templates and workflows keep structure consistent.
-
-**Trade-offs and limits**
-
-- Expressions differ between Azure DevOps and GitHub and are not a data processing language.
-- Comparing target state to package versions in YAML needs output variables, conditions and scripts anyway.
-- YAML expressions cannot be unit tested locally; long inline shell or PowerShell blocks are hard to review and reuse, and careless interpolation turns values into commands.
-
-Use YAML for **when**, **where**, **who approves** and **what identity**. Keep state checks and decisions in a script.
+Use the job graph to show where approval sits and which jobs can run together. If you're comparing four-part versions or examining a pending upgrade inside a YAML expression, move that work into a testable script.
 
 ## PPBT tasks and PAC CLI: lower-level pieces
 
 Power Platform Build Tools provides Azure DevOps tasks for common operations; Microsoft publishes equivalent GitHub Actions. The Power Platform CLI (`pac`) provides the same class of operations. Commands cover exporting, packing, unpacking, checking, importing and version work, plus PAC CLI solution list, admin, data, Pages and code commands.
 
-**Strengths**
-
-- Official operations cover the core solution lifecycle on both Azure DevOps and GitHub.
-- Keeping archive and solution handling on Microsoft tooling avoids reimplementing package formats.
-- Each operation is explicit and recognisable in logs and scripts.
-
-**Trade-offs and limits**
-
-- A task or command performs **one operation**; it does not decide install, update, upgrade, skip or refusal for you.
-- Output is text or JSON your script must parse; comparing versions and managed state is your code.
-- Commands and output formats change, some are preview or interactive, and pinning versions and testing on a non-production environment is essential. Never pass secrets as literal arguments.
-
-Use PPBT tasks and PAC CLI for solution operations; wrap them in a script for loops, conditions and exit codes.
+Use these tools for the operation. Keep the decision in one place: a task can't tell whether a missing column is a mistake. Pin the tool, test its output format and keep secrets out of command arguments.
 
 ## PowerShell and Rnwood.Dataverse.Data.PowerShell
 
@@ -77,20 +53,7 @@ PowerShell scripts can call `pac` and join commands. They add loops, conditions,
 
 That wrapping matters: one script calls cmdlets and checks results instead of threading list output, comparison, import and promotion across YAML steps. You still own policy: skip same versions, refuse downgrades, block unexpected unmanaged solutions, check publishers, resolve pending upgrades, order data migration and write evidence. The module handles mechanics; the script owns your rules.
 
-**Strengths**
-
-- Structured objects, loops, conditions, filters, error handling and reports.
-- Scripts are parameterised by environment and reviewed like application code.
-- Pester and fake-based tests cover logic; a disposable environment verifies real behaviour.
-
-**Trade-offs and limits**
-
-- Install, version pin and startup cost on runners; record the pinned module in the dependency lock.
-- Broad write access needs a scoped identity, narrow queries and dry runs where supported.
-- Use non-interactive authentication, `$ErrorActionPreference = 'Stop'`, `try/catch`, explicit exit codes and predictable output.
-- Batch and page large work, retry transient failures and stay idempotent; fall back to PAC CLI or the Web API where no cmdlet exists.
-
-Use PowerShell for state-aware decisions, imports, staged upgrades, data work and reports; it does not replace YAML gates or PAC CLI packaging.
+Test the decision with Pester and the operation in a disposable environment. Pin the module, scope the identity and use non-interactive authentication. Stop on errors, check native exit codes, page large queries and record which writes completed before retrying.
 
 ## Compare the approaches
 
@@ -159,46 +122,19 @@ ALM4Dataverse keeps this composition. Generated Azure DevOps or GitHub workflow 
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Keep stage and job conditions, matrices, reusable workflow calls, approvals and environment permissions in YAML. Hand the whole state check, decision, install or upgrade, data migration and verification to one reviewed script file. Both platforms call the same script with protected configuration.
+Pass a verified package path and target to one versioned script. In Azure DevOps, call it from a `pwsh` step in a deployment job. In GitHub Actions, use `shell: pwsh` in the protected job. This step assumes the selected release has been verified and extracted under `release`, the tooling installed and authentication established. The script is application code.
 
 ```yaml
-# GitHub Actions - YAML selects target and gate; one script owns the decision
-permissions:
-  contents: read
-jobs:
-  deploy:
-    strategy:
-      matrix:
-        environment: [TEST]
-    environment: ${{ matrix.environment }}
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - name: Install or upgrade solution from target state
-        shell: pwsh
-        run: ./scripts/Deploy-DataverseSolution.ps1 -Environment ${{ matrix.environment }} -ArtifactPath ./out/ContosoService_managed.zip -ExpectedVersion 2.4.1.0
+# GitHub Actions step
+- shell: pwsh
+  env:
+    TARGET: ${{ vars.DATAVERSE_URL }}
+  run: |
+    if (-not $env:TARGET) { throw 'Missing deployment target' }
+    ./release/Deploy-DataverseSolution.ps1 -Environment $env:TARGET -ArtifactPath ./release/ContosoService.zip
 ```
 
-```yaml
-# Azure DevOps - deployment job applies environment checks; script owns the decision
-stages:
-  - stage: DeployTest
-    condition: succeeded()
-    jobs:
-      - deployment: Deploy
-        environment: TEST
-        pool:
-          vmImage: windows-latest
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - checkout: self
-                - script: pwsh ./scripts/Deploy-DataverseSolution.ps1 -Environment TEST -ArtifactPath ./out/ContosoService_managed.zip -ExpectedVersion 2.4.1.0
-                  displayName: Install or upgrade solution from target state
-```
-
-Use Azure DevOps `condition`, `dependsOn`, deployment jobs and environment checks, or GitHub `needs`, `if`, matrices, reusable workflows and environment protection rules. In both, avoid threading live state through output variables and conditions: pass values as script parameters, read secrets from protected stores, fail on non-zero exit codes and publish the JSON report as an artefact. Pin PAC CLI, the PowerShell module and actions or tasks. Test the script with Pester and against a disposable Dataverse environment using the least-privilege identity each operation needs.
+Have the script verify the connected environment before writing. Use Pester to test the branches for a missing solution, same version with conflicting content, pending upgrade and newer target. Publish its decision report on failure as well as success. Keep production authorisation outside the script.
 
 ## References and implementation resources
 
@@ -212,15 +148,6 @@ Use Azure DevOps `condition`, `dependsOn`, deployment jobs and environment check
 
 ## Related reading
 
-- [Delivery pipeline](delivery-pipeline.md)
-- [Build process](build-process.md)
-- [Solutions and packages](artifacts/solutions-and-packages.md)
-- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Testing and validation](testing-validation.md)
-- [Data migration and reconciliation](data-migration-and-reconciliation.md)
-- [Data, assets and hooks](data-assets-hooks.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Glossary](glossary.md)
+- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
+- [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md)
+- [Power Platform ALM testing and validation](testing-validation.md)

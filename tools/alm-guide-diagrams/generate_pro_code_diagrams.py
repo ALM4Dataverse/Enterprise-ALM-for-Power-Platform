@@ -448,7 +448,7 @@ def agent_authority_matrix() -> str:
         ),
         (
             "Propose a validated plan",
-            ("PROPOSED", "From registered actions only", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
+            ("PROPOSED", "Within the agreed scope", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
             ("REVIEW", "Accept, change or reject", NOTE, INK, INK),
             no,
         ),
@@ -965,7 +965,7 @@ def central_api_diagram() -> str:
         f'<text x="76" y="394" font-family="{MONO}" font-size="11" font-weight="700" fill="{TEAL_TEXT}" letter-spacing="0.6">WHAT ACTUALLY DECIDES THE TARGET</text>'
     )
     id_cards = [
-        ("One broad token or identity", "Valid in every environment\nwhere that principal has roles", "key", AMBER_SOFT, AMBER_BORDER),
+        ("One shared identity", "Can request access to several\nenvironments if authorised", "key", AMBER_SOFT, AMBER_BORDER),
         ("Application user and roles", "Decide which operations\nare allowed in each environment", "lock", NOTE, INK),
         ("Separate principal per environment", "An agent or person gets only\nthe targets its job needs", "validate", NOTE, INK),
     ]
@@ -1080,10 +1080,10 @@ def agent_controls() -> str:
         f'<marker id="amber-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="{AMBER}"/></marker></defs>'
     )
     steps = [
-        ("1", "Scoped context", "Screen or dashboard, task-relevant files and a refreshed setup view", "eye", SOFT, SOFT_BORDER, INK),
-        ("2", "Validated plan", "Proposed only from registered actions and known options", "intent", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
-        ("3", "Operator decision", "Review plan, confirm high-risk steps and enter secrets manually", "users", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
-        ("4", "Bounded execution", "Child process or isolated context with stop control and bounded loop", "terminal", NOTE, INK, INK),
+        ("1", "Scoped context", "Give the coding agent only the files and access needed for the task", "eye", SOFT, SOFT_BORDER, INK),
+        ("2", "Proposed change", "Inspect the target, files and actions in the proposed plan", "intent", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
+        ("3", "Operator decision", "Record the reviewed plan ID and decide whether to proceed", "users", TEAL_SOFT, TEAL_BORDER, TEAL_TEXT),
+        ("4", "Apply that plan", "Stop if the target changed. Review any replacement plan separately.", "terminal", NOTE, INK, INK),
     ]
     x = 52
     y = 128
@@ -1112,7 +1112,7 @@ def agent_controls() -> str:
         text_lines(
             secrets_x + 16,
             secrets_y + 66,
-            wrap("Secret values and operator-only confirmations stay manual; no approval or execute tool. Withheld actions are recorded.", 48),
+            wrap("Keep secrets and approval permissions away from the coding agent. Give deployment its own identity.", 48),
             12.5,
             AMBER_TEXT,
             leading=17,
@@ -1166,7 +1166,7 @@ def agent_controls() -> str:
         f'<line x1="980" y1="{ev_y + ev_h + 2:g}" x2="980" y2="{dep_y - 2:g}" stroke="{INK}" stroke-width="2.4" marker-end="url(#flow-arrow)"/>'
     )
     parts.append(
-        text_lines(w / 2, 622, ["The assistant can propose and prepare; it never approves its own plan or holds deployment credentials."], 12.5, TEXT_SOFT, anchor="middle", weight="600")
+        text_lines(w / 2, 622, ["Approving a configuration change does not authorise a production deployment."], 12.5, TEXT_SOFT, anchor="middle", weight="600")
     )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"

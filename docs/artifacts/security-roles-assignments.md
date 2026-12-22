@@ -24,7 +24,7 @@ That mix is why security so often ends up as a manual step after a release. It w
 until somebody forgets a role in production or a new team never gets its membership. Then
 you're debugging access at the worst possible moment.
 
-## Techniques that work across tools
+## Who should gain or lose access?
 
 **Ship definitions in the solution; apply assignments in a controlled step.** Keep role
 and profile definitions managed inside the solution. Apply target-specific field security
@@ -36,10 +36,9 @@ deliberate.
 stable membership where supported, so user changes happen in Entra ID rather than in each
 Dataverse environment. Use business units deliberately for business-unit-specific roles.
 
-**Follow least privilege.** Avoid granting System Administrator to deployment or
-application identities. Grant only the roles and scope needed for the application and
-process owners, then review effective permissions and inherited access. A deployment
-identity with too much access is a security incident waiting to happen.
+**Check effective access.** A supervisor has Reader and Case Reviewer directly in one business unit. Adding Dispatcher leaves both in place. Replacing the direct set with Dispatcher removes both within that scope. Team membership might still grant read access. Check that the supervisor can assign a case but can't read another team's restricted notes.
+
+Keep runtime access separate from broad setup permissions. Test [narrower deployment roles](../deployment-identities.md#least-privilege-and-per-environment-isolation) rather than copying administrative roles to application users who only process cases.
 
 **Make assignments idempotent and ordered.** Support add versus replace semantics where
 needed, leave unmanaged roles alone unless a rule explicitly manages them, and remember
@@ -67,25 +66,9 @@ Rules set explicit per-target actions: add a role, replace direct roles in one b
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Assignments are a post-import script step in either dialect. Apply them per target after data and hooks have created anything they depend on.
+Run a reviewed assignment script after prerequisites in an Azure DevOps deployment job or a protected GitHub Actions job. Resolve the target business unit, team and roles before writing. Abort on missing or ambiguous matches. Show proposed removals separately and require approval for broad replacements.
 
-```yaml
-# GitHub Actions
-- run: pwsh ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh
-  env:
-    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-```
-
-```yaml
-# Azure DevOps
-- pwsh: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $(DATAVERSE_URL)
-  displayName: Apply security assignments (after data and postDeploy hook)
-  env:
-    DATAVERSE_URL: $(DATAVERSE_URL)
-```
-
-Set actions explicitly per environment: add, replace in one business unit, remove, assign a profile, add an owner-team member, with wildcard exclusions where a rule must not apply. Prefer Entra group teams so membership is managed outside the pipeline. Verify with a least-privilege persona afterwards. Assignment code that grants System Administrator to make an error go away has failed even when the step turns green.
+Compare effective access before and after the change, including inherited roles. Run the same rules twice: the second pass should make no changes. Keep membership of Microsoft Entra groups outside the release script.
 
 ## References and implementation resources
 
@@ -98,10 +81,6 @@ Set actions explicitly per environment: add, replace in one business unit, remov
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Deployment hooks and scripts](deployment-hooks-scripts.md)
 - [Deployment identities, authentication, and credential lifecycle](../deployment-identities.md)
+- [Power Platform ALM testing and validation](../testing-validation.md)
 - [Power Platform ALM governance and operations](../governance-and-operations.md)
