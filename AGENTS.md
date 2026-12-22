@@ -79,6 +79,32 @@ integration, ebook builder and publishing workflows live in
 - Never put credentials, tokens, real tenant, environment or user identifiers in source,
   docs, diagrams, examples or ebooks. Use reserved or synthetic values only.
 
+## Keeping the guide and the product in step
+
+- Treat the released ALM4Dataverse tag, its CLI schema, configuration reader, generated
+  files and runtime as the evidence for product claims. Check the version behind
+  `stable/` and record it in the PR. A proposal, demo or open PR isn't a preview.
+  External coding agents use `AGENTS.md` and the CLI; don't imply that guided setup
+  hosts a coding assistant. Check captions and generator text as well as prose.
+- Distinguish platform behaviour, the shared implementation's policy and the team's
+  decision. Verify who acts, defaults, opt-ins, effects on failure and the evidence
+  that survives. If the team must build a control, say so. A custom pipeline
+  example mustn't be attributed to the framework.
+- Follow each edited configuration link as a reader. Does it show the actual editor,
+  key or operation? Check for a return link from the product task to the decision
+  here. Coordinate changes in the product and docs-site repositories where needed.
+  Keep URLs stable; link to the released procedure rather than duplicating it.
+  Run `python scripts/check-docs.py --product-root ../ALM4Dataverse` against the
+  paired checkout to check the links and selected two-way reader journeys offline.
+- Follow the case-service example through the affected chapters. Build 184 replaces
+  183, the faulty owner mapping is a rehearsal fixture, the production import times
+  out, and the operator reconciles receipts before replay. A change to shipped
+  content needs a new build. Keep build numbers distinct from platform run IDs.
+- Prefer three useful Related reading links: a prerequisite, the next decision and
+  a likely failure. Include a snippet only if it demonstrates this chapter's
+  control. State assumptions, check task inputs against the pinned tool and test
+  the failure case. A YAML parser cannot validate a deployment gate.
+
 ## Guide architecture and section intent
 
 The guide has seven sections plus a start-here overview. Keep each section's
