@@ -100,23 +100,9 @@ Treat a solution as a release artefact: know which package kind is built, which 
 
 ### Install, update or upgrade?
 
-The target environment's installed solution state, not the pipeline's intent, decides whether deployment installs, updates, upgrades or skips a package. Make that decision explicit so reruns are idempotent.
+A solution boundary is also a deletion boundary. If two teams share one solution, can either team safely describe everything missing from the next upgrade? A component left out by accident may survive an update and disappear on upgrade.
 
-| Target state | Decision | Main risks and checks |
-| --- | --- | --- |
-| Solution not installed | **Install** | Missing dependencies, publisher mismatch or data that must follow the import |
-| Same version installed | **Skip** | New content under the same version isn't delivered; bump the version and build |
-| Different version, same major and minor | **Update** | Poor way to remove components; confirm the package is additive |
-| Different version, different major or minor | **Upgrade** | Can delete components or data; plan migrations and treat downgrades as recovery |
-| Pending upgrade staged | **Resolve first** | Removing a pending upgrade can lose data; don't stack upgrades |
-| Unmanaged customisation in target | **Remediate** | Reconcile or remove the unmanaged layer rather than importing over drift |
-
-A solution version tells Dataverse whether to install, update or upgrade; the build identity tells people and auditors which commit and pinned inputs produced the release. Record both and keep one immutable build for every release.
-
-> [!TIP]
-> **Rehearse all three transitions.** Test a fresh install, an update from the current version and an upgrade from the previous line in a disposable target; the upgrade with a migration fails most often.
-
-**Prefer additive upgrades and explicit migrations.** Keep schema changes additive, run migrations while old and new components coexist, and verify the target after the upgrade. When an upgrade removes components, test with production-like data and record what is intentionally removed. An older package isn't guaranteed to downgrade a target; recovery uses a forward fix, tested restore or recreation plan ([approvals and promotion](approvals-and-promotion.md), [recovering from a failed deployment](recovery.md)).
+Agree who owns removals, who checks dependencies and who can authorise data loss. Rehearse against the installed release as well as a clean target. Use the [managed import decision table](artifacts/solutions-and-packages.md#install-update-or-upgrade) for the operation itself. The version number alone doesn't choose it.
 
 Branching and promotion models decide where work lives, how it's reviewed and which package moves where — and in Power Platform they are inseparable from development environments, because the unmanaged layer lives in an environment, not a branch. [Branching and promotion models](branching-and-promotion-models.md) covers the strategies, merging rules and hotfix/feature isolation in depth.
 
@@ -130,32 +116,9 @@ To configure this, declare each solution in dependency order in guided setup's s
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Your pipeline owns the whole solution lifecycle: export from the branch environment, pack both forms, import in dependency order. The task names differ between platforms; the shape is the same.
+Export from the development environment assigned to the branch. In Azure DevOps, separate export and build pipelines and require branch-policy validation on the exported change. In GitHub Actions, restrict the export workflow to the intended source environment and require review before the protected build runs.
 
-```yaml
-# Azure DevOps — export, pack and check one solution
-steps:
-- task: PowerPlatformToolInstaller@2
-- task: PowerPlatformExportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-DEV'
-    SolutionName: ContosoCore
-    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    Managed: false
-- task: PowerPlatformPackSolution@2
-  inputs:
-    SolutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
-    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip'
-    SolutionType: Managed
-- task: PowerPlatformChecker@2
-  inputs:
-    PowerPlatformSPN: 'PowerPlatform-DEV'
-    FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore_managed.zip'
-    RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
-```
-
-On GitHub Actions the same steps are `pac solution export`, the `pack-solution` action or `pac solution pack`, and `pac solution check`. Deployment then imports the packed managed zip in solution dependency order, applying your deployment-settings file per target. Version increments, collision protection and the same-version skip are yours to enforce: the tasks only move zip files.
+Pack from the reviewed commit, not a second export. Check dependencies in a clean target and rehearse removals on the deployed baseline. Follow [solutions and packages](artifacts/solutions-and-packages.md) for the import decision.
 
 ## References and implementation resources
 
@@ -175,16 +138,6 @@ On GitHub Actions the same steps are `pac solution export`, the `pack-solution` 
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-- [Power Platform environments, roles and topology](environment-topology.md)
-- [Principles, ownership and assessment for trustworthy delivery](principles.md)
 - [Branching and promotion models for Power Platform teams](branching-and-promotion-models.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Branches, reviews and repository hygiene](branches-and-reviews.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Power Platform ALM anti-patterns](anti-patterns.md)
-- [Power Platform builds, packages, and release artefacts](build-process.md)
+- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
 - [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Glossary](glossary.md)

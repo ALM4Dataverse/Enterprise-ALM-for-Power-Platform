@@ -46,16 +46,11 @@ Treat secrets hygiene as a design property: credentials should never enter Git h
 
 The [release supply chain page](release-supply-chain.md) covers pipeline supply-chain security, the [governance and operations page](governance-and-operations.md) covers identities, environments, data and access governance, and [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) covers deployment-time role and team changes.
 
-## Choosing Azure DevOps or GitHub
+## Who reviews the check itself?
 
-Both platforms offer mature Git workflows, pull requests, branch protections, CI runners,
-environments with plan differences, and ALM4Dataverse support. The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) compare details, and [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) covers the full comparison of runner limits, approval behaviour, storage, self-hosted runners and tenant constraints.
+A pull request changes both the notification plug-in and the workflow that tests it. The build is green. Did the tests pass, or did the change stop running them?
 
-Choose **Azure DevOps** when the organisation already uses Azure Boards or Azure Repos, needs inexpensive environment approval checks on private repositories, or prefers one vendor. ALM4Dataverse setup expects a shared Entra tenant, and free hosted jobs have a 60-minute limit.
-
-Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments, and independent required-reviewer approvals generally need GitHub Enterprise Cloud.
-
-Do not migrate source control just to adopt a framework. Both platforms are supported by ALM4Dataverse, and migration carries cost in history, policies, integrations and identities.
+Have the platform team review the workflow diff, including filters, permissions and shared template references. Ask the application reviewer to confirm the expected test actually ran against this commit. Require fresh review after substantive changes. Keep the production credentials and the rules for using them outside the proposed workflow's control.
 
 ## A repository decision checklist
 
@@ -78,13 +73,7 @@ The [environment topology page](environment-topology.md) covers environment layo
 
 ## Scaling controls across many repositories
 
-Protecting one repository is manageable by hand. Protecting dozens of application repositories, each with a copied or bespoke pipeline, is not. Copies of workflow or pipeline definitions diverge as teams adapt them, so platform and plugin upgrades, action or task version bumps and security fixes have to be repeated and verified in every repository.
-
-Review rules, approval gates, secret handling and deployment evidence drift as well. It becomes hard to show that the same controls apply everywhere, and scarce platform and security expertise goes on reviewing near-duplicates instead of improving the shared path.
-
-ALM4Dataverse keeps each application repository thin. It holds `alm-config.psd1`, solution source under `solutions/`, its `assets/`, `data/` and `hooks/`, and small generated workflow and pipeline files pinned by `repository` and `ref` to one shared implementation. Branch policies and platform controls remain explicit at each repository, while the shared implementation is upgraded deliberately once and rolled out by updating pinned versions.
-
-Ownership is deliberately split. Platform maintainers own the shared templates, scripts, actions and cross-repository security controls. Application teams own their configuration, solution source, data, assets, hooks and repository-level policies. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) explores this operating model in depth.
+Review the exceptions as well as the standard. Sample a repository with a local workflow, one using a shared template and one still on an older version. Can each team show who may change the release logic and whether a rejected check actually prevents a merge? See [scaling across repositories](scaling-across-repositories.md).
 
 ![Release protection path from feature branch through pull-request checks and reviewers, protected branch, build once, then environment gate and deployment](assets/diagrams/review-and-protection-gates.svg)
 
@@ -102,23 +91,9 @@ To configure this, set repository intent in `alm-config.psd1` through guided set
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Reviews and protection are platform configuration first, pipeline second. In your own pipelines, make the build a required check and protect the files that can change code execution.
+In Azure DevOps, add required build validation to the Azure Repos branch and automatically include required reviewers for changes to pipeline paths. In GitHub, define owners for workflow files and the ownership file itself, then require code-owner review and status checks in the branch ruleset. Check bypass permissions. Test with a change that edits both the check and the code it covers.
 
-```yaml
-# GitHub Actions — a pull-request check that packs and checks the solution
-on: [pull_request]
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-```
-
-Mark that job as a required check in the branch ruleset. Azure DevOps uses a branch policy whose build validation runs the same pack and check steps.
-
-Neither file creates the protection itself. Branch policies, CODEOWNERS coverage for workflows, hooks and configuration, and required reviewers are settings you apply and audit. On GitHub, push-triggered builds validate the pushed commit, not the pull-request merge result; add a separate pull-request workflow if you need merge-result validation.
+See [Azure Repos pull-request triggers and branch policies](https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/pr?view=azure-pipelines).
 
 ## References and implementation resources
 
@@ -144,20 +119,6 @@ Neither file creates the protection itself. Branch policies, CODEOWNERS coverage
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) - platform fit, free versus paid limits and their impact on ALM4Dataverse.
-- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and control problems, and how thin application repositories with one shared implementation scale.
-- [Structuring a Power Platform source repository](repository-structure.md) - what belongs in Git, solution source formats, source-control choices, and repository structures.
-- [Power Platform ALM principles and assessment](principles.md) - source of truth, review, ownership, and release control principles.
-- [Power Platform environment roles and topology](environment-topology.md) - environment layout, solution segmentation, and separation of duties.
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md) - solution design, one branch per environment, branch models and merging changes.
-- [Power Platform ALM approaches compared](approach-comparison.md) - fit, trade-offs, hybrid patterns, and exit paths for ALM4Dataverse and custom alternatives.
-- [Building and validating a Power Platform release](build-process.md) - how source becomes an immutable package and how ALM4Dataverse builds and promotes releases.
-- [Power Platform release supply chain security](release-supply-chain.md) - trust boundaries, supply-chain security and least-privilege deployment identities.
-- [Power Platform ALM governance and operations](governance-and-operations.md) - identities, environments, data governance and operating models.
-- [Application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) - the concrete ALM4Dataverse repository files and ownership rules.
-- [Branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) - supported branch and environment patterns in ALM4Dataverse.
-- [GitHub secrets](https://alm4dataverse.github.io/stable/config/github-secrets/) and [Azure DevOps variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) - platform-specific credential and target configuration references.
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - boundaries the framework leaves to the team.
-- [Platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) - setup constraints by source-control platform.
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) - quick answers on platforms, branch policies, repositories, and licensing.
+- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
+- [Securing the release supply chain](release-supply-chain.md)
+- [Review and quality at agent speed](pro-code/review-and-quality.md)

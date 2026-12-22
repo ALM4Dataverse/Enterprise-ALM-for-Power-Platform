@@ -89,6 +89,8 @@ Export to `hotfix`, review and validate, merge into protected `main` through an 
 
 A hotfix path is faster and narrower, not a bypass. The same checks, build identity and approval evidence apply. If two features need to progress independently, use feature branches.
 
+Suppose the case form in development already depends on an unreleased column. Production needs a fix to the notification trigger today. Start from the released commit in a separate hotfix environment. Verify the export doesn't include the new column, promote the fix and merge it back. Capture outstanding maker edits before refreshing development. Close a case with the new column present and prove the trigger still fires only once.
+
 ### Isolate every change with feature branches
 
 ![Two feature branches with separate Dev-feature environments, each merging to protected main through pull-request review and checks before promotion to UAT and Production](assets/diagrams/branching-feature-isolation.svg)
@@ -119,9 +121,7 @@ Dataverse has no three-way merge. Importing an unmanaged solution merges customi
 
 ### Scaling branch and environment patterns across repositories
 
-Branch and environment patterns stay consistent when each application repository is thin and follows one shared implementation. Copied branch-mapped pipelines diverge: tooling upgrades and security fixes repeat in every repository, mapping and controls drift, and scarce expertise maintains duplicates.
-
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares branch and target intent. `solutions/` and application assets, data and hooks carry its content. Small generated workflow and pipeline files are pinned by `repository` and `ref` to one shared implementation, which platform maintainers upgrade deliberately while application teams own their configuration, solution content and environment choices. See [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md).
+Standardise how teams reserve and release environments. Refuse a second reservation for the same target unless the teams have explicitly chosen shared development. Record the branch, owner and expiry against the reservation. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
 
@@ -133,21 +133,9 @@ To configure this, map each branch in guided setup's branch step (or in `alm-con
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Branch policy, rulesets and environment definitions do the real work; YAML only maps a branch to a target. Keep that mapping in one place rather than inferring it from a branch name in several jobs.
+Maintain an approved mapping from branch to development environment. In Azure DevOps, use template parameters to select a known stage and service connection. In GitHub Actions, map trusted refs to predefined environments and restrict which branches may deploy. Reject an unknown branch rather than falling back to a shared target.
 
-```yaml
-# GitHub Actions: one workflow, target chosen from the branch
-on:
-  push:
-    branches: [main, 'feature/**', 'hotfix/**']
-jobs:
-  deploy:
-    environment: ${{ startsWith(github.ref_name, 'feature/') && 'DEV-feature' || 'TEST' }}
-```
-
-Azure DevOps has no equivalent expression in an environment name. Use one stage per stream with a condition, or a template that takes the environment as a parameter.
-
-Per-feature environments are the expensive part, and no YAML creates one. Provisioning, licensing, seeding and retiring a Dev environment per branch is admin or API work around the pipeline. Budget it, or the model collapses back to one shared environment.
+Allocate, seed and retire each isolated development environment explicitly. Test with two feature branches: they mustn't overwrite one another's unmanaged changes. Promote the selected build after merge rather than rebuilding from a target branch.
 
 ## References and implementation resources
 
@@ -160,10 +148,6 @@ Per-feature environments are the expensive part, and no YAML creates one. Provis
 
 ## Related reading
 
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Branches, reviews and repository hygiene](branches-and-reviews.md)
-- [Power Platform environments, roles and topology](environment-topology.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Source control and repository structure](repository-structure.md)
+- [Power Platform branches, reviews, and repository hygiene](branches-and-reviews.md)
+- [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md)

@@ -57,6 +57,8 @@ That is a delivery risk, not a failing of the team. It shows up as experienced r
 
 [Teams without a pro-code background](skills-and-support.md) covers that challenge in detail, including how to match the level of support to the experience of the contributor and the impact of the change.
 
+Take a change to the resolution category on a case form. In the designer you can watch a maker add the field and try it on a case. An agent might also change the plug-in that fills it, the flow that emails customers and the test that used to catch duplicate messages. The screen looks identical. Who will notice that the test now accepts two emails?
+
 ## Questions for your team
 
 - Which of our currently visual apps or flows are being changed in code or by agents, and who knows that?
@@ -72,36 +74,7 @@ ALM4Dataverse keeps the shift from multiplying personal pipeline code: guided se
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Put the same controls around agent-produced changes rather than adopting each agent's preferred workflow. Keep reviewed source in one repository, protect the branch that publishes, and run build and checks on pull requests before any deployment. Let agents prepare branches and pull requests; do not give them deployment credentials. Pin tools, actions and tasks and keep production settings in protected variables.
-
-```yaml
-# GitHub Actions - validate an agent-prepared pull request, never publish from it
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  check:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-```
-
-```yaml
-# Azure DevOps - a branch policy build for review, not deployment
-trigger: none
-pr:
-  branches:
-    include: [main]
-pool:
-  vmImage: windows-latest
-steps:
-  - script: pac solution pack --folder ./solutions/ContosoCore --zipfile $(Build.ArtifactStagingDirectory)/ContosoCore.zip --packagetype Managed
-    displayName: Pack for pull-request validation
-```
-
-Publishing artefacts and environment deployment should run only from protected branches with approval gates. On Azure DevOps use branch policies and deployment approvals with environments; on GitHub use rulesets and deployment environment protection rules. Where an agent can call tools, give it a scoped identity and review its plan rather than sharing a release service connection.
+In Azure DevOps, protect Azure Repos branches with required reviewers and build validation. In GitHub, require pull requests and successful checks through a ruleset. Check that a direct push from the agent identity is refused. Make a human responsible for the behaviour of the whole change, including generated tests.
 
 ## References and implementation resources
 
@@ -113,11 +86,6 @@ Publishing artefacts and environment deployment should run only from protected b
 
 ## Related reading
 
-- [The pro-code shift](../pro-code-shift.md)
-- [Who is the source of truth?](source-of-truth.md)
+- [Who is the source of truth when code and makers both edit?](source-of-truth.md)
 - [Teams without a pro-code background](skills-and-support.md)
 - [Review and quality at agent speed](review-and-quality.md)
-- [Principles, ownership and assessment](../principles.md)
-- [Approaches compared](../approach-comparison.md)
-- [AI-assisted delivery: agents, tools and trust boundaries](../ai-agents-in-delivery.md)
-- [Glossary](../glossary.md)

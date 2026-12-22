@@ -8,13 +8,11 @@ You cannot improve a delivery process you have not actually seen. Interviews pro
 
 Assessment starts there. Pick one application that matters and one recent change that reached production, and follow it from request to release.
 
-Judge evidence, not intentions. A team that says "we always build once" while production runs last month's zip has an ad hoc process with confident narration. The questions here are written to be answerable from artefacts — commits, build records, deployment history, approvals — rather than from memory. Where the evidence is missing, that absence is itself the finding.
+Judge evidence, not intentions. A team that says "we always build once" while production runs a different ZIP from the one that passed test has an ad hoc process with confident narration. The questions here are written to be answerable from artefacts — commits, build records, deployment history, approvals — rather than from memory. Where the evidence is missing, that absence is itself the finding.
 
-The output is deliberately small: a maturity placement, the weakest control that carries real risk, and a short staged sequence that fixes that control before the next. [Principles, ownership and assessment for trustworthy delivery](principles.md) sets out the controls you are assessing against. [Anti-patterns](anti-patterns.md) names the failure shapes you will probably recognise along the way.
+The output is deliberately small: a maturity placement, the weakest control that carries real risk, and a short staged sequence that fixes that control before the next. [Principles and ownership for trustworthy delivery](principles.md) sets out the controls you are assessing against. [Anti-patterns](anti-patterns.md) names the failure shapes you will probably recognise along the way.
 
 ## Assessing an existing process
-
-<span id="assessing-an-existing-process"></span>
 
 Pick one application that matters and trace one recent change from request to production. Record who performed each stage, what evidence it left and how the team would know if it went wrong. Then place the process on a maturity scale.
 
@@ -32,6 +30,8 @@ Questions that reveal the real state of a process:
 - Who can deploy to production, who can approve, and are those different people?
 - If deployment fails halfway, is there an idempotent retry path and a tested recovery decision?
 - How do you know production matches the approved build, and who owns retention?
+
+Suppose the team can reproduce every build and show every approval, but nobody has restored a backup. Mark build and promotion controlled and recovery unproven. Don't average them into a reassuring score. Give the service owner the first action: time a restore and demonstrate that a case can be closed afterwards.
 
 Focus the first improvement on the weakest control point that carries real risk. Source control comes before approval matrices. Immutable builds and target settings come before more documentation. A staged plan is usually more durable than a redesign.
 
@@ -64,19 +64,7 @@ To configure this, opt each environment you want under continuous evidence into 
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Assessment reads what the pipeline recorded. A custom pipeline that publishes a manifest per build — commit, artefact identity, checker result and approver — turns the assessment into a query instead of an excavation.
-
-```yaml
-# GitHub Actions: one evidence bundle per build
-- uses: actions/upload-artifact@<full-commit-sha>
-  with:
-    name: release-evidence-${{ github.run_id }}
-    path: |
-      reports/
-      build-manifest.json
-```
-
-Azure DevOps publishes the same folder as a pipeline artefact. Neither platform can tell you whether a production change was *right*. They can show who approved what, which artefact moved, and whether checks ran. Tracing a change end to end - logs, artefacts, approvals, then the target's actual state - is reporting you assemble yourself.
+Pick a production deployment in Azure DevOps environment history or GitHub deployments. Ask somebody outside the release team to locate the originating run, commit, package and decision. Have them retrieve the package and match it to the record. A link to an expired artefact is a failed retrieval test. Record the missing evidence, the person responsible and a date to repeat the exercise.
 
 ## References and implementation resources
 
@@ -87,9 +75,6 @@ Azure DevOps publishes the same folder as a pipeline artefact. Neither platform 
 
 ## Related reading
 
-- [Principles, ownership and assessment for trustworthy delivery](principles.md)
 - [Power Platform ALM anti-patterns](anti-patterns.md)
-- [Choosing an approach](choosing-an-approach.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Principles and ownership for trustworthy delivery](principles.md)
+- [Alternatives, coexistence and migration](choosing-an-approach.md)

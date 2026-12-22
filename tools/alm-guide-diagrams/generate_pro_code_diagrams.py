@@ -965,7 +965,7 @@ def central_api_diagram() -> str:
         f'<text x="76" y="394" font-family="{MONO}" font-size="11" font-weight="700" fill="{TEAL_TEXT}" letter-spacing="0.6">WHAT ACTUALLY DECIDES THE TARGET</text>'
     )
     id_cards = [
-        ("One broad token or identity", "Valid in every environment\nwhere that principal has roles", "key", AMBER_SOFT, AMBER_BORDER),
+        ("One shared identity", "Can request access to several\nenvironments if authorised", "key", AMBER_SOFT, AMBER_BORDER),
         ("Application user and roles", "Decide which operations\nare allowed in each environment", "lock", NOTE, INK),
         ("Separate principal per environment", "An agent or person gets only\nthe targets its job needs", "validate", NOTE, INK),
     ]

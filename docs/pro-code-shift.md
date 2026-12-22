@@ -28,17 +28,15 @@ This section explains those challenges in plain language for teams and their lea
 
 ## How to use this section
 
-Read it in two ways. If you need the overall picture for a discussion with your team, read the pages in order and use the diagrams as conversation starters. If you are already working through a specific problem, start at the matching page and follow its links into the technical chapters.
+Take one proposed change to a team meeting. Ask the maker to show [where the authoritative version lives](pro-code/source-of-truth.md), the reviewer to explain [how they'd catch a mistake](pro-code/review-and-quality.md) and the administrator to show [which environments the tool can reach](pro-code/identity-and-trust.md).
 
-Each page opens with **The short version** and uses plain language. It then ends with **Questions for your team** and short **Configuring in ALM4Dataverse** and **Implementing this in your own Azure DevOps or GitHub pipelines** sections that connect the challenge to ALM4Dataverse and to a custom pipeline route. In ALM4Dataverse, guided setup and `alm-config.psd1` turn the shared approach into generated workflow and pipeline files; the sections name the relevant **PREVIEW** or experimental capability where it matters.
-
-The technical detail lives elsewhere in the guide: the editing, source control and review chapters under [Foundations](foundations.md); the build, test, identity, approval and recovery chapters under [Delivery lifecycle](delivery-pipeline.md); and the [AI-assisted delivery and agent trust boundaries](ai-agents-in-delivery.md) chapter. Those chapters use the same **Configuring in ALM4Dataverse** pattern when a concept has a platform implementation.
+Leave with three decisions written against that change: where edits start, who can review them and which access the tool gets. If nobody can explain the effect on production, pair with someone who can before granting more access.
 
 ## What this section does not claim
 
 This is not a claim that low-code is obsolete or that every team must become a software engineering team. Visual makers, code components, code-first apps and agents will coexist in the same organisation, often in the same release. Nor is it a promise that AI agents replace review, testing, identity controls or approval, or that a confirmation dialog makes an unsafe change secure.
 
-Some capabilities discussed here are **PREVIEW** or experimental in ALM4Dataverse or the underlying platforms. Each page says so where it matters and links to the current product documentation for exact status, limits and configuration. Check that detail before making a commitment.
+Some capabilities discussed here are **PREVIEW** or experimental in ALM4Dataverse or the underlying platforms. The relevant chapters flag those limits and links to the current product documentation for exact status, limits and configuration. Check that detail before making a commitment.
 
 ## References and implementation resources
 
@@ -49,11 +47,6 @@ Some capabilities discussed here are **PREVIEW** or experimental in ALM4Datavers
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Foundations](foundations.md)
-- [Principles, ownership and assessment](principles.md)
-- [Approaches compared](approach-comparison.md)
-- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
-- [Anti-patterns](anti-patterns.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Glossary](glossary.md)
+- [Why pro-code with AI agents is different](pro-code/why-pro-code-with-ai-agents.md)
+- [Teams without a pro-code background](pro-code/skills-and-support.md)
+- [Release discipline and the team operating model](pro-code/release-and-team-model.md)

@@ -145,6 +145,10 @@ clearly owned repositories and list them in dependency order. Avoid both a singl
 repository that every team must coordinate through and hundreds of tiny repositories
 with no shared standards.
 
+### When one repository can't move
+
+Pilot a shared upgrade on the case service. Rehearse an install and an upgrade, then compare manifests and timings. Let the other teams adopt the tested reference in reviewed changes. If the finance app needs an older tool, record its current pin, the incompatibility, a named owner and an expiry date. Track resolved references across repositories until the last exception closes. Merging a fix into shared code hasn't patched a single pinned application yet.
+
 ![One shared implementation release feeding multiple thin application repositories with different pins and adoption timing](assets/diagrams/shared-implementation-upgrade.svg)
 
 *Figure 1. Platform owners release one shared implementation; each thin application repository adopts a pinned version through a reviewed change.*
@@ -159,35 +163,21 @@ To configure this, run guided setup in each application repository. Platform own
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Scale depends on the sharing mechanism each platform offers: templates on Azure DevOps and reusable workflows on GitHub. Without one of them, every repository becomes its own copy.
+In Azure DevOps, declare the shared repository and its reviewed reference under `resources.repositories`, then use `extends` with a template from that repository. Restrict service connections to pipelines that use the approved template where appropriate.
+
+In GitHub Actions, call a reusable workflow by full commit SHA. This job fragment assumes a workflow accepting a `solution` string. Replace the example repository and SHA with the reviewed values.
 
 ```yaml
-# Azure DevOps — one shared template, thin per-repo pipeline file
-# shared template repository: templates/build.yml
-steps:
-- task: PowerPlatformToolInstaller@2
-- script: pac solution pack --folder $(Build.SourcesDirectory)/solutions/$(solutionName) --zipfile out.zip --packagetype Managed
-# per application repository:
-extends:
-  template: templates/build.yml@shared-pipelines
-  parameters: { solutionName: ContosoCore }
-```
-
-```yaml
-# GitHub Actions — reusable workflow pinned by ref
 jobs:
   build:
-    uses: your-org/shared-workflows/.github/workflows/build.yml@<release-tag>
+    permissions:
+      contents: read
+    uses: contoso/shared-alm/.github/workflows/build.yml@<full-commit-sha>
     with:
-      solution-name: ContosoCore
-  deploy-prod:
-    needs: build
-    uses: your-org/shared-workflows/.github/workflows/deploy.yml@<release-tag>
-    with:
-      environment: PROD
+      solution: ContosoService
 ```
 
-Pin the shared reference in every generated workflow or pipeline file and upgrade it as a reviewed dependency change. Keep per-application files to configuration and generated workflow and pipeline files. The mechanism only holds while teams extend the template instead of copying it; that is a governance choice, not a YAML feature.
+Keep a record of the resolved version for each repository. An update bot can propose changes, but the application team still needs evidence that the new version works.
 
 ## References and implementation resources
 
@@ -200,10 +190,6 @@ Pin the shared reference in every generated workflow or pipeline file and upgrad
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Branches, reviews and repository hygiene](branches-and-reviews.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Tools and building blocks](tools-and-building-blocks.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
+- [Securing the release supply chain](release-supply-chain.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)
