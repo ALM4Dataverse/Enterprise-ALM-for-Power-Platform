@@ -37,7 +37,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Look for standing write access, unmanaged layers above managed ones and no approval record. Remove standing write access, keep break-glass admin access time-bound, and make a controlled hotfix path faster: branch from released source, build one package, check, approve, deploy and merge back. Reconcile production edits through source, remove the unmanaged layer on a copy and deploy managed.
 
-**How ALM4Dataverse prevents it.** EXPORT writes source to a branch, BUILD creates a numbered package and DEPLOY installs managed by default; IMPORT syncs development only. Hotfixes through the same generated workflow and pipeline files keep tags and build identities visible. Preview Environment Analysis can surface drift but may be incomplete; removing standing access and designing the hotfix process stay with you.
+**What ALM4Dataverse helps enforce.** EXPORT writes source to a branch, BUILD creates a numbered package and DEPLOY installs managed by default; IMPORT syncs development only. Hotfixes through the same generated workflow and pipeline files keep tags and build identities visible. Preview Environment Analysis can surface drift but may be incomplete; removing standing access and designing the hotfix process stay with you.
 
 ### Desktop zip releases
 
@@ -49,7 +49,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Zips live in chat, email or desktops and last month's package is missing. Stop emailing files: keep source in one repository, released packages in one place with a named owner, and a record of what went where. Then require reviewed pull requests, build a numbered immutable package from the commit, promote it, retain it and record which build reached each environment.
 
-**How ALM4Dataverse prevents it.** EXPORT writes unpacked source to a branch, BUILD packs a numbered package and DEPLOY promotes that exact build identity rather than a hand-supplied zip. On GitHub the archive attaches to a prerelease Release to survive Actions expiry. Treat imports bypassing generated workflow and pipeline files as exceptions to reconcile.
+**What ALM4Dataverse helps enforce.** EXPORT writes unpacked source to a branch, BUILD packs a numbered package and DEPLOY promotes that exact build identity rather than a hand-supplied zip. On GitHub the archive attaches to a prerelease Release to survive Actions expiry. Treat imports bypassing generated workflow and pipeline files as exceptions to reconcile.
 
 ### Unmanaged customisations downstream
 
@@ -61,7 +61,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Look for unmanaged layers downstream and differences no release explains. Make managed the default outside development, reconcile existing changes through source and managed deployment, and remove unmanaged customisations on a copy first. Track exceptions with an owner and expiry, restrict downstream write access, and use managed environments and drift comparison where allowed.
 
-**How ALM4Dataverse prevents it.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. Unmanaged deployment is an explicit per-solution exception. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
+**What ALM4Dataverse helps enforce.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. For a [dataflow exception](power-platform-dataflows.md), document the exact components, operator and refresh evidence. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
 
 ## Source, build and boundary integrity
 
@@ -75,7 +75,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Pack or export sits inside every stage and tested packages aren't retained. Build once from a reviewed commit into a numbered immutable package, promote that exact build, supply target values at deployment, pin dependencies and retain packages beyond your recovery window. Any input change means a new build identity and fresh validation; hotfixes follow the same compressed rule.
 
-**How ALM4Dataverse prevents it.** BUILD records its identity in `build-version.json` and a source tag; DEPLOY promotes that build without repacking, using the selected pipeline artefact on Azure DevOps or an exact Release tag, BUILD name or run ID on GitHub. Name the build explicitly, because a blank selector chooses the latest successful build; tags record identity, not backups.
+**What ALM4Dataverse helps enforce.** BUILD records its identity in `build-version.json` and a source tag; DEPLOY promotes that build without repacking, using the selected pipeline artefact on Azure DevOps or an exact Release tag, BUILD name or run ID on GitHub. Name the build explicitly, because a blank selector chooses the latest successful build; tags record identity, not backups.
 
 ### Target values and secrets in Git
 
@@ -87,7 +87,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Keep the template and defaults in Git, move target values to environment-scoped stores (GitHub variables and secrets, or Azure DevOps variable groups and service connections), render settings at deployment and validate keys before import. Prefer workload identity federation, rotate remaining secrets with an overlap, enable secret scanning and push protection, and revoke leaks immediately.
 
-**How ALM4Dataverse prevents it.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, binds connection references per target, passes sensitive values only to the stages that need them, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
+**What ALM4Dataverse helps enforce.** Guided setup keeps target values out of source; ALM4Dataverse resolves them from environment-scoped stores, binds connection references per target, passes sensitive values only to the stages that need them, and validates values before changing the target. It isn't a secret scanner or key manager; scope, rotation, reviews and cleanup stay with your team.
 
 ### One giant solution or uncontrolled splitting
 
@@ -101,7 +101,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 If you split, keep one publisher and prefix per app, keep tables together, never share one unmanaged component across solutions, maintain a dependency-ordered list, build on a managed base and test a fresh-environment install regularly.
 
-**How ALM4Dataverse prevents it.** The dependency-ordered list lives in the `solutions` array of `alm-config.psd1`: BUILD packs and DEPLOY installs in that order as one numbered build, so tags show what went out together. Ordering is a safety net, not a design fix: it doesn't choose publishers, untangle cycles or prevent overlapping unmanaged components.
+**What ALM4Dataverse helps enforce.** The dependency-ordered list lives in the `solutions` array of `alm-config.psd1`: BUILD packs and DEPLOY installs in that order as one numbered build, so tags show what went out together. Ordering is a safety net, not a design fix: it doesn't choose publishers, untangle cycles or prevent overlapping unmanaged components.
 
 ## Identity and approval controls
 
@@ -115,7 +115,7 @@ If you split, keep one publisher and prefix per app, keep tables together, never
 
 **How to spot and fix it.** Use a separate identity per environment: an Entra app registration and service principal, a Dataverse application user with only the roles it needs, and a licensed process-owner service account. Prefer workload identity federation bound to an exact subject, give remaining secrets a per-environment owner and expiry, scope secrets to protected stages and test narrower roles against every operation.
 
-**How ALM4Dataverse prevents it.** ALM4Dataverse recommends workload identity federation, creates per-environment application identities during setup, warns on reused identities and validates federated subjects. It supports rotation and declares job-level token permissions in generated GitHub workflows. Standard setup grants System Administrator and System Customizer because imports need broad rights. It doesn't configure Conditional Access, DLP or access reviews.
+**What ALM4Dataverse helps enforce.** ALM4Dataverse recommends workload identity federation, creates per-environment application identities during setup, warns on reused identities and validates federated subjects. It supports rotation and declares job-level token permissions in generated GitHub workflows. Standard setup grants System Administrator and System Customizer because imports need broad rights. It doesn't configure Conditional Access, DLP or access reviews.
 
 ### Approval after deployment or automatic approval
 
@@ -127,7 +127,7 @@ If you split, keep one publisher and prefix per app, keep tables together, never
 
 **How to spot and fix it.** Put the gate before deployment on a protected environment holding the deployment credentials, keeping approvers separate from deployers and anyone who can edit workflows, hooks or configuration. Give approvers the build identity, target, changes, test results and recovery plan, and restrict bypass paths.
 
-**How ALM4Dataverse prevents it.** ALM4Dataverse uses native gates: Azure DevOps stages wait for configured approvals and checks with an approvers team per target, and GitHub uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode, dispatching each stage with the same build identity and requiring the previous gate; that records order, not independent approval. It doesn't choose approvers or write reasons.
+**What ALM4Dataverse helps enforce.** ALM4Dataverse uses native gates: Azure DevOps stages wait for configured approvals and checks with an approvers team per target, and GitHub uses environment protection in environment-approval mode. Where a plan lacks private-repository approvals, setup can generate manual gate-tag mode, dispatching each stage with the same build identity and requiring the previous gate; that records order, not independent approval. It doesn't choose approvers or write reasons.
 
 ## What a release actually includes
 
@@ -141,7 +141,7 @@ If you split, keep one publisher and prefix per app, keep tables together, never
 
 **How to spot and fix it.** Keep three questions separate, each with evidence and an owner: will the package import or upgrade, does the app behave as required, and did automation finish? Define post-deployment checks for versions and layers, connections and values, process ownership, data changes and key journeys. Automate smoke checks, record results against the build identity and make hooks repeat-safe.
 
-**How ALM4Dataverse prevents it.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact.
+**What ALM4Dataverse helps enforce.** Deployment success is recorded only after the whole sequence completes. Optional Solution Checker can fail BUILD at a threshold, optional deployment validation imports or upgrades the package with hooks in a validation environment, and **PREVIEW** Environment Analysis reports drift and impact.
 
 None proves user journeys work: Solution Checker is static, validation isn't a reset, Environment Analysis doesn't simulate deployment, and no tests or UAT sign-off are supplied.
 
@@ -155,7 +155,7 @@ None proves user journeys work: Solution Checker is static, validation isn't a r
 
 **How to spot and fix it.** Map the whole application, classify each component and decide its mechanism: solutions for what they can carry, reference data with natural keys, deployment settings and identities, assets, hooks and mappings, Azure infrastructure, SharePoint templates, Power Pages and verification. For each item pick an owner, a source of truth, a deployment order and a verification step.
 
-**How ALM4Dataverse prevents it.** Extend the application configuration beyond solutions with data, assets, hooks, modules, sites, templates and assignments. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
+**What ALM4Dataverse helps enforce.** Extend the application configuration beyond solutions with data, assets, hooks, modules, sites, templates and assignments. BUILD packages them into one numbered artefact and DEPLOY applies them in sequence around solution import. **PREVIEW** Environment Analysis reports drift and impact across configured data, modules, portals and SharePoint templates; it won't create Azure resources or connections, choose owners or write smoke tests.
 
 ## What they have in common
 
@@ -169,7 +169,7 @@ They're missing controls, not missing tools: access instead of approval, a rebui
 
 Pick an application that matters and trace one recent change from request to production: who could have edited production, which exact build reached production, where connection IDs and secrets live, who approved the change and on what evidence, and what a restore tonight would involve?
 
-Focus on the weakest high-risk control rather than redesigning everything. [Principles and assessment](principles.md) places the process on a maturity scale, [principles and ownership](principles.md) explains the controls, and [approaches compared](approach-comparison.md) compares the routes; the [delivery pipeline](delivery-pipeline.md) leads to the detail behind each fix.
+Pick the highest-risk gap and [assess one release](assessing-an-existing-process.md). Use [principles and ownership](principles.md) to assign the fix and [the delivery lifecycle](delivery-pipeline.md) to decide where to check it.
 
 ALM4Dataverse is a framework, not a cure. It doesn't remove production access, design boundaries, clean up unmanaged layers, choose approvers, write tests or guarantee recovery. Branch policies, backups, identity scoping, rotation and retention remain your team's responsibility, as listed in [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/). Custom pipeline routes remain valid alternatives where you need a control ALM4Dataverse doesn't provide.
 
@@ -187,14 +187,6 @@ ALM4Dataverse is a framework, not a cure. It doesn't remove production access, d
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Building releases reproducibly](build-process.md)
-- [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md)
-- [Settings, values and secrets](settings-and-secrets.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Glossary](glossary.md)
+- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
+- [Principles and ownership for trustworthy delivery](principles.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)

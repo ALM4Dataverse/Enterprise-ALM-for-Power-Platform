@@ -65,7 +65,9 @@ Design for that reality. Keep prompts for high-risk choices where a person's dec
 
 The assistant is not the only new component. The model endpoint, local helper, MCP servers, tools, packages and client extensions are dependencies in the delivery path. Select and review them deliberately, pin and verify what runs, keep credentials out of prompts and code, and watch for version or permission changes. [Release supply chain security](release-supply-chain.md) covers dependency pinning and integrity; the [briefing page's supply-chain section](pro-code/security-with-ai-agents.md#ai-tools-are-part-of-the-supply-chain) summarises it for teams.
 
-Network segmentation rarely solves environment isolation in Power Platform. Requests reach a central Power Platform API host and the environment is selected by the request, not by a separate network path. A token is valid in every environment where its principal has an application user and roles, so a firewall that allows the service does not stop that token from reaching production. Use a distinct identity per environment where practical, scope roles and application users, and treat agent or MCP identities as additional principals. [Deployment identities and authentication](deployment-identities.md) and the [briefing page's network section](pro-code/security-with-ai-agents.md#network-controls-do-not-isolate-environments) explain the practical limits.
+Allowing the shared Power Platform API host through a firewall doesn't restrict the environment selected by a request. Check the identity that each tool uses, including any delegated user session. [Separate permissions per target](deployment-identities.md) and restrict tool destinations too.
+
+Try a read-only test with synthetic data. Ask the development assistant to inspect the production case schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
 
 ## Preview, limits and support for learning teams
 
@@ -81,27 +83,9 @@ ALM4Dataverse keeps assistant use optional and separate from deployment authorit
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines do not normally include an in-product assistant. Treat AI-produced changes as ordinary pull requests and enforce the same controls on Azure DevOps and GitHub.
+Separate proposed changes from privileged execution. In Azure DevOps, run build validation on an isolated pool without access to production connections. In GitHub Actions, run `pull_request` validation with a read-only token and no environment secrets. Never check out an untrusted proposal in a privileged job just to collect its output.
 
-- **Authoring stays outside the pipeline.** Developers and agents open pull requests. Required reviewers, CODEOWNERS and branch policies protect hooks, workflow files and configuration on both platforms.
-- **Use scoped identities for automation.** In GitHub, grant `id-token: write` only to the job that needs federation and set explicit `permissions`. In Azure DevOps, use workload identity federation on the service connection and restrict who can approve environments.
-- **Keep secrets out of generated code and logs.** Use platform secret stores, mask outputs and reject committed `.env` files or keys. Review any tool integration or MCP endpoint the team allows for network exposure and token handling.
-
-```yaml
-# GitHub Actions - least-privilege job that validates a PR without deploying
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  validate:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-```
-
-On Azure DevOps, the equivalent is a branch policy build validation using the same pack and check steps, with a narrow service connection for any environment access. Where an assistant or MCP tool is allowed outside the pipeline, isolate its credentials from deployment and log what it proposed.
+Have the release job start from a reviewed commit. Compare assistant tool logs with repository and deployment audit records. If the agent could modify the checks, require a second reviewer responsible for those checks.
 
 ## References and implementation resources
 
@@ -114,14 +98,6 @@ On Azure DevOps, the equivalent is a branch policy build validation using the sa
 
 ## Related reading
 
-- [The pro-code shift](pro-code-shift.md)
-- [The pro-code shift: identity, access and trust boundaries](pro-code/identity-and-trust.md)
-- [The pro-code shift: security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
-- [The pro-code shift: teams without a pro-code background](pro-code/skills-and-support.md)
-- [Deployment identities and authentication](deployment-identities.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Governance and operations](governance-and-operations.md)
-- [Branching, reviews and repository hygiene](branches-and-reviews.md)
-- [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md)
-- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
+- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Securing the release supply chain](release-supply-chain.md)

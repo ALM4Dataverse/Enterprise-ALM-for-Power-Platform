@@ -10,6 +10,8 @@ It is not a ranking or endorsement. Support, licensing, maintenance and security
 
 ALM4Dataverse is the primary enterprise implementation route this guide recommends: a shared implementation that composes many of these building blocks on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives when you need a control ALM4Dataverse doesn't provide; you assemble and maintain the building blocks yourself.
 
+**December 2026 edition.** [Platform prices and approval limits](choosing-azure-devops-or-github.md) were checked in December 2026. For tools marked preview or deprecated, check the linked release documentation against the version you intend to run.
+
 ## Delivery orchestration and platform automation
 
 | Tool | Owner or type | What it contributes | Boundaries to plan for |
@@ -118,17 +120,6 @@ You also own target values in variable groups, Key Vault or environment variable
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
 - [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md)
-- [Approaches compared](approach-comparison.md)
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Building releases reproducibly](build-process.md)
-- [Managing release artefacts](artifact-management.md)
-- [Testing and validation](testing-validation.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)
-- [Microsoft Fabric and Power BI in ALM](adjacent/fabric-and-power-bi.md)
-- [Anti-patterns](anti-patterns.md)
-- [Glossary](glossary.md)
+- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md)

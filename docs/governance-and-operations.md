@@ -39,13 +39,19 @@ Operations turn controls into daily practice. At a minimum you need a named owne
 - **Security and governance team:** owns Conditional Access, administrative roles, DLP and environment group policy, audit access, and access reviews; sets the control baseline.
 - **Release managers and approvers:** authorise changes for their targets, confirm evidence, and decide during incidents whether to fix forward, redeploy, or restore.
 
-Version and pin shared templates, review updates, test them on representative applications, and roll them out deliberately. Onboarding covers repository and environment access, approved identities, and runbook training. Offboarding removes repository access, approver membership, application users, service accounts, connections, scheduled jobs, and stale environments or backups. Document deployment, recovery, rotation, and incident procedures, and revisit them after incidents.
+Version and pin shared templates, review updates, test them on representative applications, and roll them out deliberately. Onboarding covers repository and environment access, approved identities, and runbook training. Before offboarding, transfer ownership of flows, connections, scheduled work and alerts. Run them as the successor and check that support receives failures. Only then remove obsolete repository access, approver membership, application users, service accounts, connections, scheduled jobs, and stale environments or backups. Document deployment, recovery, rotation, and incident procedures, and revisit them after incidents.
 
 **Make room for AI tools and new contributors.** When AI assistants and teams new to pro-code enter delivery, extend the operating model rather than pretending the old gate still holds. The platform team selects and pins approved assistants, MCP tools and helpers; security and governance approve their identities, allowlists and residual risk; application teams own their source, tests, hooks and values; and reviewers pair with less-experienced contributors on high-risk work. Do not count confirmation clicks as evidence of review. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) and [Teams without a pro-code background](pro-code/skills-and-support.md) cover the team design.
 
 ### Alert on what changes risk
 
 Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Platform audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
+
+### The pipeline is quiet and so is the mailbox
+
+For the case service, compare eligible closures with delivery receipts. If a closure has no matching receipt after 15 minutes, page the duty operator. That's an example threshold: agree it with the service owner. Alert separately if the check itself stops reporting. No cases overnight is quite different from a broken monitor.
+
+The operator checks the last successful run, owner access, policy changes and the mail service. Pause automatic replay if delivery is ambiguous. Once repaired, reconcile the backlog by closure identifier and verify one fresh closure end to end. Record how many customers were affected, how long they waited and who agreed service was restored.
 
 ![Policy, pipeline and deployment evidence review loop feeding policy changes, control changes and remediation back into the pipeline](assets/diagrams/security-feedback-loop.svg)
 
@@ -68,22 +74,9 @@ To configure this, add each rule in guided setup's security-assignments step (or
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Governance in your own pipelines is configuration plus reporting you assemble: per-environment identities and approvals in the pipeline definition, assignment steps after import, and evidence exports scheduled like any other job.
+Configure Azure DevOps approvals and checks on the environment or service connection. Reference the environment from a deployment job. In GitHub, configure environment reviewers, branch restrictions and access to secrets in repository settings, subject to your plan. The workflow's `environment` field names the resource. It doesn't create those rules.
 
-```yaml
-# GitHub Actions — environment protection is the governance control that ships in YAML
-jobs:
-  deploy-prod:
-    environment: PROD
-    runs-on: windows-latest
-    steps:
-      - run: ./assignments/apply-security-assignments.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-        shell: pwsh   # your code: roles, profiles and teams per target, no principal creation
-```
-
-Azure DevOps expresses the same step as a `pwsh` task inside a `deployment` job bound to `environment: PROD`. Prefer Entra group teams, whose membership is managed in Entra ID and stays outside any pipeline. Warn loudly on broad replace-style assignment rules.
-
-Microsoft tenant policy is the limit: Conditional Access, DLP, environment groups and audit retention are configured in admin centres no YAML reaches. Drift comparison equivalent to Environment Analysis is a reporting job you build from snapshots. Schedule it; do not improvise it during an incident.
+Test that a disallowed branch can't reach the production credential. Review who can change the rules or use the credential from another pipeline. Export approval and deployment history to the team that investigates incidents. Monitor business outcomes independently so a quiet pipeline can't hide a failed service.
 
 ## References and implementation resources
 
@@ -125,25 +118,12 @@ These official references cover platform governance, data policy, audit, monitor
 - [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/) — declarative role, profile, and team membership rules.
 - [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) — shared-version review, upstream updates, and credential rotation.
 - [Pipeline, action, and script reference](https://alm4dataverse.github.io/stable/config/pipelines/#workflow-settings-and-permissions) — declared workflow permissions and runner configuration.
-- [Platform pricing and runner limits](https://alm4dataverse.github.io/latest/setup/platform-pricing-and-limits/) — plan features, job limits, and runner costs.
+- [Platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) — plan features, job limits, and runner costs.
 - [Advanced settings](https://alm4dataverse.github.io/stable/setup/advanced-settings/) — runner configuration and dependency versions.
 - [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) — managed environment, platform, and alternative comparisons.
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Operations and security](operations.md)
-- [Securing the release supply chain](release-supply-chain.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
-- [Approvals, promotion and recovery](approvals-and-promotion.md)
+- [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Choosing a Power Platform ALM approach](choosing-an-approach.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
-- [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
+- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)

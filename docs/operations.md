@@ -4,13 +4,13 @@ description: "Operations, security and governance for enterprise Power Platform 
 
 # Operations, security and governance
 
-Once a delivery process is running, the questions change. Can we trust what the pipeline is allowed to do? Who approves access and reviews it? How do we spot drift or a failed deployment? Who owns each environment, and what happens when something needs to change?
+**What changed overnight?** Cases are still closing but the customer notifications stopped at midnight. Start with the last confirmed delivery and the first missing one.
 
-Securing and operating enterprise ALM after go-live runs from the pipeline's own trust boundaries to the platform controls that govern identities, environments and data.
+- **A deployment ran.** Match its build and target to the [approval record](approvals-and-promotion.md). Check for a partial import before retrying.
+- **No deployment ran.** Check the [flow owner, connections and trigger](power-automate-cloud-flows.md), then look for a [policy or access change](governance-and-operations.md).
+- **You can't account for the change.** Preserve the run and audit records, restrict further writes and trace the [release identity and automation](release-supply-chain.md).
 
-The delivery pipeline holds identities that can change production, and approvers trust it to deploy what they reviewed. That makes the pipeline part of your security boundary, not just a tool inside it.
-
-Security and operations also meet in the other direction. A tightly locked pipeline deploying into an open environment still leaves the business exposed. Plan the release supply chain and the platform governance around it together, then keep watching what actually happens in each environment.
+Give the service desk an owner and a next update time. Restoring the trigger is only half the job: someone must account for the missing notifications.
 
 ## Secure the release supply chain
 
@@ -52,16 +52,6 @@ The framework records build identities, tags, deployment pointers and deployment
 
 ## Related reading
 
-- [The pro-code shift](pro-code-shift.md)
-- [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md)
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Foundations](foundations.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Components and platforms](components-and-platforms.md)
-- [Adjacent technologies](adjacent-technologies.md)
-- [Reference](reference.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Governance and operations](governance-and-operations.md)
-- [Principles and assessment](principles.md)
-- [Anti-patterns](anti-patterns.md)
-- [Glossary](glossary.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)
+- [Securing the release supply chain](release-supply-chain.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)
