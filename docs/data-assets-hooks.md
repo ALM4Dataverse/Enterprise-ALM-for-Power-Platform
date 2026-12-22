@@ -37,6 +37,8 @@ Test and sample data, notes and attachments, and large business records do not b
 
 For solutions, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows and platform guides, start from [components and platforms](components-and-platforms.md). For Fabric and Power BI, Azure infrastructure and SharePoint templates, start from [adjacent technologies](adjacent-technologies.md). The focus here is data, assets and hooks.
 
+For the case service, resolution categories are application-owned configuration. The customer's case history belongs in a separately reconciled migration. A closure email belongs to the live business process. Don't send it from a deployment hook or let historical imports trigger it. The next rehearsal could email every customer again.
+
 ## Manage each artefact deliberately
 
 Classifying content is only the first step. Each artefact has its own change cadence, owner and failure modes, so give each one a single source of truth, one deployment order, one verification step and one clear owner, then compose them into the release path:
@@ -88,22 +90,9 @@ To configure this, add each entry in guided setup's data and assets-and-hooks st
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Custom pipelines assemble the composite artefact themselves: pack solutions, stage data folders and hook scripts, then run hooks from the packaged copy at their points.
+Use Azure DevOps `CopyFiles@2` or a GitHub Actions staging step to collect reviewed solution packages, data definitions, assets and scripts under one release directory. Check that the expected files are present and that credentials, exports of customer data and local scratch files are absent. Publish the directory as one identified release.
 
-```yaml
-# GitHub Actions — stage content into the artefact, then run the packaged hook
-- run: |
-    New-Item -ItemType Directory out/data, out/hooks -Force
-    Copy-Item ./data/* ./out/data/ -Recurse
-    Copy-Item ./hooks/* ./out/hooks/ -Recurse
-- run: pwsh ./out/hooks/pre-deploy.ps1
-  env:
-    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-```
-
-Azure DevOps uses `CopyFiles@2` to stage the same folders and a `pwsh` step to run the packaged hook. In both, data applies after the solution publishes, removable rows are deleted in reverse dependency order, and hooks must be repeatable because validation, import and retries run them again.
-
-Pin the PowerShell modules a hook imports and record their versions with the artefact. A half-applied hook has no automatic rollback, so plan for a forward fix.
+Download the selected release in deployment. Run prerequisites first, apply data only after the required schema exists and execute hooks from the verified copy. Retain counts and completion records so support can distinguish “not started” from “partly applied”.
 
 ## References and implementation resources
 
@@ -124,20 +113,6 @@ Pin the PowerShell modules a hook imports and record their versions with the art
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Foundations](foundations.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Principles and assessment](principles.md)
-- [Environment topology](environment-topology.md)
-- [Repository structure](repository-structure.md)
-- [Builds and release artefacts](build-process.md)
-- [Managing release artefacts](artifact-management.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Settings, values and secrets](settings-and-secrets.md)
 - [Data movement, migration and reconciliation](data-migration-and-reconciliation.md)
-- [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
-- [Components and platforms](components-and-platforms.md)
-- [Adjacent technologies](adjacent-technologies.md)
-- [Testing and validation](testing-validation.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Recovery](recovery.md)
+- [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md)
+- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)

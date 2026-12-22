@@ -54,7 +54,13 @@ Use a distinct application identity and process owner per environment to limit b
 
 *Figure 2. A network firewall sees the central Power Platform API host, not the individual environment. Environment isolation comes from distinct identities, application users and roles, not from routing.*
 
-**Environment isolation is an identity boundary, not a network boundary.** Clients call a central Power Platform API host and select an environment in the request. A firewall allowing that host does not separate development from production, and a token issued to a principal is valid in every environment where that principal has an application user and role. One shared deployment identity with access to all three environments becomes a single point of compromise. Scope separate principals and application users per environment, give assistants and agent tools their own limited access rather than reusing a pipeline identity, and keep production credentials out of developer tools. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) explains the practical and team limits.
+**A firewall rule for a shared Power Platform API host doesn't separate development from production.** Dataverse also has environment-specific endpoints. Tokens have an intended audience; the risk is that one broadly authorised identity can obtain access to several targets. Keep production credentials away from developer tools and [agent sessions](pro-code/security-with-ai-agents.md).
+
+### Can you narrow the deployment role?
+
+Start in a disposable target with a separate identity. Remove the broad grants, assign the proposed role and rehearse a clean install and an upgrade. Include plug-in registration, publishing and [security assignments](artifacts/security-roles-assignments.md). Record the operation and missing privilege for each failure. Also prove that the identity can't deploy to another target.
+
+If an operation still needs administrative rights, restrict the connection to the reviewed deployment job, require independent approval, monitor its use and set a date to retest. Don't extend that exception to the runtime account.
 
 Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
 
@@ -102,35 +108,9 @@ To configure this, add each environment's identity and process owner in guided s
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Identities are pipeline inputs: service connections on Azure DevOps, app credentials or OIDC on GitHub. The rule is the same either way: one identity per environment, federation over secrets, and a deployment identity that never approves itself.
+Give each Azure DevOps deployment stage a named, authorised service connection. Restrict its use to the intended pipeline and check which authentication methods the task supports. In GitHub Actions, bind the deployment job to the intended environment and restrict the federated trust to its repository and subject. Use a tool that performs the token exchange.
 
-```yaml
-# GitHub Actions — one protected environment per target, app credentials from its secrets
-jobs:
-  deploy:
-    environment: PROD
-    runs-on: windows-latest
-    steps:
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.DATAVERSE_URL }}
-          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-          solution-file: ./release/ContosoCore.zip
-```
-
-```yaml
-# Azure DevOps — service connection per target, selected per stage
-steps:
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-```
-
-Microsoft's Build Tools tasks authenticate with client secrets in task mode, so an Azure DevOps pipeline that cannot use workload identity federation must rotate a secret. The process owner is a separate licensed user, not the deployment identity; confusing the two produces flows that never activate.
+If using a client-secret action, grant only the protected job access to that environment's secret, rotate it and test revocation. [Connection binding](connections-and-connection-references.md) shows the explicit action inputs. Test a denied deployment from the wrong branch and confirm the process owner can still run the flow after the deployment credential rotates.
 
 ## References and implementation resources
 
@@ -156,14 +136,6 @@ Microsoft's Build Tools tasks authenticate with client secrets in task mode, so 
 
 ## Related reading
 
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
+- [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md)
 - [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/)
-- [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/)
+- [Securing the release supply chain](release-supply-chain.md)

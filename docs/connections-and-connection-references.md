@@ -112,6 +112,8 @@ Open the target environment and check each connection reference and environment 
 
 Record which target, solution version, connection references, connection IDs and environment variable values were applied. Evidence should identify the settings without copying secrets. If a connection has been shared with the wrong identity or points at a development service, correct it before handing over to users.
 
+A valid reference ID can still produce a failed run. In test, let the intended owner trigger the case notification. If the mail step fails whilst the administrator's trial succeeded, inspect which connection the action used, who consented to it and whether that owner can use it. Repair or reauthorise the connection, then verify one new delivery at the destination.
+
 ## Common ways connections go wrong
 
 - **Development connection ID copied to test or production.** The connection doesn't exist in the target or belongs to the wrong environment.
@@ -135,7 +137,7 @@ To configure this, provide a target connection ID for each connection reference 
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Connections are environment preparation; pipelines only bind references to them. Render the deployment-settings file per target and pass it to import. The target connection must already exist and be shared with the process owner.
+These import steps assume a protected job has already downloaded and verified the named build, installed the required tooling and prepared the target settings. The GitHub example uses the action's client-secret authentication; replace `<full-commit-sha>` with the reviewed action commit. Render the deployment-settings file per target and pass it to import. The target connection must already exist and be shared with the process owner.
 
 ```yaml
 # GitHub Actions — bind references to the target's pre-created connection
@@ -161,7 +163,7 @@ Connections are environment preparation; pipelines only bind references to them.
     DeploymentSettingsFile: '$(Pipeline.Workspace)/deployment-settings/prod.json'
 ```
 
-A connection ID is not a connection-reference record ID; using the record ID binds nothing. Consent and sharing are interactive or OAuth work that no YAML performs. If import succeeds but a flow cannot reach its connection at runtime, the cause is almost always sharing with the process owner. Verify with a real flow run in the target.
+A connection ID is not a connection-reference record ID; using the record ID binds nothing. Consent and sharing are interactive or OAuth work that no YAML performs. If import succeeds but a flow cannot reach its connection at runtime, check consent, target policy and sharing with the process owner. Verify with a real flow run in the target.
 
 ## References and implementation resources
 
@@ -175,15 +177,6 @@ A connection ID is not a connection-reference record ID; using the record ID bin
 
 ## Related reading
 
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
 - [Custom connectors and API integrations in ALM](artifacts/custom-connectors.md)
-- [Power Apps canvas apps in ALM](power-apps-canvas.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
 - [Power Automate cloud flows in ALM](power-automate-cloud-flows.md)
-- [Microsoft Copilot Studio agents in ALM](copilot-studio-agents.md)
-- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Glossary](glossary.md)
-- [Configuration settings](https://alm4dataverse.github.io/stable/setup/configuration-settings/)
-- [Dataverse environment values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)

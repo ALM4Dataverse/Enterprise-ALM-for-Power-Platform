@@ -4,13 +4,21 @@ description: "The ALM4Dataverse delivery lifecycle: setup, build, artefacts, pin
 
 # Power Platform ALM delivery pipeline
 
-This is where source turns into a controlled release. In application lifecycle management (ALM), the delivery pipeline covers the practical mechanics: building a package once, keeping target values and identities out of it, handling the data and assets a solution doesn't carry, checking the result and knowing how to recover if a release goes wrong.
+## Follow build 184
 
-The delivery lifecycle below follows the **ALM4Dataverse** delivery lifecycle stage by stage on Azure DevOps or GitHub Actions, the primary enterprise route this guide uses and recommends.
+Contoso's case team adds a resolution category to a form. A plug-in records it, a cloud flow sends a customer notification and a report counts closed cases by category. Production runs build 183. The change has one release number but several ways to fail.
 
-Every chapter adds the approach, guided-setup path, configuration and limits for its stage, plus how to build the equivalent in your own Azure DevOps or GitHub pipelines. Use the stages below in order when you're setting up a new delivery path, or jump straight to the stage that matches the problem in front of you.
+| Decision | What the team records | Who decides |
+| --- | --- | --- |
+| Can we build? | The [form export and plug-in source](repository-structure.md) are reviewed together. The [build](build-process.md) produces the managed solution and report definition from that commit. | Application reviewer |
+| Can 184 replace 183? | The first [upgrade rehearsal](migration-rehearsal-and-reconciliation.md) finds cases assigned to the wrong team. Correct the rehearsal input and rerun from a clean baseline. | Data owner |
+| Can we go live? | [Tests](testing-validation.md) show one notification per closure and the right totals. [Approval](approvals-and-promotion.md) names 184, its digest and the production target. | Service owner |
+| The import timed out. Retry? | [Solution history](approvals-and-promotion.md#deployment-execution-is-not-deployment-success) shows an active operation. Hold the next run. | Incident lead |
+| Can we reopen? | [Reconcile the outcome](recovery.md#when-build-184-times-out), including the delivery receipt and [refreshed report](adjacent/fabric-and-power-bi.md). | Service owner |
 
-## Setup and build
+The input corrected here is a test fixture outside the package. If the defect is in shipped code, data or scripts, reject 184 and build a new candidate. Never quietly replace the contents of 184.
+
+## Build and retain the release
 
 A build turns reviewed source into one immutable, numbered package that every later stage promotes unchanged. Get the build inputs, identity and retention right before anything reaches a target.
 
@@ -32,7 +40,7 @@ A release artefact should be reusable across environments, so target values, con
 Solutions carry schema and behaviour, not business records or every supporting script. This group covers the rest of the system without turning the pipeline into a pile of ad-hoc steps.
 
 - [Data, assets and hooks](data-assets-hooks.md) is the hub for what belongs in a release package beyond solutions, including configuration and reference data, custom connectors, Fabric and Power BI workspaces, Azure modules, SharePoint templates and custom automation.
-- [Data migration and reconciliation](data-migration-and-reconciliation.md) covers migration scope, mapping, rehearsal, cutover, reconciliation and evidence.
+- [Data migration and reconciliation](data-migration-and-reconciliation.md) covers data ownership, mapping, schema changes and choice of migration tooling.
 - [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers proving a migration before cutover: known baselines, timed loads, layered reconciliation and an owned exception register.
 - [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers custom pre- and post-deployment scripts, their ordering, retry safety, identity and limits.
 
@@ -44,23 +52,13 @@ Checks, gates and recovery plans prove that the build that was reviewed is the b
 - [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md) covers the fast code-level layer underneath that hub: fake-based unit tests for plug-ins and clients, compile-time Roslyn analysers and package-time Solution Checker as pull-request gates, and what each check can't prove.
 - [Test data, validation environments and quality gates](test-data-and-quality-gates.md) covers the operating discipline: deterministic fixtures, isolating shared validation environments, and placing each gate where its risk sits.
 - [Approvals and promotion](approvals-and-promotion.md) covers promoting one build through ordered environments, approval gates, change windows, hotfixes, timeouts, retries and deployment evidence.
-- [Release cadence and feature flags](release-cadence-and-feature-flags.md) covers choosing cadence and running release trains deliberately.
+- [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md) covers choosing cadence and running release trains deliberately.
 - [Feature flags in Power Platform ALM](feature-flags.md) covers separating deployment from release: mechanisms, audience rules, expiry and honest rollback.
 - [Recovery](recovery.md) covers backups, restore, disaster recovery, rollback limits and what evidence you need to retain and communicate.
 
 ## Composing the delivery steps
 
 - [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md) compares pipeline YAML, PAC CLI scripts and PowerShell with the ALM4Dataverse PowerShell module for loops, conditions and complex actions, with pros, cons and a worked composition.
-
-## How the stages connect
-
-The order matters. A build should be produced once and retained before anything is promoted. Target settings and identities are resolved for each environment before import, not baked into the package.
-
-Assets, hooks and mappings are applied in the right order around solution imports and customisation publishing. Checks happen before promotion where they can, and post-deployment smoke tests prove the result works. Approval gates sit before deployment, and recovery plans are tested before you need them.
-
-Scale changes who owns that pipeline code. A bespoke custom pipeline in one repository can be manageable. Dozens of repositories, each with a copied or bespoke pipeline, become many large codebases to maintain: controls and evidence drift, every tooling upgrade and security fix is repeated, and scarce platform expertise is duplicated.
-
-ALM4Dataverse keeps each application repository thin: configuration, unpacked solutions, optional assets, data and hooks, and small generated workflow and pipeline files pinned to a shared repository and `ref`. Platform owners upgrade one shared implementation deliberately across applications while application teams own their repositories, values and hooks. [Scaling ALM across repositories and projects](scaling-across-repositories.md) covers that challenge and ownership split in depth.
 
 ## Related sections
 
@@ -80,15 +78,6 @@ ALM4Dataverse keeps each application repository thin: configuration, unpacked so
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform overview](overview.md)
-- [Composing delivery actions: YAML, PAC CLI and PowerShell](composing-delivery-actions.md)
-- [Foundations](foundations.md)
-- [Components and platforms](components-and-platforms.md)
-- [Adjacent technologies](adjacent-technologies.md)
-- [Operations, security and governance](operations.md)
-- [Reference](reference.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
-- [Data, assets and hooks](data-assets-hooks.md)
-- [Recovery](recovery.md)
+- [Building releases reproducibly](build-process.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Recovering from a failed Power Platform deployment](recovery.md)

@@ -33,6 +33,8 @@ If a validation target must resemble production, treat resetting and refreshing 
 > data, keep test data out of production artefacts, and prefer disposable targets where
 > hooks, flows or migrations can send real messages or change records.
 
+A cancelled run can skip its cleanup step. Tag synthetic records with a run identifier and expiry, and have a scheduled job remove expired test records only after checking the run is no longer active. Keep the seed version, counts, outcome and cleanup result on success as well as failure. If you can't safely identify the rows, reset a disposable target instead.
+
 ## Where checks run: pull request, scheduled, and release gates
 
 Gates are most useful when they match the risk. Pull request checks should be fast and deterministic enough for every change. Deployment validation should run against a realistic target before promotion. Scheduled checks catch drift and regressions that change-based gates miss. Release gates combine technical evidence with human approval and operational readiness.
@@ -83,24 +85,9 @@ To configure this, add each data entry in guided setup's data step (or in `alm-c
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Gate placement is pipeline structure: fast checks on every pull request, slow checks before promotion, read-only checks before anything mutates.
+Give each test run a unique prefix using `Build.BuildId` in Azure DevOps or `github.run_id` and `github.run_attempt` in GitHub Actions. Check the target against an approved test list before seeding. Serialise destructive suites sharing a target.
 
-```yaml
-# GitHub Actions: seed, test, and keep the evidence
-jobs:
-  validate:
-    runs-on: windows-latest
-    steps:
-      - run: ./scripts/seed-test-data.ps1 -TargetEnvironment $env:TEST_URL   # deterministic, target-aware
-      - run: ./tests/run-integration.ps1
-      - uses: actions/upload-artifact@<full-commit-sha>
-        if: failure()
-        with: { name: gate-evidence, path: ./evidence }
-```
-
-Azure DevOps expresses the same order with stages: `dependsOn` the build, and keep the slow gate behind `condition: succeeded()`.
-
-Seeded data must be deterministic and isolated, with unique prefixes per run and cleanup or disposable targets. A gate whose failures are really collisions trains everyone to ignore it. Publish evidence per build identity, and make failures return to source; retrying the same artefact or editing the target until it passes destroys the signal the gate exists to provide.
+Publish sanitised test results on success and failure. Use `condition: succeededOrFailed()` for the Azure DevOps publishing step or `if: ${{ !cancelled() }}` in GitHub. Let a failed assertion block promotion even if evidence upload succeeds. Keep a separate cleanup job for abandoned runs.
 
 ## References and implementation resources
 
@@ -112,12 +99,6 @@ Seeded data must be deterministic and isolated, with unique prefixes per run and
 
 ## Related reading
 
-- [Review and quality at agent speed](pro-code/review-and-quality.md)
-- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
 - [Power Platform ALM testing and validation](testing-validation.md)
-- [Unit testing, test doubles and static analysis](unit-testing-and-static-analysis.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)

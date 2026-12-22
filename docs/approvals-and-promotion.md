@@ -58,6 +58,12 @@ Record a reason or linked change item with each approval; a history entry naming
 
 **Assistant plan approval is not deployment approval.** When an AI assistant proposes a setup or source plan, the operator confirms high-risk steps so the tool stays within scope; that decision does not approve a deployment or prove the generated change is safe. It still becomes reviewed source, a pinned build and a separate environment approval. Keep prompts for decisions a person can genuinely judge, and rely on scoped permissions and automatic checks for routine steps; [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) explains why repeated confirmations stop being informed review.
 
+### What I'd put in the approval request
+
+> **Case service, production, build 184 replacing 183.** Package digest matches the protected build record. Upgrade rehearsal initially failed on a test owner mapping. Both reports attached; the repeat gives North 60 and South 40. A second edit sent no extra email. Target connections checked. The incident lead will hold further runs if import times out. The service owner will verify the report after refresh.
+
+Link the change, evidence and exact build. If a later candidate replaces 184, ask again. An approval of “the next successful build” leaves the most important decision to chance.
+
 ### Release freezes, change windows, and hotfixes
 
 A **release freeze** or **change window** limits when changes may reach an environment, such as during a financial close. A calendar note doesn't enforce it. Enforce it through who may approve and deploy, scheduled controls, or a documented emergency process.
@@ -92,11 +98,7 @@ After deployment, verify installed solution versions, connection references, env
 
 ## Scaling promotion controls across many applications
 
-Promotion controls become harder to trust as application repositories and projects grow. If each repository copies or hand-builds its own pipeline, each copy carries separate build-selection logic, deployment settings rendering, approval wiring, tag handling and recovery behaviour. Platform and plugin upgrades and security fixes must then be repeated across every copy, and gate configuration and evidence drift between applications.
-
-ALM4Dataverse keeps each application repository thin. `alm-config.psd1` declares its build and deployment intent, the repository carries its solutions, data, assets and hooks, and small generated workflow and pipeline files pin the shared implementation by `repository` and `ref`.
-
-Build identity, ordering, approval wiring, deployment steps and evidence follow one shared implementation that platform maintainers upgrade deliberately. Application teams own their configuration, solution content and Azure DevOps or GitHub approvals. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out the portfolio operating model.
+If two repositories deploy into the same environment, try starting both releases together in test. Can they both write? Give the teams a shared lock or a single deployment queue for that target. A lock scoped to one repository can't protect it from the other. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
 
@@ -110,42 +112,24 @@ Manual ordering records sequence without independent approval. Always name the b
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Promotion is pipeline structure: one artefact, ordered stages, and approvals attached to environments rather than embedded in jobs.
+Use an Azure DevOps deployment job, with approvals and checks configured on the environment and restrictions on the service connection. This stage fragment assumes an earlier `DeployTest` stage and a reviewed step template that verifies the selected build, deploys and records the result. Replace the template path with yours.
 
 ```yaml
-# Azure DevOps — approval lives on the environment resource
-stages:
 - stage: DeployProd
   dependsOn: DeployTest
   jobs:
-  - deployment: DeployProd
-    environment: PROD        # approvals, checks and locks configured on PROD
+  - deployment: Promote
+    environment: PROD
     strategy:
       runOnce:
         deploy:
           steps:
-          - task: PowerPlatformImportSolution@2
-            inputs:
-              authenticationType: PowerPlatformSPN
-              PowerPlatformSPN: 'PowerPlatform-PROD'
-              SolutionInputFile: '$(Pipeline.Workspace)/release/Contoso.zip'
+          - template: steps/promote-approved-build.yml
 ```
 
-```yaml
-# GitHub Actions — environment protection gates the job
-jobs:
-  deploy-prod:
-    needs: deploy-test
-    environment: PROD        # required reviewers/wait timers are environment settings
-    runs-on: windows-latest
-    steps:
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.DATAVERSE_URL }}
-          solution-file: ./Contoso.zip
-```
+In GitHub Actions use `needs: deploy-test` and `environment: PROD` on the production job. Download the [approved run's artefact](artifact-management.md) explicitly; jobs don't share a working directory. Configure reviewers outside the workflow. Where the plan lacks independent review, enforce an external decision or record that the requirement isn't met.
 
-Where a GitHub plan cannot enforce reviewers, manual dispatch ordering is not independent approval. Restrict who can dispatch, edit workflows or move tags, and record that limitation where approvers will see it. Name the exact build in every promotion; a "latest" selector makes approval theatre.
+Reject a rehearsal approval and verify no production write occurs. Then replace the candidate ID and check that the old approval can't authorise the substitution.
 
 ## References and implementation resources
 
@@ -163,20 +147,6 @@ Where a GitHub plan cannot enforce reviewers, manual dispatch ordering is not in
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
-- [Power Platform ALM principles and assessment](principles.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
+- [Release artefacts, versions and evidence](artifact-management.md)
+- [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
-- [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)

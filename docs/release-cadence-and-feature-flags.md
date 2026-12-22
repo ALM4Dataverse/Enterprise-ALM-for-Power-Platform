@@ -2,7 +2,7 @@
 description: "How to choose a sustainable release cadence and run release trains deliberately in enterprise Power Platform ALM without hiding deployment risk."
 ---
 
-# Release cadence, release trains and feature flags
+# Release cadence, trains and hotfixes
 
 Building a release and releasing a change are not the same event. You can deploy new code to production every day and still keep a feature switched off until the business is ready. Or you can batch changes onto a predictable release train and deploy them together.
 
@@ -46,13 +46,7 @@ Deploying code and releasing behaviour are different events, with different risk
 
 ## Scaling release controls across repositories
 
-A cadence or freeze is only dependable if every application follows it through the same controlled path. When each application repository copies or hand-builds its own release pipeline, platform and plugin upgrades and security fixes must be repeated across every copy. Release triggers, approval gates, hotfix admission and recorded flag state then drift between applications.
-
-Release managers chase inconsistent evidence across projects, and scarce platform expertise goes on maintaining divergent pipeline code instead of keeping the release path predictable.
-
-ALM4Dataverse keeps each application repository thin: `alm-config.psd1` records its build, deployment and branch intent, the repository carries its solutions, data, assets and hooks, and small generated workflow and pipeline files pin the shared implementation by `repository` and `ref`. One shared implementation is upgraded deliberately and applied through pinned versions.
-
-Ownership is split between platform maintainers, who own the shared delivery code and cross-repository release controls, and application teams, who own their configuration, solution content and environment-level decisions. [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) sets out this operating model.
+A finance freeze is only as good as the least restricted route into production. Test it with a scheduled release and an ordinary manual dispatch from different repositories. Both should stop. Check that the expedited path still requires a named approver and records the exception. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
 
@@ -64,55 +58,11 @@ To configure this, set each branch's build, deployment and release intent in `al
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Cadence is scheduling plus selection: promote the same artefact continuously, or deploy a chosen build at train checkpoints.
+Schedule **nomination**, not production deployment. Use an Azure DevOps scheduled pipeline or a GitHub Actions `schedule` workflow with read-only access. Find the successful build that passed the previous gate, record its source, run ID and digest and send that record for approval. No eligible build means no candidate.
 
-```yaml
-# GitHub Actions — scheduled train candidate, or dispatch a specific build to promote
-on:
-  schedule: [{ cron: '0 2 * * 1-5' }]
-  workflow_dispatch:
-    inputs: { build_run_id: { required: true } }
-jobs:
-  deploy:
-    environment: PROD
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@<full-commit-sha>
-        with:
-          name: ContosoCore
-          run-id: ${{ inputs.build_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-        with:
-          environment-url: ${{ vars.DATAVERSE_URL }}
-          app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-          tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-          client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-          solution-file: ./ContosoCore.zip
-```
+Use a separate production pipeline with a required run parameter in Azure DevOps or a separate `workflow_dispatch` workflow with a required string input in GitHub. A scheduled event doesn't supply dispatch inputs. Validate the ID against the nomination record and the protected build history before presenting it for approval. Bind the deployment job to the protected production environment.
 
-```yaml
-# Azure DevOps — scheduled train; the job promotes the named build, not a rebuild
-schedules:
-- cron: '0 2 * * 1-5'
-  displayName: Nightly train
-  branches: { include: [main] }
-  always: true
-trigger: none
-steps:
-- task: DownloadBuildArtifacts@2
-  inputs:
-    artifactBuildId: $(trainBuildId)
-    artifactName: ContosoCore
-    downloadPath: $(Pipeline.Workspace)
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/ContosoCore/ContosoCore.zip'
-```
-
-Hotfixes need their own expedited path through the same gates: a narrower change, not a bypass. Schedules are not safety controls; GitHub disables scheduled workflows after inactivity in some repositories, so a train that must run needs a human-owned dispatch habit behind it.
+Use [exact-run download](artifact-management.md#implementing-this-in-your-own-azure-devops-or-github-pipelines) and compare the digest again. If a hotfix has overtaken the candidate, a package has expired or the nomination has changed, stop and nominate again. Never substitute the latest successful build.
 
 ## References and implementation resources
 
@@ -122,19 +72,6 @@ Hotfixes need their own expedited path through the same gates: a narrower change
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
 - [Feature flags in Power Platform ALM](feature-flags.md)
-- [Scaling ALM4Dataverse across repositories and projects](scaling-across-repositories.md) - why many copied pipelines create maintenance and evidence problems, and how thin application repositories with one shared implementation scale.
-- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Designing Power Platform solutions and branching models](solutions-and-branching.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Automate desktop flows and RPA in ALM](artifacts/desktop-flows-rpa.md)
-- [Glossary](glossary.md)
-- [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+- [Branching and promotion models for Power Platform teams](branching-and-promotion-models.md)

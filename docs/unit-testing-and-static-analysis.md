@@ -50,6 +50,8 @@ A good test in this style is dull on purpose:
 
 One caution on specifics: fake behaviour around unpublished records and solution layers was still settling in the first Fake4Dataverse release. Check the current version's documentation for edge cases like that instead of encoding an assumption in your tests, and re-check after you upgrade the package.
 
+The fake returns a case and the plug-in sets the right category. That test still passes if the step was registered on the wrong message or its filtering attributes exclude the change. Deploy the package, close an existing case using the intended role and check the saved value. Keep both tests: they catch different faults.
+
 ## Static analysis: compile-time rules and package-time rules
 
 Static analysis comes in two flavours for Dataverse code, and they catch different things.
@@ -101,7 +103,7 @@ To configure this, map each test command in guided setup's component-mappings ed
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Code-level checks are ordinary build steps, so a custom pipeline handles them well. The work is consistency: the same test command and the same analyser severities in every repository.
+After checkout and SDK setup, run the tests in the build job. Replace the example solution path with yours. The work is consistency: the same test command and the same analyser severities in every repository.
 
 ```yaml
 # GitHub Actions
@@ -128,8 +130,6 @@ Three details decide whether the gate stays useful. Seed the fake from metadata 
 
 ## Related reading
 
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Building and validating a Power Platform release](build-process.md)
 - [Plug-ins, custom controls and managed identities](artifacts/plugins-controls-identities.md)
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
+- [Power Platform ALM testing and validation](testing-validation.md)
+- [Test data, validation environments and quality gates](test-data-and-quality-gates.md)

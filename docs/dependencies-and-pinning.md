@@ -76,6 +76,10 @@ Builds pass on Friday and fail on Monday without a source change, and the artefa
 
 That is why build-once promotion and retained artefacts matter even when pinning is imperfect. It is safer to promote the package you validated and rebuild only when you mean to.
 
+### When the hosted image changes
+
+You can pin an action commit and lock package versions. A hosted image label can still move. Record the resolved image and tool versions. If a previously passing build breaks, compare them with the last successful run. Reproduce the failure with the same source, install the required tool explicitly and requalify the build. Don't rebuild the already approved release just because the runner changed.
+
 ## Security: why moving versions are a supply-chain problem
 
 A dependency version is not just a compatibility choice; it decides whose code runs in
@@ -138,19 +142,9 @@ To configure this, set each pin in guided setup's runtime and advanced editors (
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pinning is mechanical once you decide the policy: every executable input gets an exact version or a full SHA, recorded in the artefact.
+Pin GitHub actions and reusable workflows to reviewed full commit SHAs. Use a lockfile and `npm ci` for JavaScript dependencies. In Azure DevOps, a task reference such as `PowerPlatformToolInstaller@2` selects a major version, not an immutable toolchain. Set supported tool versions explicitly and record the resolved task and CLI versions.
 
-```yaml
-# GitHub Actions — actions by SHA, PAC by exact version, lockfiles committed
-- uses: actions/checkout@<full-commit-sha>   # never @v4 alone for third-party actions
-- uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
-  with: { pac-version-override: '1.44.0' }   # exact version that passed your tests
-- run: npm ci   # lockfile, not npm install
-```
-
-On Azure DevOps, review the task major versions and extension versions you use, and pin tool versions explicitly in `PowerPlatformToolInstaller@2` with `DefaultVersion: false`. Install packages with `Npm@1` `command: ci`, or the equivalent NuGet restore from a committed lockfile.
-
-Update pins through reviewed pull requests: Dependabot or a similar tool proposes, you test and merge. Record resolved versions in a manifest or lock published with the artefact, and treat shared-template updates as dependency changes. Hosted runner images still drift underneath you. Pinning narrows the blast radius; it does not freeze the world.
+Try changing a dependency without updating its lockfile. Fail the build on inconsistency. Review proposed pin updates through the same checks as an application change and test a representative deployment before adopting a new shared reference.
 
 ## References and implementation resources
 
@@ -166,10 +160,6 @@ Update pins through reviewed pull requests: Dependabot or a similar tool propose
 
 ## Related reading
 
-- [Building and validating a Power Platform release](build-process.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Power Platform ALM governance and operations](governance-and-operations.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Microsoft Power Platform CLI reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction)
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/)
+- [Building releases reproducibly](build-process.md)
+- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Securing the release supply chain](release-supply-chain.md)

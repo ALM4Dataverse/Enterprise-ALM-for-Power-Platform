@@ -23,7 +23,7 @@ value. Common problems include:
 - **Excessive use.** Imperative scripts replace declarative settings and data even when
   those mechanisms could express the change more safely.
 
-## Techniques that work across tools
+## Can you safely run the hook twice?
 
 **Reserve hooks for genuine gaps.** Use declarative settings, mapping or data entries
 when they fit. Use a hook for release-specific logic such as a one-time migration,
@@ -45,6 +45,8 @@ Keep migration hooks aligned with staged upgrade ordering: expand the schema add
 with representative state, review their logs and confirm what they changed. Remember that
 a timeout doesn't prove a server-side operation stopped, and hooks generally have no
 automatic rollback.
+
+A hook submits a provisioning request. The external service accepts it, but the runner dies before storing the receipt. On retry, look up the request by a stable key such as target, build and operation. If it completed, retain the receipt and skip the write. If the service confirms it never started, submit once. If you can't distinguish the two, stop for reconciliation rather than guessing.
 
 ## Where hooks fit in the lifecycle
 
@@ -78,33 +80,9 @@ To configure this, register each hook in guided setup's assets-and-hooks editor 
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Hooks in custom pipelines are script steps. Nothing stops them running from the working tree, out of order or unrepeatably, so your pipeline has to impose the contract the shared route builds in.
+In Azure DevOps, use `pwsh` in the deployment job and resolve the script below `$(Pipeline.Workspace)` in the downloaded release. In GitHub Actions, download the selected run into a clean directory and call the packaged script with `shell: pwsh`. Don't substitute a checkout of today's branch.
 
-```yaml
-# GitHub Actions — run packaged hooks at the right points, fail loudly
-- run: pwsh ./out/hooks/pre-deploy.ps1
-  env:
-    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-- run: pac solution import --environment $env:DATAVERSE_URL --path ./out/ContosoCore.zip
-- run: pwsh ./out/hooks/post-deploy.ps1
-  env:
-    DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
-```
-
-```yaml
-# Azure DevOps
-- pwsh: ./hooks/pre-deploy.ps1
-  displayName: Pre-deployment hook (packaged script, runs again in validation/retries)
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-- pwsh: ./hooks/post-deploy.ps1
-  displayName: Post-deployment hook
-```
-
-Package scripts into the artefact and execute that copy. Make every hook repeatable and target-aware, because validation, import and retries rerun it, and set `$ErrorActionPreference = 'Stop'` so a timeout isn't mistaken for a stopped server operation. Treat hook changes as deployment changes that need review and a new build. There is no automatic rollback when a hook half-applies, so forward-fix is the plan.
+Pass the target and operation explicitly, restrict credentials to that step and record completed work outside the runner. Rehearse a second execution after interrupting the first. If the hook can't establish whether a write succeeded, fail and ask the operator to reconcile it.
 
 ## References and implementation resources
 
@@ -116,12 +94,6 @@ Package scripts into the artefact and execute that copy. Make every hook repeata
 
 ## Related reading
 
+- [Data, configuration and hooks in a release](../data-assets-hooks.md)
 - [Composing delivery actions: YAML, PAC CLI and PowerShell](../composing-delivery-actions.md)
-- [Enterprise ALM for Power Platform](../overview.md)
-- [Dataverse configuration data, assets, and hooks in ALM](../data-assets-hooks.md)
-- [Solutions and packages in ALM](solutions-and-packages.md)
-- [Dataverse data migration and reconciliation](../data-migration-and-reconciliation.md)
-- [Environment-specific settings, connections, and secrets](../settings-and-secrets.md)
-- [Azure infrastructure in ALM](../adjacent/azure-infrastructure.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](../artifact-management.md)
-- [Testing and validation](../testing-validation.md)
+- [Recovering from a failed Power Platform deployment](../recovery.md)

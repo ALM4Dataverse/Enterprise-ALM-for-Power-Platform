@@ -10,7 +10,7 @@ Deployment risk is technical — does the package install, do settings resolve, 
 
 A flag is not a substitute for testing, approval or a recovery plan, and it cannot roll back schema or data. Treat it as a small temporary product with an owner, an audience rule, both paths tested, and a removal date.
 
-The mechanisms below run from Power Platform configuration to external flag services; the cadence that decides when builds ship at all is in [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md).
+The mechanisms below run from Power Platform configuration to external flag services; the cadence that decides when builds ship at all is in [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md).
 
 ## Use feature flags to separate deploy from release
 
@@ -40,6 +40,8 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 - **Change flags through a controlled path.** In production, turning a flag on or off is an operational change. Use an approved admin path, a change record or an audited deployment/config step rather than letting anyone edit a production row ad hoc. Keep an audit trail of who flipped what and when.
 - **Set an expiry and remove it.** Record a removal date or release number. When the feature is fully adopted, delete the flag and the dead branch. Flags that live for years become permanent config, confuse new developers and make emergency decisions harder.
 
+Try switching the feature off while the app is open. Compare the stored value with the behaviour of an existing session, a fresh session and the next flow run. Record how long each takes to change and whether a restart is needed. If the release skips an unchanged solution, verify that the separate setting update ran. A switch that takes an hour to take effect can't meet a five-minute emergency target.
+
 ### Rollout patterns that work well
 
 - **Deploy dark, then enable by ring.** Deploy a build with the flag off, verify the deployment and the disabled path, then enable it for internal users or a pilot audience before wider rollout. Watch errors, support tickets and business measures during each step.
@@ -56,42 +58,13 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 
 ALM4Dataverse gives you controlled feature toggles through target configuration rather than a runtime flag service. At DEPLOY it applies each flag's environment-variable value per target, or carries it as configuration data with its own rows, and packages definitions through `data` in `alm-config.psd1`. A production flip then lands as a controlled, evidenced deployment.
 
-To configure this, set each flag's value in guided setup's environment-values editor (or in `alm-config.psd1`), or add its rows under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [settings and secrets](settings-and-secrets.md).
+To configure this, set each flag's value in guided setup's environment-values editor (or in `alm-config.psd1`), or add its rows under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-There is no flag service to call from YAML. In your own pipelines a flag is target configuration: render it into the deployment settings for the target and record the rendered value as evidence.
+Use an Azure DevOps variable group or GitHub environment variable as the input to an authorised settings job. Validate the value against the permitted choices and reject an absent required flag. Pass it as data rather than interpolating the value into script source.
 
-```yaml
-# GitHub Actions — set the flag value from environment configuration, then import
-- run: |
-    $settings = Get-Content ./deployment-settings/prod.template.json | ConvertFrom-Json
-    ($settings.EnvironmentVariables | Where-Object SchemaName -eq 'contoso_FeatureNewUi').Value = '${{ vars.FEATURE_NEW_UI }}'
-    $settings | ConvertTo-Json -Depth 5 | Set-Content ./deployment-settings/prod.rendered.json
-  shell: pwsh
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-    solution-file: ./release/ContosoCore.zip
-    use-deployment-settings-file: true
-    deployment-settings-file: ./deployment-settings/prod.rendered.json
-```
-
-```yaml
-# Azure DevOps — the variable group supplies the flag value per environment
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-    UseDeploymentSettingsFile: true
-    DeploymentSettingsFile: '$(Pipeline.Workspace)/deployment-settings/prod.json'
-```
-
-Test both paths, including the off path in a real target before you need it as a kill switch. Keep flags independent of schema and data changes, which flags cannot roll back. Give every flag an owner, an expiry release and an audit trail of flips. A flag nobody retires is permanent configuration debt.
+If you change a flag without a new package, use a separately reviewed configuration operation. Record who requested it, the old and new effective values and the time the behaviour changed. Don't rely on a solution import that might be skipped.
 
 ## References and implementation resources
 
@@ -101,11 +74,6 @@ Test both paths, including the off path in a real target before you need it as a
 
 ## Related reading
 
-- [Release cadence, release trains and feature flags](release-cadence-and-feature-flags.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
+- [Environment-specific settings, values and secrets](settings-and-secrets.md)
+- [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-

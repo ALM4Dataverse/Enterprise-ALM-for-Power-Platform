@@ -4,7 +4,7 @@ description: "How Power Platform builds turn reviewed source into a reproducible
 
 # Building releases reproducibly
 
-A build turns reviewed source, configuration, data, assets and pinned tooling into one versioned artefact. It is also the point where you prove the package can be produced consistently and installed cleanly before anything reaches a real environment. Dataverse solutions are stateful: deployments upgrade environments, skip same-version imports and run PowerShell that changes records, so a firm build boundary limits risk and keeps every later stage predictable.
+A build turns reviewed source, configuration, data, assets and pinned tools into a numbered artefact. Packing proves you can produce it. A clean install proves it can land on an empty target. Neither tells you what happens to a year's worth of cases when you upgrade production.
 
 A build has inputs, triggers and identities, fixed stages, static and deployment validation, reproducible builds and pinned dependencies. It also has pitfalls to control. For what ends up inside the artefact and how to store, retain and promote it, see [Release artefacts, versions and evidence](artifact-management.md). For the wider supply-chain view of tools, packages and repeatability, see [Dependencies and pinning](dependencies-and-pinning.md).
 
@@ -76,6 +76,8 @@ If baseline resolution, download or deployment fails, stop before the candidate;
 > change it. Serialise builds, use a disposable target, and don't treat a successful
 > validation import as proof that users can complete their work.
 
+For [build 184](delivery-pipeline.md#follow-build-184), check the mapped plug-in assembly inside the package. Install it on a clean target to catch missing dependencies. Separately, start from 183 with existing cases and rehearse the upgrade. Record both results against 184, including any check you didn't run.
+
 ## Reproducible builds and dependency pinning
 
 Reproducibility has two layers. **Release identity** means deployment uses a published artefact and never rebuilds it; that part is mandatory. **Build repeatability** means a future rebuild resolves predictable inputs, and that's a spectrum because hosted images, cloud services and package feeds aren't fully under your control.
@@ -124,45 +126,19 @@ To configure this, pin tool versions in guided setup's runtime and advanced edit
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-In your own pipeline the build is the implementation. Pack once, check, and publish the artefact with its identity; deployment jobs only consume that artefact.
+On a protected branch, check out the reviewed commit, restore locked dependencies, build mapped components and install a tested Power Platform CLI version. For a source layout supporting managed packing, the same PowerShell step works in GitHub Actions and Azure DevOps. Replace the paths with yours.
 
 ```yaml
-# GitHub Actions
-on: [push]
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@<full-commit-sha>
-      - uses: microsoft/powerplatform-actions/actions-install@<full-commit-sha>
-        with: { pac-version-override: '1.44.0' }
-      - run: pac solution pack --folder ./solutions/ContosoCore --zipfile ./out/ContosoCore.zip --packagetype Managed
-      - run: pac solution check --path ./out/ContosoCore.zip --outputDirectory ./reports
-      - uses: actions/upload-artifact@<full-commit-sha>
-        with: { name: ContosoCore, path: ./out/ContosoCore.zip }
+# GitHub Actions step; run from the repository root
+- shell: pwsh
+  run: |
+    New-Item -ItemType Directory -Force -Path ./out
+    pac solution pack --folder ./solutions/ContosoService --zipfile ./out/ContosoService.zip --packagetype Managed
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Get-FileHash ./out/ContosoService.zip -Algorithm SHA256
 ```
 
-```yaml
-# Azure DevOps
-trigger: [main]
-steps:
-- task: PowerPlatformToolInstaller@2
-- task: PowerPlatformPackSolution@2
-  inputs:
-    SolutionSourceFolder: '$(Build.SourcesDirectory)/solutions/ContosoCore'
-    SolutionOutputFile: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    SolutionType: Managed
-- task: PowerPlatformChecker@2
-  inputs:
-    PowerPlatformSPN: 'PowerPlatform-DEV'
-    FilesToAnalyze: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-    RuleSet: '0ad12346-e108-40b8-a956-9a8f95ea18c9'
-    FailOnPowerAppsCheckerAnalysisError: true
-- publish: '$(Build.ArtifactStagingDirectory)/ContosoCore.zip'
-  artifact: ContosoCore
-```
-
-You must add build numbering tied to the commit, a collision guard so two builds cannot claim one solution version, deployment validation against a disposable environment, and lockfiles for every tool and package. The tasks move zip files; the identity system is yours.
+In Azure DevOps use `pwsh` or `PowerPlatformPackSolution@2`. Check the contents against expected mappings and fail on a missing assembly. Record the digest of the complete release package separately from the individual ZIP. Run configured checks under appropriate identities, publish their reports, then publish the approved output with `publish` in Azure DevOps Services or a pinned `actions/upload-artifact` in GitHub. Keep validation of untrusted changes separate from release publishing.
 
 ## References and implementation resources
 
@@ -198,10 +174,5 @@ You must add build numbering tied to the commit, a collision guard so two builds
 ## Related reading
 
 - [Release artefacts, versions and evidence](artifact-management.md)
-- [Dependencies and pinning](dependencies-and-pinning.md)
-- [Environment topology](environment-topology.md)
-- [Repository structure](repository-structure.md)
-- [Testing and validation](testing-validation.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Approaches compared](approach-comparison.md)
-- [Delivery pipeline](delivery-pipeline.md)
+- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
+- [Power Platform ALM testing and validation](testing-validation.md)

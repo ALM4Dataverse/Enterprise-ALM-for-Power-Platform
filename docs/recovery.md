@@ -23,16 +23,26 @@ It's tempting to treat recovery as a symmetric undo, but Dataverse deployments r
 
 *Figure 1. A recovery decision tree. Redeploy is considered only when the target can accept the older package and the data impact is understood; otherwise restore or rebuild is safer.*
 
+### When build 184 times out
+
+1. **14:00 — contain.** The incident lead stops further deployments and pauses notification processing. Support records the last confirmed receipt and warns the service desk.
+2. **14:05 — inspect.** The runner has stopped but solution history shows the import is active. Don't retry. Check pending upgrades, hooks and queued work.
+3. **14:20 — decide.** The server reports success. Check the installed version and outstanding steps before resuming. If instead you need to restore, have the data owner agree a recovery point and identify later transactions to replay or reconcile.
+4. **14:35 — reconcile.** Match each closure since the last known good receipt to a delivery or a queued item. Resolve ambiguous responses before resending anything. Check the report against the case totals.
+5. **14:45 — reopen.** Resume processing under observation. The service owner verifies a new closure, one receipt and correct visibility. Record what remains outstanding and when support will check again.
+
+These are example times, not a promise about import or restore duration.
+
 ### Backups, restore, and disaster recovery
 
 Power Platform automatically backs up environments with a Dataverse database and allows manual backups of production, sandbox, and developer environments. Default retention is seven days; production managed environments can extend it to 28 days. Official guidance notes constraints for a recovery plan:
 
-- Backups restore to sandbox environments. Restoring production means switching it to sandbox, restoring, and switching back, with retention and risk implications.
+- Production and sandbox backups restore to sandbox environments. Default environment backups have a different route: restore to a developer environment. Restoring production means switching it to sandbox, restoring, and switching back, with retention and risk implications.
 - A restore needs capacity, can take many hours, and may leave the environment in administration mode.
 - After a restore, solution flows are off, connection references need connections re-created or reauthorised, and some app identities differ.
 - Audit logs are excluded from manual restores unless included, and region and policy constraints apply.
 
-**Disaster recovery** covers wider loss: region failure, accidental deletion, or late-discovered corruption. Agree recovery point and time objectives, rehearse a restore into a disposable environment, and record the credentials, connections, and manual steps needed afterward. A deployment artefact isn't an environment backup.
+**Disaster recovery** covers wider loss: region failure, accidental deletion, or late-discovered corruption. Agree recovery point and time objectives, rehearse a restore into a disposable environment, and record who can retrieve the credentials, which connections need repair and what to do afterwards. A deployment artefact isn't an environment backup.
 
 > [!TIP]
 > **Rehearse recovery before an incident.** Restore a backup into a disposable environment,
@@ -51,38 +61,15 @@ Power Platform automatically backs up environments with a Dataverse database and
 
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you optional backup checkpoints during DEPLOY. It records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; hooks are repeatable because retries rerun them.
+ALM4Dataverse gives you optional backup checkpoints during DEPLOY. It records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; a retry runs hooks again. Check what the first attempt changed, including in external systems, before authorising another run.
 
 To configure this, opt each environment you want checkpointed in during guided setup, recorded as `deploymentAssurance.backup.environments` in `alm-config.psd1` (off by default). Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. For more information see [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Recovery in custom pipelines needs two capabilities you must build explicitly: a backup taken before mutation, and checks that stop you retrying blindly.
+In Azure DevOps, use a separately authorised service connection for backup operations where required. In GitHub Actions, put recovery credentials behind a protected environment. Check backup eligibility and completion before the risky operation. Keep the recovery point and the release identity together outside the runner.
 
-```yaml
-# Azure DevOps — backup before deploy, as its own gated step
-- pwsh: pac admin backup --environment $(DATAVERSE_URL) --label "predeploy-$(Build.BuildNumber)"
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-PROD'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/Contoso.zip'
-```
-
-```yaml
-# GitHub Actions — prove the previous operation finished before any retry
-- run: ./scripts/assert-no-pending-import.ps1 -EnvironmentUrl $env:DATAVERSE_URL
-  shell: pwsh
-- uses: microsoft/powerplatform-actions/import-solution@<full-commit-sha>
-  with:
-    environment-url: ${{ vars.DATAVERSE_URL }}
-    app-id: ${{ vars.POWERPLATFORM_CLIENT_ID }}
-    tenant-id: ${{ vars.POWERPLATFORM_TENANT_ID }}
-    client-secret: ${{ secrets.POWERPLATFORM_CLIENT_SECRET }}
-    solution-file: ./Contoso.zip
-```
-
-Neither snippet rolls anything back. Restores are separate operations with their own permissions and consequences, redeploying an older package doesn't reverse upgrades or data movement, and a timed-out import may still be running server-side. Forward-fix with a new build is usually the honest recovery; plan and rehearse it like one.
+After a timeout, block the next writer until someone checks active operations, pending upgrades and external effects. Practise this in a disposable environment: interrupt the client, check solution history and demonstrate that a second job won't start another import whilst the first is active. Require a fresh decision for a restore.
 
 ## References and implementation resources
 
@@ -105,19 +92,6 @@ Neither snippet rolls anything back. Restores are separate operations with their
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
-- [Power Platform ALM principles and assessment](principles.md)
-- [Power Platform environment roles and topology](environment-topology.md)
-- [Structuring a Power Platform source repository](repository-structure.md)
-- [Power Platform ALM approaches compared](approach-comparison.md)
-- [Building and validating a Power Platform release](build-process.md)
-- [Packaging, storing, and promoting Power Platform release artefacts](artifact-management.md)
-- [Environment-specific settings, connections, and secrets](settings-and-secrets.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
-- [Power Platform ALM delivery pipeline](delivery-pipeline.md)
 - [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Power Platform release supply chain security](release-supply-chain.md)
-- [Deploying in ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/deploying/)
-- [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/)
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/)
+- [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)
+- [Power Platform ALM governance and operations](governance-and-operations.md)

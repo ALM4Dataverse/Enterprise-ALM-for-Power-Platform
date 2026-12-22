@@ -34,6 +34,16 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
 
+### Why build 184 failed its first rehearsal
+
+| Cases by owner | Expected | Loaded | Decision |
+| --- | ---: | ---: | --- |
+| North | 60 | 59 | Find the missing case |
+| South | 40 | 41 | Check the unexpected owner |
+| Total | 100 | 100 | Hold cutover |
+
+The rehearsal fixture mapped one owner to the wrong team. The data owner corrected that input outside the release package. The team reset the target, ran the same build again and retained both reports. The data owner can accept a documented cosmetic discrepancy. Wrong access, missing records or too little time left to recover means stop. Agree those limits before starting the clock.
+
 ![Migration lifecycle from mapping and baseline through rehearsal, freeze and cutover, reconciliation and sign-off or recovery, with exceptions looping back](assets/diagrams/migration-rehearsal-cutover-reconciliation.svg)
 
 *Figure 1. Rehearse the same load sequence, cut over in a controlled window and reconcile until every exception has an owner and the business can use the data.*
@@ -47,36 +57,31 @@ To configure this, add a validation environment for each rehearsing branch in gu
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Rehearsal is a pipeline purpose, not a deployment step: the same extract, transform and load against a disposable target, timed, then reconciliation queries whose output you keep.
+In Azure DevOps Services, configure approvals and an exclusive lock on `PROD` outside YAML. This deployment job assumes a pool and a verified `release` Pipeline Artifact from this run. The example script is yours: authenticate with the scoped identity, check the business freeze, load, write a sanitised report and exit non-zero on mismatch. Replace the names and paths with yours.
 
 ```yaml
-# GitHub Actions — rehearsal workflow on a scratch environment
-on: workflow_dispatch
 jobs:
-  rehearse:
-    runs-on: windows-latest
-    steps:
-      - run: ./scripts/restore-baseline.ps1          # known starting state, every time
-      - run: pac data import --environment $env:DATAVERSE_URL --data ./data/customers.zip
-      - run: pwsh ./reconciliation/assert-counts.ps1 # non-zero exit fails the rehearsal
-      - uses: actions/upload-artifact@<full-commit-sha>
-        with: { name: reconciliation, path: ./evidence }
-```
-
-```yaml
-# Azure DevOps — lock the target during cutover, publish reconciliation as an artefact
-- job: Cutover
+- deployment: Cutover
   environment: PROD
-  steps:
-  - pwsh: pac data import --environment $(DATAVERSE_URL) --data ./data/customers.zip
-  - pwsh: ./reconciliation/assert-counts.ps1
-  - publish: ./evidence
-    artifact: reconciliation
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - download: current
+          artifact: release
+        - pwsh: |
+            New-Item -ItemType Directory -Force -Path "$(Pipeline.Workspace)/evidence"
+            & "$(Pipeline.Workspace)/release/cutover.ps1" -ReportPath "$(Pipeline.Workspace)/evidence"
+        - publish: '$(Pipeline.Workspace)/evidence'
+          artifact: reconciliation-$(System.JobAttempt)
+          condition: succeededOrFailed()
 ```
 
-Provisioning and resetting rehearsal targets is the expensive part and neither platform does it for you. The cutover clock — freeze, delta load, smoke tests, sign-off — is a runbook the pipeline merely timestamps. If rehearsal overruns its window, change the plan; a pipeline that hides that fact is worse than none.
+In GitHub Actions, gate the job with the production environment. Run the same script and use a pinned `actions/upload-artifact` step with `if: ${{ !cancelled() }}` and `if-no-files-found: error`. Keep a failed check failed. Deliberately swap a test owner and confirm the job blocks promotion but retains the discrepancy. A cancelled runner may never publish; persist checkpoints separately for recovery.
 
 ## References and implementation resources
+
+- [Azure DevOps deployment jobs](https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema/jobs-deployment?view=azure-pipelines) and [exclusive locks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) — job structure and protected resources.
 
 - [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [create a schema](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) - schema, export, import, logging and limitations.
 - [Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) and [service protection limits](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) - commands for rehearsal loads and the throttling they must respect.
@@ -86,9 +91,5 @@ Provisioning and resetting rehearsal targets is the expensive part and neither p
 ## Related reading
 
 - [Data movement, migration and reconciliation](data-migration-and-reconciliation.md)
-- [Dataverse configuration data, assets, and hooks in ALM](data-assets-hooks.md)
-- [Power Platform ALM testing and validation](testing-validation.md)
+- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
 - [Recovering from a failed Power Platform deployment](recovery.md)
-- [Enterprise ALM for Power Platform glossary](glossary.md)
-- [Enterprise ALM for Power Platform: Using ALM4Dataverse](overview.md)
-

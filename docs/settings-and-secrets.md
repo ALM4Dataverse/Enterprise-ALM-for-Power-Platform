@@ -104,6 +104,10 @@ Validate early; a half-failed deployment has already changed something. Discover
 
 Validation is not atomic. Import, app installation, settings, hooks and security assignments can partially complete before failure, so make hooks idempotent and record what ran. Deployment success is not functional acceptance. In ALM4Dataverse, the preview Environment Analysis report compares supplied values privately without writing secret values to its report.
 
+### Follow one setting to the running flow
+
+The case solution defines `contoso_NotificationEndpoint`. Test supplies the address of a mail sink. Production must supply its own approved destination. Treat a missing entry as a failed prerequisite, an explicit blank as invalid for this required field and an old value left in the target as something to check, not a fallback. After deployment read the effective setting and send one controlled event. Record the schema name, source, target and match result without printing the endpoint or credentials.
+
 ## Secrets, manual prerequisites and evidence
 
 **Separate definitions from values.** Keep schemas, defaults and names in source. Supply target URLs, connection IDs, application IDs and secrets from platform variable groups, environments or secret stores at deployment time. For sensitive variables, prefer Key Vault references in the target with least-privilege access over raw values in platform variables.
@@ -141,22 +145,9 @@ To configure this, add a value for every environment variable and connection ref
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Target binding in a custom pipeline is a deployment-settings file rendered per target and passed to import. The file is generated from the solution, filled from platform variables at run time, and never committed or uploaded.
+Generate a settings template with `pac solution create-settings`. Review the schema names and remove unintended defaults or source values. In Azure DevOps, select a named service connection and protected variable group for the target. In GitHub Actions, use environment variables and secrets in a protected job. Render into a temporary file without logging it.
 
-```yaml
-# Azure DevOps
-- task: PowerPlatformImportSolution@2
-  inputs:
-    authenticationType: PowerPlatformSPN
-    PowerPlatformSPN: 'PowerPlatform-$(EnvironmentName)'
-    SolutionInputFile: '$(Pipeline.Workspace)/release/ContosoCore.zip'
-    UseDeploymentSettingsFile: true
-    DeploymentSettingsFile: '$(Pipeline.Workspace)/settings/$(EnvironmentName).json'
-```
-
-GitHub Actions uses `microsoft/powerplatform-actions/import-solution@<full-commit-sha>` with `environment-url`, `solution-file`, `use-deployment-settings-file` and `deployment-settings-file`. Generate the keys-and-defaults template with `pac solution create-settings`, keep that template in Git, and render values into the target copy in a step that never echoes them.
-
-The format covers connection references and environment variables only. Process ownership, organisation settings, security assignments and secrets need your own steps around the import. That assembly is the route's real cost.
+Fail if required entries are missing or duplicated. Pass the file to the [solution import step](connections-and-connection-references.md#implementing-this-in-your-own-azure-devops-or-github-pipelines), clean it up and retain only the redacted result. Handle process ownership, security assignments and organisation settings separately.
 
 ## References and implementation resources
 
@@ -182,15 +173,6 @@ The format covers connection references and environment variables only. Process 
 
 ## Related reading
 
-- [Connections and connection references](connections-and-connection-references.md)
-- [Deployment identities and credential lifecycle](deployment-identities.md)
-- [Building releases reproducibly](build-process.md)
-- [Release artefacts, versions and evidence](artifact-management.md)
-- [Data assets and hooks](data-assets-hooks.md)
-- [Security roles and assignments](artifacts/security-roles-assignments.md)
-- [Custom connectors and API integrations](artifacts/custom-connectors.md)
-- [Testing and validation](testing-validation.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Release supply chain security](release-supply-chain.md)
-- [Principles](principles.md)
-- [Repository structure](repository-structure.md)
+- [Connections and connection references in ALM](connections-and-connection-references.md)
+- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Feature flags in Power Platform ALM](feature-flags.md)

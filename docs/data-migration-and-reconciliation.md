@@ -88,6 +88,8 @@ Upgrading an app can change the schema underneath live records: a column splits 
 
 A deployment migration hook fits the middle step, not expand or contract. Make it target-aware and version-guarded: hooks also run during validation and import, and retries can call them again after a timeout. Check the upgrade and migration marker before moving batches. Keep huge migrations in a separate process and record moved rows and exceptions as evidence. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and [testing and validation](testing-validation.md).
 
+For the resolution category, add the new column first and keep old readers working. Map old values to category keys, report unknown values and reconcile by owning team. Switch readers only when the data owner accepts the results. Remove the old column in a later upgrade after checking for remaining dependencies. Use the [rehearsal runbook](migration-rehearsal-and-reconciliation.md) to decide whether that fits the release window.
+
 ## Choose a load strategy and tooling
 
 There is no single Dataverse migration tool for every volume and shape. Match the mechanism to the dataset:
@@ -114,26 +116,9 @@ To configure this, add each configuration record set as a `data` entry in guided
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
-Pipelines orchestrate migration; they do not make it safe. Rehearse in a disposable target, cut over in a job with the environment locked, then reconcile with queries whose output becomes evidence.
+In Azure DevOps, use a deployment job against a protected environment with an exclusive lock. In GitHub Actions, use a protected environment and a concurrency group shared by all jobs in that repository writing to the target. Coordinate writers from other repositories separately. Neither mechanism freezes users or external integrations.
 
-```yaml
-# GitHub Actions — rehearsal is a separate run against a scratch environment
-- run: pac data import --environment $env:DATAVERSE_URL --data ./data/customers.zip
-- run: pwsh ./reconciliation/check-counts.ps1   # exits non-zero on mismatch
-```
-
-```yaml
-# Azure DevOps — environment lock is the freeze mechanism; reconcile as evidence
-- job: Cutover
-  environment: PROD   # approvals and exclusive lock live here
-  steps:
-  - pwsh: pac data import --environment $(DATAVERSE_URL) --data ./data/customers.zip
-  - pwsh: ./reconciliation/check-counts.ps1
-  - publish: ./evidence
-    artifact: reconciliation
-```
-
-Both snippets assume `pac` is already authenticated as the pipeline identity from an earlier step. Schema-transition movement during upgrades, natural-key matching, idempotent reruns and deletion semantics are application logic no task absorbs for you. Keep one-off migration scripts out of permanent deployment hooks, version schemas and mappings like code, and treat reconciliation output as a release artefact. Counts agreeing is the start of proof, not the proof.
+Give the data owner a separate source freeze or final delta procedure. Record the last accepted source change, stage the extract in restricted storage and pass a reference to the job. Keep customer rows out of ordinary build artefacts. Run the reviewed migration against a disposable target first, including a repeat after partial failure. [Rehearsal and reconciliation](migration-rehearsal-and-reconciliation.md) covers the protected job and evidence.
 
 ## References and implementation resources
 
@@ -146,14 +131,6 @@ Both snippets assume `pac` is already authenticated as the pipeline identity fro
 
 ## Related reading
 
-- [Enterprise ALM for Power Platform](overview.md)
 - [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md)
-- [Delivery pipeline](delivery-pipeline.md)
-- [Managing release artefacts](artifact-management.md)
-- [Settings, values and secrets](settings-and-secrets.md)
-- [Data, configuration and hooks in a release](data-assets-hooks.md)
-- [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md)
-- [Testing and validation](testing-validation.md)
-- [Approvals and promotion](approvals-and-promotion.md)
-- [Recovery](recovery.md)
-- [Glossary](glossary.md)
+- [Solutions and packages in ALM](artifacts/solutions-and-packages.md)
+- [Power Platform dataflows in ALM](power-platform-dataflows.md)
