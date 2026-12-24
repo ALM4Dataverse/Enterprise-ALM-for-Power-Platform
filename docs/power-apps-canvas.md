@@ -35,12 +35,12 @@ Microsoft's canvas app source format has changed enough that older tutorials can
 - **Publication controls what you can commit.** Canvas app changes aren't available to commit through Git integration until the app is published. Publish in the development environment, then commit the source.
 - **The YAML is mainly for review.** The `.pa.yaml` schema is still evolving, and the generated source is intended primarily for reviewing changes made in Studio. Make significant edits in Power Apps Studio. Minor edits directly in the repository can be pulled back into the app with Power Platform Git integration, but only if you accept the risk; external editing, merging and conflict resolution are supported only there.
 - **Code components block direct YAML edits.** You can't edit `.pa.yaml` files directly in the repository if the app contains code components; editing them prevents the app from running. If you corrupt the source, reopen a previous app version in the maker portal. `pac canvas pack` and `pac canvas unpack` are deprecated; use Power Platform Git integration for source control. `pac canvas create` is generally available, and other canvas CLI commands remain for specific operations.
-- **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet. Verify that your pipeline's pack and unpack path supports the format before moving canvas apps; a pipeline that only unpacks XML isn't ready for them.
+- **YAML solution format matters.** Canvas app `.msapp` components and modern flows are supported only in the YAML solution source-control format; the legacy XML format doesn't support `.msapp`. Microsoft's current FAQ says `pac solution pack` supports YAML, while `unpack`, `clone` and `sync` don't yet. Some tools, including ALM4Dataverse, unpack canvas content themselves inside an XML layout. That's their format, not Microsoft's, so Microsoft's support statement doesn't cover it. Whichever you use, prove the round trip below before you depend on it.
 - **Large apps hit source-control limits.** Git integration batches and squash-merges solution commits, but an individual file that exceeds platform limits can still fail a commit; Azure DevOps base64-encodes files, reducing the practical limit to roughly 17 MB. Large canvas apps, PCF bundles and binaries are common culprits. Split oversized apps into component libraries or smaller apps where practical.
 
 ### Prove a round trip before adopting the format
 
-Change the category label and required-field rule in Studio, publish in development and review the resulting diff. Use the supported solution path to package and import into test. Reopen the app as a case worker. Confirm the new label appears, a missing category blocks closure and a valid one saves. If the change is readable in Git but can't make that journey, you've proved reviewability only.
+Change one label and one required-field rule in Studio, publish in development and review the resulting diff. Use the supported solution path to package and import into test. Reopen the app as an ordinary user. Confirm the new label appears, a missing value blocks saving and a valid one saves. If the change is readable in Git but can't make that journey, you've proved reviewability only.
 
 ## Environment configuration, connections and deployment
 
@@ -81,12 +81,9 @@ Keep the evaluation gap in mind: a passing formula check and a successful import
 *Figure 1. Canvas app source and metadata travel in the solution; target connections, sharing, permissions and user-journey checks are completed per environment.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse treats canvas apps as solution components: EXPORT captures their solution, BUILD packs it and DEPLOY installs it with target settings. Check the source format before choosing this path: Microsoft's current guidance points at YAML canvas components, while ALM4Dataverse's documented default layout is XML; where your pipeline packs XML only, keep the canvas app on a YAML-capable Git route promoted alongside it.
-
-To configure this, list each canvas app's solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution it uses first. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/).
+[Export the app with its solution and test the round trip](https://alm4dataverse.github.io/stable/usage/exporting-changes/). EXPORT unpacks canvas content inside its own XML layout, which isn't Microsoft's YAML format. Don't mix the two in one repository.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

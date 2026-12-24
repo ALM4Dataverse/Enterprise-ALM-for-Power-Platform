@@ -60,9 +60,9 @@ Record a reason or linked change item with each approval; a history entry naming
 
 ### What I'd put in the approval request
 
-> **Case service, production, build 184 replacing 183.** Package digest matches the protected build record. Upgrade rehearsal initially failed on a test owner mapping. Both reports attached; the repeat gives North 60 and South 40. A second edit sent no extra email. Target connections checked. The incident lead will hold further runs if import times out. The service owner will verify the report after refresh.
+> **Supplier onboarding, production, build 184 replacing 171.** Changes since 171 reviewed; list attached. Package digest matches the protected build record. Build 179 was rejected because 23 suppliers had no mapped term. The repeat with 184 reconciles all 412: 343 Net 30, 46 Net 60 and 23 end of month. The approval limit was raised to £25,000 directly in production; the stored value said £10,000 and has been corrected. The finance connection has only been tested in test. The service owner will follow the first production supplier into finance.
 
-Link the change, evidence and exact build. If a later candidate replaces 184, ask again. An approval of “the next successful build” leaves the most important decision to chance.
+The last two sentences matter most. They tell the approver what nobody has proved yet and who will check it. Link the change, evidence and exact build. If a later candidate replaces 184, ask again. An approval of “the next successful build” leaves the most important decision to chance.
 
 ### Release freezes, change windows, and hotfixes
 
@@ -101,14 +101,9 @@ After deployment, verify installed solution versions, connection references, env
 If two repositories deploy into the same environment, try starting both releases together in test. Can they both write? Give the teams a shared lock or a single deployment queue for that target. A lock scoped to one repository can't protect it from the other. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes multi-environment promotion controlled and repeatable. At DEPLOY it promotes the exact build identity through the branch's ordered environments without rebuilding, applying each environment's approval mode.
-
-To configure this, add each environment in guided setup's environments and approval choices (or under the branch's ordered environments in `alm-config.psd1`), choosing Azure DevOps environment approvals or checks, GitHub required reviewers where the plan enforces them, or manual stage ordering for plans that cannot.
-
-Manual ordering records sequence without independent approval. Always name the build explicitly; "latest" ships the wrong artefact, and preview comparison gates nothing. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+[Deploy a chosen build to the next environment](https://alm4dataverse.github.io/stable/usage/deploying/). Always name the build; "latest" can change between approval and deployment. Where your plan can't enforce reviewers, manual ordering records a sequence, not an independent approval.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

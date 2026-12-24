@@ -145,21 +145,30 @@ clearly owned repositories and list them in dependency order. Avoid both a singl
 repository that every team must coordinate through and hundreds of tiny repositories
 with no shared standards.
 
+### Share a base solution between repositories
+
+Several applications often need the same supplier table, connector or security roles. Copying them into each repository gives you several owners of one component. Treat the base as a product instead:
+
+- **One repository owns it.** It has its own releases, and nobody else exports those components.
+- **Consumers install a released, managed version** in their development environments. They build on top and never edit it.
+- **Each consumer records the minimum version it needs.** Check that version in the target before importing.
+- **The base goes to production first,** and only with changes existing consumers can live with. Add the new column in one release; remove the old one after every consumer has stopped using it.
+- **Test the oldest supported consumer against the new base.** That's the pairing production will actually run between the two releases.
+
+Upgrading the base is the risky part. Dataverse won't remove a component while another managed solution depends on it, so one slow team can block a clean-up for everybody. Agree how long an old column stays before you publish it. ALM4Dataverse orders solutions within one application repository. Coordinating releases between repositories is still your job.
+
 ### When one repository can't move
 
-Pilot a shared upgrade on the case service. Rehearse an install and an upgrade, then compare manifests and timings. Let the other teams adopt the tested reference in reviewed changes. If the finance app needs an older tool, record its current pin, the incompatibility, a named owner and an expiry date. Track resolved references across repositories until the last exception closes. Merging a fix into shared code hasn't patched a single pinned application yet.
+Pilot a shared upgrade on one representative application. Rehearse an install and an upgrade, then compare manifests and timings. Let the other teams adopt the tested reference in reviewed changes. If the finance app needs an older tool, record its current pin, the incompatibility, a named owner and an expiry date. Track resolved references across repositories until the last exception closes. Merging a fix into shared code hasn't patched a single pinned application yet.
 
 ![One shared implementation release feeding multiple thin application repositories with different pins and adoption timing](assets/diagrams/shared-implementation-upgrade.svg)
 
 *Figure 1. Platform owners release one shared implementation; each thin application repository adopts a pinned version through a reviewed change.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse scales cleanly across many repositories with one shared implementation. Each application repository runs guided setup once, then stays thin with its own `alm-config.psd1` (solutions, data, assets, hooks, environment intent) plus generated workflow and pipeline files pinned by the same `repository` and `ref`. Application teams never copy the shared pipelines.
-
-To configure this, run guided setup in each application repository. Platform owners change that pin deliberately; each repository regenerates files when upgrade notes require it (with the setup `-ApplyConfig` flow), reviews the diff and rolls out on its own schedule. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+[Choose a pinning policy for all your repositories](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/). Updating the shared repository doesn't patch an application pinned to an older release.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -174,7 +183,7 @@ jobs:
       contents: read
     uses: contoso/shared-alm/.github/workflows/build.yml@<full-commit-sha>
     with:
-      solution: ContosoService
+      solution: ContosoSuppliers
 ```
 
 Keep a record of the resolved version for each repository. An update bot can propose changes, but the application team still needs evidence that the new version works.

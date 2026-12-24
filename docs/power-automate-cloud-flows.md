@@ -26,6 +26,7 @@ Power Automate is modernising its designer and draft/publish behaviour. Several 
 - **Drafts and publishing are part of the flow lifecycle.** Solution-aware flows can be saved as drafts even when they contain errors, and published when ready. Export the version you intend to release, not an unfinished draft, and verify publishing and activation state in the target environment after import. Older non-solution flows behave differently, so don't assume the same draft semantics apply.
 - **New designer coverage is incomplete.** As of Microsoft's current documentation, flows with these triggers can't yet be opened in the new designer: **When a flow is run from business process flow** (Dataverse connector), **Microsoft 365 Compliance connector triggers**, **When Power Pages calls a flow**, and the PowerApps v1 trigger (use PowerAppsV2 instead). Comments aren't supported in the new designer; use action notes for new flows. The **Perform a changeset request** action group isn't supported, and flows using older non-OpenAPI connection formats need recreating or the classic designer.
 - **Solution flows using direct connections aren't supported in the new designer.** Export the flow in an unmanaged solution and re-import it to update it to use connection references, or replace the connection binding before moving to the new designer. Inspect old flows for direct connections before assuming they're ALM-ready.
+- **Source format matters.** Microsoft supports modern flows only in its YAML solution format. If your tools export XML, as ALM4Dataverse does, take one of your own flows through export, build and import before you rely on that route.
 - **Some flows can't be added to solutions.** Microsoft's solution overview lists known limitations; check before planning a wholesale migration of personal flows into a solution. Build new flows in the solution from the start where possible.
 
 ## Connections, environment variables and ownership
@@ -77,10 +78,10 @@ Flows can cause real side effects on their first run: sending emails, posting to
 
 | Symptom | First check | Proof of repair |
 | --- | --- | --- |
-| No run | Activation, trigger filters and subscription | Close a fresh test case and find its run |
+| No run | Activation, trigger filters and subscription | Trigger it with a fresh test record and find its run |
 | Run under the wrong account | Owner, licence and connection identity | Confirm the expected identity in the destination audit trail |
 | Failed connector action | Consent, sharing, policy and reference binding | Verify a receipt at the destination |
-| Two messages | Duplicate active flows, repeated triggers or a retry after a timeout | Match the case closure identifier to exactly one delivery receipt |
+| Two messages | Duplicate active flows, repeated triggers or a retry after a timeout | Match the source record to exactly one delivery receipt |
 
 Don't replay a failed run until you know whether the destination accepted the first request.
 
@@ -89,18 +90,15 @@ Don't replay a failed run until you know whether the destination accepted the fi
 *Figure 1. The solution carries the flow definition and references; each environment supplies connections, activation and ownership, then verifies run behaviour.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse deploys cloud flows inside the configured solutions. At DEPLOY it binds their connection references and environment variables on import and activates processes under the process owner, `DataverseServiceAccountUpn`, a licensed user with data and connection access, overridable per solution with `serviceAccountUpnConfigKey`. ALM4Dataverse creates no connections, completes no consent and runs no flow tests; a target smoke test closes the release.
-
-To configure this, list each flow's solution in guided setup's solutions step (or in `alm-config.psd1`), with any custom connector solution before it; guided setup discovers connection references and environment variables per target. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
+[Bind connections and set the process owner](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/). DEPLOY fails if a flow can't be turned on. It can't tell you whether the first real run will work.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
 In Azure DevOps, order connector and flow solution stages with `dependsOn`. In GitHub Actions, use `needs` and a separate verification job after import. Supply [target connection settings](connections-and-connection-references.md) at import. Confirm the intended owner, sharing and activation afterwards.
 
-Record the test case identifier and count matching destination receipts. Fail on zero or multiple deliveries. Rehearse with a test mailbox and check the trigger conditions before letting a production import activate processing.
+Record the test record identifier and count matching destination receipts. Fail on zero or multiple deliveries. Rehearse with a test mailbox and check the trigger conditions before letting a production import activate processing.
 
 ## References and implementation resources
 

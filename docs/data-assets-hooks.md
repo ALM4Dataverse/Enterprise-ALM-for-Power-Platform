@@ -37,7 +37,7 @@ Test and sample data, notes and attachments, and large business records do not b
 
 For solutions, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows and platform guides, start from [components and platforms](components-and-platforms.md). For Fabric and Power BI, Azure infrastructure and SharePoint templates, start from [adjacent technologies](adjacent-technologies.md). The focus here is data, assets and hooks.
 
-For the case service, resolution categories are application-owned configuration. The customer's case history belongs in a separately reconciled migration. A closure email belongs to the live business process. Don't send it from a deployment hook or let historical imports trigger it. The next rehearsal could email every customer again.
+Take a [new list of payment terms](delivery-pipeline.md#follow-build-184). The list itself is configuration: every environment needs the same rows, so it travels with the release. The suppliers are business data and stay where they are. Filling in their new lookup is a one-off migration step, and it can only run once the rows it points to have arrived. Sending an approved supplier to finance belongs to the live process. Don't trigger it from a deployment hook or a bulk update, or a rehearsal could send every supplier again.
 
 ## Manage each artefact deliberately
 
@@ -81,12 +81,9 @@ Deployment hooks also run during build deployment validation, validation deploym
 [Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers lifecycle points, packaging, target awareness, retry and failure safety, testing and recovery. Start there for detailed hook design.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-BUILD packages configuration data, assets and scripts. DEPLOY matches records on stable keys and applies each entry's removal rule. In guided setup's deployment order editor, use `dependsOn` for items or named hooks that need explicit dependencies. Check the resulting order before adding a dependency to every item.
-
-Add each entry in guided setup's data and assets-and-hooks steps (or under `data`, `assets` and `hooks` in `alm-config.psd1`). Listing a hook packages nothing, and a hook change needs a new build. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/) and [deployment ordering](https://alm4dataverse.github.io/stable/setup/deployment-ordering/).
+[Add configuration records](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/) and [set the order they load in](https://alm4dataverse.github.io/stable/setup/deployment-ordering/). Choose what happens to records missing from the build for each table.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

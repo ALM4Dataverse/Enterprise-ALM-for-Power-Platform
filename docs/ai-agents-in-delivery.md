@@ -6,7 +6,7 @@ description: "How AI assistants and coding agents fit into Power Platform delive
 
 An AI coding assistant or agent can read repository files, explain them, propose a multi-step plan and call tools to prepare a change. That is useful for experienced developers and for teams moving into pro-code for the first time. It also adds a new actor to the delivery path, so the same questions that apply to a pipeline, a hook or a deployment identity apply to it.
 
-Suppose you let a coding agent prepare a change to the case service. Can it also write to the protected branch, trigger a deployment or approve that deployment? Check the accounts and tools it can use, including the operator's existing sign-ins.
+Suppose you let a coding agent prepare a change to one of your apps. Can it also write to the protected branch, trigger a deployment or approve that deployment? Check the accounts and tools it can use, including the operator's existing sign-ins.
 
 ## What changes and what does not
 
@@ -67,7 +67,7 @@ The assistant is not the only new component. The model endpoint, local helper, M
 
 Allowing the shared Power Platform API host through a firewall doesn't restrict the environment selected by a request. Check the identity that each tool uses, including any delegated user session. [Separate permissions per target](deployment-identities.md) and restrict tool destinations too.
 
-Try a read-only test with synthetic data. Ask the development assistant to inspect the production case schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
+Try a read-only test with synthetic data. Ask the development assistant to inspect the production schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
 
 ## Helping a team learn
 
@@ -76,12 +76,9 @@ Give a new contributor an exercise in a disposable clone. Have them ask the agen
 Be honest about what the assistant cannot do. It cannot guarantee generated code is correct, it may misunderstand the environment, and it does not replace review or target validation. For teams new to pro-code, the assistant can be a useful explainer and first-draft partner, but pairing and fast checks still carry the learning. [Teams without a pro-code background](pro-code/skills-and-support.md) discusses that support model.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-An external coding agent can use the application's `AGENTS.md` and the `alm4d` command-line interface (CLI). Guided setup records branches, solutions and mappings in `alm-config.psd1`. Review proposed changes against the pinned version. Apply the reviewed plan by ID, then review the resulting source before BUILD. Keep DEPLOY and production approval under separate permissions.
-
-An agent with shell access can use whatever credentials you make available. Scope those permissions outside the prompt. For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/).
+[Give an agent a reviewed route to change configuration](https://alm4dataverse.github.io/stable/cli/agents/). The agent proposes a plan and a person applies it by ID. An agent with shell access can still use any credential within reach, so limit those outside the prompt.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

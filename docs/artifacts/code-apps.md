@@ -55,12 +55,9 @@ environment, you want to know before users do.
 *Figure 1. Choose one publish route per solution: patch the built app into the solution before import, or push it after the solution establishes its metadata.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports Power Apps Code Apps inside the solution that carries them. At BUILD it installs dependencies from the lockfile with the configured `nodeVersion`, runs the project build and maps the output into the package — either into the existing solution component before import (`codeAppPublishMethod = 'solution'`, the default) or by pushing after import (`'pac'`), which needs a Power Platform API role Dataverse roles don't grant.
-
-To configure this, list each Code App project under `codeApps` on its solution entry in `alm-config.psd1`; guided setup's component mappings discover the project and write the entry. Parallel builds run under `build.parallel` and `build.maxParallel` where paths allow, and runtime secret-looking files are rejected as a safety net. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps).
+[Add a Code App](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#power-apps-code-apps). The default puts the built app inside its solution. Publishing with `pac` instead needs a Power Platform API role that Dataverse roles don't grant.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

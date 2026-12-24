@@ -85,12 +85,9 @@ I'd let a contributor take the next low-impact change independently when they ca
 - Do people know they are allowed to ask questions and pause before a high-impact change?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup writes `alm-config.psd1` and generates the workflow or pipeline files. In the component mappings editor, connect a project to the solution it belongs to. Let a new contributor follow one mapped change from EXPORT through BUILD and inspect the packaged output with a reviewer before deploying to test.
-
-Ask them to explain one configuration warning and demonstrate its fix. For more information see [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
+[Connect one project to its solution](https://alm4dataverse.github.io/stable/setup/component-mappings/) as a first exercise. Ask the new contributor to follow the change from EXPORT to the packaged output and explain it to a reviewer.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -36,15 +36,14 @@ The guide has seven sections, plus a single start-here overview:
 ALM4Dataverse is the primary enterprise implementation route this guide uses and
 recommends. Briefing pages explain the team challenge in plain language and link to the
 technical chapters. Chapters start with the general explanation, best practice and
-trade-offs, then set out a short **Configuring in ALM4Dataverse** section - what
-ALM4Dataverse does during EXPORT, BUILD and DEPLOY, the guided-setup path, options to set
-and the configuration underneath - linked to ALM4Dataverse's own documentation for
-configuration detail. Each chapter then adds a brief **Implementing this in your own Azure
+trade-offs, then link to the matching task in ALM4Dataverse's own documentation under
+**Configuring in ALM4Dataverse**, with any limit that would change your decision. Each chapter then adds a brief **Implementing this in your own Azure
 DevOps or GitHub pipelines** section for custom pipelines on either platform. Section
 landings explain the intent and reading order of each part; reference pages are lookup
 material.
 
-Power Platform Pipelines and manual export/import don't fit enterprise ALM. Manual
+Power Platform Pipelines is enough for one solution in one tenant with managed targets. The
+guide is for releases that have outgrown it. Manual
 export/import depends on a person, is non-repeatable, gives weak review, audit and evidence
 and cannot enforce build identity, settings or approvals. Power Platform Pipelines is an
 in-product, maker-led, single-solution deployment tool with managed-target and licensing

@@ -48,9 +48,7 @@ A maker changes the escalation topic in the portal whilst a developer edits its 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports Copilot Studio agents through the normal solution pipeline, because the definition CLI has no unattended service-principal deployment yet. Decide authority explicitly — cloud authoring, Dataverse Git integration or local definition files — and keep secrets, token caches and transcripts out of repositories.
-
-To configure this, list each agent solution in `alm-config.psd1` after connectors and, in guided setup's solutions step, create a custom solution with your publisher as preferred. Environment creation, knowledge-source policy and trial expiry stay yours. For more information see [configuring the carrying solution](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
+[Export the agent with its solution](https://alm4dataverse.github.io/stable/usage/exporting-changes/). Don't also let Dataverse Git integration write to the same source. Pick one route.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

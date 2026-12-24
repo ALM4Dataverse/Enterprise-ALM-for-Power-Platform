@@ -88,12 +88,9 @@ Use this checklist for every agent release, and keep the evidence with the relea
 7. Retire superseded agents only once the replacement is proven, and keep exported evaluation, harness and model evidence for audit and incident review.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports Copilot Studio agents through the solution that carries them: EXPORT captures the solution, BUILD packs it and DEPLOY imports it. Keep development source unmanaged, check for periods in topic names before export, and note that attachment-name repair is on by default (`workarounds.agentFileAttachmentPaths = $true`) on versions that understand it.
-
-To configure this, list each agent solution in `alm-config.psd1` after any custom connector solution using guided setup's solutions step. Configuration data and bounded hooks cover repeatable settings. Publishing, authentication, channels and sharing stay runbook steps, and some harnesses leave managed agents read-only; ALM4Dataverse authors and evaluates nothing. For more information see [configuring the carrying solution](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
+[Add the agent to a solution, then check its unfinished setup](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#check-what-the-solution-doesnt-supply). Publishing, authentication, channels and sharing stay runbook steps.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

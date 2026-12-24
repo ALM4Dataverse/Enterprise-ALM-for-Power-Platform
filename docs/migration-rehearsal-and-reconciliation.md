@@ -34,15 +34,20 @@ Reconciliation is the evidence that migration worked. Use several layers, becaus
 
 Review the report and exception register before go/no-go. After go-live, monitor duplicates, failed integrations, ownership and support tickets during hypercare. A migration is finished when the business can use the data and someone owns the exceptions.
 
-### Why build 184 failed its first rehearsal
+### Why build 179 was rejected
 
-| Cases by owner | Expected | Loaded | Decision |
-| --- | ---: | ---: | --- |
-| North | 60 | 59 | Find the missing case |
-| South | 40 | 41 | Check the unexpected owner |
-| Total | 100 | 100 | Hold cutover |
+The team rehearses the [payment terms change](delivery-pipeline.md#follow-build-184) on an access-restricted copy of production, with outbound connections pointed at test systems. The app has 412 suppliers:
 
-The rehearsal fixture mapped one owner to the wrong team. The data owner corrected that input outside the release package. The team reset the target, ran the same build again and retained both reports. The data owner can accept a documented cosmetic discrepancy. Wrong access, missing records or too little time left to recover means stop. Agree those limits before starting the clock.
+| Old text | Suppliers | New term | Decision |
+| --- | ---: | --- | --- |
+| 30 days | 241 | Net 30 | Accept |
+| Net 30 | 102 | Net 30 | Accept |
+| 60 days | 46 | Net 60 | Accept |
+| 30 EOM | 23 | None | Stop: nobody mapped it |
+
+A developer's guess would be Net 30. Finance explains that "30 EOM" means 30 days from the end of the month, so guessing would have paid 23 suppliers on the wrong date. The development data only contained "30 days" and "Net 30", which is why nobody had seen it.
+
+The term and mapping both ship in the package, so the team rejects 179, adds them in reviewed source and builds again. By then the number is 184. They reset the target to 171 and rehearse from the start: 343 Net 30, 46 Net 60, 23 end of month, none missing. Keep both reports. Don't fix the 23 by hand in the rehearsal environment, or you'll have proved a process that production won't follow.
 
 ![Migration lifecycle from mapping and baseline through rehearsal, freeze and cutover, reconciliation and sign-off or recovery, with exceptions looping back](assets/diagrams/migration-rehearsal-cutover-reconciliation.svg)
 
@@ -51,9 +56,7 @@ The rehearsal fixture mapped one owner to the wrong team. The data owner correct
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Choose the validation environment in guided setup's branch editor (`branches.<branch>.buildValidation.environmentName` in `alm-config.psd1`). BUILD can deploy a baseline and candidate there. It won't reset the target or reconcile a business migration for you. Serialise builds sharing a target or assign separate ones.
-
-Run your migration and reconciliation against a known starting state. Keep the migration engine's report alongside the deployment record. For more information see [BUILD validation](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
+[Rehearse the previous release followed by the candidate](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation). BUILD doesn't reset the environment or reconcile your records. Start from a known copy and don't let two builds share it.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -50,12 +50,9 @@ deliberately.
 *Figure 1. Map the final output, including any required signature. Signing a DLL elsewhere on the runner won't change the copy inside the solution.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives plug-ins, custom controls and managed identities the same repeatable build and target-aware deployment as the rest of your solution. At BUILD it runs each declared component build command — for example a pinned `dotnet build` — deterministically and maps the output into the package. At DEPLOY it patches managed identity IDs per target and reports the federated credential each environment still needs.
-
-To configure this, declare each component's mapping under `mappings` on its solution entry in `alm-config.psd1`; guided setup's component-mappings editor discovers plug-ins and writes them. Declare managed identities per solution under `managedIdentities` with the target `applicationId`, plus optional `tenantId` and certificate path for reporting. For more information see [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/) and [managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/).
+[Map a compiled project to its solution](https://alm4dataverse.github.io/stable/setup/component-mappings/) and [set up a plug-in managed identity](https://alm4dataverse.github.io/stable/usage/managed-identities/). DEPLOY changes the identity IDs for each target. You still create the federated credential.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

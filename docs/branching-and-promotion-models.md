@@ -42,7 +42,7 @@ Git branches are cheap. Power Platform environments are not. The unmanaged solut
 Treat a development environment as belonging to one branch at a time. Automation exports to that branch and imports or rebuilds from its source. Importing another branch over the top breaks the relationship. Unmanaged solutions share one layer, export reads the current state, and imports change components in place. There is no working tree to stash.
 
 > [!IMPORTANT]
-> **A branch only isolates work when its development environment isolates it too.** The same component, such as a table or column, can belong to only one unmanaged solution at a time, and solutions that touch the same table can still conflict.
+> **A branch only isolates work when its development environment isolates it too.** Adding a component to a second unmanaged solution doesn't copy it. Both solutions point at the same table or column, so an edit through either one changes both.
 
 **Reservations.** If an environment must be shared, reserve it for one stream at a time. Run one export or import at a time, and reset or import the baseline before handover. A reservation serialises access; it does not isolate work. See [environment roles and topology](environment-topology.md) for provisioning and lifecycle.
 
@@ -89,7 +89,7 @@ Export to `hotfix`, review and validate, merge into protected `main` through an 
 
 A hotfix path is faster and narrower, not a bypass. The same checks, build identity and approval evidence apply. If two features need to progress independently, use feature branches.
 
-Suppose the case form in development already depends on an unreleased column. Production needs a fix to the notification trigger today. Start from the released commit in a separate hotfix environment. Verify the export doesn't include the new column, promote the fix and merge it back. Capture outstanding maker edits before refreshing development. Close a case with the new column present and prove the trigger still fires only once.
+Suppose a form in development already depends on an unreleased column. Production needs a fix to a flow trigger today. Start from the released commit in a separate hotfix environment. Verify the export doesn't include the new column, promote the fix and merge it back. Capture outstanding maker edits before refreshing development. Test the fixed flow again with the new column present.
 
 ### Isolate every change with feature branches
 
@@ -119,17 +119,30 @@ Dataverse has no three-way merge. Importing an unmanaged solution merges customi
 - **Merge in the right directions.** Features merge to protected `main` by pull request. Hotfixes merge to `main`, then back to `develop`. Retire branches and environments after merge.
 - **Never merge zipped packages by hand.** An exported zip is a deployment package, not merge source. Loading one over another can silently replace components.
 
+### When solution source conflicts
+
+Sooner or later two people change the same form and Git shows you several hundred lines of XML. Don't pick a side and hope.
+
+| What conflicted | What to do |
+| --- | --- |
+| Solution version | Take the higher number, then let the next export set the new one. Never reuse a version for different content. |
+| Root component list | Usually keep both additions. Check that every listed component has its source files. |
+| A form, view or site map | Don't hand-merge anything beyond a trivial edit. Keep one side, import it into a development environment, make the other change again there and export. |
+| A flow or canvas app | Treat it as a rebuild. Keep one version and repeat the other change in the designer. |
+| Plug-in or script source | Merge it as ordinary code and run the tests. Never merge the compiled output. |
+
+Then build the merged commit and import it somewhere disposable. Valid XML can still be a broken form.
+
+Redoing somebody's change feels wasteful. It's normally quicker than finding out which GUID you dropped. If the same form conflicts every week, the problem is ownership, not merging.
+
 ### Scaling branch and environment patterns across repositories
 
 Standardise how teams reserve and release environments. Refuse a second reservation for the same target unless the teams have explicitly chosen shared development. Record the branch, owner and expiry against the reservation. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes branch-to-environment mapping simple and repeatable. By convention, EXPORT writes to the branch mapped to the source environment, and IMPORT rebuilds that environment from source, so development environments stay disposable.
-
-To configure this, map each branch in guided setup's branch step (or in `alm-config.psd1`) to its development environment — `feature/<name>` to `Dev-feature/<name>`, for example — with its own credentials and target settings. Hotfix branches start from the release tag, pass the same gates and merge back. A shared environment is reserved for one stream at a time and never treated as isolated. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+[Map branches to development environments](https://alm4dataverse.github.io/stable/usage/branching-strategies/). EXPORT writes to the mapped branch. IMPORT updates that environment from source but doesn't reset it, so leftovers can remain.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

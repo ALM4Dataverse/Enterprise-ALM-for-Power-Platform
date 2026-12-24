@@ -89,14 +89,7 @@ Treat a solution as a release artefact: know which package kind is built, which 
 
 ### What travels inside a solution
 
-| Content | In the solution? | Release responsibility |
-| --- | --- | --- |
-| Tables, columns, forms, views, apps, flows, web resources, roles, environment variable and connection reference definitions | Yes | Build managed packages; keep unpacked source in Git |
-| Plug-ins, custom controls and code assets | Yes, or mapped build output | Build from pinned source; sign where required |
-| Configuration and reference rows, attachments, notes | Schema only | Deliver through configuration data or integration tooling |
-| Environment-specific values, secrets and connection IDs | No | Supply from settings or secret stores at deployment |
-| Azure infrastructure, SharePoint templates and classic Power Pages files | No | Deploy as ordered release steps |
-| Security role definitions and column security profiles | Yes | Assign principals per environment separately |
+Less than people expect. Configuration rows, target values, secrets, connections, Azure resources and role assignments all travel separately. See [what a solution carries](artifacts/solutions-and-packages.md#what-travels-inside-a-solution) before you decide a boundary.
 
 ### Install, update or upgrade?
 
@@ -107,12 +100,9 @@ Agree who owns removals, who checks dependencies and who can authorise data loss
 Branching and promotion models decide where work lives, how it's reviewed and which package moves where — and in Power Platform they are inseparable from development environments, because the unmanaged layer lives in an environment, not a branch. [Branching and promotion models](branching-and-promotion-models.md) covers the strategies, merging rules and hotfix/feature isolation in depth.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives solutions and branches one dependency-ordered lifecycle: EXPORT captures development state into Git with version increments; BUILD packs both managed and unmanaged forms from reviewed source; DEPLOY installs the managed form downstream unless a solution sets `deployUnmanaged = $true`, applying that target's connections, values and ownership; IMPORT always installs unmanaged.
-
-To configure this, declare each solution in dependency order in guided setup's solutions step (or in `alm-config.psd1`). For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/) and [branching and promotion models](branching-and-promotion-models.md).
+[List your solutions in dependency order](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/). DEPLOY installs managed packages unless you make an exception for a solution. IMPORT always installs unmanaged.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

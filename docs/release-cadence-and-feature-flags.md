@@ -49,12 +49,9 @@ Deploying code and releasing behaviour are different events, with different risk
 A finance freeze is only as good as the least restricted route into production. Test it with a scheduled release and an ordinary manual dispatch from different repositories. Both should stop. Check that the expedited path still requires a named approver and records the exception. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports both continuous and release-train cadences with one build identity recorded once in `alm-config.psd1` during guided setup: promote numbered builds continuously, or select one at a train checkpoint using GitHub or Azure DevOps schedules, approvals and tags, with identity and approval evidence recorded. Flag values are ordinary target configuration, as [feature flags](feature-flags.md) describes.
-
-To configure this, set each branch's build, deployment and release intent in `alm-config.psd1` during guided setup. Admission, cutoff, hypercare and hotfix rules are your documented team decision, held in platform schedules and release records rather than invented in pipelines. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+[Pick a numbered build and promote it](https://alm4dataverse.github.io/stable/usage/deploying/). It doesn't run a release calendar: cutoffs, admission and hypercare live in your schedules and approvals.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -10,7 +10,7 @@ What sits around that decision matters: platform requirements that constrain any
 
 ## Platform requirements and boundaries
 
-Platform requirements, not preference, often decide which enterprise route fits. Check current Microsoft documentation before you finalise a choice, because licensing, enforcement and preview status change. [Approaches compared](approach-comparison.md#why-power-platform-pipelines-and-manual-export-do-not-fit-enterprise-alm) explains why Power Platform Pipelines and manual export and import aren't enterprise routes, so they aren't part of this decision.
+Platform requirements, not preference, often decide which enterprise route fits. Check current Microsoft documentation before you finalise a choice, because licensing, enforcement and preview status change. [Approaches compared](approach-comparison.md#where-power-platform-pipelines-and-manual-export-stop) explains when Power Platform Pipelines is enough. This chapter is for releases that have outgrown it.
 
 For ALM4Dataverse and the custom pipeline alternatives, confirm:
 
@@ -72,6 +72,17 @@ Common patterns:
 
 Keep elevated production import permissions only until the controlled path is proven.
 
+## If you sell the solution
+
+This guide assumes you own the environments you deploy to. If you publish to Microsoft Marketplace (formerly AppSource) or ship to customers, the release changes in ways it doesn't cover fully:
+
+- customers choose when to upgrade, so you'll support several versions at once and must test upgrades from each of them;
+- you can't fix a customer's environment by hand, so removals, migrations and defaults have to work unattended;
+- managed properties decide what customers may change, and loosening them later is easier than tightening them;
+- Microsoft expects a [Marketplace package](https://learn.microsoft.com/en-us/power-platform/developer/marketplace/create-package-app) built around Package Deployer, along with its certification checks.
+
+Source control, repeatable builds and upgrade rehearsal still apply. The approval and environment chapters mostly don't, because the last mile belongs to somebody else. ALM4Dataverse's Package Deployer output is **PREVIEW** and isn't a Marketplace submission.
+
 ## Exit and migration paths
 
 A good approach is one you can leave without losing your application or its history. Before adoption, confirm where source lives, what artefacts exist and which identities you control.
@@ -91,14 +102,9 @@ Move the source of truth first, then a non-production target, then production. P
 > repeated deployment and recovery check succeed.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you a low-risk way to adopt enterprise ALM one application at a time. Run guided setup, review the preview — `alm-config.psd1`, generated workflow and pipeline files and the shared `repository`/`ref` pin, using a release tag rather than a moving branch for the trial — and store target values in Azure DevOps or GitHub.
-
-Then prove a repeated deployment and a recovery exercise while the old path stays frozen for that application; widen only when both work.
-
-To configure this, run guided setup for each application you bring in and commit its `alm-config.psd1`. Exit and coexistence costs are yours to judge. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/); routes are compared in [approaches compared](approach-comparison.md).
+[Set up one application in preview first](https://alm4dataverse.github.io/stable/setup/automated-setup/). Pin a release tag for the trial and freeze the old path for that application. Widen the trial after one repeat deployment and one recovery exercise.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

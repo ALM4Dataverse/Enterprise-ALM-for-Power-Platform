@@ -47,11 +47,11 @@ Version and pin shared templates, review updates, test them on representative ap
 
 Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Platform audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
 
-### The pipeline is quiet and so is the mailbox
+### When nothing fails but nothing arrives
 
-For the case service, compare eligible closures with delivery receipts. If a closure has no matching receipt after 15 minutes, page the duty operator. That's an example threshold: agree it with the service owner. Alert separately if the check itself stops reporting. No cases overnight is quite different from a broken monitor.
+For the [supplier app](recovery.md#when-the-deployment-is-green-but-work-has-stopped), compare approved suppliers with the references finance sends back. If an approved supplier has no reference after an hour, tell the duty operator. That's an example threshold: agree it with the service owner. Alert separately if the check itself stops reporting. No approvals over a weekend is quite different from a broken monitor.
 
-The operator checks the last successful run, owner access, policy changes and the mail service. Pause automatic replay if delivery is ambiguous. Once repaired, reconcile the backlog by closure identifier and verify one fresh closure end to end. Record how many customers were affected, how long they waited and who agreed service was restored.
+The operator checks the last successful run, owner access, policy changes and the receiving system. Pause automatic replay if you can't tell whether a request was accepted. Once repaired, reconcile the backlog by supplier and follow one new record end to end. Record how many were affected, how long they waited and who agreed service was restored.
 
 ![Policy, pipeline and deployment evidence review loop feeding policy changes, control changes and remediation back into the pipeline](assets/diagrams/security-feedback-loop.svg)
 
@@ -65,12 +65,9 @@ Useful measures include deployment frequency, lead time from merge to production
 > than a large dashboard nobody reads.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps security assignments consistent across environments. At DEPLOY it applies roles, column security profiles and owner-team membership per target after data and hooks, and creates no principals. **PREVIEW** Environment Analysis reports drift and assignment changes but can be incomplete or incorrect. Opt-in **PREVIEW** deployment assurance adds preflight and verification evidence around DEPLOY (off by default).
-
-To configure this, add each rule in guided setup's security-assignments step (or under `securityAssignments` in `alm-config.psd1`); scheduled analysis is opted in per branch and environment during setup. Prefer Entra group teams and treat broad replace rules as a warning sign. Tenant policy, backups, branch policies and environment lifecycle stay yours. For more information see [security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/).
+[Compare a deployed environment with its build](https://alm4dataverse.github.io/stable/usage/environment-analysis/) (**PREVIEW**) and [add checks around DEPLOY](https://alm4dataverse.github.io/stable/usage/deployment-assurance/) (**PREVIEW**, off by default). Either can miss things. Neither watches whether work is flowing between deployments.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

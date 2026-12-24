@@ -69,7 +69,7 @@ Where test data comes from, how shared validation environments interfere with ea
 
 ### Choose checks for the change in front of you
 
-For build 184, the biggest risks are exposing another team's case and notifying a customer twice. Run a fast test for repeated closure, exercise the real plug-in registration on an upgraded target and count deliveries in a test mailbox. Ask a supervisor to check the report, then repeat as someone outside the team. A failed denial or an extra email blocks promotion even if the package passed every static check.
+For [build 184](delivery-pipeline.md#follow-build-184), the biggest risks are giving a supplier the wrong payment terms and sending the wrong value to finance. Run a fast test that approval is refused without a term. Exercise the real plug-in registration on an upgraded target. Approve one supplier in test and check the term that arrives in the finance test system. Then list what test can't prove. It uses a different connection and account from production, so the first real supplier needs watching all the way into finance.
 
 ## What ALM can and cannot prove
 
@@ -89,12 +89,9 @@ Automation is bounded by what it observes. Being explicit about those bounds kee
 ALM proves a specific artefact can be built, moved and applied under defined conditions. It doesn't prove the business process is satisfied, partners behave correctly or production traffic will be healthy; that needs testing, monitoring and human judgement.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup, enable Solution Checker as needed and choose a branch validation environment in `alm-config.psd1`. BUILD can check the package and rehearse deployment. In the Playwright editor, select accounts, environments and stages. `preDeploy` tests what's already there; choose `postDeploy` to test the imported app. Check `failOperation` before relying on a failed test to stop promotion.
-
-**PREVIEW** Environment Analysis is advisory and may be incomplete or incorrect. **PREVIEW** deployment assurance adds optional preflight and verification. For more information see [quality and validation](https://alm4dataverse.github.io/stable/usage/quality-and-validation/) and [Playwright UI tests](https://alm4dataverse.github.io/stable/usage/adding-ui-tests/).
+[Choose the checks and where they run](https://alm4dataverse.github.io/stable/usage/quality-and-validation/). A `preDeploy` UI test exercises the old app; use `postDeploy` for the new one. Check that a failed test really stops promotion before you rely on it.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

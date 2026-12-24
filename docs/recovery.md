@@ -23,15 +23,24 @@ It's tempting to treat recovery as a symmetric undo, but Dataverse deployments r
 
 *Figure 1. A recovery decision tree. Redeploy is considered only when the target can accept the older package and the data impact is understood; otherwise restore or rebuild is safer.*
 
-### When build 184 times out
+### When the deployment is green but work has stopped
 
-1. **14:00 — contain.** The incident lead stops further deployments and pauses notification processing. Support records the last confirmed receipt and warns the service desk.
-2. **14:05 — inspect.** The runner has stopped but solution history shows the import is active. Don't retry. Check pending upgrades, hooks and queued work.
-3. **14:20 — decide.** The server reports success. Check the installed version and outstanding steps before resuming. If instead you need to restore, have the data owner agree a recovery point and identify later transactions to replay or reconcile.
-4. **14:35 — reconcile.** Match each closure since the last known good receipt to a delivery or a queued item. Resolve ambiguous responses before resending anything. Check the report against the case totals.
-5. **14:45 — reopen.** Resume processing under observation. The service owner verifies a new closure, one receipt and correct visibility. Record what remains outstanding and when support will check again.
+[Build 184](delivery-pipeline.md#follow-build-184) reached production on Friday evening. Every step passed. Nobody approved a supplier that night, so the check the approver asked for never happened.
 
-These are example times, not a promise about import or restore duration.
+1. **Monday 09:10: hear about it.** Finance hasn't received a supplier since Friday. Don't redeploy 184. It would install the same thing and leave the same fault.
+2. **09:20: inspect.** The flow is on and has the right owner. Its last seven runs failed because the finance system refused the request. The account behind the production connection can sign in, but nobody gave it permission to create suppliers.
+3. **09:40: repair.** The finance system's owner grants the permission. Don't resubmit the failed runs yet.
+4. **09:50: reconcile.** Compare the seven approved suppliers with finance. Two are already there because somebody got tired of waiting and typed them in. Record their references and send only the other five.
+5. **10:30: reopen.** Follow one new supplier into finance and check its payment term. Record who will watch the next few.
+
+A restore would have lost Monday's work and fixed nothing. The lasting repairs are to test the production account's access before go-live and to [alert when an approved supplier doesn't arrive](governance-and-operations.md#when-nothing-fails-but-nothing-arrives).
+
+### When an import times out
+
+1. **Contain.** Stop further deployments to the target and pause any processing that depends on the change.
+2. **Inspect.** The runner has stopped, but solution history may show the import is still active. If so, don't retry. Check pending upgrades, hooks and queued work.
+3. **Decide.** Once the server finishes, check the installed version and which steps never ran. If you need to restore instead, have the data owner agree a recovery point and identify later transactions to replay or reconcile.
+4. **Reopen.** Complete the outstanding steps, prove one business transaction end to end and record what still needs watching.
 
 ### Backups, restore, and disaster recovery
 
@@ -58,12 +67,9 @@ Power Platform automatically backs up environments with a Dataverse database and
 - Tell users, service desk, and data owners what changed and what is unavailable. After recovery, verify the environment, remove temporary access, and record follow-up actions.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse **PREVIEW** deployment assurance offers optional backup checkpoints during DEPLOY. It records them for environments you opt in, while IMPORT and BUILD validation never take one, and a checkpoint is not an automatic rollback. Retry the same build only after confirming the previous operation finished; a retry runs hooks again. Check what the first attempt changed, including in external systems, before authorising another run.
-
-To configure this, opt each environment you want checkpointed in during guided setup, recorded as `deploymentAssurance.backup.environments` in `alm-config.psd1` (off by default). Build tags, deployment pointers (`deployed/<environment>`), logs and preview reports are evidence, not backups; retention stays yours. For more information see [deployment assurance](https://alm4dataverse.github.io/stable/usage/deployment-assurance/).
+[Decide whether to retry or start a new deployment](https://alm4dataverse.github.io/stable/usage/deploying/#retry-redeploy-and-recovery). Retries run hooks again. [Backup checkpoints](https://alm4dataverse.github.io/stable/usage/deployment-assurance/) are **PREVIEW**, off by default and never an automatic rollback.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -112,7 +112,7 @@ Open the target environment and check each connection reference and environment 
 
 Record which target, solution version, connection references, connection IDs and environment variable values were applied. Evidence should identify the settings without copying secrets. If a connection has been shared with the wrong identity or points at a development service, correct it before handing over to users.
 
-A valid reference ID can still produce a failed run. In test, let the intended owner trigger the case notification. If the mail step fails whilst the administrator's trial succeeded, inspect which connection the action used, who consented to it and whether that owner can use it. Repair or reauthorise the connection, then verify one new delivery at the destination.
+A valid reference ID can still produce a failed run. In test, let the intended owner trigger a flow that sends email. If the mail step fails whilst the administrator's trial succeeded, inspect which connection the action used, who consented to it and whether that owner can use it. Repair or reauthorise the connection, then verify one new delivery at the destination.
 
 ## Common ways connections go wrong
 
@@ -128,12 +128,9 @@ A valid reference ID can still produce a failed run. In test, let the intended o
 *Figure 1. The solution carries the reference definitions; each target supplies its own authorised connection, bound at deployment.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse connects solutions to the right environment cleanly. In guided setup's environment-values editor, setup discovers each selected solution's connection references and collects the target connection ID per environment from **Data → Connections** — never the reference record ID — and stores it in your Azure DevOps or GitHub configuration, never in `alm-config.psd1`. At DEPLOY it validates the resolved bindings and identity before import and records what was applied without secrets.
-
-To configure this, provide a target connection ID for each connection reference in guided setup. Creating, consenting and sharing connections remain your prerequisites. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
+[Find and enter each target connection ID](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/). Use the ID of the connection, not of the connection reference record. Creating and sharing the connection stay with you.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

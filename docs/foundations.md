@@ -39,20 +39,20 @@ Source control records what you intended to build. It doesn't, on its own, turn 
 
 Fit depends on your team, constraints, platform investment and appetite for operating pipelines. ALM4Dataverse is the primary enterprise route this guide uses and recommends. It supplies a maintained implementation of the delivery discipline on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows provide strong platform primitives, but you build and own the ALM layer yourself.
 
-- [Approaches compared](approach-comparison.md) explains where each route fits: why Power Platform Pipelines and manual export and import do not fit enterprise requirements, where simple single-solution or prototype cases may still use them, and what custom pipelines give natively versus what you would have to build.
+- [Approaches compared](approach-comparison.md) explains where each route fits: when Power Platform Pipelines is enough, where it and manual export stop, and what custom pipelines give natively versus what you would have to build.
 - [Alternatives, coexistence and migration](choosing-an-approach.md) covers platform boundaries, hybrid and coexistence patterns, a decision path, and exit or migration options for teams moving from an existing route.
 - [Scaling across repositories](scaling-across-repositories.md) explains why copied or bespoke pipelines in many repositories become large codebases to maintain, with drifting controls, repeated tooling upgrades and duplicated expertise, and how ALM4Dataverse keeps each application repository thin and pinned to one shared implementation.
 
 ## What to settle before moving on
 
-Write down a decision record short enough to put beside the application source. Here's one for Contoso's case service:
+Write down a decision record short enough to put beside the application source. Here's one for Contoso's [supplier onboarding app](delivery-pipeline.md#follow-build-184):
 
 | Decision | Agreement |
 | --- | --- |
-| Source and ownership | The case team exports the form from development for review. The plug-in project in Git owns the assembly. |
-| Release boundary | The case solution, notification flow and report travel under one build number. The platform team maintains the shared automation. |
+| Source and ownership | Makers export the forms and tables from development for review. The plug-in project in Git owns the assembly. |
+| Release boundary | The solution, plug-in, payment terms rows and finance flow travel under one build number. The platform team maintains the shared automation. |
 | Promotion | Test the upgrade from the live version. The service owner approves that exact build for production. |
-| Recovery and exceptions | The incident lead can pause notifications. The data owner must agree any restore. The service owner records exceptions with an expiry date. |
+| Recovery and exceptions | The incident lead can pause the finance flow. The data owner must agree any restore. The service owner records exceptions with an expiry date. |
 
 If a decision is missing, [trace the last release](assessing-an-existing-process.md) before guessing.
 

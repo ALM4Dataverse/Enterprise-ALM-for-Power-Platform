@@ -85,10 +85,9 @@ The platform lead can pause expansion if reviews queue up or defects escape. Agr
 - What are we deliberately not doing yet, and what would need to be true to start?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supplies the shared implementation that makes this team model affordable. Guided setup writes `alm-config.psd1`, a standard repository layout and small generated workflow and pipeline files that pin the shared repository by `repository` and `ref`. BUILD packs solutions and mapped code projects once, records a dependency lock, build identity and evidence, and DEPLOY promotes that artefact with target settings and identity. Platform owners can upgrade one shared implementation; application teams own solutions, configuration, values, tests, data and hooks. For more information see [updating shared automation](https://alm4dataverse.github.io/stable/usage/updating/).
+[Update the shared version one application at a time](https://alm4dataverse.github.io/stable/usage/updating/). Name who approves that change: it alters code that runs with deployment access.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

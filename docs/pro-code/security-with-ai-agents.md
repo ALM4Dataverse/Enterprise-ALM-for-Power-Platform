@@ -80,12 +80,9 @@ Suppose the assistant asks to “synchronise changes” and shows a production t
 - What residual risk have we accepted, who owns it, and when will we review it?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup's authentication step lets you configure a separate identity for each target. Check the generated workflow and pipeline files alongside `alm-config.psd1`. Keep an external coding agent's access separate from BUILD and DEPLOY. Have an operator review the exact plan, including any file writes, and investigate an unconfirmed result before retrying.
-
-Permissions to run commands, read secrets and approve production remain your responsibility. For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) and [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+[Limit an agent to proposing plans](https://alm4dataverse.github.io/stable/cli/agents/). The CLI can separate planning from applying. It can't hide a credential the agent's shell can already read.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -50,7 +50,7 @@ A good test in this style is dull on purpose:
 
 One caution on specifics: fake behaviour around unpublished records and solution layers was still settling in the first Fake4Dataverse release. Check the current version's documentation for edge cases like that instead of encoding an assumption in your tests, and re-check after you upgrade the package.
 
-The fake returns a case and the plug-in sets the right category. That test still passes if the step was registered on the wrong message or its filtering attributes exclude the change. Deploy the package, close an existing case using the intended role and check the saved value. Keep both tests: they catch different faults.
+Suppose a plug-in refuses to approve a supplier without payment terms. The fake returns a supplier and the unit test sees the refusal. That test still passes if the step was registered on the wrong message or its filtering attributes exclude the change. Deploy the package, try to approve an existing supplier using the intended role and check it's refused. Keep both tests: they catch different faults.
 
 ## Static analysis: compile-time rules and package-time rules
 
@@ -92,12 +92,9 @@ Resist promoting every rule to an error on day one. Start with the small set tha
 *Figure 1. Code-level checks are complementary: source analysis, package analysis, fake-based unit tests and real-environment tests see different layers of the problem.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use **Advanced > Static analysis** in guided setup to configure `staticAnalysis.ecosystems` in `alm-config.psd1`. BUILD checks the project declarations and reports missing prerequisites. Add selected warning IDs to `warningErrors` to block packaging. Your projects still need to install the analysers and run lint, compilation and tests. Map those commands to the relevant component in guided setup and propagate failures.
-
-For more information see [recommended static analysis](https://alm4dataverse.github.io/stable/setup/static-analysis/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
+[Add the recommended analysers](https://alm4dataverse.github.io/stable/setup/static-analysis/). BUILD checks that they're configured. Your build command has to run them and fail when they do.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

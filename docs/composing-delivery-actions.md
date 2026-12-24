@@ -10,7 +10,7 @@ Three building blocks matter: **pipeline YAML** for orchestration, **Power Platf
 
 ## The state-aware deployment problem
 
-Consider a managed package named `ContosoService`, version `2.4.1.0`, built once and promoted from test to production. Suppose the previous version contains a column you're retiring. An update will leave it behind. Here's the policy I'd give the script, after checking for pending operations:
+Consider a managed package named `ContosoSuppliers`, version `1.5.0.0`, built once and promoted from test to production. Suppose the previous version contains a column you're retiring. An update will leave it behind. Here's the policy I'd give the script, after checking for pending operations:
 
 - **Not installed**: regular import to create the managed solution.
 - **Older installed version**: update to keep omitted components, or stage an upgrade, migrate data and apply it to remove them.
@@ -95,7 +95,7 @@ Keep native gates in YAML: environment approvals, deployment jobs, protected bra
 
 *Figure 5. YAML selects the target and gate; one script decides, acts, verifies and reports. Non-zero exit blocks promotion.*
 
-A clear composition for the `ContosoService` package:
+A clear composition for the `ContosoSuppliers` package:
 
 1. **YAML** selects the target with a matrix or static stage, applies environment approval and protection rules, sets job permissions and calls `scripts/Deploy-DataverseSolution.ps1` with environment, package path, expected version and connection details from protected configuration.
 2. **The script** authenticates non-interactively, reads package metadata (`Get-DataverseSolutionFile` or the build manifest) and target state (`Get-DataverseSolution`), checks publisher and managed expectations, and resolves any pending upgrade.
@@ -115,10 +115,9 @@ YAML owns the gate, the script owns the decision and failure path, the module ow
 - **Test with fakes and disposable targets.** Use Pester, Fake4Dataverse and a disposable environment, and scope each identity to its environment and operations.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps this composition. Generated Azure DevOps or GitHub workflow and pipeline files own triggers, stages, dependency order and conditions, while approvals, environment protection, permissions and secrets stay on each platform. Guided setup records test and build mappings and target settings in `alm-config.psd1`. Declared build commands call pinned PAC CLI or project tools; optional deployment hooks and build commands are PowerShell scripts with dependencies declared in `scriptDependencies` and resolved into the dependency lock. For decisions that depend on live target state, keep the check, decision and verification together in one reviewed hook or script. For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/) and [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/).
+[Put custom logic in a hook](https://alm4dataverse.github.io/stable/usage/writing-hooks/). If a decision depends on the target's live state, keep the check, the action and the verification in one script.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -131,7 +130,7 @@ Pass a verified package path and target to one versioned script. In Azure DevOps
     TARGET: ${{ vars.DATAVERSE_URL }}
   run: |
     if (-not $env:TARGET) { throw 'Missing deployment target' }
-    ./release/Deploy-DataverseSolution.ps1 -Environment $env:TARGET -ArtifactPath ./release/ContosoService.zip
+    ./release/Deploy-DataverseSolution.ps1 -Environment $env:TARGET -ArtifactPath ./release/ContosoSuppliers.zip
 ```
 
 Have the script verify the connected environment before writing. Use Pester to test the branches for a missing solution, same version with conflicting content, pending upgrade and newer target. Publish its decision report on failure as well as success. Keep production authorisation outside the script.

@@ -31,7 +31,7 @@ Questions that reveal the real state of a process:
 - If deployment fails halfway, is there an idempotent retry path and a tested recovery decision?
 - How do you know production matches the approved build, and who owns retention?
 
-Suppose the team can reproduce every build and show every approval, but nobody has restored a backup. Mark build and promotion controlled and recovery unproven. Don't average them into a reassuring score. Give the service owner the first action: time a restore and demonstrate that a case can be closed afterwards.
+Suppose the team can reproduce every build and show every approval, but nobody has restored a backup. Mark build and promotion controlled and recovery unproven. Don't average them into a reassuring score. Give the service owner the first action: time a restore and demonstrate that somebody can complete normal work afterwards.
 
 Focus the first improvement on the weakest control point that carries real risk. Source control comes before approval matrices. Immutable builds and target settings come before more documentation. A staged plan is usually more durable than a redesign.
 
@@ -55,12 +55,9 @@ They do not replace testing either: a managed solution can deploy perfectly and 
 > **Adopt in small steps.** Fix the weakest high-risk control first, add automation and gates only as the team can operate them, and review the release loop after each significant incident.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you evidence for assessing an existing process. Guided setup's preview and the project dashboard expose build identity tied to a commit, deployment history, approvers, checker and validation reports, and preview drift; trace one recent change through `alm-config.psd1`, tags and records and the weakest control becomes visible.
-
-To configure this, opt each environment you want under continuous evidence into scheduled comparison during guided setup, recorded as `scheduledAnalysisEnvironments` in `alm-config.psd1`. None of it assigns ownership or sequences fixes; that judgement stays with you, against the controls in [principles](principles.md). For more information see [Environment Analysis](https://alm4dataverse.github.io/stable/usage/deploying/#review-the-environment-analysis-report).
+[Compare a build with a real target](https://alm4dataverse.github.io/stable/usage/environment-analysis/) (**PREVIEW**) if you already use it. Results may be incomplete or incorrect, and the report won't tell you who owns the fix.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

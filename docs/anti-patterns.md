@@ -61,7 +61,7 @@ That's what makes an anti-pattern sticky: a reasonable-looking shortcut whose co
 
 **How to spot and fix it.** Look for unmanaged layers downstream and differences no release explains. Make managed the default outside development, reconcile existing changes through source and managed deployment, and remove unmanaged customisations on a copy first. Track exceptions with an owner and expiry, restrict downstream write access, and use managed environments and drift comparison where allowed.
 
-**What ALM4Dataverse helps enforce.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. For a [dataflow exception](power-platform-dataflows.md), document the exact components, operator and refresh evidence. ALM4Dataverse doesn't remove existing layers, manage roles, block manual imports or decide exceptions; plan migrations on a copy with an owner.
+**What ALM4Dataverse helps enforce.** DEPLOY installs managed by default, choosing install, update, upgrade or skip from the target's installed state and applying target settings; IMPORT synchronises development. For a [dataflow exception](power-platform-dataflows.md), document the exact components, operator and refresh evidence. Managed imports also overwrite most unmanaged changes to the components they contain, so capture anything worth keeping first. You can have it [block new ones](artifacts/solution-layers-and-component-inclusion.md#stop-unmanaged-changes-before-they-start), but it won't clean up layers outside the package or decide exceptions.
 
 ## Source, build and boundary integrity
 

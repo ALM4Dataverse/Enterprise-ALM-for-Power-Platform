@@ -68,14 +68,9 @@ the site actually works.
 *Figure 1. Standard, enhanced and code-based Power Pages sites store and release content differently; every model still needs target settings and post-deployment verification.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports Power Pages both as solution components and as file-based or code sites. For classic sites, EXPORT downloads the site to files and DEPLOY uploads them to the target using the mapped deployment profile; for code sites, BUILD compiles the project and DEPLOY uploads the bundle after publishing, using the pinned PAC CLI version.
-
-To configure this, add each classic site in guided setup's classic Power Pages step (or under top-level `classicPowerPagesSites` in `alm-config.psd1`) with its name, path, development `websiteId`, optional `modelVersion` and per-environment `deploymentProfiles`; sites already managed as solution components need no entry.
-
-List code sites per solution under `codeSites`; guided setup's component-mappings editor discovers them. Code sites have no profile files, so environment values stay runtime-only. For more information see [classic sites](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) and [code sites](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites).
+[Add a classic site](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) or [a code site](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites). A site already carried as solution components needs neither. Code sites have no deployment profiles, so they must read environment values at runtime.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

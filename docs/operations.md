@@ -4,7 +4,7 @@ description: "Operations, security and governance for enterprise Power Platform 
 
 # Operations, security and governance
 
-**What changed overnight?** Cases are still closing but the customer notifications stopped at midnight. Start with the last confirmed delivery and the first missing one.
+**What changed overnight?** People are still using the app, but nothing has reached the finance system since midnight. Start with the last confirmed delivery and the first missing one.
 
 - **A deployment ran.** Match its build and target to the [approval record](approvals-and-promotion.md). Check for a partial import before retrying.
 - **No deployment ran.** Check the [flow owner, connections and trigger](power-automate-cloud-flows.md), then look for a [policy or access change](governance-and-operations.md).
