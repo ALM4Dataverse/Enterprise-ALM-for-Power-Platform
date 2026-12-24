@@ -1,8 +1,8 @@
 ---
-description: "How to choose Azure DevOps or GitHub for enterprise ALM4Dataverse delivery, including the free versus paid runner, approval and storage limits."
+description: "Compare the Azure DevOps and GitHub plan limits that change a Power Platform ALM design: approvals, job duration, capacity, storage and tenant boundaries."
 ---
 
-# Choosing Azure DevOps or GitHub for ALM4Dataverse
+# Azure DevOps or GitHub?
 
 Both platforms offer mature Git workflows, pull requests, branch protections, CI runners, environments and secret stores. ALM4Dataverse runs the same core automation on either.
 
@@ -13,10 +13,6 @@ The choice should follow existing platform investment, licence position, tenant 
 Azure DevOps and GitHub supply repository hosting, review controls, deployment environments, runners, secret stores, artefact storage and billing.
 
 They do not supply the Power Platform ALM layer. Source layout, build-once numbering, dependency ordering, deployment settings, target connections, data, assets, hooks, checks and release evidence come from ALM4Dataverse or from extensions your team builds.
-
-That is why platform choice should not be mixed up with the choice of ALM approach. Choose Azure DevOps or GitHub to fit the organisation, then configure ALM4Dataverse for it.
-
-The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) and [platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) keep the current detailed allowances and advertised prices. The constraints below are the ones that most often change an ALM4Dataverse design.
 
 ## What differs in practice
 
@@ -33,25 +29,13 @@ The [ALM4Dataverse FAQ](https://alm4dataverse.github.io/stable/faqs/#should-i-us
 
 Pricing and private-repository approval limits checked in December 2026. The figures above are indicative US prices. They are not a quote. Check the [platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/), [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) before committing a budget. Dataverse, Power Platform and service-account licences are separate from platform plans, and ALM4Dataverse does not require Managed Environments for target deployment.
 
-## Free versus paid limits that change ALM designs
+## The two limits people miss
 
 **Job duration is not the same as monthly minutes.** Azure DevOps's free private-project tier allows 1,800 minutes a month, but no single job may run longer than 60 minutes. A validation or deployment that waits on a long Dataverse import can therefore fail while plenty of monthly minutes remain.
-
-Paying for one hosted parallel job lifts the per-job ceiling to 6 hours and removes the monthly cap; a secured self-hosted agent is the other option. Dataverse imports can continue after a job times out, so inspect solution history before retrying. GitHub's hosted ceiling is 6 hours on every plan, but its monthly minutes and storage allowances differ sharply by plan.
 
 **Approval evidence depends on the GitHub plan.** Azure DevOps includes environment approvals and checks without a separate premium approval plan. GitHub Free private repositories do not include private environments, and independent required-reviewer rules on private environments generally need Enterprise Cloud.
 
 ALM4Dataverse supports `environment-approval` where the plan provides it and manual stage ordering otherwise. Manual ordering records promotion order, not an independent approval. If separation of duties is a requirement, price Enterprise Cloud or design an external approval gate. Do not treat a team plan as sufficient.
-
-**Allowances are shared and consumable.** Free minutes and storage are shared across the organisation or billing account, not granted per repository, pipeline or user. Failed runs and retries consume minutes, and build validation, tests and multiple solution imports add up.
-
-GitHub storage is shared between Actions artefacts and Packages, so a short retention policy is both a cost and a security control. Azure DevOps Pipeline Artifacts do not incur Azure Artifacts package-feed storage charges, but retention policies still apply.
-
-**Self-hosting moves cost to operations.** Self-hosted agents can solve the 60-minute Azure DevOps cap and long GitHub runs, and Azure includes one free self-hosted parallel job with unlimited minutes. They also bring patching, isolation, workspace cleanup, credential persistence and network-access responsibilities. The supplied ALM4Dataverse jobs request a 360-minute timeout, which still applies on self-hosted runners unless you change it.
-
-**Public repositories are not a free tier for enterprise delivery.** Hosted GitHub runners are free for public repositories, but solution source, environment configuration, exported records, logs and hook output can contain confidential business information. Do not trade confidentiality for CI minutes. Budget for private-repository allowances.
-
-**Tenant and licensing boundaries stay.** Azure DevOps setup expects the setup account, organisation and Dataverse environments to share an Entra tenant, with other clouds available through cloud selection. GitHub setup does not have that organisation coupling but still needs scoped Entra application identities and the right environment protection. Neither platform changes Power Platform, Dataverse or service-account licensing.
 
 ## Choosing between them
 
@@ -59,28 +43,21 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 - Choose **GitHub** when the organisation already uses GitHub, wants its marketplace and reusable workflows, or needs OIDC federation. Private repositories need a plan with environments, and independent required-reviewer approvals generally need Enterprise Cloud.
 - **Do not migrate source control just to adopt a framework.** Migration carries cost in history, policies, integrations, identities and retraining. If a plan limit blocks the release process, compare a plan upgrade, a paid parallel job or a self-hosted runner with the cost of moving between Azure DevOps and GitHub.
 
+Before you commit, time a representative upgrade on the agents you intend to use, and check the single-job limit as well as the monthly minutes. On GitHub, prove on the intended plan that a *different* person has to approve a production job.
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Compare current prices, approvals and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/). Solutions and configuration work on both, but values, identities, approvals and history don't move across for you.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Time a representative baseline and upgrade on your intended Azure DevOps agent pool. Check the single-job limit as well as monthly minutes. On GitHub, use a private repository on the intended plan and demonstrate that a different person must approve a production job. Check whether the initiator can approve or bypass it. If that test fails, price the necessary plan or an independently enforced external gate before deciding.
-
 ## References and implementation resources
 
-- [ALM4Dataverse platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) - advertised plan allowances, hosted-job time limits, paid capacity, seat and storage costs.
-- [ALM4Dataverse FAQ: Should I use Azure DevOps or GitHub?](https://alm4dataverse.github.io/stable/faqs/#should-i-use-azure-devops-or-github) - platform-fit summary.
-- [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations) and [platform limitations](https://alm4dataverse.github.io/stable/setup/platform-limitations/) - approval and setup constraints by platform.
-- [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) and [GitHub pricing](https://github.com/pricing) - current official prices.
-- [Concurrent jobs and licensing](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs?view=azure-devops), [Actions limits](https://docs.github.com/en/actions/reference/limits) and [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) - hosted, self-hosted, minute and storage rules.
-- [Azure DevOps quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-azdo/) and [GitHub Actions quickstart](https://alm4dataverse.github.io/stable/getting-started/quickstart-github/) - ALM4Dataverse setup for each platform.
-- [ALM4Dataverse authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [usage limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - identity choices and boundaries.
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) - platform and community tools involved.
+- [Azure DevOps pricing](https://azure.microsoft.com/en-us/pricing/details/devops/azure-devops-services/) - current official prices.
+- [Concurrent jobs and licensing](https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs?view=azure-devops) - hosted, self-hosted, minute and storage rules.
+- [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) — protection rules, required reviewers, wait timers, branch or tag policies, and setup prerequisites.
 
 ## Related reading
 
-- [Why ALM4Dataverse, and how alternatives compare](approach-comparison.md)
-- [Promoting one build through ordered environments in Power Platform](approvals-and-promotion.md)
-- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
+- [Approaches compared](approach-comparison.md): a separate decision from the platform.
+- [Approvals and promotion](approvals-and-promotion.md): what a real gate needs.
+- [Identities and access](deployment-identities.md): authentication on each platform.

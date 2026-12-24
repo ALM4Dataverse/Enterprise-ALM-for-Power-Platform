@@ -7,50 +7,28 @@ management reference for **Power Platform**, **Dynamics 365** and Copilot apps b
 Read the guide at
 **[alm4dataverse.github.io/enterprise-alm-for-power-platform](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/)**.
 
-The guide has seven sections, plus a single start-here overview:
+It has about 40 short pages:
 
-- **The pro-code shift** - plain-language briefing pages for teams and their leads
-  moving from low-code to pro-code work with AI agents: why it is different, source of
-  truth, teams without a pro-code background, review and quality, identity and trust,
-  security with AI agents, and release discipline and the team operating model.
-- **Foundations** - the decisions to make before configuring tooling: principles and
-  ownership, environments and topology, solutions and branching, source control and
-  repository structure, reviews, choosing Azure DevOps or GitHub, why ALM4Dataverse and
-  how alternatives compare, alternatives and migration, and scaling across repositories.
-- **Delivery lifecycle** - the ALM4Dataverse stage-by-stage path from reproducible
-  builds and composing delivery actions through release artefacts and pinning, target
-  settings and identities, data and hooks, testing and code-level checks, approvals,
-  release cadence and recovery.
-- **Components and platforms** - playbooks for how each component or platform surface
-  changes the release contract: solutions and solution layers, publishers and component
-  inclusion, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows,
-  canvas apps, cloud flows, Copilot Studio agents, harnesses and environments, and
-  Copilot Managed Runtime.
-- **Adjacent technologies** - Microsoft Fabric and Power BI workspaces, Azure
-  infrastructure and SharePoint templates managed alongside Dataverse solutions.
-- **Operations and security** - AI-assisted delivery and agent trust boundaries, release
-  supply-chain security, governance and day-to-day operations.
-- **Reference** - the consolidated anti-patterns guide, the Microsoft and community tools
-  catalogue, and the glossary.
+- **The release that went wrong**: a deployment that passes every check and still stops the
+  business. The other chapters come back to it.
+- **Decide**: principles, environments, solutions and layers, branching, source control,
+  platform, approach, building your own pipelines and sharing across repositories.
+- **Build and prove**: builds, supply chain, testing, code checks, configuration data and
+  data migration.
+- **Release and recover**: settings and connections, identities, approvals, feature flags,
+  recovery and operations.
+- **Component notes**: what canvas apps, flows, plug-ins, Code Apps, connectors, dataflows,
+  Power Pages, Copilot Studio agents, Copilot Managed Runtime, Fabric, Azure and SharePoint
+  each change about a release.
+- **Working with AI agents**: limiting the tools and helping the team.
+- An anti-pattern table and a glossary.
 
-ALM4Dataverse is the primary enterprise implementation route this guide uses and
-recommends. Briefing pages explain the team challenge in plain language and link to the
-technical chapters. Chapters start with the general explanation, best practice and
-trade-offs, then link to the matching task in ALM4Dataverse's own documentation under
-**Configuring in ALM4Dataverse**, with any limit that would change your decision. Each chapter then adds a brief **Implementing this in your own Azure
-DevOps or GitHub pipelines** section for custom pipelines on either platform. Section
-landings explain the intent and reading order of each part; reference pages are lookup
-material.
+ALM4Dataverse is the route this guide recommends, and its author wrote both. Chapters teach the
+decision first, then link to the matching task in ALM4Dataverse's own documentation.
 
 Power Platform Pipelines is enough for one solution in one tenant with managed targets. The
-guide is for releases that have outgrown it. Manual
-export/import depends on a person, is non-repeatable, gives weak review, audit and evidence
-and cannot enforce build identity, settings or approvals. Power Platform Pipelines is an
-in-product, maker-led, single-solution deployment tool with managed-target and licensing
-constraints, one development environment per solution, no multi-solution dependency builds,
-no arbitrary data, assets or hooks, no custom build logic, limited repository review and no
-cross-tenant delivery. It suits simple single-solution cases, not enterprise delivery. Read
-the [comparison of approaches](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/stable/approach-comparison/)
+guide is for releases that have outgrown it. Read the
+[comparison of approaches](https://alm4dataverse.github.io/enterprise-alm-for-power-platform/stable/approach-comparison/)
 for the detail.
 
 ## Repository layout
@@ -60,7 +38,7 @@ for the detail.
 | `docs/` | Guide pages and generated diagram assets |
 | `brand/` | Logo, favicon and social card sources and generated images |
 | `tools/alm-guide-diagrams/` | D2 sources, sequence and lifecycle SVG generators, icons and regeneration instructions |
-| `scripts/check-docs.py` | Local documentation link, anchor, description and page-type contract checks |
+| `scripts/check-docs.py` | Local documentation link, anchor, description, length and page contract checks |
 
 ## Diagrams and icons
 
@@ -69,7 +47,7 @@ Modern Technical Press visual identity and Systems Blueprint diagram language: a
 canvas, deep navy and teal stage shapes with amber gate accents, thin connectors, mono
 labels and serif titles. Flow diagrams live as D2 sources, sequence diagrams are built by
 `generate_sequences.py`, the lifecycle overview is built by `generate_svg.py`, the Git
-branch strategy diagrams are built by `generate_branch_diagrams.py`, and the concept and briefing infographics are built by
+branch strategy diagrams are built by `generate_branch_diagrams.py`, and the concept diagrams are built by
 `generate_pro_code_diagrams.py` and `generate_topic_diagrams.py`.
 
 See [tools/alm-guide-diagrams/README.md](tools/alm-guide-diagrams/README.md) for the
@@ -99,13 +77,10 @@ filenames redirect to the new project path.
 
 Read [AGENTS.md](AGENTS.md) before editing. The guide is written in the author's British
 English voice: direct, practical, opinionated and clear about ALM4Dataverse as the primary
-route, with contractions allowed and reasons explained in practice. Keep section landings
-focused on orientation and link lists, briefing pages focused on plain-language team
-challenges linked to technical detail and ending with short ALM4Dataverse and
-own-pipelines sections, reference pages focused on lookup, and chapters on concepts plus
-short configuration guidance. Follow [the cross-repository review procedure](AGENTS.md#keeping-the-guide-and-the-product-in-step)
+route, with contractions allowed and reasons explained in practice. Keep it short: one
+subject has one home, and at most three references a page. Follow [the cross-repository review procedure](AGENTS.md#keeping-the-guide-and-the-product-in-step)
 when changing product guidance. Check the behaviour against a released tag and follow
-the links in both directions. The [worked release](docs/delivery-pipeline.md#follow-build-184)
+the links in both directions. The [worked release](docs/release-story.md)
 connects the decision, evidence, failure and recovery across chapters.
 
 ## License

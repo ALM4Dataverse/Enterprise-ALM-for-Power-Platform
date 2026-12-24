@@ -342,36 +342,6 @@ def solution_install_update_upgrade() -> str:
     return "\n".join(parts) + "\n"
 
 
-def connection_vs_reference() -> str:
-    w, h = 1160, 640
-    parts = base(w, h, "Connection references bind solutions to target connections", "The solution carries a reference; each environment supplies its own authorised connection")
-    panel(parts, 52, 128, 300, 374, "SOLUTION PACKAGE - TRAVELS", fill=SOFT, stroke=SOFT_BORDER)
-    for i, (title, body, icon) in enumerate(
-        [
-            ("Custom connector", "API definition and policies", "code"),
-            ("Connection reference", "Schema name + connector identity", "tag"),
-            ("Environment variable", "Target host and setting definitions", "sliders"),
-        ]
-    ):
-        card(parts, 68, 164 + i * 104, 268, 88, title, body, icon=icon, fill=NOTE, stroke=INK, title_size=12.5, body_size=11, wrap_title=26, wrap_body=36, icon_size=20)
-    envs = [
-        (400, "DEVELOPMENT", "DevConnection", "Dev owner + makers"),
-        (770, "TEST / PRODUCTION", "ProdConnection", "Process owner + support"),
-    ]
-    for x, title, conn, shared in envs:
-        panel(parts, x, 128, 338, 374, title, fill=NOTE, stroke=SOFT_BORDER)
-        card(parts, x + 16, 164, 306, 94, "Connection created here", conn, icon="key", fill=TEAL_SOFT, stroke=TEAL_BORDER, title_color=TEAL_TEXT, title_size=13, body_size=12, wrap_title=28, wrap_body=36)
-        card(parts, x + 16, 274, 306, 82, "Authorised and shared with", shared, icon="users", fill=NOTE, stroke=INK, title_size=13, body_size=11.5, wrap_title=28, wrap_body=36)
-        parts.append(text_lines(x + 16, 386, ["Deployment supplies this connection ID"], 11.5, TEXT_SOFT, weight="600"))
-    arrow(parts, 354, 300, 397, 300)
-    arrow(parts, 354, 360, 397, 360, dash=True)
-    arrow(parts, 354, 420, 767, 420, dash=True)
-    parts.append(text_lines(560, 408, ["target connection ID applied at deployment"], 10.5, MUTED, anchor="middle", weight="600"))
-    note_strip(parts, 52, 528, 1056, 64, "Connections are created, consented and shared per environment outside deployment. A schema name and authorisation must match the target; deployment does not create the connection or grant access.", wrap_chars=112)
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
 def connector_deployment_order() -> str:
     w, h = 1160, 580
     parts = base(w, h, "Custom connector order in a release", "Ship the connector solution before any app, flow or agent that consumes it")
@@ -439,23 +409,6 @@ def dataflow_layer_fixup() -> str:
     parts.append(text_lines(736, 256, ["import", "adds below"], 10, MUTED, anchor="middle", weight="600"))
     note_strip(parts, 72, 456, 1040, 64, "Pattern: deploy the unmanaged fix-up, fix connections in the portal, reconcile the first refresh and monitor failures. Verify the active definition rather than trusting a green import.", wrap_chars=112)
     note_strip(parts, 72, 538, 1040, 64, "Application users and service principals cannot deploy dataflows. A dedicated owner, refresh verification and a named recovery path remain part of the release.", wrap_chars=112, fill=SOFT, stroke=SOFT_BORDER, color=TEXT_SOFT, icon="lock")
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
-def agent_source_authority() -> str:
-    w, h = 1160, 640
-    parts = base(w, h, "Choose what is authoritative for a Copilot Studio agent", "Cloud authoring, solution Git integration and local definition files can overwrite one another")
-    sources = [
-        (52, "Cloud Copilot Studio", "Makers edit agents and components in the browser", "users", NOTE, INK, INK),
-        (412, "Solution Git integration", "Development environment syncs solutions with Azure DevOps or GitHub", "branch", NOTE, INK, INK),
-        (772, "Local definition files", "VS Code extension or msagent CLI (preview) edit YAML locally and deploy or pull", "terminal", NOTE, INK, INK),
-    ]
-    for x, title, body, icon, fill, stroke, color in sources:
-        card(parts, x, 130, 336, 162, title, body, icon=icon, fill=fill, stroke=stroke, title_color=color, title_size=14, body_size=12, wrap_title=30, wrap_body=42)
-        arrow(parts, x + 168, 296, 580 if x == 412 else (490 if x == 52 else 670), 350)
-    card(parts, 360, 354, 440, 74, "One authoritative source per agent", "Choose cloud, solution Git or local files explicitly", icon="scale", fill=TEAL_SOFT, stroke=TEAL_BORDER, title_color=TEAL_TEXT, title_size=14, body_size=11.5, wrap_title=36, wrap_body=50, icon_color=TEAL_TEXT)
-    note_strip(parts, 52, 480, 1056, 64, "Pull cloud edits before local work and reconcile before pushing. A local push or solution import can overwrite a stale cloud draft; publishing remains a separate deliberate step.", wrap_chars=112)
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -683,41 +636,6 @@ def pinned_inputs_to_lock() -> str:
     return "\n".join(parts) + "\n"
 
 
-def managed_environment_controls() -> str:
-    w, h = 1160, 700
-    parts = base(w, h, "Environment controls around a release", "Tenant, group, managed environment and pipeline controls layer together")
-    panel(parts, 52, 124, 1056, 470, "TENANT / ENTRA ID / PURVIEW", fill=SOFT, stroke=SOFT_BORDER)
-    panel(parts, 96, 166, 968, 396, "ENVIRONMENT GROUP + SECURITY GROUPS + DLP / CONDITIONAL ACCESS", fill=NOTE, stroke=INK)
-    panel(parts, 140, 208, 880, 318, "MANAGED ENVIRONMENT (LICENSING): SHARING LIMITS · SOLUTION CHECKER · BACKUP RETENTION", fill=TEAL_SOFT, stroke=TEAL_BORDER, label_color=TEAL_TEXT)
-    card(parts, 180, 260, 800, 110, "Environment: development / test / production", "Dataverse data · app users and roles · connections and connection references · environment values · flows and agents", icon="database", fill=NOTE, stroke=INK, title_size=14, body_size=12, wrap_title=46, wrap_body=76)
-    card(parts, 180, 396, 380, 100, "Pipeline approvals and identity", "Branch policies, deployment approvals, service connection / OIDC and environment-scoped secrets", icon="approval", fill=NOTE, stroke=INK, title_size=13, body_size=11, wrap_title=30, wrap_body=48)
-    card(parts, 600, 396, 380, 100, "Tenant policy stays outside YAML", "Conditional Access, environment groups, DLP, connector and MCP allow lists, audit retention", icon="lock", fill=AMBER_SOFT, stroke=AMBER_BORDER, title_color=AMBER_TEXT, title_size=13, body_size=11, wrap_title=30, wrap_body=48, icon_color=AMBER_TEXT)
-    parts.append(text_lines(w / 2, 636, ["Licensing, admin-centre settings and approval rules depend on plan; verify current platform limits for every environment."], 12.5, TEXT_SOFT, anchor="middle", weight="600"))
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
-def harness_choice() -> str:
-    w, h = 1160, 640
-    parts = base(w, h, "Choose a Copilot Studio harness and plan upgrades", "Harness changes capabilities, billing and upgrade behaviour; check the current comparison")
-    harnesses = [
-        (52, "Standard harness", "Bounded, rule-based topics and actions", ["Component collections: topics, knowledge, actions, entities", "Uses existing Copilot Studio licensing", "No skills or memory", "Upgrade creates a new agent copy"], TEAL_SOFT, TEAL_BORDER, TEAL_TEXT, "intent"),
-        (412, "Customer Conversation harness", "External voice and chat scenarios", ["Multi-agent escalation", "Uses Copilot Credits", "Match channels, authentication and telemetry", "Evaluate before production"], NOTE, INK, INK, "users"),
-        (772, "Microsoft Copilot harness", "Long-running, reasoning-heavy processes", ["Instructions, knowledge, tools, skills, workflows, MCP servers, connected agents and memory", "Usage-based Copilot Credits", "Connected agents delegate only to same harness", "No upgrade path back to standard"], AMBER_SOFT, AMBER_BORDER, AMBER_TEXT, "agent"),
-    ]
-    for x, title, sub, bullets, fill, stroke, color, icon in harnesses:
-        card(parts, x, 130, 336, 388, title, sub, icon=icon, fill=fill, stroke=stroke, title_color=color, body_color=TEXT_SOFT, title_size=14, body_size=11.5, wrap_title=30, wrap_body=42, icon_color=color)
-        by = 248
-        for bullet in bullets:
-            lines = wrap(bullet, 36)
-            parts.append(f'<circle cx="{x + 22:g}" cy="{by - 4:g}" r="3" fill="{color}"/>')
-            parts.append(text_lines(x + 32, by, lines, 11.5, TEXT_SOFT, leading=15))
-            by += len(lines) * 15 + 17
-    note_strip(parts, 52, 546, 1056, 64, "Model changes are releases: evaluate against the new default, record harness and model in evidence and keep the old agent available until the new copy is proven.", wrap_chars=112)
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
 def cloud_flow_release_view() -> str:
     w, h = 1160, 600
     parts = base(w, h, "Solution-aware cloud flow release", "Connection references and variables travel; target bindings, ownership and activation do not")
@@ -781,21 +699,6 @@ def feature_flag_rollout() -> str:
     ]
     flow_row(parts, 52, 146, 246, 236, 20, items)
     note_strip(parts, 52, 446, 1056, 64, "A flag is not testing, approval or schema rollback. It cannot undo records, emails or migrations, and disabling it is still a controlled operational change.", wrap_chars=112)
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
-def frontend_build_map() -> str:
-    w, h = 1160, 580
-    parts = base(w, h, "Frontend build to web resource package", "Build from the lockfile, map only declared output and keep environment endpoints outside")
-    items = [
-        {"title": "Project + lockfile", "body": "Front-end source and package lock in Git", "icon": "folder"},
-        {"title": "Pinned build", "body": "Pinned Node and npm ci produce dist output", "icon": "terminal"},
-        {"title": "Solution mapping", "body": "Folder, FileToFile or FileToPath injects declared output only", "icon": "layers"},
-        {"title": "Pack and deploy", "body": "Map into the solution package; deploy and verify from target", "icon": "package", "fill": INK, "title_color": "#ffffff", "body_color": "#dbe8ec"},
-    ]
-    flow_row(parts, 52, 146, 250, 226, 20, items)
-    note_strip(parts, 52, 432, 1056, 64, "Keep node_modules and build output out of source. Runtime endpoints belong in target configuration; a bundle with a development URL baked in deploys quietly and fails in production.", wrap_chars=112)
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -925,23 +828,6 @@ def solution_integration_models() -> str:
     return "\n".join(parts) + "\n"
 
 
-def solution_integration_decision() -> str:
-    w, h = 1160, 640
-    parts = base(w, h, "Where should these changes be integrated?", "Prefer source integration for coupled change; reserve runtime composition for genuine boundaries")
-    card(parts, 330, 116, 500, 54, "Two areas of an application need to change", None, icon="layers", fill=INK, title_color="#ffffff", title_size=13.5, wrap_title=42)
-    arrow(parts, 580, 172, 580, 196)
-    card(parts, 260, 202, 640, 72, "Do they share tables or schema, change together often, or need one review?", None, icon="intent", fill=TEAL_SOFT, stroke=TEAL_BORDER, title_color=TEAL_TEXT, title_size=12.5, wrap_title=68, icon_color=TEAL_TEXT)
-    arrow(parts, 500, 276, 330, 306)
-    arrow(parts, 660, 276, 830, 306)
-    parts.append(text_lines(398, 292, ["yes"], 10.5, TEAL_TEXT, weight="700", anchor="middle"))
-    parts.append(text_lines(770, 292, ["no / independent owners"], 10.5, AMBER_TEXT, weight="700", anchor="middle"))
-    card(parts, 52, 310, 516, 216, "Integrate in source first", "Merge branches through review, build once from the merged source and deploy one package. If a component still needs its own release cadence, split the solution boundary after source integration and use feature flags to decouple exposure.", icon="branch", fill=TEAL_SOFT, stroke=TEAL_BORDER, title_color=TEAL_TEXT, title_size=14, body_size=11.5, wrap_title=34, wrap_body=72)
-    card(parts, 592, 310, 516, 216, "Consider separate solutions", "Use runtime composition only where owners and release cadence are genuinely independent or platform size or segmentation requires a split. Keep one publisher per app, explicit dependency order and no overlapping root components or unmanaged layers.", icon="layers", fill=AMBER_SOFT, stroke=AMBER_BORDER, title_color=AMBER_TEXT, title_size=14, body_size=11.5, wrap_title=34, wrap_body=72, icon_color=AMBER_TEXT)
-    note_strip(parts, 52, 554, 1056, 56, "Always keep source in Git, build once, deploy managed downstream and prevent unmanaged layers. Revisit the split if coordinating layers costs more than shipping.", wrap_chars=126)
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
 def automation_composition_layers() -> str:
     w, h = 1160, 630
     parts = base(
@@ -1023,202 +909,6 @@ def automation_composition_layers() -> str:
         54,
         "Move the whole state-check and import block into one reviewed script; keep gates in YAML and reports as evidence.",
         wrap_chars=122,
-    )
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
-def automation_approach_pros_cons() -> str:
-    w, h = 1160, 780
-    parts = base(w, h, "Choose by responsibility, not ideology", "Each mechanism has a sweet spot and a boundary that belongs in another layer")
-    columns = [
-        (
-            52,
-            "Pipeline YAML",
-            "Orchestration and control flow",
-            "pipeline",
-            TEAL_SOFT,
-            TEAL_BORDER,
-            TEAL_TEXT,
-            [
-                "Visible stage, job and environment graph in source",
-                "Approvals, permissions, identities and audit built in",
-                "Matrices and simple conditions choose target or job",
-                "Thin boundary: call one script, publish its report",
-            ],
-            [
-                "No loops, JSON transforms or data joins in expressions",
-                "Joining list output to import paths needs many steps",
-                "Output variables and conditions become a fragile tangle",
-                "YAML expressions cannot be unit tested locally",
-            ],
-            "Use for: triggers, target selection, gates, approvals and calling reviewed scripts.",
-        ),
-        (
-            412,
-            "PPBT tasks and PAC CLI",
-            "Lower-level solution operations",
-            "terminal",
-            NOTE,
-            INK,
-            INK,
-            [
-                "Tasks and CLI list, import, pack, unpack and check",
-                "Official commands for both Azure DevOps and GitHub",
-                "Explicit import and upgrade commands for your script",
-                "Keeps archive and solution handling on Microsoft tooling",
-            ],
-            [
-                "Does not decide install, upgrade, skip or fail for you",
-                "Output formats and preview commands can change",
-                "Auth mode and interactive prompts vary by command",
-                "Needs wrapper scripts for loops, checks and exit codes",
-            ],
-            "Use for: one operation per step, or raw commands called by a reviewed script.",
-        ),
-        (
-            772,
-            "PowerShell module",
-            "Rnwood.Dataverse.Data.PowerShell",
-            "code",
-            AMBER_SOFT,
-            AMBER_BORDER,
-            AMBER_TEXT,
-            [
-                "Get-DataverseSolution returns structured target state",
-                "Get-DataverseSolutionFile reads package metadata",
-                "Import-DataverseSolution chooses import or upgrade",
-                "Invoke-DataverseSolutionUpgrade applies staged upgrades",
-            ],
-            [
-                "Intelligent defaults do not encode your release policy",
-                "Check same version, newer target and unmanaged state",
-                "Module install, version pin and startup cost on runners",
-                "Broad access needs scoped identity and Pester tests",
-            ],
-            "Use for: state-aware decisions, imports, staged upgrades, data work and reports.",
-        ),
-    ]
-    for x, title, sub, icon, fill, stroke, color, pros, cons, use in columns:
-        parts.extend(rounded_card(x, 126, 336, 566, NOTE, INK, 1.7, 8, shadow=False))
-        parts.append(icon_use(icon, x + w * 0 + 16, 144, 28, color))
-        parts.append(text_lines(x + 54, 164, [title], 14, INK, weight="700"))
-        parts.append(text_lines(x + 16, 190, [sub], 11.5, color, weight="600"))
-        list_box(parts, x + 16, 212, 304, 152, "STRENGTHS", pros, fill, stroke, color, wrap_chars=38)
-        list_box(parts, x + 16, 376, 304, 164, "TRADE-OFFS AND LIMITS", cons, AMBER_SOFT, AMBER_BORDER, AMBER_TEXT, wrap_chars=38)
-        parts.extend(rounded_card(x + 16, 552, 304, 112, SOFT, SOFT_BORDER, 1.2, 6, shadow=False))
-        parts.append(text_lines(x + 26, 574, ["USE IT FOR"], 9.5, MUTED, weight="700", family=MONO))
-        parts.append(text_lines(x + 26, 596, wrap(use, 40), 11.5, TEXT_SOFT, leading=15))
-    note_strip(
-        parts,
-        52,
-        708,
-        1056,
-        48,
-        "Keep YAML thin, use PPBT tasks or PAC CLI for raw operations and move multi-step state decisions into one reviewed script.",
-        wrap_chars=126,
-    )
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
-def automation_decision_path() -> str:
-    w, h = 1160, 650
-    parts = base(w, h, "Where should this logic live?", "Match orchestration, raw commands and state-aware decisions to their layer")
-    card(
-        parts,
-        280,
-        114,
-        600,
-        58,
-        "Install or upgrade a solution based on target state",
-        None,
-        icon=None,
-        fill=INK,
-        title_color="#ffffff",
-        title_size=13.5,
-        wrap_title=50,
-        title_align="center",
-    )
-    for tx in (220, 580, 940):
-        arrow(parts, 580, 174, tx, 214)
-    paths = [
-        (
-            52,
-            "Choose target, run gate or approve a stage",
-            "Pipeline YAML",
-            "triggers, matrices, conditions, environments, permissions",
-            "Keep expressions simple; call a script for live state.",
-            "pipeline",
-            TEAL_SOFT,
-            TEAL_BORDER,
-            TEAL_TEXT,
-        ),
-        (
-            412,
-            "List, pack, check or import one solution",
-            "PPBT task or PAC CLI command",
-            "lower-level pieces: list, import, pack, unpack, check, export",
-            "Good inside a wrapper script; not a policy engine alone.",
-            "terminal",
-            NOTE,
-            INK,
-            INK,
-        ),
-        (
-            772,
-            "Compare state; install, upgrade, skip or fail",
-            "PowerShell script with the module",
-            "Get-DataverseSolution, Get-DataverseSolutionFile, Import-DataverseSolution",
-            "Whole decision belongs in one script, with one exit code.",
-            "code",
-            AMBER_SOFT,
-            AMBER_BORDER,
-            AMBER_TEXT,
-        ),
-    ]
-    for x, question, answer, detail, note, icon, fill, stroke, color in paths:
-        card(
-            parts,
-            x,
-            222,
-            336,
-            244,
-            question,
-            answer,
-            icon=icon,
-            fill=fill,
-            stroke=stroke,
-            title_color=color,
-            title_size=13.5,
-            body_size=12,
-            wrap_title=30,
-            wrap_body=42,
-            icon_color=color,
-        )
-        parts.append(text_lines(x + 16, 356, wrap(detail, 44), 11, TEXT_SOFT, leading=14.5))
-        parts.append(text_lines(x + 16, 420, wrap(note, 42), 10.5, color, leading=13.5, weight="600"))
-    note_strip(
-        parts,
-        52,
-        500,
-        1056,
-        64,
-        "A hybrid is normal: YAML selects the target and gate, one script owns the state check, decision, import, verification and report.",
-        wrap_chars=122,
-    )
-    note_strip(
-        parts,
-        52,
-        574,
-        1056,
-        46,
-        "If YAML and inline PowerShell keep taking turns for one decision, stop adding conditions and move the block into a script.",
-        wrap_chars=126,
-        fill=SOFT,
-        stroke=SOFT_BORDER,
-        color=TEXT_SOFT,
-        icon="eye",
     )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -1339,99 +1029,18 @@ def automation_script_boundary() -> str:
     return "\n".join(parts) + "\n"
 
 
-def composed_delivery_flow() -> str:
-    w, h = 1160, 640
-    parts = base(
-        w,
-        h,
-        "A state-aware release: install, upgrade or skip",
-        "YAML orchestrates; one script checks target state, chooses the action and reports evidence",
-    )
-    items = [
-        {
-            "title": "YAML pipeline",
-            "body": "Pick target, apply approval and permissions, call one reviewed deploy script",
-            "icon": "pipeline",
-            "fill": TEAL_SOFT,
-            "stroke": TEAL_BORDER,
-            "title_color": TEAL_TEXT,
-        },
-        {
-            "title": "State check",
-            "body": "Read package metadata and target state: installed, version, managed or unmanaged, upgrade staged",
-            "icon": "eye",
-        },
-        {
-            "title": "Script decision",
-            "body": "Missing: import. Older: update or staged upgrade. Same: skip. Newer or unmanaged: fail",
-            "icon": "code",
-            "fill": AMBER_SOFT,
-            "stroke": AMBER_BORDER,
-            "title_color": AMBER_TEXT,
-        },
-        {
-            "title": "Verified evidence",
-            "body": "Expected version active, JSON report retained, non-zero exit blocks promotion",
-            "icon": "validate",
-            "fill": INK,
-            "title_color": "#ffffff",
-            "body_color": "#dbe8ec",
-        },
-    ]
-    flow_row(parts, 52, 146, 250, 210, 20, items)
-    note_strip(
-        parts,
-        52,
-        390,
-        1056,
-        64,
-        "YAML owns target, approval and identity; one script owns state check, action selection, data migration, verification and exit code.",
-        wrap_chars=120,
-    )
-    note_strip(
-        parts,
-        52,
-        470,
-        1056,
-        64,
-        "Do not wire list, import and upgrade steps through YAML outputs and conditions. Move the decision into the script and publish its report.",
-        wrap_chars=120,
-    )
-    note_strip(
-        parts,
-        52,
-        550,
-        1056,
-        64,
-        "In the script: Get-DataverseSolutionFile and Get-DataverseSolution read state; Import-DataverseSolution imports or stages; Invoke-DataverseSolutionUpgrade promotes a staged upgrade.",
-        wrap_chars=120,
-        fill=TEAL_SOFT,
-        stroke=TEAL_BORDER,
-        color=TEAL_TEXT,
-        icon="code",
-    )
-    parts.append("</svg>")
-    return "\n".join(parts) + "\n"
-
-
 GENERATORS = {
     "automation-composition-layers": automation_composition_layers,
-    "automation-approach-pros-cons": automation_approach_pros_cons,
-    "automation-decision-path": automation_decision_path,
     "automation-script-boundary": automation_script_boundary,
-    "composed-delivery-flow": composed_delivery_flow,
     "solution-integration-models": solution_integration_models,
-    "solution-integration-decision": solution_integration_decision,
     "solution-layer-stack": solution_layer_stack,
     "base-and-application-layer-ownership": base_application_ownership,
     "component-inclusion-modes": component_inclusion_modes,
     "solution-install-update-upgrade-decision": solution_install_update_upgrade,
-    "connection-vs-connection-reference": connection_vs_reference,
     "connector-deployment-order": connector_deployment_order,
     "code-app-publish-routes": code_app_routes,
     "desktop-flow-release-dependencies": desktop_flow_dependencies,
     "dataflow-layer-and-portal-fixup": dataflow_layer_fixup,
-    "agent-source-authority": agent_source_authority,
     "agent-release-boundaries": agent_release_boundaries,
     "cmr-git-to-target": cmr_release_path,
     "fabric-workspace-release": fabric_workspace_release,
@@ -1444,12 +1053,9 @@ GENERATORS = {
     "review-and-protection-gates": review_and_protection_gates,
     "power-pages-site-models": power_pages_models,
     "pinned-inputs-to-lock-to-deployment": pinned_inputs_to_lock,
-    "managed-environment-controls": managed_environment_controls,
-    "harness-choice-and-upgrade": harness_choice,
     "cloud-flow-release-view": cloud_flow_release_view,
     "canvas-app-release-view": canvas_app_release_view,
     "feature-flag-rollout": feature_flag_rollout,
-    "frontend-build-map": frontend_build_map,
     "migration-rehearsal-cutover-reconciliation": migration_rehearsal_reconciliation,
 }
 
