@@ -119,12 +119,9 @@ If several environments use the same custom connector, expect a separate connect
 *Figure 1. Deploy the connector solution first, bind environment-specific values, then deploy consuming solutions and verify authentication.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse deploys custom connectors cleanly by giving them their own solution first. List the connector solution before every consuming solution in `solutions` in `alm-config.psd1`; guided setup's solutions step sets that order, and DEPLOY imports the connector solution then binds consumers' connection references to target connections.
-
-To configure this, add the connector's host and security values for each target in guided setup's environment-values editor, and bind consumers' connection references through `DataverseConnRef_<schema_name>` values or the JSON mapping. ALM4Dataverse creates no connections, grants no sharing and resaves nothing after deployment. For more information see [binding target connections and values](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/).
+[Bind connections for each target](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), with the connector's solution listed before the solutions that use it. Creating, consenting to and sharing the connection stay manual.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

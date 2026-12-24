@@ -94,12 +94,9 @@ Artefacts are executable release content because they include deployment scripts
 | Artefact handling | Build once, retention, optional attestations | Pipeline artefacts, retention, packaged deployment scripts |
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup, select a reviewed shared repository and pin its `ref` in `alm-config.psd1`. Use the authentication step to separate each target's identity and prefer federation. Review changes to the generated workflow or pipeline files, particularly permissions to write source, publish or deploy.
-
-BUILD packages the shared runtime and records resolved dependencies. DEPLOY uses that retained build. Review changes to the shared pin separately from changes to historic packages. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and [updating](https://alm4dataverse.github.io/stable/usage/updating/).
+[Pin the shared version](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and [review the difference before you change it](https://alm4dataverse.github.io/stable/usage/updating/). An existing build keeps the shared code it was packaged with.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

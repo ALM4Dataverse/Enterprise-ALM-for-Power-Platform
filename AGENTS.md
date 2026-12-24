@@ -31,8 +31,9 @@ integration, ebook builder and publishing workflows live in
   product-specific terms on first use.
 - Give every page a clear through-line: why it matters, how to decide, how the routes
   differ, what can go wrong and where to read the official detail.
-- Do not repeat the authorship or perspective note on inner pages. The author link and
-  perspective note belong only on the guide landing page (and the generated ebook cover and
+- Say plainly that the author wrote ALM4Dataverse where the reader is comparing or choosing
+  tools: `approach-comparison.md` and `tools-and-building-blocks.md`. Don't repeat it on
+  other inner pages. The full author link and perspective note belong on the guide landing page (and the generated ebook cover and
   front matter); chapters should show the guide's perspective through their content without
   announcing it.
 - Never refer to configuration sections as "tabs" in reader-facing prose.
@@ -60,7 +61,8 @@ integration, ebook builder and publishing workflows live in
   Explain what platform primitives they give natively and what a team would have to
   build or maintain. The own-pipelines section is brief and platform-specific, with real
   snippets where they help; it is not a parallel tutorial.
-- Power Platform Pipelines and manual export/import do not fit enterprise ALM. Keep them
+- Power Platform Pipelines is enough for one solution in one tenant with managed targets. Say
+  so. Neither it nor manual export/import carries the multi-part releases in this guide. Keep them
   comparison and context only, never configuration sections or an implementation route,
   and use [`approach-comparison.md`](docs/approach-comparison.md) as the base comparison
   instead of repeating the argument throughout the guide. Dataverse Git integration is
@@ -96,10 +98,17 @@ integration, ebook builder and publishing workflows live in
   Keep URLs stable; link to the released procedure rather than duplicating it.
   Run `python scripts/check-docs.py --product-root ../ALM4Dataverse` against the
   paired checkout to check the links and selected two-way reader journeys offline.
-- Follow the case-service example through the affected chapters. Build 184 replaces
-  183, the faulty owner mapping is a rehearsal fixture, the production import times
-  out, and the operator reconciles receipts before replay. A change to shipped
-  content needs a new build. Keep build numbers distinct from platform run IDs.
+- The guide has one running example: Contoso's supplier onboarding app replaces free-text
+  payment terms with a lookup. `delivery-pipeline.md` tells the whole story. Return to it
+  only where a chapter moves it forward. Elsewhere use a small local example that suits
+  the topic, or none. Keep the facts consistent: production runs build 171; rehearsal
+  rejects 179 because 23 of 412 suppliers have an unmapped term; 184 ships the fix; the
+  approval limit was changed directly in production; the deployment succeeds but the
+  finance system refuses the production account. The old column goes in a later release.
+  A change to shipped content needs a new build. Keep build numbers distinct from
+  platform run IDs. Product documentation doesn't use this story.
+- Every failure in an example must follow from the change being made and be possible with
+  the released product. Don't add a component or incident just to cover a topic.
 - Prefer three useful Related reading links: a prerequisite, the next decision and
   a likely failure. Include a snippet only if it demonstrates this chapter's
   control. State assumptions, check task inputs against the pinned tool and test
@@ -159,11 +168,8 @@ intent distinct:
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-What ALM4Dataverse does during EXPORT, BUILD and DEPLOY, then: each item to process
-needs to be added in guided setup at the step or editor path (or the specific keys in
-`alm-config.psd1`). Topic quirks, limits and preview status. End with
-"For more information see <link>" to the ALM4Dataverse detail page. Topic-specific
-options only — no catalogues, step sequences or code blocks.
+[Do the task](https://alm4dataverse.github.io/stable/...). One or two sentences on whatever
+would change the reader's decision or catch them out.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -178,23 +184,14 @@ so and give key points only.
   - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
     alone, technology-independent first: why it matters, how to decide, failure modes and
     best practice, with product names only where the technique needs an example. The
-    configuration section is a short note: aim for 60-120 words, with a hard
-    limit of 150 words including any code, and never longer than the general explanation.
-    It contains only (1) what ALM4Dataverse does during EXPORT, BUILD and DEPLOY in 1-3
-    sentences, (2) the guided-setup path (step or editor name) where each item to process
-    is added, (3) the specific options/values to set for this topic, with `alm-config.psd1`
-    underneath, (4) topic quirks, limits and preview status, and (5) a closing
-    "For more information see <link>". Keep options topic-specific — a handful that matter,
-    not catalogues, naming schemes, step sequences, version histories, code samples longer
-    than about three lines, or anything beyond what a reader needs to configure this topic. The
-    full contract belongs in ALM4Dataverse product documentation
-    (`https://alm4dataverse.github.io/stable/...` links), reached from the section.
-    Setup walkthroughs belong there too, not in this guide: there is no setup chapter
-    and chapters must not link to one. No fenced code blocks in configuration sections.
-    `scripts/check-docs.py` enforces the 150-word limit, the code-block ban, and that
-    every configuration section names guided setup and `alm-config.psd1`; a section
-    that needs more belongs in ALM4Dataverse docs, or the topic belongs in its own
-    sibling chapter whose general part carries the concepts.
+    configuration section is a link, not a summary: at most 60 words, no code blocks. Link
+    the page or heading where the reader does this task, with link text that names the
+    task. Then add only what would change their decision: a limit, a surprising default,
+    preview status or something left to them. Don't describe EXPORT, BUILD and DEPLOY
+    again, don't name setup steps or configuration keys for the sake of it, and don't
+    praise the product. If the product docs have no page for the task, fix that first. If
+    a caveat needs explaining, put it in the general part. `scripts/check-docs.py`
+    enforces the word limit, the code-block ban and at least one product link.
   - **Own-pipelines section.** Every chapter also has
     `## Implementing this in your own Azure DevOps or GitHub pipelines`: brief but
     substantive, platform-specific mechanics for building the same controls in a
@@ -217,8 +214,8 @@ so and give key points only.
   briefing type, not separate from the chapter rules. They have one H1, a 140-160
   character description, 400-2400 words, `## The short version` (non-landing pages),
   `## Questions for your team` (non-landing pages), and, after those questions, the same
-  short `## Configuring in ALM4Dataverse` (with anchor, at most 150 words, guided-setup
-  path and `alm-config.psd1`) and `## Implementing this in your own Azure DevOps or GitHub
+  short `## Configuring in ALM4Dataverse` (with anchor, at most 60 words and
+  a link to the task) and `## Implementing this in your own Azure DevOps or GitHub
   pipelines` (at most 350 prose words, both platforms named) sections as chapters. Code
   blocks are allowed only in own-pipelines sections, not earlier briefing prose. Each
   non-landing page needs at least two visuals and the landing at least one route diagram;
@@ -228,11 +225,8 @@ so and give key points only.
   and their leads, use "team" not "board", and never label the section an executive
   briefing. `scripts/check-docs.py` enforces the briefing rules.
 - Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
-  setup chapter). Chapter configuration sections name the guided-setup path and the
-  options to set, link to that detail, and add only short, topic-specific approach
-  notes, quirks and limits. Naming the relevant ALM4Dataverse capabilities and tools is
-  welcome there, with explicit **PREVIEW** or experimental status and a link to product
-  documentation for detailed behaviour.
+  setup chapter). Chapter configuration sections link to that detail and add only
+  what would change the reader's decision, with explicit **PREVIEW** or experimental status.
 - End every page with `## References and implementation resources` and
   `## Related reading`, in that order.
 - Use callouts sparingly for key controls and practical warnings; do not use them for
@@ -251,8 +245,9 @@ so and give key points only.
 
 ## Glossary
 
-- `docs/glossary.md` is the in-site reference glossary. Do not link readers to the
-  external ALM4Dataverse glossary.
+- `docs/glossary.md` is the in-site reference glossary. Define general ALM
+  terms here. For ALM4Dataverse terms give one short sentence and link to the product
+  glossary, which owns the exact definition.
 - Add every new term, acronym or overloaded word introduced in the guide to the glossary,
   in the appropriate category and with a concise British-English definition.
 - Include confusion-busting entries where useful (for example Dataverse versus GitHub
@@ -380,7 +375,7 @@ git diff --check
 briefing-page contract (word range, visuals, required headings and code blocks only in
 own-pipelines sections), the ALM4Dataverse anchor, one H1, 140-160 character frontmatter
 descriptions, balanced fences, local links and anchors, the implementation-section rules
-(at most 150 words, no fenced code blocks, guided-setup path and `alm-config.psd1` named),
+(at most 60 words, no fenced code blocks, at least one ALM4Dataverse link),
 the own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
 and GitHub named), and a ban on setup-baseline references and capability comparison
 sections. Also check that every new or edited page keeps its

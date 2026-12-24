@@ -37,7 +37,7 @@ release for YAML source-format and map-file support before converting a solution
 
 ## Install, update, or upgrade?
 
-For a managed solution, inspect the target **and** decide what should happen to components missing from the candidate. Dataverse offers update, upgrade and stage for upgrade. Your release policy chooses between them. A change in a particular version segment doesn't instruct Dataverse to delete anything.
+For a managed solution, inspect the target **and** decide what should happen to components missing from the candidate. Dataverse offers update, upgrade and stage for upgrade. Your release policy chooses between them. A change in a particular version segment doesn't instruct Dataverse to delete anything. Your tools may still use the version to choose, as [below](#when-the-tool-picks-the-version).
 
 | Check in this order | Decision | What to verify |
 | --- | --- | --- |
@@ -49,6 +49,12 @@ For a managed solution, inspect the target **and** decide what should happen to 
 | Candidate newer; remove omitted components | Upgrade | Check dependencies and data loss. Stage for upgrade if you need old and new components together during migration. Apply the upgrade after reconciliation. |
 
 Suppose `2.4.1.1` omits a column shipped in `2.4.1.0`. An update leaves it in place. An upgrade can delete it and its data. If you expected the column to disappear just because the ZIP changed, a clean install will give you false confidence. Rehearse the actual operation on a copy of the old schema.
+
+### When the tool picks the version
+
+ALM4Dataverse makes this choice at EXPORT, not at deployment. If you only added or changed components, it raises the last part of the version and DEPLOY updates. If you removed something, it raises the minor version and DEPLOY upgrades. So deleting a column in development is what schedules its deletion, with its data, in production.
+
+It's a sensible default, but it's easy to miss. Look at the version in the EXPORT commit. If the minor number moved and nobody meant to remove anything, stop there. That's far cheaper than finding out from the person whose column went.
 
 Unmanaged imports change the shared unmanaged layer. Leaving a component out of an unmanaged package doesn't give you managed upgrade semantics.
 
@@ -63,14 +69,48 @@ path before you need it is time well spent.
 
 *Figure 1. Check for drift and pending work before using the intended treatment of omissions to choose an operation.*
 
+## Moving an unmanaged estate to managed
+
+Plenty of production environments were built by importing unmanaged solutions for years. You can convert them. It takes planning, and there's no undo button.
+
+1. **Settle the publisher.** Once a component arrives in a managed solution, you can't move it to another publisher. Choose one before you do anything else.
+2. **Put everything you customised into one solution in development.** Include all of a table you created. For a Microsoft table, add only the parts you changed.
+3. **Copy production and rehearse there.** Delete the *unmanaged solution record* with the same name, then import the managed version. Deleting that record leaves its components in place.
+4. **Look for what you missed.** Any component that still has an unmanaged layer was probably left out of the solution. Add it in development and repeat on a fresh copy.
+5. **Prove the application still works.** Compare record counts, open the forms with real roles and run the important flows.
+6. **Back up production, convert it and block unmanaged changes.** Otherwise you'll be doing this again next year.
+
+Start with one solution even if you'd like five. You can split later; untangling overlapping solutions during a conversion is much harder. Microsoft's [conversion procedure](https://learn.microsoft.com/en-us/power-platform/alm/move-from-unmanaged-managed-alm) has the individual steps.
+
+## Customising Dynamics 365 apps
+
+Sales, Customer Service and Field Service arrive as managed solutions Microsoft updates on its own schedule. Your solution sits on top.
+
+- **Take only what you change.** Add the one column or view you altered on `account`, not the whole table. Everything else you include becomes yours to maintain above Microsoft's updates.
+- **Match app versions before you import.** If development has a newer app version than production, your solution can depend on something production doesn't have. Update the app first, as its own change.
+- **Add rather than edit where you can.** A new form or view of your own is easier to keep than a heavily edited Microsoft one.
+- **Retest when Microsoft updates, not only when you release.** Your package can be unchanged and its behaviour still move.
+
+ALM4Dataverse can [require minimum app versions](https://alm4dataverse.github.io/stable/setup/d365-apps/) in each target.
+
+## When imports take too long
+
+A slow import is a release problem: it eats the maintenance window and tempts somebody to retry one that's still running. Record how long each solution takes in test, then check the usual causes:
+
+- **Oversized packages.** Whole Microsoft tables, added to change one view, are the first thing to look for.
+- **Overwriting unmanaged changes.** Microsoft says this significantly slows imports. ALM4Dataverse always sets it for managed deployments, so that cost comes with the route.
+- **Two-stage upgrades.** Importing a holding solution and applying it later is slower than a single-stage upgrade. Pay for it only when you need old and new components together. ALM4Dataverse uses it for releases with several managed solutions.
+- **Publishing everything.** Managed imports don't need it.
+- **A newly enabled language.** The first import of every solution afterwards is slower.
+
+Splitting a solution purely for speed usually buys you ordering problems. See Microsoft's [import performance recommendations](https://learn.microsoft.com/en-us/power-platform/alm/performance-recommendations).
+
 How layers stack, why an unmanaged layer can hide a managed update, how publishers own base and application layers, and what the three root component inclusion modes carry are covered in [Solution layers, publishers and component inclusion](solution-layers-and-component-inclusion.md).
 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse EXPORT captures changed solution source and increments versions. BUILD packs managed and unmanaged forms and checks version claims. For a managed solution, DEPLOY installs when absent, skips the installed version, updates within the same major/minor pair and stages an upgrade when the pair differs. That's framework policy. Check for downgrades before promotion. An unmerged upgrade for another version blocks deployment.
-
-List solutions in dependency order in guided setup's solutions step (`alm-config.psd1`). Managed is the default; reserve `deployUnmanaged = $true` for an agreed exception. IMPORT synchronises development unmanaged. For more information see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/).
+[See how EXPORT picks the version](https://alm4dataverse.github.io/stable/usage/exporting-changes/#version-increments) and [what DEPLOY then does](https://alm4dataverse.github.io/stable/usage/deploying/#deployment-sequence). A solution deployed on its own can finish its upgrade in one step, before a migration hook sees both versions. Use expand-and-contract releases if you need both.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

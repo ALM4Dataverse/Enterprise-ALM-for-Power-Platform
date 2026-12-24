@@ -57,7 +57,7 @@ That is a delivery risk, not a failing of the team. It shows up as experienced r
 
 [Teams without a pro-code background](skills-and-support.md) covers that challenge in detail, including how to match the level of support to the experience of the contributor and the impact of the change.
 
-Take a change to the resolution category on a case form. In the designer you can watch a maker add the field and try it on a case. An agent might also change the plug-in that fills it, the flow that emails customers and the test that used to catch duplicate messages. The screen looks identical. Who will notice that the test now accepts two emails?
+Take a request to add a delivery date to an order form. In the designer you can watch a maker add the field and try it. An agent might also change the plug-in that calculates the date, the flow that uses it and the test that checks it. The screen looks identical. Who will notice that the test now accepts a date in the past?
 
 ## Questions for your team
 
@@ -67,12 +67,9 @@ Take a change to the resolution category on a case form. In the designer you can
 - Which release controls would be easy to bypass under pressure, and how would we notice?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup records solutions, branches and environments in `alm-config.psd1` and generates the workflow and pipeline files. EXPORT captures changes for review, BUILD produces a numbered artefact and DEPLOY promotes it with target settings. Keep agent-authored changes on the same review path as maker changes. Application repositories include `AGENTS.md` to orient external coding agents; it doesn't enforce permissions.
-
-For more information see [using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/).
+[Take one agent-written change through a reviewed plan](https://alm4dataverse.github.io/stable/cli/agents/). The repository's `AGENTS.md` tells an agent how to work. It doesn't enforce any permission.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

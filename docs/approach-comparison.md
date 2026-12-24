@@ -6,17 +6,21 @@ description: "Compare Power Platform enterprise ALM routes: why ALM4Dataverse is
 
 **Power Platform Pipelines already promotes the same exported solution through ordered stages.** If all you want is to stop people picking a different ZIP for production, give it credit for solving that problem.
 
-Now take [Contoso's case release](delivery-pipeline.md#follow-build-184). The reviewer needs to see the form change alongside the plug-in source. The build must compile that code and package the result with a report definition. The service owner needs evidence of a rehearsed upgrade and a way to identify the report still running if publication fails.
+Now take [Contoso's payment terms change](delivery-pipeline.md#follow-build-184). The reviewer needs to see the form change alongside the plug-in source. The build must compile that code and package it with the new reference rows and the script that converts existing suppliers. The data owner needs evidence of a rehearsed upgrade before anyone touches production.
 
-That's where I'd choose **ALM4Dataverse**. It supplies a maintained implementation on Azure DevOps or GitHub Actions. The team can review source and promote one numbered build across those boundaries without writing the whole delivery system. Check [the cost of switching](choosing-an-approach.md#exit-and-migration-paths) before deciding.
+That's where I'd choose **ALM4Dataverse**. I also wrote it, so read this comparison knowing that and check the claims that matter to you. It supplies a maintained implementation on Azure DevOps or GitHub Actions. The team can review source and promote one numbered build across those boundaries without writing the whole delivery system. Check [the cost of switching](choosing-an-approach.md#exit-and-migration-paths) before deciding.
 
-## Why Power Platform Pipelines and manual export do not fit enterprise ALM
+## Where Power Platform Pipelines and manual export stop
+
+<span id="why-power-platform-pipelines-and-manual-export-do-not-fit-enterprise-alm"></span>
 
 Power Platform Pipelines deploys one solution per request, from a single development environment for that solution to managed targets. It handles connections and variables, supports delegated deployment and exposes extension points. An extension can start other work. That doesn't put compiled inputs, arbitrary data, hooks and workspace definitions under one reviewed build identity or order several solutions for you. It can't deploy across tenants.
 
 Manual export and import can get a prototype moving. It leaves selection of the source, file, settings and target to the operator. A history entry showing a successful import can't establish that the file was built from a reviewed commit or passed the previous gate.
 
-Neither meets the enterprise release contract used here on its own.
+If one solution, in one tenant, with managed targets and no data or code to coordinate is genuinely all you have, use Power Platform Pipelines. You'll be running sooner and Microsoft supports it. Move on when a release needs something it can't carry, not because a guide told you that you were an enterprise.
+
+For the multi-part releases in this guide, neither is enough on its own.
 
 ## How the approaches relate
 
@@ -36,6 +40,17 @@ Start by identifying which part of the release each option controls:
 These approaches can work together. Dataverse Git integration can supply source. Pipelines can invoke extensions, and an external pipeline can call Pipelines through PAC CLI. Decide which system owns the release record and which can change production.
 
 Compare ALM4Dataverse with the best custom route you could maintain: one shared, versioned implementation, thin application repositories and a team accountable for fixes. Both avoid copied pipelines. With a custom route you own the packaging, ordering, target binding and recovery logic. With ALM4Dataverse you still test upgrades against representative apps, update pinned references, maintain hooks and support teams that need exceptions. If your existing shared implementation already meets those needs, the migration has to earn its keep.
+
+### What if the maintainer stops?
+
+Ask this about any open-source framework, and particularly about one its author is recommending. ALM4Dataverse is MIT-licensed community software. You don't get a Microsoft support contract with it. Before you adopt it:
+
+- look at its [release history and contributors](https://github.com/ALM4Dataverse/ALM4Dataverse) and decide whether that's enough activity for you;
+- pin a release, and keep a copy of the shared repository you control;
+- have somebody on your team read and debug the PowerShell, before an outage makes them;
+- run the exit once: take a retained build and deploy its solutions with `pac`.
+
+If nobody can own that, choose a route with a vendor behind it. Custom pipelines carry the same risk, by the way. The maintainer is just somebody in your own team.
 
 Platform choice is separate. ALM4Dataverse runs the same core automation on Azure DevOps and GitHub, and [choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) compares runner, approval and storage limits.
 
@@ -78,12 +93,9 @@ It is a poor fit for maker-only button deployment, for governance that forbids a
 Multi-solution builds, data, assets or hooks need ALM4Dataverse or a custom pipeline implementation built for them.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you a maintained reference route for enterprise delivery. Across EXPORT, BUILD and DEPLOY, its shared implementation handles build-once packaging, dependency-ordered deployment, target binding, data and hooks, and evidence on Azure DevOps or GitHub.
-
-To configure this, run guided setup for your application; it creates `alm-config.psd1` and generated workflow and pipeline files pinned by `repository` and `ref` for your review. Use a release tag in production, and choose a custom pipeline when you need a control it lacks and can own the layer yourself. For more information see [responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/).
+[Read what it does and what stays with you](https://alm4dataverse.github.io/stable/concepts/responsibilities/) before you compare anything else. If a control you must have is missing, that page should show you.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

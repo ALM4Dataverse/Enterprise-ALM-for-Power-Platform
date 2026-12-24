@@ -36,11 +36,7 @@ Try a second application after a site owner adds a paragraph to the home page. I
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse brings SharePoint site provisioning into the same release path as solutions. It packages PnP template sets at BUILD and applies them at DEPLOY after checking the module, federation and sets; each set needs at least one top-level XML and is packaged automatically.
-
-To configure this, add each set in guided setup's **Configure SharePoint PnP templates** step (or under `sharepointpnp` in `alm-config.psd1`) with a unique `name`, repository `path` and a site URL from its own or the top-level `siteUrlEnvironmentVariable` (default `SHAREPOINT_SITE_URL`, supplied per target).
-
-Set `export = $false` to opt out of export. Pin a PnP.PowerShell version that supports federated identity in `scriptDependencies`; the Entra app needs `Sites.Selected` plus per-site access, or `Sites.FullControl.All` where necessary. For more information see [SharePoint PnP templates](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/).
+[Add a SharePoint PnP template](https://alm4dataverse.github.io/stable/usage/sharepoint-pnp-templates/). Prefer `Sites.Selected` with access to each site. `Sites.FullControl.All` gives the deployment identity every site in the tenant.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

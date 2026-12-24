@@ -4,7 +4,7 @@ description: "Why Power Platform ALM manages Fabric and Power BI, Azure infrastr
 
 # Adjacent technologies in enterprise ALM
 
-Azure, Dataverse, Fabric and SharePoint don't share a transaction. Suppose the Azure deployment and solution upgrade for build 184 succeed, but publishing the report fails. The new plug-in is already writing resolution categories. The old report may still be telling managers they're missing.
+Azure, Dataverse, Fabric and SharePoint don't share a transaction. Suppose the Azure deployment and solution upgrade succeed, but publishing the report fails. The app now saves a new order status that the old report doesn't recognise. Managers see orders disappear from the totals, even though the data is fine.
 
 Record the last successful operation for each service. Warn report users, check the workspace and repair publication from the retained definition. Don't rerun the infrastructure changes just to get another go at the report. Reconcile the totals before lifting the warning.
 

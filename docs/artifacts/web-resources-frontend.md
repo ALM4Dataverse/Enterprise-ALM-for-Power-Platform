@@ -42,27 +42,22 @@ solution component. A static migration script, template or helper file that depl
 runs outside solution import belongs in deployment assets and must be packaged explicitly.
 See [Deployment hooks and scripts](deployment-hooks-scripts.md).
 
-Suppose the case form still shows the old category list. Inspect the request for the script in the browser's network tools. Compare the returned file with the mapped bundle in build 184. A fresh session loading the new file points to caching. If both sessions fetch the old file, inspect the form library reference, published layer and packaged path before asking everyone to clear their cache.
+Suppose a form still behaves as it did before the release. Inspect the request for the script in the browser's network tools. Compare the returned file with the mapped bundle in the deployed build. A fresh session loading the new file points to caching. If both sessions fetch the old file, inspect the form library reference, published layer and packaged path before asking everyone to clear their cache.
 
 ![Front-end project and lockfile built with pinned Node, mapped into a solution component, packed and deployed with target runtime endpoints](../assets/diagrams/frontend-build-map.svg)
 
 *Figure 1. Build front-end assets from a lockfile, map only declared output into the solution package and keep environment endpoints in target configuration.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse builds bundled front-end output for you. At BUILD it runs the declared build command and maps the result into the package, with no separate upload.
-
-To configure this, declare each bundle as a component mapping on its solution entry in `alm-config.psd1`; guided setup's mappings editor discovers a front-end project and proposes one.
-
-Give the mapping its type (`FileToFile`, `Folder` or `FileToPath`, matching SolutionPackager), point source at the build output, and supply the `buildCommand` executable and arguments, for example a lockfile-driven `npm ci` then build. Keep `node_modules` out of the artefact. For more information see [adding components](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources).
+[Map bundled output to web resources](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#web-resources). BUILD runs your command before packing, so the bundle doesn't need committing.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
 Run `npm ci` and the production build in the front-end project using Azure DevOps script steps or GitHub Actions `working-directory`. Stage the exact bundle at its declared web resource path before packing. Keep development settings and `node_modules` out.
 
-Extract the resource from the ZIP and compare its digest with the build output. A missing mapping should fail here. After publishing, verify the file actually served to the case form, including the cache behaviour described above.
+Extract the resource from the ZIP and compare its digest with the build output. A missing mapping should fail here. After publishing, verify the file actually served to the form, including the cache behaviour described above.
 
 ## References and implementation resources
 

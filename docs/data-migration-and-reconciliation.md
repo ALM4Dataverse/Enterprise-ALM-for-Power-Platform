@@ -31,7 +31,7 @@ Ordering mistakes cause deployments that succeed halfway and then fail. A safe s
 1. Confirm target identity, permissions and environment settings.
 2. Apply infrastructure and prerequisites that solutions or data depend on.
 3. Import or upgrade solutions in dependency order.
-4. Run schema-transition migrations after the upgrade applies while old and new schema coexist: expand additively, backfill idempotently, verify, then remove old schema in a later release; see [changing schema during an upgrade](#changing-schema-during-an-upgrade).
+4. Run schema-transition migrations while old and new schema coexist. If the upgrade will remove the old column, migrate after staging it and before applying it. If the migration needs new configuration rows, run it after they load. See [changing schema during an upgrade](#changing-schema-during-an-upgrade).
 5. Publish customisations and activate processes.
 6. Apply configuration data in dependency order, process removals in reverse order, then run post-deployment logic and verification.
 
@@ -88,7 +88,7 @@ Upgrading an app can change the schema underneath live records: a column splits 
 
 A deployment migration hook fits the middle step, not expand or contract. Make it target-aware and version-guarded: hooks also run during validation and import, and retries can call them again after a timeout. Check the upgrade and migration marker before moving batches. Keep huge migrations in a separate process and record moved rows and exceptions as evidence. See [deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) and [testing and validation](testing-validation.md).
 
-For the resolution category, add the new column first and keep old readers working. Map old values to category keys, report unknown values and reconcile by owning team. Switch readers only when the data owner accepts the results. Remove the old column in a later upgrade after checking for remaining dependencies. Use the [rehearsal runbook](migration-rehearsal-and-reconciliation.md) to decide whether that fits the release window.
+For [payment terms](delivery-pipeline.md#follow-build-184), build 184 adds the lookup and keeps the old text column. The backfill runs after the payment terms rows load, because the lookup needs something to point to. In ALM4Dataverse that's an `afterData` hook; `dataMigrations` would be too early. It fills only empty lookups, so running it again doesn't overwrite a term somebody has since corrected. Remove the text column in a later upgrade, after checking reports and integrations as well as Dataverse dependencies. Use the [rehearsal runbook](migration-rehearsal-and-reconciliation.md) to decide whether the work fits the release window.
 
 ## Choose a load strategy and tooling
 
@@ -107,12 +107,9 @@ Version extract queries, mappings, transformation code and import configuration 
 Whether a migration survives contact with production data is decided in rehearsal, not at cutover. [Migration rehearsal, cutover and reconciliation](migration-rehearsal-and-reconciliation.md) covers rehearsing the load against a known baseline, running the cutover clock, and proving the result in layers with an exception register and go/no-go honesty.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives configuration data a declarative place in your release. At DEPLOY its `data` entries apply records with natural keys, column selection and deletion behaviour set per entry; a migration hook handles only bounded schema-transition movement during upgrade, guarded on target and schema state. Design hooks knowing an unstaged single-solution upgrade may finish first.
-
-To configure this, add each configuration record set as a `data` entry in guided setup (or in `alm-config.psd1`), or convert it from a Configuration Migration schema. Large or regulated movement stays a separate rehearsed process around the release with its own reconciliation; dedicated engines are external steps, not hooks, and preview comparison shows identifiers and changed columns only. For more information see [versioning configuration data](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/).
+[Run a migration between staging and upgrade](https://alm4dataverse.github.io/stable/usage/writing-hooks/#choose-the-hook-point). Records in `data` load after upgrades finish, so a `dataMigrations` hook can't rely on them. Keep large or regulated moves outside the release.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

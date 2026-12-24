@@ -36,9 +36,8 @@ Different actions change a target's layers differently. The [solution package de
 | Update | Changes the managed layer and retains omitted components | Check that retained components won't conflict with new behaviour |
 | Upgrade | Replaces the previous version and rolls up patches on completion | Omitted components can be removed; check dependencies and data first |
 | Skip by policy | No import; layers stay as they were | Verify content identity and any incomplete post-import work |
-
 | Uninstall | Removes that solution's layer for the components it supplies | Removes customisations and can remove components or data; it is not the same as a rollback |
-| Unmanaged edit | Creates or changes the shared unmanaged layer above managed layers | Survives future managed imports and hides upstream fixes |
+| Unmanaged edit | Creates or changes the shared unmanaged layer above managed layers | Hides upstream fixes unless an import overwrites it. See [who wins](#who-wins-when-the-managed-update-arrives) |
 
 A successful import is not flattened into a fresh state. Layers remain separate so Dataverse can remove or update one solution without rewriting every other solution's content. That is powerful when ownership is clean and confusing when several solutions overlap the same component.
 
@@ -79,13 +78,26 @@ This is most visible with tables. Adding every object of an existing table can p
 
 Do not confuse inclusion with dependency. A solution can depend on a component that another solution supplies, and a component can depend on another component inside the same solution. Component inclusion controls what is in this package; dependency tracking tells you what it requires from elsewhere. Check both before export, and verify the result in a clean target rather than assuming the portal display tells the whole story.
 
-A maker edits a JavaScript web resource directly in test. The next managed release contains a fix but the unmanaged copy still wins. Compare that with the case form: fields contributed by another layer can remain visible alongside the new section. Inspect the merged form and the user's assigned form as well as the top layer. Removing a layer without looking at its contents can discard somebody else's fix.
+A maker edits a JavaScript web resource directly in test. The next managed release contains a fix, but imported without the overwrite option it leaves the unmanaged copy on top. Compare that with a form: fields contributed by another layer can remain visible alongside the new section. Inspect the merged form and the user's assigned form as well as the top layer. Removing a layer without looking at its contents can discard somebody else's fix.
 
-The most common layer failure looks like this: a maker fixes a form or view directly in test or production. That creates an unmanaged layer above every managed solution. Later, the team builds a managed fix from source and imports it successfully; the solution history shows the new version, but users still see the local customisation because the unmanaged layer is higher.
+The most common layer failure looks like this: a maker fixes a form or view directly in test or production. That creates an unmanaged layer above every managed solution. Later, the team builds a managed fix from source and imports it successfully without overwriting; the solution history shows the new version, but users still see the local customisation because the unmanaged layer is higher.
 
 ![Sequence where a maker edits a managed component in a target, a managed upgrade imports underneath, users still see the old customisation and the team reconciles it into source](../assets/diagrams/unmanaged-layer-shadow-sequence.svg)
 
-*Figure 4. An unmanaged edit in a downstream environment keeps winning after a managed upgrade. Reconcile the change into source, remove the unmanaged layer on a copy and verify before promoting.*
+*Figure 4. An unmanaged edit in a downstream environment can keep winning after a managed upgrade. Reconcile the change into source, remove the unmanaged layer on a copy and verify before promoting.*
+
+### Who wins when the managed update arrives?
+
+That depends on how you import. `pac solution import` leaves unmanaged changes alone unless you ask for `--force-overwrite`. Power Platform Pipelines doesn't use it. ALM4Dataverse always does for managed deployments. So the same portal edit can hide your fix on one route and vanish without warning on another.
+
+| The unmanaged change is to | Import without overwrite | Import with overwrite |
+| --- | --- | --- |
+| A web resource, view, flow or similar component in the package | Stays on top and hides the update | Overwritten or removed |
+| A form, site map, ribbon or app module | Merges with the managed change | Still merges, so some of it can survive |
+| A component with another managed solution above yours | Stays | Not affected by the option |
+| A component outside the package | Stays | Stays |
+
+Neither column is a policy. Leaving edits alone means your release may not do what it says. Overwriting makes the release win, but it can throw away the emergency fix that has kept production going since Tuesday. Microsoft [labels the option "not recommended"](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/update-solutions) and warns that it slows imports. Whichever you use, look before you deploy.
 
 To handle it safely:
 
@@ -96,6 +108,14 @@ To handle it safely:
 - **Verify behaviour after deployment.** Check that the active layer and the user-visible result match the build, not just that the import completed.
 
 [Anti-patterns](../anti-patterns.md#editing-production-directly) and [Anti-patterns: unmanaged customisations downstream](../anti-patterns.md#unmanaged-customisations-downstream) cover the control side. [Governance and operations](../governance-and-operations.md) covers detecting drift and restricting access.
+
+## Stop unmanaged changes before they start
+
+Once test and production receive only managed solutions, turn on [**Block unmanaged customizations**](https://learn.microsoft.com/en-us/power-platform/alm/block-unmanaged-customizations) there. Dataverse then refuses unmanaged imports, new components and edits to managed ones. People can still change environment variable values, turn flows on and off, assign ownership and remove an unmanaged layer.
+
+Check the exceptions first. Dataflows ignore the setting. Microsoft lists problems with legacy workflows, automatic record creation and several Field Service and Resource Scheduling Optimization operations. If a Dynamics 365 app needs the block lifted for an upgrade, make that a planned step with somebody responsible for turning it back on.
+
+It won't clean up what's already there, and an administrator can switch it off. You still need drift checks and a hotfix route quicker than asking for an exception.
 
 ## What to inspect before promoting
 
@@ -112,12 +132,9 @@ Check these for every environment that receives the package:
 `PREVIEW` environment comparison can help locate drift, but it may be incomplete or incorrect and cannot decide ownership for you. Treat it as a diagnostic aid alongside solution layers, solution history and a controlled validation deployment.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-EXPORT captures the publisher and component choices. BUILD packs both forms. DEPLOY uses managed solutions by default; IMPORT synchronises development unmanaged.
-
-In guided setup's solutions editor, review `unmanagedCleanup` per solution in `alm-config.psd1`. For unmanaged imports, `Remove` unlinks omitted components from that solution. `Delete` can also delete eligible unshared components from the environment. Check dependencies and rehearse on a copy. Neither setting is a general fix for unmanaged layers hiding managed updates. For more information see [unmanaged cleanup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
+[Block unmanaged changes with an organisation setting](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#organization-wide-settings). DEPLOY always asks Dataverse to overwrite unmanaged changes on managed imports, so capture anything worth keeping first. [Unmanaged cleanup](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/) is for unmanaged imports and won't fix a layer hiding a managed update.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

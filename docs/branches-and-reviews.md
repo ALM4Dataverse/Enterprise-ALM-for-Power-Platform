@@ -80,14 +80,9 @@ Review the exceptions as well as the standard. Sample a repository with a local 
 *Figure 1. Source review protects merges; environment approvals and protection rules separately gate deployment. Privileged files need specialist review.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse keeps branch and review controls clear by generating the pipeline and workflow files that run your releases. After guided setup writes `alm-config.psd1` and those generated files, protect release branches, require reviews and build status checks, and attach approvals or locks to deployment environments in Azure DevOps or GitHub.
-
-Review generated files, hooks and shared-reference changes like application code; where a plan cannot enforce reviewers, ordered manual gates record sequence without independent approval. The same applies to AI-assisted pull requests: review the source diff, and keep specialist owners on privileged files.
-
-To configure this, set repository intent in `alm-config.psd1` through guided setup and apply protection in Azure DevOps or GitHub. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+[Generate the workflow and pipeline files, then protect their branches](https://alm4dataverse.github.io/stable/usage/branching-strategies/). Setup doesn't replace branch policies, rulesets or environment protection. Check them on the platform.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

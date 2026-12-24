@@ -85,10 +85,10 @@ Retained old packages help with baselines and investigation, but an older packag
 | Manifest field | Example entry |
 | --- | --- |
 | Source | Reviewed commit `a17c4de` (abbreviated here; store the full value) |
-| Build | 184, case service release pipeline |
-| Contents | `ContosoService` 2.4.1.0, report definition and dependency lock |
+| Build | 184, supplier onboarding release pipeline |
+| Contents | `ContosoSuppliers` 1.4.0.9, payment terms rows, mapping file and dependency lock |
 | Integrity | SHA-256 digest of the retained package, also recorded in the protected build record |
-| Validation | Upgrade from 183 and link to the accepted reconciliation report |
+| Validation | Upgrade from 171, the version in production, and a link to the accepted reconciliation report |
 
 Compare the digest of the downloaded package with the protected record before target-specific processing. Two matching files from a location the same person can rewrite prove little. If the package has expired, stop. Retrieve a verified retained copy or qualify a new build and seek fresh approval.
 
@@ -117,12 +117,9 @@ To promote a build safely:
 Promoting isn't rebuilding, and redeploying an older build isn't a guaranteed rollback: downgrades, removed components, unmanaged layers and data migrations can make reverse deployment unsafe. Retain artefacts and backups your tested recovery strategy needs; see the ALM4Dataverse [retry, redeploy and recovery guidance](https://alm4dataverse.github.io/stable/usage/deploying/#retry-redeploy-and-recovery) and [Approvals and promotion](approvals-and-promotion.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives every release one immutable, traceable package. At BUILD each build declared in `alm-config.psd1` produces an artefact selected downstream by exact identity rather than "latest", with metadata recording commit, versions, lock and contents.
-
-To configure this, declare each build through guided setup's build and generated workflow and pipeline configuration in `alm-config.psd1`. Retention stays with your GitHub or Azure DevOps plan, so keep deployed builds and fixed baselines explicitly; `deployed/<environment>` pointers record identity, not backups, and an older package is not a guaranteed rollback. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and the [Git tag catalogue](https://alm4dataverse.github.io/stable/config/git-tags/).
+[Decide what to keep for each release](https://alm4dataverse.github.io/stable/usage/building-releases/) and [look up the tags that record it](https://alm4dataverse.github.io/stable/config/git-tags/). Your Azure DevOps or GitHub plan sets how long builds survive. A `deployed/<environment>` tag tells you what was deployed; it doesn't keep the package.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -158,7 +155,7 @@ This GitHub step pair expects an earlier trusted check to set `APPROVED_RUN_ID` 
     github-token: ${{ github.token }}
 ```
 
-On both platforms, reject missing IDs before download. Verify the downloaded package digest against the approved record before import. Test with a newer successful run available: selecting the run for build 184 must retrieve 184. If its package has expired and no verified copy remains, promotion must stop.
+On both platforms, reject missing IDs before download. Verify the downloaded package digest against the approved record before import. Test with a newer successful run available: selecting an older run must retrieve that run's package. If its package has expired and no verified copy remains, promotion must stop.
 
 ## References and implementation resources
 

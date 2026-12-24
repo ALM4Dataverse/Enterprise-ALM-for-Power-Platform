@@ -95,16 +95,9 @@ Also review certificate renewal for plug-in managed identities, Azure RBAC and P
 ALM4Dataverse guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings. It doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing. Custom pipelines leave all of that preparation to your own provisioning and setup steps.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse makes deployment and process ownership explicit per environment: one application identity deploys and one licensed process-owner user owns runtime processes.
-
-Guided setup's authentication step can create or reuse the app registration, prefers workload identity federation on both Azure DevOps and GitHub (Azure DevOps uses the default ALM4Dataverse task; GitHub uses OIDC), warns when identities are reused across environments, and can place the service account in a named business unit (blank means root). Treat assistants and agent tools as separate scoped principals, not as users of the deployment identity.
-
-At DEPLOY, plug-in runtime identities are patched per target.
-
-To configure this, add each environment's identity and process owner in guided setup's authentication step (or record them in `alm-config.psd1`). Provisioning environments, connections and principals stays yours. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/).
+[Set the deployment identity and process owner](https://alm4dataverse.github.io/stable/setup/authentication-options/) separately for each environment. Setup warns when you reuse one but won't stop you.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

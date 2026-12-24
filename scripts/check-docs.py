@@ -216,18 +216,15 @@ def main() -> int:
                     if "how-alm4dataverse-approaches-this" not in line
                     and not line.startswith("## Configuring")
                 ]
-                impl_words = len(" ".join(impl_lines).split())
-                if impl_words > 150:
+                impl_words = len(re.sub(r"\]\([^)]*\)", "]", " ".join(impl_lines)).split())
+                if impl_words > 60:
                     errors.append(
-                        f"{rel}: implementation section {impl_words} words (expected <=150)"
+                        f"{rel}: implementation section {impl_words} words (expected <=60)"
                     )
                 if any(line.lstrip().startswith("```") for line in impl_lines):
                     errors.append(f"{rel}: implementation section contains a code block")
-                lowered = " ".join(impl_text.lower().split())
-                if "guided setup" not in lowered:
-                    errors.append(f"{rel}: implementation section lacks guided setup path")
-                if "alm-config.psd1" not in lowered:
-                    errors.append(f"{rel}: implementation section lacks alm-config.psd1 reference")
+                if "](https://alm4dataverse.github.io/stable/" not in impl_text:
+                    errors.append(f"{rel}: implementation section lacks an ALM4Dataverse task link")
             own_heading = "## Implementing this in your own Azure DevOps or GitHub pipelines"
             if own_heading not in text:
                 errors.append(f"{rel}: missing own-pipelines heading")

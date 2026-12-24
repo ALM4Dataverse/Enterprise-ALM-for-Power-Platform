@@ -71,12 +71,9 @@ needs review. A failed hook can leave partial changes, and there's no general au
 rollback.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives your release custom logic where a solution import cannot reach. At the declared stages it runs packaged hook scripts from the artefact with target context; validation, import and retries rerun them, so hooks must be repeatable and target-aware, and hook changes reach a deployment only in a new build. Set `skipWhenDataverseDisabled = $true` where a hook applies only with Dataverse.
-
-To configure this, register each hook in guided setup's assets-and-hooks editor (or under `hooks` in `alm-config.psd1`) at stages such as `preBuild`, `postBuild`, `preDeploy`, `dataMigrations`, `postDeploy` and `postDeployVerification`. Package every script and supporting file through `assets` (or a `data` folder), outside folders BUILD excludes; a hook kept only in excluded paths fails with "hook script not found". For more information see [writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/).
+[Write, package and test a hook](https://alm4dataverse.github.io/stable/usage/writing-hooks/). Registering a hook doesn't package it. A changed hook reaches a target only in a new build, and retries run it again.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

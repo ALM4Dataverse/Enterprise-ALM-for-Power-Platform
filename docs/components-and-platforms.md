@@ -9,7 +9,7 @@ What could still be broken after a successful import? Start with the missing pie
 | Component | What the package can't prove | Who checks it | Acceptance test |
 | --- | --- | --- | --- |
 | Plug-in or control | Right binary and registration | Developer | Run the affected operation as a user |
-| Cloud flow | Consent, owner and trigger | Process owner | One closure produces one receipt |
+| Cloud flow | Consent, owner and trigger | Process owner | One real event reaches its destination once |
 | Desktop flow | Machine and session readiness | Machine operator | Run unattended on the intended group |
 | Dataflow | Working connections and schedule | Dataflow owner | Reconcile a fresh load |
 | Site or app | Sharing and target bindings | Application owner | Sign in with a restricted role |

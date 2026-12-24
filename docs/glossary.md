@@ -56,7 +56,7 @@ Several words mean different things depending on who is saying them. **Environme
 - **Solution layer**: one level in a component's per-environment history: the system base layer, ordered managed solution layers, or the shared unmanaged layer. The active layer is the highest layer containing the component; most types use top-layer-wins while model-driven apps, forms and site maps merge. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
 - **Solution version**: the four-part version of one Dataverse solution, such as `1.4.0.7`. A [build](artifact-management.md) can carry several solutions with different versions.
 - **Tenant**: the Microsoft Entra organisation boundary owning environments, identities and users. Environments belong to one tenant and region.
-- **Unmanaged layer**: the single layer shared by every unmanaged solution and portal edit in an environment. It sits above managed layers, survives managed imports and is not owned by one publisher. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
+- **Unmanaged layer**: the single layer shared by every unmanaged solution and portal edit in an environment. It sits above managed layers and isn't owned by one publisher. A managed import leaves it alone unless the import overwrites unmanaged changes. See [Solution layers, publishers and component inclusion](artifacts/solution-layers-and-component-inclusion.md).
 - **Unmanaged solution**: an editable solution used in development; importing merges customisations and can conflict. IMPORT uses unmanaged packages, while downstream targets should receive managed.
 
 ## Source control and repositories
@@ -211,17 +211,17 @@ Several words mean different things depending on who is saying them. **Environme
 
 ## ALM4Dataverse configuration and operations
 
-These are the words ALM4Dataverse's configuration and generated files use.
+Short meanings for reading this guide. The [ALM4Dataverse glossary](https://alm4dataverse.github.io/stable/concepts/glossary/) has the exact definitions, including tags, receipts and identities.
 
-- **alm4d CLI**: ALM4Dataverse's command-line interface for version-aware setup pinning, configuration edits (value sources, deployment assurance, CMR apps, Fabric workspaces), validation and operations. Use it instead of hand-editing generated files.
-- **`alm-config.psd1` and APPLY-CONFIG**: the application repository's non-secret configuration, merged over defaults, declaring solutions, branches, assets, hooks, data, checks and pinned tools. Setup and APPLY-CONFIG generate workflow and pipeline files; edit configuration and regenerate rather than hand-editing.
-- **BUILD**: packs a source commit into a numbered immutable artefact: managed and unmanaged solution zips, assets and data, a deployment scripts snapshot, a dependency lock and `build-version.json`. It optionally runs Solution Checker and deployment validation; DEPLOY never runs it.
+- **alm4d CLI**: the ALM4Dataverse command line for reviewing, applying and checking configuration changes.
+- **`alm-config.psd1` and APPLY-CONFIG**: the application's non-secret configuration file, and the operation that regenerates workflow or pipeline files from it.
+- **BUILD**: turns one source commit into one numbered, unchanging package.
 - **COMPARE and Environment Analysis**: a read-only **PREVIEW** workflow comparing a target with its last deployed and proposed builds for drift and impact. It runs no hooks, changes nothing, marks some areas unassessed and is evidence, not a simulation.
-- **DEPLOY**: installs a successful build into targets in configured order, never rebuilding. It applies target settings, connections, process ownership, security assignments, infrastructure and hooks; managed packages are the default, with unmanaged deployment chosen per solution where needed.
-- **EXPORT**: copies configured solutions, and optional data, sites or templates, from development into a branch, increments changed solution versions and commits. It owns `solutions/`, so hand edits are lost on the next export.
+- **DEPLOY**: installs an existing build in a target, using that target's settings and identities. It never rebuilds.
+- **EXPORT**: copies solutions from development into a branch and sets their new versions. It replaces `solutions/`, so hand edits there are lost.
 - **Generated workflow or pipeline file**: the small file in the application repository that starts an operation and passes settings to the shared implementation; setup generates it, so keep it generated.
-- **Guided setup**: interactive setup that discovers solutions, values and identities and writes configuration and generated workflow and pipeline files. In ALM4Dataverse it is version-aware, previews before applying, and never needs to display saved secrets.
-- **IMPORT**: builds the current branch and installs it unmanaged into the development environment to seed or synchronise it. Deployment hooks run here too, so they must be repeatable and target-aware.
+- **Guided setup**: the interactive tool that writes configuration and generated files for you to review.
+- **IMPORT**: installs a branch's source, unmanaged, in its development environment. It doesn't reset that environment.
 - **Shared repository and ref**: the shared automation source named by `repository` and `ref` in configuration; pin a release tag or commit for reviewed adoption. Azure DevOps setup imports a copy; GitHub references it directly.
 
 ## Acronyms and abbreviations

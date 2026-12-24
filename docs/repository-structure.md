@@ -53,15 +53,18 @@ Test each file with two questions: would a reviewer need the diff to approve the
 > code: filter deliberately, review diffs, and never commit customer data, credentials or
 > environment-specific values.
 
-### Review the case service tree
+### Review the supplier app's tree
+
+Here's what a reviewer sees for the [payment terms change](delivery-pipeline.md#follow-build-184):
 
 | Path relative to the repository root | Who changes it? | Review decision |
 | --- | --- | --- |
-| `solutions/ContosoService/` | Maker through an export | Expect the form and column change. Question unrelated forms. |
-| `src/CasePlugin/` | Developer | Review the project, source and lockfile together. |
-| `tests/CasePlugin/` | Change author and reviewer | Check the repeated closure case still asserts one notification. |
-| `out/ContosoService.zip` | Build job | Retain as an artefact. Reject a checked-in replacement. |
-| `src/CasePlugin/bin/` | Compiler | Map the required output during build. Reject a committed binary dump. |
+| `solutions/ContosoSuppliers/` | Maker through an export | Expect the new table, lookup and form change. Question unrelated forms. |
+| `data/contoso_paymentterm/` | Finance data owner, through an export | Check the list is complete and each row has a stable key. |
+| `migration/payment-terms.csv` | Developer, agreed with finance | Check how each old text value maps to a term. |
+| `src/SupplierPlugin/` | Developer | Review the project, source and lockfile together. |
+| `tests/SupplierPlugin/` | Change author and reviewer | Check that approving a supplier without a term is still refused. |
+| `out/ContosoSuppliers.zip` | Build job | Retain as an artefact. Reject a checked-in replacement. |
 
 ## Unpacked solution source versus packed artefacts
 
@@ -114,12 +117,9 @@ Only versioned source belongs in Git. The CI platform holds protected values and
 Keep the application's configuration, tests and hooks in its repository. Put common build and promotion logic in a shared repository and review changes to the pinned reference like code. If you need to copy the whole workflow to change one setting, that setting probably belongs in the shared interface. See [scaling across repositories](scaling-across-repositories.md).
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup writes `alm-config.psd1` and generates workflow or pipeline files in the application repository. List each solution in the solutions editor. EXPORT recreates its unpacked source under `solutions/`. In the component mappings editor, connect projects to their packaged outputs. BUILD runs the configured commands and packs the results.
-
-Don't assume a source format supported by a standalone Microsoft tool is interchangeable with the framework's export layout. For more information see [application repository layout](https://alm4dataverse.github.io/stable/concepts/application-repository/) and [component mappings](https://alm4dataverse.github.io/stable/setup/component-mappings/).
+[See the standard layout](https://alm4dataverse.github.io/stable/concepts/application-repository/). EXPORT recreates everything under `solutions/`, so keep hand-written projects elsewhere and [map their output in](https://alm4dataverse.github.io/stable/setup/component-mappings/).
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

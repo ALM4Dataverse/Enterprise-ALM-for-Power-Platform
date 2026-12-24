@@ -6,17 +6,19 @@ description: "The ALM4Dataverse delivery lifecycle: setup, build, artefacts, pin
 
 ## Follow build 184
 
-Contoso's case team adds a resolution category to a form. A plug-in records it, a cloud flow sends a customer notification and a report counts closed cases by category. Production runs build 183. The change has one release number but several ways to fail.
+Contoso's supplier onboarding app stores payment terms as free text. People type "30 days", "Net 30" and "30 EOM", then finance corrects them by hand. Finance wants a fixed list. It sounds like an afternoon's work.
 
-| Decision | What the team records | Who decides |
+Production runs build 171. Every export makes a new build, so by the time the change is ready the candidate is 184. The team keeps the old text column, adds a lookup to a new payment terms table and fills it in for 412 existing suppliers. A plug-in stops anyone approving a supplier without a term. The flow that sends approved suppliers to the finance system now sends the new value.
+
+| Decision | What the team finds | Who decides |
 | --- | --- | --- |
-| Can we build? | The [form export and plug-in source](repository-structure.md) are reviewed together. The [build](build-process.md) produces the managed solution and report definition from that commit. | Application reviewer |
-| Can 184 replace 183? | The first [upgrade rehearsal](migration-rehearsal-and-reconciliation.md) finds cases assigned to the wrong team. Correct the rehearsal input and rerun from a clean baseline. | Data owner |
-| Can we go live? | [Tests](testing-validation.md) show one notification per closure and the right totals. [Approval](approvals-and-promotion.md) names 184, its digest and the production target. | Service owner |
-| The import timed out. Retry? | [Solution history](approvals-and-promotion.md#deployment-execution-is-not-deployment-success) shows an active operation. Hold the next run. | Incident lead |
-| Can we reopen? | [Reconcile the outcome](recovery.md#when-build-184-times-out), including the delivery receipt and [refreshed report](adjacent/fabric-and-power-bi.md). | Service owner |
+| Can we build? | The [form export, plug-in and payment terms rows](repository-structure.md) are reviewed together. The review covers everything since 171, not just the last commit. | Application reviewer |
+| Is the data right? | [Rehearsing build 179](migration-rehearsal-and-reconciliation.md#why-build-179-was-rejected) leaves 23 suppliers without a term. The mapping ships in the package, so the fix needs a new build: 184. | Finance data owner |
+| Will we overwrite anything? | Someone raised the approval limit directly in production. Deploying would put the old limit back. Correct the stored target value [before approval](approvals-and-promotion.md#what-id-put-in-the-approval-request). | Service owner |
+| Can we go live? | [Tests](testing-validation.md#choose-checks-for-the-change-in-front-of-you) pass and all 412 suppliers reconcile. Approval names build 184 and production. | Service owner |
+| It's green. Is it working? | On Monday, finance asks why no suppliers have arrived since Friday. [Find out what happened to each one](recovery.md#when-the-deployment-is-green-but-work-has-stopped) before sending anything again. | Service owner |
 
-The input corrected here is a test fixture outside the package. If the defect is in shipped code, data or scripts, reject 184 and build a new candidate. Never quietly replace the contents of 184.
+The old column stays for now. A [later release](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade) removes it, once nothing reads it. That's two releases for one request, and it's still quicker than recovering deleted data.
 
 ## Build and retain the release
 

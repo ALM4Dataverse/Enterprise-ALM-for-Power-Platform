@@ -106,7 +106,7 @@ Validation is not atomic. Import, app installation, settings, hooks and security
 
 ### Follow one setting to the running flow
 
-The case solution defines `contoso_NotificationEndpoint`. Test supplies the address of a mail sink. Production must supply its own approved destination. Treat a missing entry as a failed prerequisite, an explicit blank as invalid for this required field and an old value left in the target as something to check, not a fallback. After deployment read the effective setting and send one controlled event. Record the schema name, source, target and match result without printing the endpoint or credentials.
+Suppose a solution defines `contoso_FinanceEndpoint`. Test supplies the address of the finance test system. Production must supply its own approved destination. Treat a missing entry as a failed prerequisite, an explicit blank as invalid for this required field and an old value left in the target as something to check, not a fallback. After deployment read the effective setting and send one controlled event. Record the schema name, source, target and match result without printing the endpoint or credentials.
 
 ## Secrets, manual prerequisites and evidence
 
@@ -132,16 +132,9 @@ The case solution defines `contoso_NotificationEndpoint`. Test supplies the addr
 | Repository values file drifts or holds secrets | Two sources of truth disagree at deployment, or credentials enter Git history | Keep secrets in the platform or Key Vault; separate values branch; never commit populated files |
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse has powerful configurable sources for configuration data.
-
-Values can come from GitHub environments or Azure DevOps variable groups named after the environment, from a repository file for reviewable non-secrets, or from Azure Key Vault for rotation. Guided setup discovers the environment variables and connection references in your selected solutions and collects a value for each target; sensitive values go to GitHub or Azure DevOps secrets, never `alm-config.psd1` or the artefact.
-
-At DEPLOY it resolves and validates the full set before changing anything.
-
-To configure this, add a value for every environment variable and connection reference for each target in guided setup's environment-values editor, or choose a repository file or Key Vault source. For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+[Enter values for each target](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), or [read them from a repository file or Key Vault](https://alm4dataverse.github.io/stable/usage/environment-value-sources/). Values never go in `alm-config.psd1` or the build.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -48,7 +48,7 @@ It helps a team to write down who may do what. An assistant may be allowed to re
 
 The same thinking applies to connections. If an assistant or MCP server can query a Dataverse environment, give it a scoped allowlist and a constrained runspace or token rather than a broad administrator login. Prefer workload identity federation or managed identity for pipelines over client secrets, scope credentials to one environment and rotate anything long-lived. [Deployment identities](../deployment-identities.md), [release supply chain security](../release-supply-chain.md) and [governance and operations](../governance-and-operations.md) cover the detailed controls.
 
-A maker asks an assistant to change the case form. The assistant edits local files using the maker's file access. A reviewer approves the change in Git. A separate build job reads the reviewed commit. Only the protected deployment job can use the production identity. Ask who could change that last job. If the assistant can grant itself access by editing a file, the earlier prompts offer little protection.
+A maker asks an assistant to change a form. The assistant edits local files using the maker's file access. A reviewer approves the change in Git. A separate build job reads the reviewed commit. Only the protected deployment job can use the production identity. Ask who could change that last job. If the assistant can grant itself access by editing a file, the earlier prompts offer little protection.
 
 ## Which account will the tool use?
 
@@ -64,12 +64,9 @@ Do not assume a capability is available in your tenant because it appears in a d
 - What evidence is kept when an assistant suggests a change that later reaches production?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Guided setup's authentication step configures each environment's deployment identity and process owner. Use workload identity federation where supported. Keep the branch mapping in `alm-config.psd1` and credentials in protected platform stores. A coding agent preparing a change doesn't need the identity that DEPLOY uses.
-
-Review the actual target and plan before applying a configuration change. Approval of that plan doesn't approve a release. For more information see [authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [CLI plans](https://alm4dataverse.github.io/stable/cli/agents/).
+[Set up the deployment identity and process owner](https://alm4dataverse.github.io/stable/setup/authentication-options/). A coding agent preparing a change never needs the identity that deploys it.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -133,12 +133,9 @@ upgrade.
 *Figure 1. Pinning is applied at build time: the resolved dependency lock travels in the artefact and deployment reads it unchanged.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you predictable, reproducible builds through explicit pins. It records exact PAC CLI, Node and CLI versions plus module and package pins, and pins the shared implementation itself in `alm-config.psd1` by `repository` and a release-tag `ref`. At BUILD it resolves the pins, snapshots shared scripts and writes the lock; DEPLOY uses that lock, so upgrades are deliberate and checksum-verified, and the stable pointer moves only after validation.
-
-To configure this, set each pin in guided setup's runtime and advanced editors (or in `alm-config.psd1`). Move a pin on purpose, with the `alm4d` commands or setup choices, and read upstream changes each time. For more information see [versioning and pinning](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/).
+[Choose what to pin](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/). BUILD records what it resolved and DEPLOY uses that record, so changing a pin affects only new builds.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

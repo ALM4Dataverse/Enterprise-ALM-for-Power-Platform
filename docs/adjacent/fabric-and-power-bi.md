@@ -36,9 +36,9 @@ Supply target workspace GUIDs and parameter values from each target's Azure DevO
 
 **Verify the result separately from the deployment.** After deployment, check that the expected items exist, that parameters and connections resolve to the target, that permissions and row-level security are correct, and that data refresh and key reports work for a representative user. Record the source commit, build identity, workspace target, tool version, item scope and variable names in evidence; never record secret values.
 
-## Can a supervisor trust the report?
+## Can a manager trust the report?
 
-For build 184, close a test case in one team. Check the target workspace, semantic model connection and last successful refresh. Sign in as that team's supervisor: the category total should increase by one. Sign in as a supervisor with no access to that team: the case must be absent. A workspace administrator seeing the right total proves neither restriction.
+Suppose a release changes a regional sales report. Add one test order in the North region. Check the target workspace, semantic model connection and last successful refresh. Sign in as the North manager: the total should include the order. Sign in as the South manager: it must be absent. A workspace administrator seeing the right total proves neither restriction.
 
 Keep the refresh time, filters, expected and observed totals with the build record. For deployment and comparison tool choices see the [catalogue](../tools-and-building-blocks.md#adjacent-technology-building-blocks).
 
@@ -49,11 +49,7 @@ Keep the refresh time, filters, expected and observed totals with the build reco
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse deploys Microsoft Fabric and Power BI workspaces as part of the same numbered build as your solutions. It packages workspace folders at BUILD and publishes definitions at DEPLOY, after solutions and data and before `postDeploy` hooks, passing the environment name to `$ENV:` parameters.
-
-To configure this, add each workspace in guided setup's **Configure Power BI and Fabric workspaces** step (or under `fabric.workspaces` in `alm-config.psd1`) with a `name`, repository `path`, the `workspaceIdEnvironmentVariable` holding the target GUID, optional `itemTypes` and `parameterFile`, and `unpublish` (default `$false`; keep it off unless removal is scoped).
-
-Pin the tool with `fabricCliVersion`. Only public cloud is verified, and comparison lists folders rather than live workspaces. For more information see [deploying Power BI and Fabric workspaces](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/).
+[Add a Power BI or Fabric workspace](https://alm4dataverse.github.io/stable/usage/powerbi-fabric/). DEPLOY publishes workspaces after solutions and data. Leave `unpublish` off until you know exactly what it would remove. Only public cloud has been verified, and Environment Analysis compares files, not the live workspace.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

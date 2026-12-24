@@ -60,12 +60,9 @@ GitHub storage is shared between Actions artefacts and Packages, so a short rete
 - **Do not migrate source control just to adopt a framework.** Migration carries cost in history, policies, integrations, identities and retraining. If a plan limit blocks the release process, compare a plan upgrade, a paid parallel job or a self-hosted runner with the cost of moving between Azure DevOps and GitHub.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports both Azure DevOps and GitHub with the same thin repository and shared implementation. Choose Azure DevOps or GitHub at the start of guided setup; the choice is recorded in `alm-config.psd1`, and after that every feature works the same way, with values stored in that platform's environments and variable groups.
-
-To configure this, select the platform during guided setup or change the platform setting in `alm-config.psd1`. Decide on plan reality: hosted job limits, enforced reviewers, runner minutes and storage decide which approval mode is honest. Pin actions and tasks either way, and grant `id-token: write` only where federation is used. For more information see [platform pricing and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/).
+[Compare current prices, approvals and limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/). Solutions and configuration work on both, but values, identities, approvals and history don't move across for you.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

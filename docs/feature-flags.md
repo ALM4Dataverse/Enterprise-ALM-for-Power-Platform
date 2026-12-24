@@ -56,9 +56,7 @@ Try switching the feature off while the app is open. Compare the stored value wi
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse gives you controlled feature toggles through target configuration rather than a runtime flag service. At DEPLOY it applies each flag's environment-variable value per target, or carries it as configuration data with its own rows, and packages definitions through `data` in `alm-config.psd1`. A production flip then lands as a controlled, evidenced deployment.
-
-To configure this, set each flag's value in guided setup's environment-values editor (or in `alm-config.psd1`), or add its rows under `data` during guided setup. ALM4Dataverse evaluates no percentages, audits no flips and retires nothing for you: ownership, both-path testing, expiry dates and the emergency-off path stay yours. For more information see [environment value sources](https://alm4dataverse.github.io/stable/usage/environment-value-sources/).
+[Set an environment variable for each target](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), or [ship the flag as a configuration record](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/). If an administrator can flip a record in production, check that the next deployment won't flip it back.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

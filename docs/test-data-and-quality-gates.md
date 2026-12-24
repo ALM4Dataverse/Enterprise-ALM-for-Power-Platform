@@ -76,12 +76,9 @@ Scheduled checks include drift comparison, role and DLP review, dependency and r
 > fails on something you actually fear.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Add application-owned reference rows in guided setup's data editor. Keep synthetic test fixtures in a separately targeted step. In the branch editor, choose a validation environment that BUILD can safely change. A baseline doesn't reset it.
-
-In `alm-config.psd1`, use `warningSuppressions` with a reason and a specific solution scope where applicable. Omitting scope makes it global. A matching `warningErrors` entry takes precedence. For more information see [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/) and [BUILD validation](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation).
+[Rehearse a build in a validation environment](https://alm4dataverse.github.io/stable/usage/building-releases/#build-validation). Choose one BUILD can safely change, because it won't be reset. If you suppress a warning, give the reason and limit it to one solution.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

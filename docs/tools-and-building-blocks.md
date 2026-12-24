@@ -6,7 +6,7 @@ description: "A catalogue of Microsoft and community tools that serve as buildin
 
 Enterprise ALM is assembled from building blocks: Azure DevOps or GitHub features, Microsoft CLIs, extensions or actions, platform services, and community or open-source tools that fill a specific gap. This catalogue gives each one a job and a boundary, so you can choose a small set, pin it and avoid two tools owning the same state.
 
-It is not a ranking or endorsement. Support, licensing, maintenance and security differ between products, projects and community tools, so check current status before adopting any of them.
+It isn't a ranking. I wrote ALM4Dataverse and maintain Rnwood.Dataverse.Data.PowerShell, so judge those two entries as you would any author's own work. Support, licensing, maintenance and security differ between products, projects and community tools, so check current status before adopting any of them.
 
 ALM4Dataverse is the primary enterprise implementation route this guide recommends: a shared implementation that composes many of these building blocks on Azure DevOps or GitHub Actions. Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives when you need a control ALM4Dataverse doesn't provide; you assemble and maintain the building blocks yourself.
 

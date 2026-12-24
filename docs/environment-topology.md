@@ -33,9 +33,9 @@ Start with development, test and production. A small team can schedule integrati
 
 The default environment is shared by every tenant user, and new users join its Environment Maker role. It suits personal productivity and is unsuitable for controlled delivery. Administrators can restrict creation and use [environment routing](https://learn.microsoft.com/en-us/power-platform/admin/default-environment-routing) to send makers to personal developer environments. Microsoft also recommends [securing the default environment](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/secure-default-environment).
 
-Developer and team environments are changing. At the time of writing (December 2026), unmanaged developer environments are deprecated. Creation ends 15 November 2026, suspension starts 15 December 2026, and deletion begins 15 January 2027 with a 28-day recovery window. Only managed developer environments remain, one per user, and the Developer Plan does not include managed environments when users run assets.
+Developer and team environments are changing. At the time of writing (December 2026), unmanaged developer environments are deprecated. You can no longer create one. Since 15 December 2026 existing ones have been marked **Suspended**, which is only a warning: they keep working. Deletion starts on 15 January 2027, with 28 days for a tenant administrator to recover one. Dates roll out by region. Convert anything you need to a managed environment, or move its solutions, before then. Each user can create one managed developer environment.
 
-Dataverse for Teams environments are also deprecated: creation ends 15 November 2026, suspension begins 15 September 2027 and deletion from 30 October 2027. See [important changes](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) and [Dataverse for Teams environments](https://learn.microsoft.com/en-us/power-platform/admin/about-teams-environment).
+Dataverse for Teams environments are also deprecated: creation ends 15 November 2026, the same warning state begins on 15 September 2027 and deletion starts on 30 October 2027. See [important changes](https://learn.microsoft.com/en-us/power-platform/important-changes-coming) and [Dataverse for Teams environments](https://learn.microsoft.com/en-us/power-platform/admin/about-teams-environment).
 
 ## Tenant, region and cloud boundaries
 
@@ -74,19 +74,16 @@ Plan when branch environments are retired and when backups expire.
 
 ## Scaling topology decisions across applications
 
-Keep a register of which applications share each target. If the case service and finance app share test, agree who can reset it and who restores the baseline. A disposable environment for one team may hold another team's only rehearsal data. See [scaling across repositories](scaling-across-repositories.md).
+Keep a register of which applications share each target. If the supplier and finance apps share test, agree who can reset it and who restores the baseline. A disposable environment for one team may hold another team's only rehearsal data. See [scaling across repositories](scaling-across-repositories.md).
 
 ![Nested controls around an environment: tenant and Entra policy, environment groups and DLP, managed environment limits, environment data and pipeline approvals and identity](assets/diagrams/managed-environment-controls.svg)
 
 *Figure 2. Tenant, group, managed-environment and pipeline controls layer together; licensing and admin-centre policy remain outside YAML.*
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse connects to the environments you already have and makes branch mapping explicit. Guided setup's branch and environment step maps each branch to its development environment (`main` to `Dev-main`, by convention), optionally names a separate build-validation environment and lists deployment targets in promotion order; all of it lives in `alm-config.psd1`.
-
-To configure this, list each environment you want to deploy to in guided setup's branch and environment step (or in `alm-config.psd1`) in promotion order. Shared validation environments must be serialised or split per stream because validation updates them in place; creating, copying, resetting and licensing environments stay outside. For more information see [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+[Map the environments you already have](https://alm4dataverse.github.io/stable/usage/branching-strategies/). Creating, copying, resetting and licensing them stays with you. BUILD validation updates its environment in place, so don't share it between parallel streams.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

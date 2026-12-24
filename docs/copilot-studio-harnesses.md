@@ -67,11 +67,7 @@ Large evaluation suites and mandatory AI review on every commit are a cost decis
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-ALM4Dataverse supports Copilot Studio harness changes through the carrying solution: EXPORT captures it, BUILD packs it and DEPLOY imports it. Harness and model are not configuration the framework manages; record current and legacy harness names, model and evaluation results with the release.
-
-To configure this, list each agent solution in guided setup's solutions step (or in `alm-config.psd1`).
-
-Treat a harness upgrade as a migration: a new agent copy in the right solution, evaluated against the original, with channels and sharing planned separately and the old agent kept until proven. Managed agents that open read-only are fixed in the source environment and rebuilt. For more information see [configuring the carrying solution](https://alm4dataverse.github.io/stable/setup/solutions-and-solution-checker/).
+[Release the new agent through its solution](https://alm4dataverse.github.io/stable/usage/adding-dataverse-components/#check-what-the-solution-doesnt-supply). Nothing here migrates a harness. Treat it as a new agent and keep the old one until the evaluation passes.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

@@ -62,12 +62,9 @@ If both edits have happened, the component owner calls a pause. Save the maker's
 - Which components still reach production by a second route, and who owns that exception?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-In guided setup's branch and environment editor, map the integration branch to its development environment in `alm-config.psd1`. EXPORT writes directly to that branch. If changes need review before they reach `main`, export to `develop` and raise a pull request. BUILD reads the selected commit. IMPORT writes unmanaged changes back into development; capture outstanding maker work first.
-
-For more information see [exporting changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/) and [importing changes](https://alm4dataverse.github.io/stable/usage/importing-changes/).
+[Export maker changes](https://alm4dataverse.github.io/stable/usage/exporting-changes/) before you [import source into development](https://alm4dataverse.github.io/stable/usage/importing-changes/). Importing first can overwrite work nobody has captured.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 

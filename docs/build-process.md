@@ -4,7 +4,7 @@ description: "How Power Platform builds turn reviewed source into a reproducible
 
 # Building releases reproducibly
 
-A build turns reviewed source, configuration, data, assets and pinned tools into a numbered artefact. Packing proves you can produce it. A clean install proves it can land on an empty target. Neither tells you what happens to a year's worth of cases when you upgrade production.
+A build turns reviewed source, configuration, data, assets and pinned tools into a numbered artefact. Packing proves you can produce it. A clean install proves it can land on an empty target. Neither tells you what happens to a year's worth of records when you upgrade production.
 
 A build has inputs, triggers and identities, fixed stages, static and deployment validation, reproducible builds and pinned dependencies. It also has pitfalls to control. For what ends up inside the artefact and how to store, retain and promote it, see [Release artefacts, versions and evidence](artifact-management.md). For the wider supply-chain view of tools, packages and repeatability, see [Dependencies and pinning](dependencies-and-pinning.md).
 
@@ -76,7 +76,7 @@ If baseline resolution, download or deployment fails, stop before the candidate;
 > change it. Serialise builds, use a disposable target, and don't treat a successful
 > validation import as proof that users can complete their work.
 
-For [build 184](delivery-pipeline.md#follow-build-184), check the mapped plug-in assembly inside the package. Install it on a clean target to catch missing dependencies. Separately, start from 183 with existing cases and rehearse the upgrade. Record both results against 184, including any check you didn't run.
+For [build 184](delivery-pipeline.md#follow-build-184), check that the plug-in assembly, payment terms rows and mapping file are all inside the package. Install it on a clean target to catch missing dependencies. That target has no suppliers, so it can't show whether the old payment terms convert. Upgrade a copy of build 171 with realistic suppliers as well. Record both results against 184, including any check you didn't run.
 
 ## Reproducible builds and dependency pinning
 
@@ -117,12 +117,9 @@ Most build failures are design problems that show up late. The table pairs the c
 > forward-fix work.
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-BUILD runs mapped commands, packs solutions, records the dependency lock and snapshots shared runtime files. Configure mappings and runtime versions in guided setup, then review `alm-config.psd1`. Set `warningErrors` for findings that should block BUILD; a suppression won't override an error. Use the branch editor for optional deployment validation.
-
-The default GitHub workflow checks pushed commits. Configure pull-request or merge-queue checks separately. For more information see [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [configuration warnings](https://alm4dataverse.github.io/stable/config/configuration-warnings/).
+[Run BUILD and choose what should block it](https://alm4dataverse.github.io/stable/usage/building-releases/). Most configuration warnings don't fail a build until you promote them. The default GitHub workflow checks pushed commits, not the proposed merge.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
@@ -133,9 +130,9 @@ On a protected branch, check out the reviewed commit, restore locked dependencie
 - shell: pwsh
   run: |
     New-Item -ItemType Directory -Force -Path ./out
-    pac solution pack --folder ./solutions/ContosoService --zipfile ./out/ContosoService.zip --packagetype Managed
+    pac solution pack --folder ./solutions/ContosoSuppliers --zipfile ./out/ContosoSuppliers.zip --packagetype Managed
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Get-FileHash ./out/ContosoService.zip -Algorithm SHA256
+    Get-FileHash ./out/ContosoSuppliers.zip -Algorithm SHA256
 ```
 
 In Azure DevOps use `pwsh` or `PowerPlatformPackSolution@2`. Check the contents against expected mappings and fail on a missing assembly. Record the digest of the complete release package separately from the individual ZIP. Run configured checks under appropriate identities, publish their reports, then publish the approved output with `publish` in Azure DevOps Services or a pinned `actions/upload-artifact` in GitHub. Keep validation of untrusted changes separate from release publishing.

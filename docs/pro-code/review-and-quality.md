@@ -67,7 +67,7 @@ Good warning handling has four properties: a **stable identifier** and documenta
 
 A slow or noisy gate gets bypassed. Checks should finish quickly enough to run on every pull request, failures should point to the change that caused them, and flaky tests should be treated as defects in the suite rather than background noise. When a rule produces frequent false positives, fix the rule or its configuration instead of encouraging everyone to suppress it.
 
-The change says “notify the customer on closure”. Every check passes. The reviewer spots that the flow runs on any edit to a closed case. Correcting a spelling mistake tomorrow could send the message again. Reject the change and ask for a test that closes a case, edits its notes and counts the deliveries. One is the only passing result.
+The change says “email the customer when an order ships”. Every check passes. The reviewer spots that the flow runs on any edit to a shipped order. Correcting a typo tomorrow could send the message again. Reject the change and ask for a test that ships an order, edits its notes and counts the emails. One is the only passing result.
 
 ## Questions for your team
 
@@ -77,12 +77,9 @@ The change says “notify the customer on closure”. Every check passes. The re
 - Are experienced reviewers spending time on substance, or correcting avoidable mistakes that automation could catch?
 
 ## Configuring in ALM4Dataverse
-
 <span id="how-alm4dataverse-approaches-this"></span>
 
-Use guided setup's component mappings and static analysis settings in `alm-config.psd1`. BUILD checks project declarations. Your project commands must actually run the tests and analysers. Choose which warning IDs block BUILD with `warningErrors`. Optional Solution Checker and deployment validation test the package separately.
-
-The default GitHub BUILD checks pushed commits. Add a separate pull-request check if you must test the proposed merge. For more information see [quality and validation](https://alm4dataverse.github.io/stable/usage/quality-and-validation/) and [branching strategies](https://alm4dataverse.github.io/stable/usage/branching-strategies/).
+[Choose which checks run and which ones block](https://alm4dataverse.github.io/stable/usage/quality-and-validation/). BUILD can see that a lint command is declared. Your own commands have to run it.
 
 ## Implementing this in your own Azure DevOps or GitHub pipelines
 
