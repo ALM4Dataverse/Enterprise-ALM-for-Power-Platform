@@ -213,7 +213,7 @@ Some things you can't automate, whatever you build: OAuth consent, sharing conne
 | [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction) (`pac`) | Scripted solution, data and Pages operations on either platform | Preview commands change; pin the version |
 | [Power Platform Build Tools](https://learn.microsoft.com/power-platform/alm/devops-build-tools) | The same operations as Azure DevOps tasks | A task reference like `@2` pins the major version only |
 | [GitHub Actions for Power Platform](https://learn.microsoft.com/power-platform/alm/devops-github-actions) | The same operations on GitHub | Client-secret authentication; pin to a full commit SHA |
-| [Rnwood.Dataverse.Data.PowerShell](https://github.com/rnwood/Rnwood.Dataverse.Data.PowerShell) | State-aware solution and data work in scripts. I maintain it. | Pin it, and review scripts as application code |
+| [Rnwood.Dataverse.Data.PowerShell](https://github.com/ALM4Dataverse/Rnwood.Dataverse.Data.PowerShell) | State-aware solution and data work in scripts. I maintain it. | Pin it, and review scripts as application code |
 | [Pester](https://pester.dev/) | Testing the PowerShell you've just written | Pair it with runs against a real environment |
 
 Microsoft has deprecated the ALM Accelerator for Power Platform. Don't start anything new on it.
