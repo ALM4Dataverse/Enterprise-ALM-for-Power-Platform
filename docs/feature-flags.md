@@ -1,8 +1,8 @@
 ---
-description: "Feature flags in Power Platform ALM: separate deployment from release, choose a mechanism, test both paths, expire flags, and plan rollback honestly."
+description: "Use feature flags in Power Platform to deploy behaviour switched off and turn it on later: where the flag lives, testing both paths and removing it."
 ---
 
-# Feature flags in Power Platform ALM
+# Feature flags
 
 A feature flag buys you one thing: the ability to deploy code that is present but inactive, and activate behaviour later, for the right audience, without another deployment. That decoupling is powerful precisely because deployment and release carry different risks.
 
@@ -10,11 +10,7 @@ Deployment risk is technical — does the package install, do settings resolve, 
 
 A flag is not a substitute for testing, approval or a recovery plan, and it cannot roll back schema or data. Treat it as a small temporary product with an owner, an audience rule, both paths tested, and a removal date.
 
-The mechanisms below run from Power Platform configuration to external flag services; the cadence that decides when builds ship at all is in [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md).
-
-## Use feature flags to separate deploy from release
-
-Feature flags let you deploy code that is present but inactive, then turn behaviour on for the right audience at the right time. They help when business readiness, training, migration or phased rollout shouldn't block a release, or when you want an emergency off switch for new behaviour.
+## Where the flag can live
 
 Power Platform doesn't provide one universal runtime feature-flag service across canvas apps, model-driven apps, flows and agents. Choose an implementation that matches the components and the change:
 
@@ -29,9 +25,9 @@ A Dataverse configuration table is often the most natural fit for a Power Platfo
 
 Cache flag values in the app or flow only with a deliberate refresh strategy; a stale cache can keep a disabled feature alive or hide an emergency off switch.
 
-### Design flags that can be retired
+## Flags you can retire
 
-Every flag adds branching paths, test combinations and explanation debt. Treat a flag as a small temporary product with a lifecycle:
+Every flag adds another path to test and something else to explain. So:
 
 - **One owner, one purpose and a default.** Name the flag for the behaviour or audience, not the ticket. State what the default is if the flag can't be read. For a new risky feature, the safe default is usually off; for an operational kill switch, document what off means and how users are affected.
 - **Decide the audience before you build it.** An environment-wide flag is enough for many releases. Per-user, per-team, region or percentage rollouts need a deterministic rule that doesn't change on every read, and personal data or sensitive segments shouldn't sit in a flag table. Keep audience rules simple enough to explain to support staff.
@@ -42,7 +38,7 @@ Every flag adds branching paths, test combinations and explanation debt. Treat a
 
 Try switching the feature off while the app is open. Compare the stored value with the behaviour of an existing session, a fresh session and the next flow run. Record how long each takes to change and whether a restart is needed. If the release skips an unchanged solution, verify that the separate setting update ran. A switch that takes an hour to take effect can't meet a five-minute emergency target.
 
-### Rollout patterns that work well
+## Rolling out
 
 - **Deploy dark, then enable by ring.** Deploy a build with the flag off, verify the deployment and the disabled path, then enable it for internal users or a pilot audience before wider rollout. Watch errors, support tickets and business measures during each step.
 - **Use flags for phases, not as your only gate.** A flag doesn't replace testing, UAT, approvals or a recovery plan. It gives you a safer way to expose tested behaviour gradually and to stop it if something goes wrong.
@@ -58,20 +54,13 @@ Try switching the feature off while the app is open. Compare the stored value wi
 
 [Set an environment variable for each target](https://alm4dataverse.github.io/stable/setup/dataverse-runtime-values/), or [ship the flag as a configuration record](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/). If an administrator can flip a record in production, check that the next deployment won't flip it back.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Use an Azure DevOps variable group or GitHub environment variable as the input to an authorised settings job. Validate the value against the permitted choices and reject an absent required flag. Pass it as data rather than interpolating the value into script source.
-
-If you change a flag without a new package, use a separately reviewed configuration operation. Record who requested it, the old and new effective values and the time the behaviour changed. Don't rely on a solution import that might be skipped.
-
 ## References and implementation resources
 
-- [Environment variables overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) and [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) - deployment-time configuration that can carry environment-wide flag values.
+- [Environment variables overview](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/environmentvariables) - deployment-time configuration that can carry environment-wide flag values.
 - [Feature management in Azure App Configuration](https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-feature-management) - a feature-flag service pattern for external, auditable runtime switches.
-- [Power Platform release plans](https://learn.microsoft.com/en-us/power-platform/release-plan/) - platform timing that flag schedules must respect.
 
 ## Related reading
 
-- [Environment-specific settings, values and secrets](settings-and-secrets.md)
-- [Release cadence, trains and hotfixes](release-cadence-and-feature-flags.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
+- [Approvals and promotion](approvals-and-promotion.md): the deployment a flag doesn't replace.
+- [Data migration](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade): the changes a flag can't undo.
+- [Settings, connections and secrets](settings-and-secrets.md): values that change per environment.

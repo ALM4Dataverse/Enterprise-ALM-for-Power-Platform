@@ -1,18 +1,16 @@
 ---
-description: "Compare Power Platform enterprise ALM routes: why ALM4Dataverse is the primary recommendation, and custom Azure DevOps or GitHub alternatives."
+description: "Compare ALM4Dataverse, your own Azure DevOps or GitHub pipelines, Power Platform Pipelines, Dataverse Git integration and manual export, and how to leave."
 ---
 
-# Why ALM4Dataverse, and how alternatives compare
+# Approaches compared
 
 **Power Platform Pipelines already promotes the same exported solution through ordered stages.** If all you want is to stop people picking a different ZIP for production, give it credit for solving that problem.
 
-Now take [Contoso's payment terms change](delivery-pipeline.md#follow-build-184). The reviewer needs to see the form change alongside the plug-in source. The build must compile that code and package it with the new reference rows and the script that converts existing suppliers. The data owner needs evidence of a rehearsed upgrade before anyone touches production.
+Now take [Contoso's payment terms change](release-story.md). The reviewer needs to see the form change alongside the plug-in source. The build must compile that code and package it with the new reference rows and the script that converts existing suppliers. The data owner needs evidence of a rehearsed upgrade before anyone touches production.
 
-That's where I'd choose **ALM4Dataverse**. I also wrote it, so read this comparison knowing that and check the claims that matter to you. It supplies a maintained implementation on Azure DevOps or GitHub Actions. The team can review source and promote one numbered build across those boundaries without writing the whole delivery system. Check [the cost of switching](choosing-an-approach.md#exit-and-migration-paths) before deciding.
+That's where I'd choose **ALM4Dataverse**. I also wrote it, so read this comparison knowing that and check the claims that matter to you. It supplies a maintained implementation on Azure DevOps or GitHub Actions. The team can review source and promote one numbered build across those boundaries without writing the whole delivery system. Check [the cost of switching](#leaving) before deciding.
 
 ## Where Power Platform Pipelines and manual export stop
-
-<span id="why-power-platform-pipelines-and-manual-export-do-not-fit-enterprise-alm"></span>
 
 Power Platform Pipelines deploys one solution per request, from a single development environment for that solution to managed targets. It handles connections and variables, supports delegated deployment and exposes extension points. An extension can start other work. That doesn't put compiled inputs, arbitrary data, hooks and workspace definitions under one reviewed build identity or order several solutions for you. It can't deploy across tenants.
 
@@ -20,11 +18,7 @@ Manual export and import can get a prototype moving. It leaves selection of the 
 
 If one solution, in one tenant, with managed targets and no data or code to coordinate is genuinely all you have, use Power Platform Pipelines. You'll be running sooner and Microsoft supports it. Move on when a release needs something it can't carry, not because a guide told you that you were an enterprise.
 
-For the multi-part releases in this guide, neither is enough on its own.
-
-## How the approaches relate
-
-Start by identifying which part of the release each option controls:
+## What each option controls
 
 1. **ALM4Dataverse** — the primary enterprise route, implemented in depth.
 2. **Custom Azure DevOps pipelines or GitHub Actions workflows** — built with PAC CLI, Power Platform Build Tools, Microsoft's Power Platform Actions, PowerShell or Dataverse APIs. Strong platform primitives, but your team builds and owns the ALM layer.
@@ -36,8 +30,6 @@ Start by identifying which part of the release each option controls:
 ![Landscape of Power Platform ALM approaches showing manual export and import, Power Platform Pipelines, custom Azure DevOps or GitHub pipelines, and ALM4Dataverse with fit and watch points alongside other models](assets/diagrams/approach-landscape.svg)
 
 *Figure 1. The range of common starting points grouped by fit and watch points alongside scripts, partner accelerators and retired tools; it is a comparison map, not a ranking.*
-
-These approaches can work together. Dataverse Git integration can supply source. Pipelines can invoke extensions, and an external pipeline can call Pipelines through PAC CLI. Decide which system owns the release record and which can change production.
 
 Compare ALM4Dataverse with the best custom route you could maintain: one shared, versioned implementation, thin application repositories and a team accountable for fixes. Both avoid copied pipelines. With a custom route you own the packaging, ordering, target binding and recovery logic. With ALM4Dataverse you still test upgrades against representative apps, update pinned references, maintain hooks and support teams that need exceptions. If your existing shared implementation already meets those needs, the migration has to earn its keep.
 
@@ -52,11 +44,7 @@ Ask this about any open-source framework, and particularly about one its author 
 
 If nobody can own that, choose a route with a vendor behind it. Custom pipelines carry the same risk, by the way. The maintainer is just somebody in your own team.
 
-Platform choice is separate. ALM4Dataverse runs the same core automation on Azure DevOps and GitHub, and [choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) compares runner, approval and storage limits.
-
-## How the approaches compare
-
-The first table compares delivery capabilities; the second compares operating characteristics. The ALM4Dataverse row is the primary route implemented in depth. The custom pipeline row is an alternative, described with what you would have to build to match. Manual delivery, Dataverse Git integration and Power Platform Pipelines are context. Cells summarise typical behaviour; requirements and exceptions follow.
+## Side by side
 
 | Approach | Role in this guide | Source control and review | Build and release control | Multi-solution and data, assets, hooks | Approvals |
 | --- | --- | --- | --- | --- | --- |
@@ -74,70 +62,77 @@ The first table compares delivery capabilities; the second compares operating ch
 | Built-in Dataverse Git integration | Moderate setup; in-product maker source control | Azure DevOps or GitHub; managed environments listed in current FAQ | No cross-tenant; Azure DevOps cross-geo consent | Microsoft feature; Git platform and managed licences | Commit and pull history; source recovery only; YAML portable, deployment separate |
 | Power Platform Pipelines | Low-to-moderate setup; strongest maker deployment | Targets managed; premium licences; host and developer rules | No cross-tenant; cross-region via host opt-in | Microsoft product; custom host uses capacity | Run history, host backups, retry, optional redeploy; not rollback; host exports and history |
 
-Maker experience differs from governance. Manual import is familiar but weakly reviewed. Custom pipelines control delivery, but leave the ALM layer in code the team owns. ALM4Dataverse supplies the shared implementation of packaging, ordering, settings, data, assets, hooks and evidence, while identities, branch policies, tests, backups, hook content, retention and upgrades remain the team's responsibility.
-
-Observability differs from recovery. History shows attempts, but upgrades, deleted components and data changes may not reverse cleanly. Backups and tested recovery remain essential. Third-party accelerators vary widely; evaluate them on the same dimensions, and do not adopt the deprecated ALM Accelerator for Power Platform for a new project.
-
-## Where each route fits
+### When ALM4Dataverse is the wrong choice
 
 **ALM4Dataverse** fits teams on Azure DevOps or GitHub that want configuration-driven, multi-solution releases with data, assets, hooks, adjacent technologies and Azure DevOps or GitHub approvals, without managed targets. Its opinionated contract expects shared-code upgrades, PowerShell and hook ownership, its documented XML layout, one Entra tenant for Azure DevOps setup, and public-cloud testing.
 
 It is a poor fit for maker-only button deployment, for governance that forbids a framework, or where you need a control it does not provide.
 
-**Custom Azure DevOps or GitHub pipelines** fit teams with CI/CD skills and needs beyond ALM4Dataverse: unusual controls, integrations, multiple solutions, data, infrastructure, tests or compliance gates. They give maximum platform flexibility, but you build and maintain the ALM layer. They are a poor fit without platform engineering capacity.
+Have your answers to these before you decide:
 
-**Built-in Dataverse Git integration** fits fusion teams that want in-product source control with managed environments, but it is source only: one branch per binding, no cross-tenant delivery and no XML support. **Power Platform Pipelines** fits maker-led deployment of one solution at a time into managed environments, but has no table data, custom build, packaged hooks or cross-tenant delivery.
+| Question | Why it changes the decision | Evidence to gather |
+| --- | --- | --- |
+| Who owns releases and approves production? | Decides which Azure DevOps or GitHub approval controls fit and whether duties can be separated. | Named owners, approval matrix, audit expectations. |
+| Which environments, licences and plans exist? | Platform plans govern approvals, runners and storage; confirm tenant boundaries and managed status. | Environment and managed status, licence coverage, runner and storage limits. |
+| What is in one release? | Multi-solution ordering and external data, assets or hooks need a composite build and ordering. ALM4Dataverse supplies this from configuration; a custom pipeline leaves the team to build it. | Dependency map, data and asset inventory, ordering needs. |
+| How many developers and environments run in parallel? | Isolated development and branch policies shape source capture and environment mapping. | Team topology, branch strategy, environment lifecycle. |
+| What recovery and evidence must exist? | Run history and tags aren't backups; regulators may require retention and independent approval. | Backup policy, recovery objectives, retention rules. |
+| What can the team operate and how would it exit? | Support, upgrades and maintenance decide sustainability; ALM4Dataverse shares one implementation, while custom pipelines multiply the code you own. | Staffing, skills, upgrade process, exit plan. |
 
-**Manual export and import** suits prototypes and infrequent, low-change releases, at the cost of weak review and drift.
+## Running more than one route
 
-Multi-solution builds, data, assets or hooks need ALM4Dataverse or a custom pipeline implementation built for them.
+Most organisations don't replace every process at once. Different application classes can use different enterprise routes if each solution and environment has one release owner and deployment history. The figure shows the usual patterns.
+
+![Delivery path choices from multiple apps or delivery needs to manual export, Power Platform Pipelines, custom pipelines, accelerators, or ALM4Dataverse, all converging on one release path per solution and environment](assets/diagrams/approach-delivery-map.svg)
+
+*Figure 2. Coexistence routing keeps one release path per solution and environment across application classes.*
+
+- **Built-in Git integration for source plus a controlled release path.** Contributors commit and pull in Power Apps; Azure DevOps or GitHub validates, packages and approves through ALM4Dataverse or a custom pipeline.
+- **ALM4Dataverse as the primary enterprise route.** Assign each solution one path; a custom Azure DevOps or GitHub pipeline is valid where you need a control ALM4Dataverse doesn't provide and can own the ALM layer. Never deploy one solution through two pipelines to production; histories, approvals and source of truth conflict.
+- **Shared platform services.** A central team owns identities, templates, the shared implementation version or reusable workflows; application teams own repositories and `alm-config.psd1`. Document approval and pinning for shared updates; [Many repositories](scaling-across-repositories.md) covers that split.
+- **Time-boxed migration.** Freeze the old path, migrate one app or solution at a time, switch credentials and keep the old path for audit until retention expires.
+
+Keep elevated production import permissions only until the controlled path is proven.
+
+## If you sell the solution
+
+This guide assumes you own the environments you deploy to. If you publish to Microsoft Marketplace (formerly AppSource) or ship to customers, the release changes in ways it doesn't cover fully:
+
+- customers choose when to upgrade, so you'll support several versions at once and must test upgrades from each of them;
+- you can't fix a customer's environment by hand, so removals, migrations and defaults have to work unattended;
+- managed properties decide what customers may change, and loosening them later is easier than tightening them;
+- Microsoft expects a [Marketplace package](https://learn.microsoft.com/en-us/power-platform/developer/marketplace/create-package-app) built around Package Deployer, along with its certification checks.
+
+Source control, repeatable builds and upgrade rehearsal still apply. The approval and environment chapters mostly don't, because the last mile belongs to somebody else. ALM4Dataverse's Package Deployer output is **PREVIEW** and isn't a Marketplace submission.
+
+## Leaving
+
+A good approach is one you can leave without losing your application or its history. Before adoption, confirm where source lives, what artefacts exist and which identities you control.
+
+| From | What stays usable | What must be rebuilt or re-owned |
+| --- | --- | --- |
+| Built-in Dataverse Git integration | Git history and YAML source, packable with current Microsoft tooling | Deployment path, Git platform policies if migrating, hooks and data steps absent from source |
+| Custom Azure DevOps or GitHub pipelines | Git history, solution zips, scripts in source | Platform-specific workflow logic, the ALM layer you built, connections, secrets, and protections when changing platforms; delete unused custom steps |
+| ALM4Dataverse | Git source, solution packages, data, hook scripts | `alm-config.psd1`, generated workflow and pipeline files, framework conventions; adapt hooks; retain or fork shared code if continuing |
+| Scripts or third-party accelerators | Git and solution artefacts the tool wrote | Tool-specific metadata, orchestration, and support agreements; export before ending a contract |
+
+Move the source of truth first, then a non-production target, then production. Prove the new path twice in a representative target and rehearse recovery. At cutover, disable the old triggers and revoke the old production grants before enabling the replacement. Check that only the new path can write. Update documentation and training so makers don't keep reaching for a retired button or connection.
 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Read what it does and what stays with you](https://alm4dataverse.github.io/stable/concepts/responsibilities/) before you compare anything else. If a control you must have is missing, that page should show you.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-A shared custom implementation can use Azure DevOps templates or GitHub reusable workflows. Give the team maintaining them a specific acceptance test: take a reviewed commit, produce one retained build, promote it twice with different settings and prove which parts succeeded when the second deployment fails. [Build process](build-process.md) and [promotion](approvals-and-promotion.md) cover the mechanics. Budget for keeping those tests passing when the tools change.
+[Set up one application in preview first](https://alm4dataverse.github.io/stable/setup/automated-setup/). Pin a release tag for the trial and freeze the old path for that application. Widen the trial after one repeat deployment and one recovery exercise.
 
 ## References and implementation resources
 
-**Built-in Dataverse Git integration and source formats**
-
-- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — native source control concepts and fusion development.
-- [Git integration FAQs](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/faqs) — managed-environment prerequisites, platform and tenant limits, and file size behaviour.
-- [Solution YAML source control format reference](https://learn.microsoft.com/en-us/power-platform/alm/solution-source-control-yaml-format) and [Source control with solution files](https://learn.microsoft.com/en-us/power-platform/alm/use-source-control-solution-files) — YAML versus XML layouts and team workflows.
-- [Source control for canvas apps](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/canvas-apps-git-integration) — `.pa.yaml` representation and limitations.
-
-**Power Platform Pipelines and environment governance (context)**
-
 - [Overview of pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/pipelines) — capabilities, scope, hosting, and frequently asked questions.
-- [Set up pipelines](https://learn.microsoft.com/en-us/power-platform/alm/set-up-pipelines) — platform host versus custom host and personal pipelines.
-- [Create pipelines using the platform host](https://learn.microsoft.com/en-us/power-platform/alm/platform-host-pipelines) — three-environment limit, prerequisites, and limitations.
-- [Configure pipelines using a custom host](https://learn.microsoft.com/en-us/power-platform/alm/custom-host-pipelines) — environment roles, up to seven stages, sharing, and security roles.
-- [Extend pipelines in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/extend-pipelines) — gated extensions, events, actions, and approval logic.
-- [Import solutions from a pipelines host](https://learn.microsoft.com/en-us/power-platform/alm/import-from-pipelines-host) and [Redeploy past solution versions](https://learn.microsoft.com/en-us/power-platform/alm/redeploy-past-solution-versions) — recovery from host-side backups.
-- [Enable cross-geo solution deployments](https://learn.microsoft.com/en-us/power-platform/alm/enable-cross-geo-solution-deployments) — cross-region opt-in and data-sharing implications.
-- [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — managed-environment capabilities.
-- [Managed environment licensing](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing) — premium use rights and licensing requirements.
-
-**Custom Azure DevOps and GitHub pipeline building blocks**
-
-- [Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) and [Build tool tasks](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tool-tasks) — task categories, service connections, and inputs.
-- [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) and [Power Platform actions marketplace](https://github.com/marketplace/actions/powerplatform-actions) — action capabilities and authentication options.
-- [Power Platform CLI overview](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) and [`pac solution` reference](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) — scriptable export, unpack, pack, import, settings, and checker commands.
-- [Pre-populate connection references and environment variables for automated deployments](https://learn.microsoft.com/en-us/power-platform/alm/conn-ref-env-variables-build-tools) — deployment settings file format and import parameters.
-- [Package Deployer tool](https://learn.microsoft.com/en-us/power-platform/alm/package-deployer-tool) and [Move configuration data with the Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) — out-of-band packaging and data movement alternatives.
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md) — platform differences, free versus paid runner, approval and storage limits, and their effect on ALM4Dataverse setup.
-
-**Tools and adjacent technologies**
-
-- [Tools and building blocks for Power Platform enterprise ALM](tools-and-building-blocks.md) — Microsoft and community tools, including Fabric CLI, fabric-cicd, Bicep and PnP PowerShell, that support ALM4Dataverse and custom routes.
-- [Adjacent technologies in enterprise ALM](adjacent-technologies.md) — Fabric and Power BI, Azure infrastructure and SharePoint templates managed alongside Dataverse solutions.
+- [Overview of Dataverse Git integration](https://learn.microsoft.com/en-us/power-platform/alm/git-integration/overview) — native source control concepts and fusion development.
+- [Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools) — task categories, service connections, and inputs.
 
 ## Related reading
 
-- [Alternatives, coexistence and migration](choosing-an-approach.md)
-- [Choosing Azure DevOps or GitHub for ALM4Dataverse](choosing-azure-devops-or-github.md)
-- [Scaling ALM across repositories and projects](scaling-across-repositories.md)
+- [Building your own pipelines](your-own-pipelines.md): what the custom route takes.
+- [Azure DevOps or GitHub](choosing-azure-devops-or-github.md): the platform underneath.
+- [Many repositories](scaling-across-repositories.md): the argument for sharing.

@@ -32,7 +32,7 @@ integration, ebook builder and publishing workflows live in
 - Give every page a clear through-line: why it matters, how to decide, how the routes
   differ, what can go wrong and where to read the official detail.
 - Say plainly that the author wrote ALM4Dataverse where the reader is comparing or choosing
-  tools: `approach-comparison.md` and `tools-and-building-blocks.md`. Don't repeat it on
+  tools: `overview.md` and `approach-comparison.md`. Don't repeat it on
   other inner pages. The full author link and perspective note belong on the guide landing page (and the generated ebook cover and
   front matter); chapters should show the guide's perspective through their content without
   announcing it.
@@ -58,9 +58,9 @@ integration, ebook builder and publishing workflows live in
   note, write the detail in ALM4Dataverse docs first (or link the page that already
   carries it) instead of expanding the chapter.
 - Custom Azure DevOps pipelines and custom GitHub Actions workflows are alternatives.
-  Explain what platform primitives they give natively and what a team would have to
-  build or maintain. The own-pipelines section is brief and platform-specific, with real
-  snippets where they help; it is not a parallel tutorial.
+  `your-own-pipelines.md` is the only chapter about building them: what a team takes on,
+  the few snippets worth starting from and how to test the result. Don't add pipeline
+  mechanics to other chapters.
 - Power Platform Pipelines is enough for one solution in one tenant with managed targets. Say
   so. Neither it nor manual export/import carries the multi-part releases in this guide. Keep them
   comparison and context only, never configuration sections or an implementation route,
@@ -99,7 +99,7 @@ integration, ebook builder and publishing workflows live in
   Run `python scripts/check-docs.py --product-root ../ALM4Dataverse` against the
   paired checkout to check the links and selected two-way reader journeys offline.
 - The guide has one running example: Contoso's supplier onboarding app replaces free-text
-  payment terms with a lookup. `delivery-pipeline.md` tells the whole story. Return to it
+  payment terms with a lookup. `release-story.md` tells the whole story. Return to it
   only where a chapter moves it forward. Elsewhere use a small local example that suits
   the topic, or none. Keep the facts consistent: production runs build 171; rehearsal
   rejects 179 because 23 of 412 suppliers have an unmapped term; 184 ships the fix; the
@@ -116,53 +116,43 @@ integration, ebook builder and publishing workflows live in
 
 ## Guide architecture and section intent
 
-The guide has seven sections plus a start-here overview. Keep each section's
-intent distinct:
+The guide has about 40 pages in six parts. `overview.md` is the only contents page. Don't add
+section landing pages: they cost the reader a click and say nothing.
 
-- `overview.md` - start here. The guide's purpose, opinionated position, reading paths, a
-  complete map of every page and scope/exclusions. No separate quick-answers or
-  choose-a-route pages.
-- **The pro-code shift** - `pro-code-shift.md` landing, plus plain-language briefing pages
-  under `pro-code/`: why pro-code with AI agents is different, one source of truth, teams
-  without a pro-code background, review and quality, identity and trust, security with AI
-  agents and the team operating model. Written for teams and their leads without assuming
-  a pro-code background; it explains challenges, decisions and habits, links to technical
-  chapters for standard software engineering detail, and never labels itself an executive
-  or board briefing. Use "team" not "board" in this section. Each non-landing briefing
-  page concludes with short **Configuring in ALM4Dataverse** and **Implementing this in
-  your own Azure DevOps or GitHub pipelines** sections following the chapter pattern.
-- **Foundations** - `foundations.md` landing. Decisions before tooling: principles and
-  ownership, environments and topology, solutions and branching, source control and
-  repository structure, branches and reviews, platform choice, why ALM4Dataverse and how
-  alternatives compare, alternatives/coexistence/migration, and scaling across
-  repositories.
-- **Delivery lifecycle** - `delivery-pipeline.md` landing. The path from reproducible
-  builds and composing delivery actions through artefacts and evidence, target settings
-  and identities, data and hooks, testing, approvals, release cadence and recovery.
-- **Components and platforms** - `components-and-platforms.md` landing. Playbooks for how
-  a component or platform surface changes the release contract: solutions and solution
-  layers, publishers and component inclusion, connectors, plug-ins/controls, web
-  resources, Code Apps, Power Pages, desktop flows, canvas apps, cloud flows, Copilot
-  Studio agents (including harness quirks) and Copilot Managed Runtime.
-- **Adjacent technologies** — `adjacent-technologies.md` landing. Fabric and Power BI,
-  Azure infrastructure and SharePoint templates managed alongside solutions.
-- **Operations and security** - `operations.md` landing. AI-assisted delivery and agent
-  trust boundaries, release supply-chain security, governance and operations after go-live.
-- **Reference** — `reference.md` landing. Consolidated anti-patterns, tools and building
-  blocks catalogue, and glossary.
+- `overview.md`: where to start, how much control you need, the recommendation and the
+  contents.
+- `release-story.md`: the running example, told from beginning to end.
+- **Decide**: principles, environments, solutions, solution layers, branching, source
+  control, platform, approach, your own pipelines and many repositories.
+- **Build and prove**: builds, supply chain, testing, code checks, configuration data and
+  hooks, and data migration.
+- **Release and recover**: settings and connections, identities, approvals, feature flags,
+  recovery and operations.
+- **Component notes** (`docs/components/`): only what a component changes about a release.
+- **Working with AI agents**: controls for the tools, then help for the team.
+- **Look something up**: anti-patterns and glossary.
+
+## Keep it short
+
+Version 3 cut the guide by about half. Before adding anything, ask what decision it changes.
+
+- One subject has one home. Link to it instead of explaining it again.
+- Don't add a page for a subject an existing chapter could cover in three paragraphs.
+- Component notes don't repeat general advice about connections, approvals or testing.
+- If you add a section, look for one you can remove.
 
 ## Page contract
 
-- One H1 per page and a unique 140-160 character frontmatter `description`.
-- Sentence-case H2/H3 headings and no skipped heading levels.
-- Keep pages focused: aim for roughly 1,200-2,200 words. Split narrative pages that grow
-  beyond about 2,500 words into focused sibling pages. Reference lists, the consolidated
-  anti-patterns guide and the glossary may be longer because they are lookup material.
-- **Chapter pages** start with the general explanation of techniques and trade-offs,
-  then include exactly one configuration section and one own-pipelines section using
-  these headings. There are no capability/extension comparison sections anywhere in
-  the guide; route comparison lives only in the general parts of
-  `approach-comparison.md` and `choosing-an-approach.md`:
+`scripts/check-docs.py` enforces the rules marked with an asterisk.
+
+- One H1 and a unique 140-160 character frontmatter `description`.*
+- Sentence-case H2/H3 headings and no skipped levels.
+- Aim for 1,000-2,000 words. The limit is 2,700.*
+- Teach first, technology-independent where you can: why it matters, how to decide, what
+  goes wrong. Name a product only where the technique needs an example.
+- **Component notes** share a shape: what to know first or what travels, what each target
+  needs, what goes wrong and how to prove it works.
+- End each chapter with these sections, in this order:
 
 ```markdown
 ## Configuring in ALM4Dataverse
@@ -171,131 +161,70 @@ intent distinct:
 [Do the task](https://alm4dataverse.github.io/stable/...). One or two sentences on whatever
 would change the reader's decision or catch them out.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
+## References and implementation resources
 
-Brief, platform-specific mechanics for building the same controls in a custom
-Azure DevOps pipeline or GitHub Actions workflow, with short YAML snippets where
-they genuinely help. Where the platform makes full automation unrealistic, say
-so and give key points only.
+## Related reading
 ```
 
-  - Do not use `=== "..."` approach blocks or old three-way implementation tabs.
-  - Keep the `id="how-alm4dataverse-approaches-this"` anchor in the ALM4Dataverse section.
-  - **The chapter teaches; ALM4Dataverse docs configure.** The general part must stand
-    alone, technology-independent first: why it matters, how to decide, failure modes and
-    best practice, with product names only where the technique needs an example. The
-    configuration section is a link, not a summary: at most 60 words, no code blocks. Link
-    the page or heading where the reader does this task, with link text that names the
-    task. Then add only what would change their decision: a limit, a surprising default,
-    preview status or something left to them. Don't describe EXPORT, BUILD and DEPLOY
-    again, don't name setup steps or configuration keys for the sake of it, and don't
-    praise the product. If the product docs have no page for the task, fix that first. If
-    a caveat needs explaining, put it in the general part. `scripts/check-docs.py`
-    enforces the word limit, the code-block ban and at least one product link.
-  - **Own-pipelines section.** Every chapter also has
-    `## Implementing this in your own Azure DevOps or GitHub pipelines`: brief but
-    substantive, platform-specific mechanics for building the same controls in a
-    custom Azure DevOps pipeline or GitHub Actions workflow, covering both
-    Azure DevOps and GitHub. Short YAML snippets belong here (valid YAML, placeholders clearly
-    marked) and only here - never in configuration sections. Keep prose to at most
-    350 words excluding snippets (`scripts/check-docs.py` enforces this and that
-    both Azure DevOps and GitHub are named). Where the platform makes a topic genuinely hard to
-    automate (manual portal edits, identity limits, bespoke reporting), give key
-    points only and admit it plainly; never invent a snippet that pretends a
-    manual step is automatable.
-- **Section landings and reference pages** (`overview.md`, `pro-code-shift.md`,
-  `foundations.md`, `delivery-pipeline.md`, `components-and-platforms.md`,
-  `adjacent-technologies.md`, `operations.md`, `reference.md`, `anti-patterns.md`,
-  `tools-and-building-blocks.md`, `glossary.md`) are exempt from the
-  configuration/own-pipelines contract. Keep them focused on orientation, signposting,
-  lookup or catalogue material with no repeated chapter boilerplate.
-  `scripts/check-docs.py` enforces this distinction.
-- **Briefing pages** (`pro-code-shift.md` and `pro-code/*.md`) are a plain-language team
-  briefing type, not separate from the chapter rules. They have one H1, a 140-160
-  character description, 400-2400 words, `## The short version` (non-landing pages),
-  `## Questions for your team` (non-landing pages), and, after those questions, the same
-  short `## Configuring in ALM4Dataverse` (with anchor, at most 60 words and
-  a link to the task) and `## Implementing this in your own Azure DevOps or GitHub
-  pipelines` (at most 350 prose words, both platforms named) sections as chapters. Code
-  blocks are allowed only in own-pipelines sections, not earlier briefing prose. Each
-  non-landing page needs at least two visuals and the landing at least one route diagram;
-  every image carries informative alt text and a numbered caption. They link to the
-  technical chapters where standard software engineering concepts and ALM4Dataverse
-  approaches are covered. Use plain language, define terms on first use, write for teams
-  and their leads, use "team" not "board", and never label the section an executive
-  briefing. `scripts/check-docs.py` enforces the briefing rules.
-- Setup detail belongs in ALM4Dataverse documentation, not in this guide (there is no
-  setup chapter). Chapter configuration sections link to that detail and add only
-  what would change the reader's decision, with explicit **PREVIEW** or experimental status.
-- End every page with `## References and implementation resources` and
-  `## Related reading`, in that order.
-- Use callouts sparingly for key controls and practical warnings; do not use them for
-  ordinary paragraphs.
-- Internal page links are relative paths from the link source (for example
-  `principles.md`, `artifacts/custom-connectors.md`, `adjacent/fabric-and-power-bi.md`,
-  or `../principles.md` from a subfolder). Links to ALM4Dataverse documentation use the
-  published versioned site URL (`https://alm4dataverse.github.io/stable/.../`) rather than
-  a source-repo path; where a newly merged feature is not yet on the published site, use
-  the official ALM4Dataverse repository source document and say so if needed. Verify
-  anchors exist; HTML `id` anchors are valid targets and `scripts/check-docs.py` recognises
-  them.
-- Do not add unverified external URLs. Reuse official references already in the guide
-  where possible and check any new link resolves before committing.
-- Every diagram has informative alt text and a numbered caption.
+- **The configuration note is a link, not a summary.** At most 60 words and no code, or 130
+  on the few pages that cover several separately configured things.* Link the page or
+  heading where the reader does the task. Add only a limit, a surprising default, preview
+  status or something left to them. If the product docs have no page for it, fix that first.
+- **References: at most three, one link each.*** Pick the pages that settle a question.
+  Nobody reads a list of twenty.
+- **Related reading: at most three**,* each saying why the reader would go there.
+- `overview.md`, `release-story.md`, `your-own-pipelines.md`, `anti-patterns.md` and
+  `glossary.md` have no configuration note.*
+- YAML snippets belong only in `your-own-pipelines.md`. Keep them valid, mark placeholders
+  clearly and never pretend a manual step can be automated.
+- Use callouts sparingly.
+- Use relative links between pages and published `stable/` URLs for ALM4Dataverse
+  documentation. HTML `id` anchors are valid targets.
+- Reuse official references already in the guide, and check any new link before committing.
+- Every diagram has informative alt text and a numbered caption, and every generated diagram
+  is used by a page.*
 
 ## Glossary
 
 - `docs/glossary.md` is the in-site reference glossary. Define general ALM
   terms here. For ALM4Dataverse terms give one short sentence and link to the product
   glossary, which owns the exact definition.
-- Add every new term, acronym or overloaded word introduced in the guide to the glossary,
-  in the appropriate category and with a concise British-English definition.
-- Include confusion-busting entries where useful (for example Dataverse versus GitHub
-  versus Azure DevOps environment, application user versus process owner, managed versus
-  unmanaged, build version versus solution version, update versus upgrade).
-- Keep glossary entries short and link to the chapter where the term is covered properly.
+- It covers the words people mix up, not every acronym. Add a term only if two people in the
+  same meeting could mean different things by it, or if the guide relies on it and a reader
+  is unlikely to know it.
+- Keep entries to a sentence or two and link to the chapter that explains the term.
 
 ## Anti-patterns
 
-- Anti-patterns live on one consolidated reference page, `docs/anti-patterns.md`, not in
-  a folder of repeated pages. Keep it a concise diagnostic guide: quick-scan table,
-  profiles with symptom/cost/fix/ALM4Dataverse control, assessment use, references and
-  related reading.
+- `docs/anti-patterns.md` is one table: how to spot it, what it costs and what to fix first.
+  Explanations belong in the chapters it links to.
 - Keep the ten topics covered (editing production directly, desktop zip releases,
   rebuilding for every environment, target values and secrets in Git, giant/uncontrolled
   solutions, unmanaged customisations downstream, broad/long-lived credentials, approval
-  after deployment, successful import as working release, solutions-only thinking). Update
-  the hub, principles and glossary when adding or removing one.
+  after deployment, successful import as working release, solutions-only thinking).
 
-## Navigation, section landings and overview map
+## Navigation
 
-- The guide has seven section landing pages: `pro-code-shift.md`, `foundations.md`,
-  `delivery-pipeline.md`, `components-and-platforms.md`, `adjacent-technologies.md`,
-  `operations.md` and `reference.md`. Each explains its section and links every page in
-  it.
-- `overview.md` is the start-here page and must name every destination page in its grouped
-  guide map. When adding, moving, renaming or removing a page, update:
-  1. the relevant section landing;
-  2. `overview.md` and its grouped map;
-  3. the docs-site navigation in `scripts/build.py` (`build_enterprise_alm_nav`);
-  4. the guide landing page (`projects/enterprise-alm-for-power-platform/templates/index.md`)
-     if page counts, section cards or links change;
-  5. retired-page redirects in `LEGACY_PAGE_REDIRECTS` in the docs-site `scripts/build.py`
-     and validation smoke checks/assertions when URLs move or are removed;
-  6. `README.md` if the repository layout or coverage summary changes.
-- Chapter/section links on the landing page must be real links to the section landing
-  pages. The landing page keeps the perspective note explaining that the guide uses
-  ALM4Dataverse as the primary route; do not duplicate that note elsewhere. The guide carries
-  no preview-status notice: keep genuine product preview warnings (such as Environment
-  Analysis **PREVIEW**), but do not describe the guide or edition as a preview.
+When you add, move, rename or remove a page, update:
+
+1. the contents in `overview.md`, where every page appears once;
+2. the docs-site navigation in `scripts/build.py` (`build_enterprise_alm_nav`) and the ebook
+   order in `scripts/enterprise_alm_ebook.py`;
+3. the guide landing page (`projects/enterprise-alm-for-power-platform/templates/index.md`);
+4. redirects for retired URLs in `LEGACY_PAGE_REDIRECTS` in the docs-site `scripts/build.py`,
+   and its validation checks;
+5. `README.md` if the coverage summary changes.
+
+The landing page keeps the perspective note explaining that the guide uses ALM4Dataverse as
+the primary route. Don't repeat that note elsewhere, and don't describe the guide as a
+preview.
 
 ## Diagrams
 
 - Do not add inline Mermaid blocks. Every diagram is a committed SVG generated from
   sources in `tools/alm-guide-diagrams/`: use D2 for process, flow and state diagrams and
   `generate_sequences.py` for sequence flows, `generate_pro_code_diagrams.py` for
-  briefing infographics such as the support matrix, check ladder, review funnel, roadmap
-  and team measures, and `generate_topic_diagrams.py` for chapter concept diagrams such
+  the AI agent and team diagrams, and `generate_topic_diagrams.py` for chapter concept diagrams such
   as layer stacks, ownership maps, component inclusion modes and release flows.
 - Generated SVGs live in `docs/assets/diagrams/`. Do not edit generated SVGs directly.
 - All diagrams share the Modern Technical Press visual identity and Systems Blueprint
@@ -371,18 +300,10 @@ python scripts/check-docs.py
 git diff --check
 ```
 
-`scripts/check-docs.py` enforces the chapter and landing/reference page contracts, the
-briefing-page contract (word range, visuals, required headings and code blocks only in
-own-pipelines sections), the ALM4Dataverse anchor, one H1, 140-160 character frontmatter
-descriptions, balanced fences, local links and anchors, the implementation-section rules
-(at most 60 words, no fenced code blocks, at least one ALM4Dataverse link),
-the own-pipelines rules (required heading, at most 350 prose words, both Azure DevOps
-and GitHub named), and a ban on setup-baseline references and capability comparison
-sections. Also check that every new or edited page keeps its
-section's intent, has no leftover American spellings in prose, no broken anchors, and is
-linked from its section landing and `overview.md` map. For navigation, landing-page,
-stylesheet or ebook changes, run a local guide build from the docs-site repository using
-`scripts/build.py build --project enterprise-alm-for-power-platform` and verify the
+Also check that the page keeps its part's intent, has no American spellings in prose and is
+listed in `overview.md`. For navigation, landing-page, stylesheet or ebook changes, run a
+local guide build from the docs-site repository using
+`scripts/build.py build --project enterprise-alm-for-power-platform` and check the
 generated HTML, PDF and EPUB.
 
 Never put credentials, tokens or real tenant, environment or user identifiers in source,

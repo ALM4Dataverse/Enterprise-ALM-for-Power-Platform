@@ -1,25 +1,12 @@
 ---
-description: "Plan how configuration data, deployment assets and hooks join Dataverse solutions in an enterprise Power Platform release built with ALM4Dataverse."
+description: "Ship the parts of a Power Platform release a solution can't carry: configuration rows, files and scripts that load in order and survive being run twice."
 ---
 
-# Data, configuration and hooks in a release
+# Configuration data, assets and hooks
 
 A Dataverse solution carries tables, columns, forms, apps, flows, web resources and plug-ins, but it rarely carries everything an application needs to run. Queues, service-level agreements, reference rows, templates, attachments, portal configuration, Azure resources and helper scripts often live outside solution packages. They still have to reach each environment in the right order, with the right values, without exposing secrets or customer data.
 
 That gap is where releases fail quietly. The solution imports cleanly while the app is unusable because a referenced row is missing, or a post-deployment script runs twice and creates duplicates.
-
-Configuration and reference data, assets such as scripts and templates, and deployment hooks all travel alongside solutions. Each artefact needs deliberate management, linked to the [component](components-and-platforms.md) and [adjacent-technology](adjacent-technologies.md) guides where relevant.
-
-## Why solutions are not the whole release
-
-Solutions are the main unit of Dataverse customisations: versioned, layered and promoted as managed packages. That model deliberately focuses on customisation metadata. It does not version arbitrary table rows, binary attachments, classic Power Pages files, Azure infrastructure or SharePoint artefacts. Those items differ from solution components in four ways:
-
-- **They're data, not metadata.** Records have identities that may differ between environments, plus creation, update, deletion and privacy lifecycles.
-- **They can be large or mutable.** Business transactions and attachments grow continuously and are poor candidates for a release artefact.
-- **They need external tools and credentials.** Azure deployment uses Azure Resource Manager, SharePoint provisioning uses PnP templates, and classic Power Pages uses Power Platform CLI (PAC CLI).
-- **They can be imperative.** Moves often need transformations, identifier mapping or a migration while old and new schema coexist, such as a bounded upgrade step that backfills new columns before old ones are removed. See [changing schema during an upgrade](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
-
-A release is therefore a **composite package**: solutions plus configuration data, assets, scripts and adapters tied to one build identity. Figure 1 shows that anatomy. [Building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) documents the concrete layout used by ALM4Dataverse, and [managing release artefacts](artifact-management.md) covers artefact design, storage and retention more generally.
 
 ![Release package anatomy showing solutions alongside configuration data, assets, hooks, scripts, and dependency locks](assets/diagrams/release-package-anatomy.svg)
 
@@ -27,34 +14,15 @@ A release is therefore a **composite package**: solutions plus configuration dat
 
 ## What travels with a release
 
-Most customisation metadata stays inside solutions; the rest falls into three groups:
-
 - **Configuration and reference data.** Small, application-owned rows the app needs to behave correctly: categories, settings, templates, queues or service-level agreement items. They are selected explicitly, exported as JSON and applied with repeatable upserts; see [configuration and reference data](#configuration-and-reference-data).
 - **Assets.** Files copied verbatim into the release artefact: hook scripts and helper files, deployment templates, mapping files, infrastructure modules, portal files and SharePoint PnP templates. They are executable deployment content, so they need review, ownership and secret hygiene.
 - **Deployment hooks.** PowerShell scripts that run at fixed moments in export, build or deployment when declarative settings, mapping or data entries cannot express the work. They are an escape hatch, not the default.
 
-Test and sample data, notes and attachments, and large business records do not belong in the release artefact. Test data is seeded separately; business data belongs in a migration or integration process; see [data movement, migration and reconciliation](data-migration-and-reconciliation.md). Secrets and environment-specific values belong in the CI secret store and target settings, never in the artefact; see [settings, values and secrets](settings-and-secrets.md).
+Test and sample data, notes and attachments, and large business records do not belong in the release artefact. Test data is seeded separately; business data belongs in a migration or integration process; see [Data migration](data-migration-and-reconciliation.md). Secrets and environment-specific values belong in the CI secret store and target settings, never in the artefact; see [Settings, connections and secrets](settings-and-secrets.md).
 
-For solutions, connectors, plug-ins, web resources, Code Apps, Power Pages, desktop flows and platform guides, start from [components and platforms](components-and-platforms.md). For Fabric and Power BI, Azure infrastructure and SharePoint templates, start from [adjacent technologies](adjacent-technologies.md). The focus here is data, assets and hooks.
-
-Take a [new list of payment terms](delivery-pipeline.md#follow-build-184). The list itself is configuration: every environment needs the same rows, so it travels with the release. The suppliers are business data and stay where they are. Filling in their new lookup is a one-off migration step, and it can only run once the rows it points to have arrived. Sending an approved supplier to finance belongs to the live process. Don't trigger it from a deployment hook or a bulk update, or a rehearsal could send every supplier again.
-
-## Manage each artefact deliberately
-
-Classifying content is only the first step. Each artefact has its own change cadence, owner and failure modes, so give each one a single source of truth, one deployment order, one verification step and one clear owner, then compose them into the release path:
-
-- **Solution components** follow [components and platforms](components-and-platforms.md) and are built and imported in dependency order.
-- **Configuration and reference data** follows a declarative contract with selection, matching, ordering and removal rules reviewed in pull requests.
-- **Assets and hook scripts** are reviewed like production code, packaged in the immutable artefact, resolved from the artefact root and exercised in disposable environments.
-- **Adjacent technologies** such as Fabric workspaces, Azure infrastructure and SharePoint templates keep their own state, parameters and verification steps, as covered in [adjacent technologies](adjacent-technologies.md).
-- **Settings, connections, identities and security assignments** supply target values and access around deployment, as covered in the delivery guides.
-
-> [!TIP]
-> **Choose the mechanism per artefact, not per pipeline.** Solutions, data, infrastructure, hooks and evidence have different lifecycles. Compose their steps deliberately instead of feeding everything through one script.
+Take a [new list of payment terms](release-story.md). The list itself is configuration: every environment needs the same rows, so it travels with the release. The suppliers are business data and stay where they are. Filling in their new lookup is a one-off migration step, and it can only run once the rows it points to have arrived. Sending an approved supplier to finance belongs to the live process. Don't trigger it from a deployment hook or a bulk update, or a rehearsal could send every supplier again.
 
 ## Configuration and reference data
-
-Business records are not solution metadata. Your app may need categories, settings or other reference rows to work, but their identities often differ between environments, a rerun can duplicate records, and removing a row from source can erase values users maintain in production. Configuration data combines the risks of moving data with the risks of a schema release.
 
 **Version only application-owned configuration.** Choose tables, columns and filters explicitly. Keep small, structured reference data with the application; leave large, continuous, transactional or customer-owned data in an integration process with its own owner and monitoring. An export is not an environment backup and will not restore one.
 
@@ -64,52 +32,72 @@ Business records are not solution metadata. Your app may need categories, settin
 
 **Keep secrets and environment values out of data.** Supply URLs, connection IDs and credentials from deployment settings, not exported records. Review generated diffs in pull requests and limit access to repository history where exported configuration lives; exported JSON is repository content, and it must not contain customer data, personal information, passwords or tokens.
 
-**Choose the mechanism by shape.** Declarative data fits small repeatable reference sets. An imperative hook fits one-time transformations or schema transitions. External extract, transform and load (ETL) fits volume, history, scheduling and integrations. [Data movement, migration and reconciliation](data-migration-and-reconciliation.md) compares them in detail.
-
-## Assets and deployment hooks
+## Assets
 
 Assets carry the files a deployment needs beyond solution packages. They include hook scripts, templates, mapping files, infrastructure modules, portal configuration and SharePoint PnP templates. Paths are copied verbatim into the build artefact at repository-relative locations.
 
 Risky Terraform state, variable and credential filenames are filtered when Terraform modules are configured, but filtering is not secret detection. Review assets like code, keep credentials out of them, restrict write access and assign each asset an owner, test approach and recovery responsibility.
 
-Hooks are custom extension points that run at fixed moments in export, build or deployment. They handle work a solution import cannot express: transformations, migrations, computed values, external calls or verification. Their arbitrary logic is both their value and why they need review, packaging and failure handling.
+## Deployment hooks
 
-Listing a hook script does not copy it into the artefact. Every script and supporting file must be packaged through assets or a data folder. Because hooks run with pipeline and deployment credentials, a hook change alters deployment behaviour and needs review.
+A hook is a custom extension point that runs at a fixed moment in export, build or deployment. Hooks handle work a solution import can't express, such as transformations, migrations or verification. Their arbitrary logic is both their value and why they need review, packaging and deliberate failure handling.
 
-Deployment hooks also run during build deployment validation, validation deployments, import and retried deployments. A failed hook can leave partial changes, with no general automatic rollback.
+Don't reach for a hook just because it's convenient — reach for it when the declarative options genuinely can't do the job.
 
-[Deployment hooks and scripts](artifacts/deployment-hooks-scripts.md) covers lifecycle points, packaging, target awareness, retry and failure safety, testing and recovery. Start there for detailed hook design.
+![Release path showing export, build, pre-deploy, migration, data, asset and post-deploy extension hooks alongside solution import and upgrade](assets/diagrams/hook-release-path.svg)
+
+*Figure 2. Hook points span export, build and deployment, with the most consequential extensions running against a target environment.*
+
+Hooks run with the pipeline's credentials, so review a hook change as carefully as a change to production. These are the usual ways they go wrong:
+
+- **Missing packaging.** Listing a hook script doesn't copy it into the artefact; the
+  deployment job then can't find the file or silently skips work.
+- **Non-idempotent logic.** A timed-out operation may still be running on the server, so
+  rerunning everything can create duplicates or apply a transformation twice.
+- **Implicit target assumptions.** A script that works in development may run against a
+  validation or production environment without checking which target it reached.
+- **Excessive use.** Imperative scripts replace declarative settings and data even when
+  those mechanisms could express the change more safely.
+
+Deployment hooks often run during real deployment, build deployment validation against a shared environment, and import back into development. A script may need to detect its target or read target-specific variables, and it must assume imports can be skipped while hooks still run. Hooks should be repeatable, fail loudly on unexpected state, resolve files from the packaged artefact, and never log credentials.
+
+### Can you safely run the hook twice?
+
+A hook submits a provisioning request. The external service accepts it, but the runner dies before storing the receipt. On retry, look up the request by a stable key such as target, build and operation. If it completed, retain the receipt and skip the write. If the service confirms it never started, submit once. If you can't distinguish the two, stop for reconciliation rather than guessing.
+
+**Test and recover deliberately.** Exercise hooks in disposable validation environments with representative state, review their logs and confirm what they changed. Remember that a timeout doesn't prove a server-side operation stopped, and hooks generally have no automatic rollback.
+
+## Get the order right
+
+Ordering mistakes cause deployments that succeed halfway and then fail. A safe sequence is:
+
+1. Confirm target identity, permissions and environment settings.
+2. Apply infrastructure and prerequisites that solutions or data depend on.
+3. Import or upgrade solutions in dependency order.
+4. Run schema-transition migrations while old and new schema coexist. If the upgrade will remove the old column, migrate after staging it and before applying it. If the migration needs new configuration rows, run it after they load. See [changing schema during an upgrade](data-migration-and-reconciliation.md#changing-schema-during-an-upgrade).
+5. Publish customisations and activate processes.
+6. Apply configuration data in dependency order, process removals in reverse order, then run post-deployment logic and verification.
+
+Retry safety asks what happens if a step runs twice or stops between steps. Upserts should match logical records without duplication; deletes should tolerate an absent row; scripts should check for completed work and fail on unexpected state. A timeout does not prove the server stopped, so confirm target state before retrying; see [deploying](https://alm4dataverse.github.io/stable/usage/deploying/#retry-redeploy-and-recovery) and [recovery](recovery.md).
+
+> [!WARNING]
+> **Removing rows is a production data change.** Ignore removals, deactivate records or delete only after testing repeated runs and state transitions in a non-production environment.
 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Add configuration records](https://alm4dataverse.github.io/stable/usage/versioning-configuration-data/) and [set the order they load in](https://alm4dataverse.github.io/stable/setup/deployment-ordering/). Choose what happens to records missing from the build for each table.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Use Azure DevOps `CopyFiles@2` or a GitHub Actions staging step to collect reviewed solution packages, data definitions, assets and scripts under one release directory. Check that the expected files are present and that credentials, exports of customer data and local scratch files are absent. Publish the directory as one identified release.
-
-Download the selected release in deployment. Run prerequisites first, apply data only after the required schema exists and execute hooks from the verified copy. Retain counts and completion records so support can distinguish “not started” from “partly applied”.
+[Write, package and test a hook](https://alm4dataverse.github.io/stable/usage/writing-hooks/). Registering a hook doesn't package it. A changed hook reaches a target only in a new build, and retries run it again.
 
 ## References and implementation resources
 
-### Configuration and reference data
-
-- [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data), [create a schema](https://learn.microsoft.com/en-us/power-platform/admin/create-schema-export-configuration-data) and [import configuration data](https://learn.microsoft.com/en-us/power-platform/admin/import-configuration-data) — schema, export, import, logging and limitations.
-- [Configuration Migration tool in Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/configure-and-deploy-tools) and [Microsoft Power Platform CLI data command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/data) — where configuration and test data fit in ALM and the `pac data` commands.
-- [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) and [Organization service overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/org-service/overview) — programmatic record access for custom scripts and hooks.
-- [Service protection limits and allocations](https://learn.microsoft.com/en-us/power-platform/admin/api-request-limits-allocations) and [Rnwood.Dataverse.Data.PowerShell](https://alm4dataverse.github.io/powershell/v4.1.1/) — throttling behaviour for data loaders and the PowerShell module used by ALM4Dataverse for record export and upsert; pin its version in `scriptDependencies` (4.0.0 and later supports PowerShell 7.4–7.7).
-
-### Assets, hooks and script dependencies
-
-- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction), the [solution command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/solution) and the [admin command group](https://learn.microsoft.com/en-us/power-platform/developer/cli/reference/admin) — operations scripts, assets and hooks may invoke.
-- [Power Platform Build Tools for Azure DevOps](https://learn.microsoft.com/en-us/power-platform/alm/devops-build-tools), [GitHub Actions for Microsoft Power Platform](https://learn.microsoft.com/en-us/power-platform/alm/devops-github-actions) and the [Power Platform Actions repository](https://github.com/microsoft/powerplatform-actions) — platform tasks and actions around custom script steps.
-- [Writing hooks](https://alm4dataverse.github.io/stable/usage/writing-hooks/), [building releases](https://alm4dataverse.github.io/stable/usage/building-releases/) and [advanced data import and export with hooks](https://alm4dataverse.github.io/stable/config/example-hooks/data-import-export/) — ALM4Dataverse hook stages, script contracts, artefact layout and worked examples.
-- [ALM configuration reference](https://alm4dataverse.github.io/stable/config/alm-config/) — `data`, `assets`, `hooks`, `scriptDependencies` and related keys.
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — what ALM4Dataverse leaves to your team.
+- [Configuration Migration Tool](https://learn.microsoft.com/en-us/power-platform/admin/manage-configuration-data) — schema, export, import, logging and limitations.
+- [Power Platform CLI introduction](https://learn.microsoft.com/en-us/power-platform/developer/cli/introduction) — operations scripts, assets and hooks may invoke.
+- [Dataverse Web API overview](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) - programmatic operations from scripts.
 
 ## Related reading
 
-- [Data movement, migration and reconciliation](data-migration-and-reconciliation.md)
-- [Deployment hooks and scripts in ALM](artifacts/deployment-hooks-scripts.md)
-- [Adjacent technologies in enterprise ALM](adjacent-technologies.md)
+- [Data migration](data-migration-and-reconciliation.md): move business records rather than configuration.
+- [Settings, connections and secrets](settings-and-secrets.md): the values that stay out of the package.
+- [Recovery](recovery.md): what to do when a hook stops halfway.

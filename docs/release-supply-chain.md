@@ -1,16 +1,10 @@
 ---
-description: "Secure the Power Platform release supply chain with trust boundaries, least-privilege tokens, federation, secret scoping, runner integrity and ALM4Dataverse."
+description: "Your pipeline can change production, so protect what runs in it: pin dependencies, limit tokens, review workflow changes and keep untrusted code off runners."
 ---
 
-# Securing the release supply chain
+# Dependencies and the supply chain
 
 Your release pipeline holds credentials that can change production, and approvers trust it to deploy what they reviewed. If someone can edit a workflow, a hook or a deployment configuration, they can often act with the same power as the deployment identity. That's why the pipeline is part of the security boundary, not just a tool inside it.
-
-**Application lifecycle management (ALM) security** has two sides. One is securing the delivery supply chain: source control, reviewers, pipeline definitions, identities, secrets, runners and artefacts. The other is governing what the pipeline may change in Power Platform and Dataverse: environment access, application users, connector policies, audit settings, retention and cost.
-
-Operations connects them by producing evidence, spotting drift and responding repeatably. The supply chain itself is covered here. For platform identities, environments, data, operating models and evidence, see [governance and operations](governance-and-operations.md); the [operations](operations.md) landing page connects both sides.
-
-## Why the pipeline is part of the security boundary
 
 A **trust boundary** is a place where code or authority moves between control contexts. In a release path, authority passes from a developer's commit, through reviewer approval, into a pipeline job, through a Microsoft Entra identity, and into Dataverse. Each crossing can fail in its own way:
 
@@ -23,6 +17,8 @@ A **trust boundary** is a place where code or authority moves between control co
 
 *Figure 1. Each boundary needs a control and a record; source review doesn't protect CI credentials, and Dataverse permissions don't protect the CI platform.*
 
+## What to protect
+
 | Asset | Why it matters | Primary controls |
 | --- | --- | --- |
 | Source, hooks, configuration | Define what executes and reaches production | Protected branches, review, code owners, secret scanning |
@@ -32,48 +28,79 @@ A **trust boundary** is a place where code or authority moves between control co
 | Environments, connections, data | Hold business operations and personal data | Security groups, application-user roles, connector policies, auditing |
 | Audit and deployment records | Show what happened and support investigation | Platform logs, Dataverse auditing, activity logs, retention, alerting |
 
-![Governed deployment sequence from pull request review and environment approval through scoped OIDC identity, Dataverse import and recorded audit evidence](assets/diagrams/governance-sequence.svg)
+## Pin what runs
 
-*Figure 2. A secure release path combines review, approval, federated identity, least privilege and separate evidence.*
+Pinning means choosing an exact version — a version number, commit SHA or image digest — and recording which one the build actually used. That sounds like a small detail until a build behaves differently on Tuesday than it did on Monday, or an approval no longer applies to the package that reaches production.
 
-Follow a change along that path: a reviewed pull request merges, the build and deployment job authenticates to Microsoft Entra ID with a short-lived token, and a scoped application identity deploys to Dataverse; pipeline and Dataverse logs record the outcome. Keep identities per boundary, never give fork or external pull requests deployment credentials, and separate approval from edit rights.
+| Thing to pin | How to pin it | Why an exact reference helps |
+| --- | --- | --- |
+| GitHub Action | Full-length commit SHA instead of a tag such as `v2` | Tags can move; a commit identifies the reviewed code |
+| Azure DevOps task or extension | Intended task major version in YAML and an organisation-controlled extension version; control auto-upgrades where possible | The build runs predictable code |
+| CLI and runtime | Exact PAC CLI version, PowerShell module versions, .NET, Node.js and other toolchain components | Defaults, supported syntax and patch fixes do not change silently |
+| Package dependencies | Lockfile committed to source control, exact versions in the manifest, frozen or clean installs in CI | The build uses the same dependency graph, not whatever resolved that day |
+| Container image | Image digest alongside a readable tag | The tag can move; the digest identifies the same image layers |
+| Shared automation | Commit SHA or controlled release tag for shared workflows, templates and scripts | Shared code changes through review instead of instantly |
+| Build and deployment tools | Pinned Azure CLI, Bicep CLI, Terraform and plugin versions | Plans, validation and deployment use the same engine |
 
-## Secure the release supply chain
+Recording is part of pinning. A lockfile or manifest should state the resolved versions, or a build record should include them, so you can answer "what exactly built this package?" later. If the build takes a rounded version such as Node.js 24 or a floating `latest` selector, record the resolved version and treat the difference as a new build identity.
 
-Supply-chain security protects everything that can influence what the pipeline runs and deploys: it prevents attacks and stops unreviewed configuration drift and accidental credential exposure. Prefer workload identity federation (WIF), also called OpenID Connect (OIDC) federation, wherever the platform and target support it: it exchanges a platform token for an Entra token instead of storing a secret, trusting exact issuer, subject and audience values.
+Unpinned dependencies do not fail every day, which is why teams leave them alone. The cost arrives intermittently: a hosted runner updates its Node.js minor version, a task changes its default, a package range resolves a new transitive dependency, or a command-line flag is deprecated.
 
-### Use least-privilege tokens and permissions
+Builds pass on Friday and fail on Monday without a source change, and the artefact built after the change is not the one you tested last week.
+
+### When the hosted image changes
+
+You can pin an action commit and lock package versions. A hosted image label can still move. Record the resolved image and tool versions. If a previously passing build breaks, compare them with the last successful run. Reproduce the failure with the same source, install the required tool explicitly and requalify the build. Don't rebuild the already approved release just because the runner changed.
+
+### Pinning isn't the whole answer
+
+- **Pin what executes or shapes the build.** Use full commit SHAs for GitHub Actions,
+  explicit task and extension versions on Azure DevOps, exact CLI and runtime versions,
+  locked package graphs, image digests for containers where practical, and a reviewed
+  commit or controlled tag for shared templates and scripts.
+- **Use trusted, official sources and verify where available.** Prefer official feeds and
+  registries, check checksums or signatures where the ecosystem supports them, and use
+  provenance for release artefacts if your platform offers it. Don't copy random scripts
+  into a directory with production credentials.
+- **Automate updates without automating acceptance.** Let Dependabot or similar tools
+  propose pinned-action and package updates as reviewed pull requests. Review release
+  notes, changed permissions and dependency diffs, run the pipeline, and adopt updates on
+  a planned cadence; don't let "pinned" quietly become "abandoned".
+- **Scan and inventory.** Track known vulnerabilities in package dependencies, keep an
+  inventory or software bill of materials where you need it, and make a refresh part of
+  routine maintenance. Pinning does not remove the need to patch.
+- **Reduce and scope what you depend on.** Fewer actions, tasks, modules and packages
+  mean fewer updates and a smaller supply-chain surface. Grant tokens and secrets only to
+  the jobs and steps that need them, especially when dependencies are third-party.
+- **Document exceptions.** Some dependencies can't be frozen — hosted runner images,
+  platform releases, cloud APIs and service defaults. Record what you can't pin, how
+  you monitor it, and why a floating version is the deliberate choice rather than an
+  accident.
+
+The healthy target isn't the oldest possible version set; it's a known, reviewed set that you update on purpose. A team that pins everything and never updates has traded a supply chain attack for unpatched vulnerabilities and a build that breaks during the first urgent upgrade.
+
+![Inventory of dependency versions is pinned in source, resolved and recorded at BUILD, carried in the immutable artefact and read by DEPLOY without re-resolving](assets/diagrams/pinned-inputs-to-lock-to-deployment.svg)
+
+*Figure 2. Pinning is applied at build time: the resolved dependency lock travels in the artefact and deployment reads it unchanged.*
+
+## Limit what a job can do
 
 On GitHub, declare `GITHUB_TOKEN` permissions explicitly at workflow or job level, usually read-only except `id-token: write` on OIDC jobs; repository policies enforce defaults and environment protection rules control who may deploy. On Azure DevOps, jobs use a scoped build service identity with permissions from the project, repository, agent pool, service connections, variable groups and environments. Grant permissions per resource, not project-wide.
-
-Power Platform adds another authorisation layer: deployments sign in through an Entra app registration and a Dataverse application user scoped for solution import and related operations; per-environment identities and service accounts reduce the blast radius. The process-owner service account is a licensed Dataverse user, separate from the application identity. Application-user roles and connection access are separate from CI permissions, so a successful run never proves least privilege.
-
-### Prefer federation and scope secrets narrowly
 
 Microsoft Entra ID documents federation with GitHub and Azure DevOps: the app registration trusts a specific external subject, such as a GitHub environment or an Azure DevOps service connection, and issues a short-lived token. Review the subject whenever repositories, environments or connections change, and enable immutable subject claims deliberately because other applications may still trust legacy ones.
 
 Client secrets remain necessary where federation isn't available. Treat them as expiring credentials with an owner, expiry date and rotation procedure. Store them in the CI secret store — never in source, artefacts, variables or logs — and scope each to the environment or variable group that needs it. GitHub composite actions receive only explicitly mapped secrets; Azure DevOps pipelines must list each secret variable a script or hook needs.
 
-Keep non-sensitive identifiers, URLs, connection IDs and tenant IDs as variables rather than secrets. Rotate credentials without rebuilding packages, and review application users, service accounts, connection ownership and approver membership at the same time.
+## Protect the code that has deployment rights
 
-### Protect the code and configuration that run with deployment rights
-
-Reviewing application changes isn't enough if someone can alter a workflow, hook, shared-template reference or dependency version; give automation the same care as production code. See [Dependencies and pinning](dependencies-and-pinning.md).
+Reviewing application changes isn't enough if someone can alter a workflow, hook, shared-template reference or dependency version; give automation the same care as production code.
 
 - Protect deployment branches, environment branches and tags with rulesets or branch policies, required reviews and status checks, and use code owners for workflows, hooks and shared-template references.
 - Restrict who can create releases, move deployment pointers, edit environments and approve deployments; keep approval separate from edit rights.
 - Pin third-party GitHub actions to full commit SHAs and review updates with Dependabot or similar tools. On Azure DevOps, review marketplace extensions and task versions, and pin runtime dependencies such as PAC CLI, PowerShell modules, Node.js and NuGet packages where supported.
 - Review shared automation, forks and upstream releases like application code; a template change affects every application following that ref.
 
-### Include AI assistants and tools in the supply chain
-
-AI assistants add a new layer of executable dependencies: a model endpoint or local client helper, MCP servers, plugins, prompt and skill packages, and the tools they call. Treat them with the same discipline as workflow actions and NuGet packages. Select approved assistants and tools deliberately; review what repositories, credentials or environments each can reach; pin versions where the platform supports it; verify downloaded helpers and packages; and watch for updates that add permissions. Do not let a desktop helper become an unreviewed route around pipeline controls. [AI-assisted delivery: agents, tools and trust boundaries](ai-agents-in-delivery.md) covers the trust model, and [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) covers the team view.
-
-![Supply chain from model and assistant through tools and MCP servers, dependencies, and build and release, with controls to select, pin, scope secrets and monitor changes](assets/diagrams/ai-tooling-supply-chain.svg)
-
-*Figure 3. A trusted model can still invoke an untrusted tool. Review the packages, permissions and update path separately.*
-
-### Trust the runner and preserve artefact integrity
+## Trust the runner carefully
 
 Hosted runners are short-lived and platform-maintained, reducing persistence risk, but still protect job credentials. Self-hosted runners are common for private network access or long jobs and add risk: a job can leave credentials, files, caches or Terraform state on disk for a later untrusted job. Isolate self-hosted agents by trust level and never run untrusted pull-request code on them.
 
@@ -84,60 +111,21 @@ Hosted runners are short-lived and platform-maintained, reducing persistence ris
 
 Artefacts are executable release content because they include deployment scripts and hooks. Limit who can upload, replace or delete them, retain packages needed for recovery, and build once so what you assess is what runs. Attestations and provenance records evidence how an artefact was built; they support access control and review but don't replace them.
 
-| Control area | GitHub Actions | Azure DevOps |
-| --- | --- | --- |
-| Token permissions | Explicit job `permissions`; `id-token: write` only for OIDC | Scoped job authorisation and resource permissions |
-| Credentials | OIDC federation; environment or repository secrets with explicit mapping | WIF service connections where supported; secret variables from variable groups |
-| Code and config protection | Rulesets, required reviews, CODEOWNERS, environment branch policies | Branch policies, required reviewers, protected environments |
-| Dependencies | Full SHA action pins, update bots, lockfiles | Reviewed extensions and task versions, pinned runtime dependencies |
-| Runner trust | Hosted or isolated self-hosted runners | Microsoft-hosted or isolated self-hosted pools |
-| Artefact handling | Build once, retention, optional attestations | Pipeline artefacts, retention, packaged deployment scripts |
-
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Pin the shared version](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/) and [review the difference before you change it](https://alm4dataverse.github.io/stable/usage/updating/). An existing build keeps the shared code it was packaged with.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Treat pull-request results as feedback. In GitHub Actions, give the validation job `contents: read`, no deployment secrets and no permission to mint identity tokens. In Azure DevOps, deny the validation pipeline access to release service connections, signing keys and production variable groups. Keep untrusted code off privileged runners.
-
-Build the release from the reviewed commit on a protected branch. Restrict writes to the package store and record the digest separately under protected permissions. The deployment job checks the originating run, commit, digest and target approval. Test with an artefact from a pull request: it must be rejected even if its filename matches.
-
-Grant `id-token: write` only to a job that actually exchanges a GitHub identity token through a supported sign-in path. That permission doesn't authenticate an import action. Check the [authentication requirements](deployment-identities.md) of the pinned tool.
+[Choose what to pin](https://alm4dataverse.github.io/stable/concepts/versioning-and-pinning/). BUILD records what it resolved and DEPLOY uses that record, so changing a pin affects only new builds.
 
 ## References and implementation resources
 
-These references cover the platform-side controls behind the supply chain; platform governance, audit and ALM4Dataverse operations references live in [governance and operations](governance-and-operations.md#references-and-implementation-resources).
-
-### Platform pipeline security and identity
-
 - [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions) — recommended controls across workflows, secrets, and third-party code.
 - [GitHub Actions OIDC reference](https://docs.github.com/en/actions/reference/security/oidc) — token claims, subjects, and permissions.
-- [Configuring OpenID Connect in Azure (GitHub)](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) — federated credential setup for Azure and Entra.
-- [Workflow syntax for GitHub Actions](https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions) — `permissions`, `environment`, concurrency, and workflow configuration.
-- [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/using-secrets-in-github-actions) — secret storage and scoping.
-- [GitHub deployment environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) — protection rules and environment behaviour.
-- [About rulesets (GitHub)](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) — branch and tag protection rules.
-- [Artefact attestations (GitHub)](https://docs.github.com/en/actions/how-tos/security-for-github-actions/using-artifact-attestations) and [attestation concepts](https://docs.github.com/en/actions/concepts/security/artifact-attestations) — provenance and verification for build outputs.
-- [Self-hosted runners (GitHub)](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners) — architecture and security considerations.
-- [Auto-update actions (GitHub)](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions) — keeping pinned action versions current.
-- [Reviewing the audit log for your organisation (GitHub)](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization) — auditing organisation and repository activity.
-- [Security overview (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) — securing pipelines, repositories, and agents.
-- [Secrets in Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/secrets?view=azure-devops) — secret handling, logging, and variable groups.
-- [Pipeline permissions and security roles (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/policies/permissions?view=azure-devops) — authorisation to pipelines and protected resources.
-- [Job access tokens and scopes (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/access-tokens?view=azure-devops) — build service identity and token scope.
 - [Manage service connections (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints?view=azure-devops) — connection configuration, permissions, and workload identity federation.
-- [Connect to Azure with a service connection (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/connect-to-azure?view=azure-devops) — workload identity federation and service-principal setup.
-- [Variable groups (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/variable-groups?view=azure-devops) — variable and secret management and group permissions.
-- [Environments and approvals (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments?view=azure-devops) and [approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) — deployment protection for Azure Pipelines.
-- [Branch policies (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops) — review and check requirements for protected branches.
-- [Agents and agent pools (Azure DevOps)](https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agents?view=azure-devops) — hosted and self-hosted agent models.
-- [Auditing in Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/organizations/audit/azure-devops-auditing?view=azure-devops) — organisation audit events and log retention.
-- [Workload identity federation (Microsoft Entra)](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) — federated identity concepts and credential configuration.
 
 ## Related reading
 
-- [Dependencies and pinning in Power Platform ALM](dependencies-and-pinning.md)
-- [Power Platform branches, reviews, and repository hygiene](branches-and-reviews.md)
-- [Power Platform ALM governance and operations](governance-and-operations.md)
+- [Builds and release artefacts](build-process.md): record what these tools produced.
+- [Identities and access](deployment-identities.md): the credentials you're protecting.
+- [AI agents in delivery](ai-agents-in-delivery.md): assistants are dependencies too.

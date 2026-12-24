@@ -1,36 +1,32 @@
 ---
-description: "How AI assistants and coding agents fit into Power Platform delivery: human approval, scoped tool access, secret handling, evidence and limits."
+description: "Let AI coding agents help with Power Platform delivery without handing them production: scoped access, meaningful prompts, tool review and code review."
 ---
 
-# AI-assisted delivery: agents, tools and trust boundaries
+# AI agents in delivery
 
 An AI coding assistant or agent can read repository files, explain them, propose a multi-step plan and call tools to prepare a change. That is useful for experienced developers and for teams moving into pro-code for the first time. It also adds a new actor to the delivery path, so the same questions that apply to a pipeline, a hook or a deployment identity apply to it.
 
 Suppose you let a coding agent prepare a change to one of your apps. Can it also write to the protected branch, trigger a deployment or approve that deployment? Check the accounts and tools it can use, including the operator's existing sign-ins.
 
-## What changes and what does not
+**What would happen if you clicked approve by mistake?** If one wrong click could change production, fix the permissions before asking people to concentrate harder.
 
-Generate-and-review is still authoring. A generated change becomes a release only after it has passed through the same path as any other change: reviewed source, a reproducible build, validation, approval, deployment with target settings and a way to recover. The assistant can lower the effort of producing the change or a plan; it does not make the resulting change trustworthy by itself.
+## Treat the agent as a scoped actor
 
-That distinction matters most when the assistant can act beyond suggesting text. A tool that can read files, invoke commands or call an MCP endpoint has a reachable surface. Treat that surface as a trust boundary: define what it can reach, who confirms its actions and what is recorded.
-
-![An external coding agent proposes a change, an operator reviews the plan ID and a separate deployment path protects the target](assets/diagrams/agent-assisted-delivery-controls.svg)
-
-*Figure 1. The reviewer authorises a specific plan. A change to the target calls for a new decision.*
-
-## Treat the assistant as a scoped actor
-
-Least privilege is not only for pipelines. An assistant or agent should get the smallest access that lets it do the job:
-
-- **Separate authoring help from deployment authority.** An assistant helping with setup or source edits should not hold the deployment identity's rights. The generated workflow or pipeline file has its own environment-scoped identity and protection. See [deployment identities and authentication](deployment-identities.md).
+- **Separate authoring help from deployment authority.** An assistant helping with setup or source edits should not hold the deployment identity's rights. The generated workflow or pipeline file has its own environment-scoped identity and protection. See [Identities and access](deployment-identities.md).
 - **Read repository context deliberately.** Context should come from the files or screen state the task needs and be refreshed when the user moves. Do not hand the assistant broad secrets, credentials or unrelated source.
 - **Bound tool surfaces.** Tools should be registered, validated and narrow. For a local MCP integration, bind to loopback and use a per-session bearer token rather than exposing an unauthenticated port on the network. For an MCP server over Dataverse, restrict allowed environment URLs and run the host with a constrained language mode or other scoped controls.
 - **Constrain local tools.** Check which programs an agent can run, which files they can read and whose credentials they inherit. A prompt asking the agent to stay in development isn't an access control.
 - **No self-approval.** If an assistant can propose a plan, it should not also hold an approval or execute bypass. Explicit confirmations for high-risk steps and repository edits should stay with the operator. Approval to edit source is still not deployment approval; that gate remains in the release path.
 
-## Plan, confirm, approve and execute
+### Which account will it use?
 
-A clear sequence is easier to review and defend than an open-ended agent loop.
+A maker asks an assistant to change a form. The assistant edits local files using the maker's file access. A reviewer approves the change in Git. A separate build job reads the reviewed commit. Only the protected deployment job can use the production identity. Ask who could change that last job. If the assistant can grant itself access by editing a file, the earlier prompts offer little protection.
+
+A local agent may be able to run a command using your existing sign-in. Try the task in a separate workspace with limited credentials. Ask the operator to show the account and target before any write, then check the resulting activity log.
+
+Try a read-only test with synthetic data. Ask the development assistant to inspect the production schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
+
+## Plan, review, then apply
 
 1. **Limit the context.** Supply the task, relevant repository files and intended target. Exclude credentials and customer records.
 2. **Inspect the proposal.** Check the actual actions and file changes, not just the agent's explanation. Compare the selected target with the change request.
@@ -38,65 +34,73 @@ A clear sequence is easier to review and defend than an open-ended agent loop.
 4. **Apply the reviewed plan.** If the branch or target has changed, stop. Review a replacement plan separately. Don't let an unattended retry authorise new work.
 5. **Record what happened.** Plans, approvals, confirmations, actions and outcomes belong with the delivery evidence. Secrets, tokens and personal data are redacted from logs and prompts.
 
-A plan can be valid and still be wrong for the team's intent. Human review of the resulting source diff and the normal pull-request checks remain necessary.
+![An external coding agent proposes a change, an operator reviews the plan ID and a separate deployment path protects the target](assets/diagrams/agent-assisted-delivery-controls.svg)
 
-## Model choice, data and secrets
+*Figure 1. The reviewer authorises a specific plan. A change to the target calls for a new decision.*
 
-An external coding agent may use a hosted model or a model you run yourself. A Model Context Protocol (MCP) server exposes tools or data to the agent. Choosing where the model runs doesn't decide which tools it can use.
+Approving a plan isn't approving a deployment. The change still needs reviewed source, a build and a [production approval](approvals-and-promotion.md) from somebody who isn't the agent.
 
-Key habits:
+## Prompts aren't proof of review
 
-- **Keep secrets out of prompts, logs and source.** Sign-in state and API keys belong in the operating system's protected storage or the CI secret store, never in repository files or generated configuration. Redact tokens in logs and allow the operator to copy a session token without exposing it broadly.
-- **Choose the model deliberately.** Model quality, availability, quota, residency and retention differ by service and plan. Treat model choice like any other dependency with licensing and data-protection implications.
-- **Do not send more than the task needs.** Prefer current screen context and the smallest relevant repository files over dumping the whole repository or tenant details.
-- **Respect organisation policy.** Tenant-wide AI settings, connector and MCP allow lists, DLP and content security policy can override local choices. See [governance and operations](governance-and-operations.md) and [Copilot Managed Runtime apps in ALM](copilot-managed-runtime.md) for runtime agent controls, which are separate from authoring tools.
+The idea behind plan-and-approve is sound: the agent proposes and a person decides. It breaks down as a primary defence when the volume of prompts rises and the person's ability to judge each one falls. A maker new to pro-code is shown a detailed plan involving a pipeline setting or a deployment script; it looks like technical boilerplate; they approve it because they do not want to block the team. Nothing malicious happened, yet an unknown change passed the gate.
 
-## Confirmation fatigue and secure defaults
+This is the **confirmation fatigue** problem. If every routine action asks for permission, people learn that the fastest path is to click yes. If the actions are complex and the person has limited experience, they may not know what they are agreeing to. "Some level of accepting risk" is unavoidable; pretending that every prompt is an informed security decision is worse than admitting it. The alternative is to make the prompt mean something: keep prompts for high-impact choices, show the specific effect and the safer option, and put limits and automatic checks around the rest. [Moving a team to pro-code](moving-to-pro-code.md) covers how to avoid putting inexperienced contributors in positions where they feel forced to approve without understanding.
 
-A plan-approval prompt is only a useful control when the operator can judge the decision it presents. Asking a person to approve dozens of routine actions a day, or asking a contributor with little pro-code experience to assess a generated script, produces confirmation fatigue: the click stops being evidence of understanding.
+![Comparison of prompt-only safety under delivery pressure, where repeated approvals lead people to click through, with controls that do not depend on perfect vigilance such as limiting scope, automatic verification, deliberate high-risk steps and detection](assets/diagrams/confirmation-fatigue.svg)
 
-Design for that reality. Keep prompts for high-risk choices where a person's decision actually changes the outcome, and make those prompts state the effect and the safer option. Put limits and verification around routine actions instead: scoped tools, read-only context by default, no standing secrets, automatic checks, staged rollout and recovery. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) sets out the team view.
+*Figure 2. Repeated prompts do not turn a person into a reviewer. Controls should limit what a wrong click can do, verify automatically and reserve human decisions for questions people can actually judge.*
 
-![Four layers around AI-assisted delivery - limit blast radius, verify automatically, make high-risk steps deliberate and detect and recover - with residual risk accepted explicitly by an owner](assets/diagrams/security-in-depth-ai-change.svg)
+### Controls that don't depend on perfect attention
 
-*Figure 2. Do not rely on a person catching every subtle generated risk at a prompt. Limit what can happen, verify mechanically, reserve decisions for high-risk steps, detect problems and own the residual risk.*
+- **Limit the blast radius.** Give assistants and agents narrow tools, scoped context and no standing access to production secrets or deployment identities. Prefer read-only context; allowlist the tools and endpoints they can call. A wrong suggestion then cannot become an unreviewed production change on its own.
+- **Verify mechanically.** Static analysis, unit tests with test doubles, pull-request build validation, configuration warnings and deployment validation do not get tired or impressed by confident prose. They are not infallible, but they are repeatable and cheaper than asking someone who cannot read code to inspect a diff.
+- **Make high-risk steps deliberately different.** Production deployment, changes to hooks or pipeline files, identity changes and data migration should require an owner or peer who can assess them, not a routine yes on the same dialog as a harmless formatting edit. Stage risky changes through non-production targets and feature flags where the risk fits.
+- **Detect and recover.** Assume some bad change gets through. Keep logs, monitoring, environment comparison and a tested recovery plan so the team can find and fix it quickly. Evidence should record what the assistant proposed and what the person approved, without keeping secrets or personal data.
 
-## Supply chain and network boundaries
+## Agents and tools are dependencies
 
-The assistant is not the only new component. The model endpoint, local helper, MCP servers, tools, packages and client extensions are dependencies in the delivery path. Select and review them deliberately, pin and verify what runs, keep credentials out of prompts and code, and watch for version or permission changes. [Release supply chain security](release-supply-chain.md) covers dependency pinning and integrity; the [briefing page's supply-chain section](pro-code/security-with-ai-agents.md#ai-tools-are-part-of-the-supply-chain) summarises it for teams.
+- **Select deliberately.** Approve which assistants, MCP servers and extensions a team may use. Review what files or environments each can reach and who publishes it. Do not treat a marketplace listing or an impressive demo as a security review.
+- **Pin and verify what you run.** Use reviewed versions, check published signatures or checksums where available and inspect changes to the agent's tools before updating them.
+- **Keep credentials scoped and out of context.** An API key for a model endpoint, a GitHub sign-in token or a Power Platform credential should never be embedded in prompts, source files or screenshots. Prefer workload identity federation or short-lived tokens and isolated secret stores.
+- **Watch and update.** Record which tools and versions the team enabled, watch for advisories and removal, and re-review when an integration gains new permissions. A tool that was safe for reading files is not automatically safe when it can call an environment.
 
-Allowing the shared Power Platform API host through a firewall doesn't restrict the environment selected by a request. Check the identity that each tool uses, including any delegated user session. [Separate permissions per target](deployment-identities.md) and restrict tool destinations too.
+A firewall won't keep an agent in development, because every environment shares the same Power Platform API host. [Separate identities](deployment-identities.md#one-identity-per-environment) will.
 
-Try a read-only test with synthetic data. Ask the development assistant to inspect the production schema. Its tool policy should reject the target before sending a request. Record the tool, intended target, decision and time in the tool audit log. Check separately that the development principal has no production role. If the tool records no denial, don't claim its logs prove enforcement.
+## Review what the agent changed
 
-## Helping a team learn
+When an AI agent can produce a pull request in minutes, the limiting factor is rarely the amount of code a team can write. It is the time and attention needed to decide whether the change is correct, safe and worth releasing.
 
-Give a new contributor an exercise in a disposable clone. Have them ask the agent to add a solution, review the proposed files and explain the target. Then change the source before applying. Can they recognise the stale plan and show why the original decision no longer covers the new state?
+- **What is this trying to change, and why?** The pull request should explain intent, not just list edits.
+- **Does the diff match the explanation?** An agent's description can sound convincing while missing a file, a dependency or a side effect.
+- **What is the blast radius?** Changes to deployment hooks, pipeline files, shared templates, configuration mappings or identity settings deserve a code owner's attention even when small.
+- **What proves it?** Tests, screenshots, validation output or a reasoned explanation of why a check does not apply.
+- **What happens if it fails?** Recovery or fix-forward should be clear for higher-risk changes.
 
-Be honest about what the assistant cannot do. It cannot guarantee generated code is correct, it may misunderstand the environment, and it does not replace review or target validation. For teams new to pro-code, the assistant can be a useful explainer and first-draft partner, but pairing and fast checks still carry the learning. [Teams without a pro-code background](pro-code/skills-and-support.md) discusses that support model.
+The change says “email the customer when an order ships”. Every check passes. The reviewer spots that the flow runs on any edit to a shipped order. Correcting a typo tomorrow could send the message again. Reject the change and ask for a test that ships an order, edits its notes and counts the emails. One is the only passing result.
+
+### Exceptions need an expiry date
+
+Some checks find things the team cannot fix immediately: an unmapped component, an unsupported option or an advisory dependency. Suppressing such a warning can be legitimate, but a suppression without scope, reason and review becomes a permanent "ignore" button that hides real problems.
+
+Good warning handling has four properties: a **stable identifier** and documentation link so people can look it up; a **narrow scope** so suppressing one solution does not silence the rest; a **mandatory justification** recorded with the exception; and **periodic review** so it is removed when the reason goes away.
+
+## When to stop
+
+Suppose the assistant asks to “synchronise changes” and shows a production target. Stop. Keep the proposed changes, cancel the operation and have the platform team check the target selection and permissions. If the action has already started, check the run history before anyone tries again. Record what the tool could actually do and who will close the gap.
 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Give an agent a reviewed route to change configuration](https://alm4dataverse.github.io/stable/cli/agents/). The agent proposes a plan and a person applies it by ID. An agent with shell access can still use any credential within reach, so limit those outside the prompt.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Separate proposed changes from privileged execution. In Azure DevOps, run build validation on an isolated pool without access to production connections. In GitHub Actions, run `pull_request` validation with a read-only token and no environment secrets. Never check out an untrusted proposal in a privileged job just to collect its output.
-
-Have the release job start from a reviewed commit. Compare assistant tool logs with repository and deployment audit records. If the agent could modify the checks, require a second reviewer responsible for those checks.
-
 ## References and implementation resources
 
-- [Using the CLI from agents](https://alm4dataverse.github.io/stable/cli/agents/) and [applying a plan](https://alm4dataverse.github.io/stable/cli/apply/) — structured results, stale plans and recovery.
-- [ALM4Dataverse responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) - what the framework automates and what remains with the team.
-- [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use), [Deployments and environments in GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [Secure your Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops) and [Pipeline deployment approvals](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops) - platform controls for review, permissions and approvals.
-- [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) and [application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) - scoped deployment identities.
-- [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) and [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) - tenant policy and governance context.
-- [Testing tools for server-side development](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/testing-tools-server) and [Use Power Apps checker](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/use-powerapps-checker) - fast code and package checks for generated changes.
+- [Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) - platform controls for review, permissions and approvals.
+- [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) - short-lived, scoped deployment identities.
+- [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) - tenant policy and Conditional Access context.
 
 ## Related reading
 
-- [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md)
-- [Deployment identities, authentication, and credential lifecycle](deployment-identities.md)
-- [Securing the release supply chain](release-supply-chain.md)
+- [Moving a team to pro-code](moving-to-pro-code.md): support the people as well as the tools.
+- [Dependencies and the supply chain](release-supply-chain.md): protect what runs with deployment rights.
+- [Tests and analysis for code](unit-testing-and-static-analysis.md): checks that don't get tired.

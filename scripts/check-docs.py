@@ -14,36 +14,42 @@ DOCS = ROOT / "docs"
 LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 
-# Section landings and reference pages orient or catalogue rather than implement a
-# lifecycle stage, so they do not carry the chapter implementation/own-pipelines contract.
-NON_CHAPTER_PAGES = {
+# These pages orient, tell the running story or are for lookup, so they carry no
+# configuration note. The own-pipelines chapter covers the route without ALM4Dataverse.
+NO_CONFIGURATION = {
     "overview.md",
-    "pro-code-shift.md",
-    "foundations.md",
-    "delivery-pipeline.md",
-    "components-and-platforms.md",
-    "adjacent-technologies.md",
-    "operations.md",
-    "reference.md",
+    "release-story.md",
+    "your-own-pipelines.md",
     "anti-patterns.md",
-    "tools-and-building-blocks.md",
     "glossary.md",
 }
-
-# Plain-language briefing pages for teams moving to pro-code with AI agents. They
-# teach the team challenge and conclude with the same ALM4Dataverse and own-pipelines
-# contract as chapters, while carrying their own visual and structure checks.
-BRIEFING_LANDING = "docs/pro-code-shift.md"
-BRIEFING_PAGES = {
-    BRIEFING_LANDING,
-    "docs/pro-code/why-pro-code-with-ai-agents.md",
-    "docs/pro-code/source-of-truth.md",
-    "docs/pro-code/skills-and-support.md",
-    "docs/pro-code/review-and-quality.md",
-    "docs/pro-code/identity-and-trust.md",
-    "docs/pro-code/security-with-ai-agents.md",
-    "docs/pro-code/release-and-team-model.md",
+NO_REFERENCES = {"overview.md", "release-story.md", "anti-patterns.md", "glossary.md"}
+NO_RELATED = {"overview.md"}
+CONFIG_WORDS = 60
+# Pages that cover several separately configured things need a line for each.
+CONFIG_WORDS_MERGED = 130
+MERGED_PAGES = {
+    "components/code-components.md",
+    "components/copilot-studio.md",
+    "components/outside-dataverse.md",
+    "solutions.md",
+    "source-control.md",
+    "testing-validation.md",
 }
+MAX_WORDS = 2700
+# The docs-site landing page and ebook use these diagrams directly.
+SITE_DIAGRAMS = {"alm-lifecycle.svg"}
+MAX_REFERENCES = 3
+MAX_RELATED = 3
+
+
+def section(text: str, heading: str) -> str:
+    """Return the body under an H2, or an empty string when it's absent."""
+    return text.partition(f"\n## {heading}\n")[2].split("\n## ", 1)[0]
+
+
+def bullets(text: str) -> list[str]:
+    return [line for line in text.splitlines() if line.startswith("- ")]
 
 
 def slugify(value: str) -> str:
@@ -107,7 +113,7 @@ def check_product_links(product_root: Path, errors: list[str]) -> None:
     # the exact procedure. Individual warning and CLI option pages needn't link back.
     for chapter, procedure in (
         ("branching-and-promotion-models", "usage/branching-strategies"),
-        ("connections-and-connection-references", "setup/dataverse-runtime-values"),
+        ("settings-and-secrets", "setup/dataverse-runtime-values"),
         ("testing-validation", "usage/quality-and-validation"),
         ("approvals-and-promotion", "usage/deploying"),
         ("ai-agents-in-delivery", "cli/agents"),
@@ -165,93 +171,42 @@ def main() -> int:
             errors.append(f"{rel}: expected one H1, found {h1_count}")
         if "TODO" in text or "PLACEHOLDER" in text:
             errors.append(f"{rel}: contains TODO or PLACEHOLDER")
-        if "implementation-setup" in text or "#alm4dataverse-baseline" in text:
-            errors.append(f"{rel}: contains removed setup baseline reference")
-        if "fieldbook-footnote" in text:
-            errors.append(f"{rel}: contains legacy fieldbook-footnote aside")
         if re.search(r'(?m)^===\s+"', text):
-            errors.append(f"{rel}: contains legacy approach tab blocks")
-        if "## Capability and extension comparison" in text:
-            errors.append(f"{rel}: contains removed capability comparison section")
-        if rel in BRIEFING_PAGES:
-            briefing_words = len(body.split())
-            if not 400 <= briefing_words <= 2400:
-                errors.append(
-                    f"{rel}: briefing page {briefing_words} words (expected 400-2400)"
-                )
-            if rel == BRIEFING_LANDING:
-                if re.search(r"(?m)^\s*```", text):
-                    errors.append(f"{rel}: briefing landing contains a code block")
-            else:
-                own_marker = "## Implementing this in your own Azure DevOps or GitHub pipelines"
-                before_own = text.split(own_marker, 1)[0] if own_marker in text else text
-                if re.search(r"(?m)^\s*```", before_own):
-                    errors.append(
-                        f"{rel}: briefing prose before own-pipelines section contains a code block"
-                    )
-            image_matches = len(re.findall(r"!\[", text))
-            if rel == BRIEFING_LANDING:
-                if image_matches < 1:
-                    errors.append(f"{rel}: briefing landing needs a route diagram")
-            else:
-                if image_matches < 2:
-                    errors.append(f"{rel}: briefing page needs at least two visuals")
-                if "## The short version" not in text:
-                    errors.append(f"{rel}: briefing page lacks The short version heading")
-                if "## Questions for your team" not in text:
-                    errors.append(f"{rel}: briefing page lacks Questions for your team heading")
-        if rel not in {"docs/" + page for page in NON_CHAPTER_PAGES}:
-            if "## Configuring in ALM4Dataverse" not in text:
-                errors.append(f"{rel}: missing Configuring in ALM4Dataverse heading")
-            if 'id="how-alm4dataverse-approaches-this"' not in text:
+            errors.append(f"{rel}: contains approach tab blocks")
+        if "## Implementing this in your own" in text:
+            errors.append(f"{rel}: pipeline mechanics belong in your-own-pipelines.md")
+        prose_only = re.sub(r"(?ms)^```.*?^```", "", re.sub(r"\]\([^)]*\)", "]", body))
+        if re.search(r"\b(provider|caller)s?\b", prose_only, re.IGNORECASE):
+            errors.append(f"{rel}: uses the word provider or caller")
+        name = page.relative_to(DOCS).as_posix()
+        words = len(re.sub(r"\]\([^)]*\)", "]", body).split())
+        if words > MAX_WORDS:
+            errors.append(f"{rel}: {words} words (expected <={MAX_WORDS})")
+        if name not in NO_CONFIGURATION:
+            note = section(text, "Configuring in ALM4Dataverse")
+            if not note:
+                errors.append(f"{rel}: missing Configuring in ALM4Dataverse section")
+            if 'id="how-alm4dataverse-approaches-this"' not in note:
                 errors.append(f"{rel}: missing how-alm4dataverse-approaches-this anchor")
-            impl_start = text.find("## Configuring in ALM4Dataverse")
-            impl_next = text.find("\n## ", impl_start + 1) if impl_start != -1 else -1
-            impl_end = impl_next + 1 if impl_next != -1 else len(text)
-            if impl_start != -1:
-                impl_text = text[impl_start:impl_end]
-                impl_lines = [
-                    line
-                    for line in impl_text.splitlines()
-                    if "how-alm4dataverse-approaches-this" not in line
-                    and not line.startswith("## Configuring")
-                ]
-                impl_words = len(re.sub(r"\]\([^)]*\)", "]", " ".join(impl_lines)).split())
-                if impl_words > 60:
-                    errors.append(
-                        f"{rel}: implementation section {impl_words} words (expected <=60)"
-                    )
-                if any(line.lstrip().startswith("```") for line in impl_lines):
-                    errors.append(f"{rel}: implementation section contains a code block")
-                if "](https://alm4dataverse.github.io/stable/" not in impl_text:
-                    errors.append(f"{rel}: implementation section lacks an ALM4Dataverse task link")
-            own_heading = "## Implementing this in your own Azure DevOps or GitHub pipelines"
-            if own_heading not in text:
-                errors.append(f"{rel}: missing own-pipelines heading")
-            else:
-                own_start = text.index(own_heading)
-                own_next = text.find("\n## ", own_start + 1)
-                own_end = own_next + 1 if own_next != -1 else len(text)
-                own_prose = []
-                in_fence = False
-                for line in text[own_start:own_end].splitlines():
-                    if line.lstrip().startswith("```"):
-                        in_fence = not in_fence
-                        continue
-                    if not in_fence and not line.startswith("## Implementing"):
-                        own_prose.append(line)
-                own_words = len(" ".join(own_prose).split())
-                if own_words > 350:
-                    errors.append(
-                        f"{rel}: own-pipelines section {own_words} prose words (expected <=350)"
-                    )
-                own_lowered = " ".join(text[own_start:own_end].lower().split())
-                if "azure devops" not in own_lowered or "github" not in own_lowered:
-                    errors.append(f"{rel}: own-pipelines section lacks a provider")
-        if "## References and implementation resources" not in text:
-            errors.append(f"{rel}: missing References and implementation resources heading")
-        if "## Related reading" not in text:
-            errors.append(f"{rel}: missing Related reading heading")
+            prose = re.sub(r"<span[^>]*></span>", "", re.sub(r"\]\([^)]*\)", "]", note))
+            limit = CONFIG_WORDS_MERGED if name in MERGED_PAGES else CONFIG_WORDS
+            if len(prose.split()) > limit:
+                errors.append(f"{rel}: configuration note {len(prose.split())} words (expected <={limit})")
+            if "```" in note:
+                errors.append(f"{rel}: configuration note contains a code block")
+            if "](https://alm4dataverse.github.io/stable/" not in note:
+                errors.append(f"{rel}: configuration note lacks an ALM4Dataverse task link")
+        if name not in NO_REFERENCES:
+            references = bullets(section(text, "References and implementation resources"))
+            if not 1 <= len(references) <= MAX_REFERENCES:
+                errors.append(f"{rel}: {len(references)} references (expected 1-{MAX_REFERENCES})")
+            for reference in references:
+                if len(LINK_RE.findall(reference)) != 1:
+                    errors.append(f"{rel}: reference needs exactly one link: {reference[:60]}")
+        if name not in NO_RELATED:
+            related = bullets(section(text, "Related reading"))
+            if not 1 <= len(related) <= MAX_RELATED:
+                errors.append(f"{rel}: {len(related)} related links (expected 1-{MAX_RELATED})")
         if re.search(r"(?m)^```", text):
             fence_count = sum(1 for line in text.splitlines() if re.match(r"^\s*```", line))
             if fence_count % 2:
@@ -286,35 +241,29 @@ def main() -> int:
                 if fragment not in heading_slugs(page_text(resolved)):
                     errors.append(f"{rel}: missing anchor {raw_target}")
 
-    # The overview groups its map by landing page. A valid link elsewhere in
-    # the book doesn't make a chapter discoverable from its section.
-    overview = page_text(DOCS / "overview.md")
-    guide_map = overview.partition("## Map of the guide")[2].split("\n## ", 1)[0]
-    mapped: set[str] = set()
-    for row in guide_map.splitlines():
-        destinations = [
-            url for image, _, url in LINK_RE.findall(row)
-            if not image and url.endswith(".md")
-        ]
-        if not destinations:
-            continue
-        landing = destinations[0]
-        if landing not in NON_CHAPTER_PAGES or not (DOCS / landing).is_file():
-            errors.append(f"overview.md: expected a section landing, found {landing}")
-            continue
-        section_links = {
-            url.partition("#")[0] for image, _, url in LINK_RE.findall(page_text(DOCS / landing))
-            if not image
-        }
-        for target in destinations:
-            if target in mapped:
-                errors.append(f"overview.md: duplicate map entry for {target}")
-            mapped.add(target)
-            if target != landing and target not in section_links:
-                errors.append(f"{landing}: missing section link to {target}")
+    # The overview is the only contents page, so every other page appears there once.
+    contents = section(page_text(DOCS / "overview.md"), "Contents")
+    listed = [
+        url.partition("#")[0]
+        for image, _, url in LINK_RE.findall(contents)
+        if not image and not url.startswith("http")
+    ]
     for page in pages:
-        if page.relative_to(DOCS).as_posix() not in mapped:
-            errors.append(f"overview.md: missing map entry for {page.relative_to(DOCS).as_posix()}")
+        name = page.relative_to(DOCS).as_posix()
+        if name in {"overview.md", "release-story.md"}:
+            continue
+        if listed.count(name) != 1:
+            errors.append(f"overview.md: {name} listed {listed.count(name)} times (expected once)")
+
+    used = {
+        Path(unquote(url)).name
+        for page in pages
+        for image, _, url in LINK_RE.findall(page_text(page))
+        if image
+    }
+    for asset in sorted((DOCS / "assets/diagrams").glob("*.svg")):
+        if asset.name not in used and asset.name not in SITE_DIAGRAMS:
+            errors.append(f"{asset.relative_to(ROOT).as_posix()}: no page uses this diagram")
 
     version_file = ROOT / "VERSION"
     if not version_file.is_file():

@@ -1,16 +1,12 @@
 ---
-description: "How to separate Power Platform deployment, process-owner and runtime identities, authenticate pipelines and apply least privilege with ALM4Dataverse."
+description: "Separate who deploys, who owns the flows and who uses the app: pipeline identities, federation or secrets, least privilege, rotation and assignments."
 ---
 
-# Deployment identities, authentication, and credential lifecycle
+# Identities and access
 
 Getting your artefact and its settings right isn't much use if the wrong identity deploys it or owns the flows afterwards. In Power Platform ALM you're dealing with several identities at once: the person or pipeline doing the deployment, the application identity the pipeline authenticates as, the licensed user that owns and activates cloud flows, and sometimes a managed identity that plug-ins use at runtime.
 
-Mix them up and you get flows owned by a service principal, environments nobody can confidently rebuild, or an expiring secret that takes a pipeline down without a single source change.
-
-The identities involved, the authentication methods available to pipeline identities, least privilege and per-environment isolation, rotation and revocation, and what still needs manual or per-environment preparation are all part of the same design. For target settings and secret resolution, see [Environment-specific settings, connections, and secrets](settings-and-secrets.md). For how each target's connections are created, shared and mapped, see [Connections and connection references in ALM](connections-and-connection-references.md).
-
-## Identities for deployment, ownership, and runtime
+## Four identities, four jobs
 
 | Identity | Purpose | Typical permissions | Lifecycle |
 | --- | --- | --- | --- |
@@ -19,15 +15,11 @@ The identities involved, the authentication methods available to pipeline identi
 | Process owner (service account) | Licensed Dataverse user owning and activating flows | Process licences, roles, connection access, group membership | Per environment; owned by operations or application team |
 | Plug-in managed identity | Entra or user-assigned managed identity for signed plug-ins | Least-privilege Azure RBAC and federated credentials | Shared or per environment; configured with `managedIdentities` in ALM4Dataverse |
 
-The **setup identity** changes repositories and configuration; an administrator's interactive sign-in proves nothing about the pipeline application user. Verify the pipeline identity separately: its application user has the expected roles, the app registration has Dataverse `user_impersonation` with admin consent, and its service connection or environment credentials are authorised.
-
 The **pipeline application identity** authenticates to Dataverse and, when required, the Power Platform API. Standard setup grants System Administrator and System Customizer because imports, plug-in steps and related operations need broad rights; tighter roles must be tested against every enabled operation, including Solution Checker, Power Platform settings, app installs and security assignments. Power Platform API calls need a tenant-scoped RBAC role for the service principal; see the ALM4Dataverse [authentication reference](https://alm4dataverse.github.io/stable/config/github-secrets/#app-registration-permissions).
 
 The **process owner** needs licences, roles, connection access and group membership under a stable service account, not an individual. Share target connections with it where flows need them. ALM4Dataverse guided setup can place the user in a business unit and assign roles from it; deployment reads only the owner UPN. See [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) and [why both users are needed](https://alm4dataverse.github.io/stable/faqs/#why-are-an-application-user-and-a-service-account-user-both-needed).
 
-A **plug-in managed identity** is a runtime identity for code inside Dataverse, not the deployment identity. ALM4Dataverse replaces its application ID per environment and reports federated credential values for Entra ID; see [Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/). The docs define no pooled multi-identity pipeline model: the pattern is one application identity and one process owner per environment, with optional per-solution owners and plug-in managed identities.
-
-## Authentication methods for pipeline identities
+## How the pipeline signs in
 
 ![CI pipeline requesting a short-lived token from Entra ID, calling Dataverse APIs, applying settings and imports, and receiving results and evidence](assets/diagrams/deployment-identity-sequence.svg)
 
@@ -44,9 +36,7 @@ A **plug-in managed identity** is a runtime identity for code inside Dataverse, 
 
 **Client secrets** are portable, but someone has to track expiry, rotate before lapse and update every environment and connection using the value; an unrotated secret can break a pipeline without source changes. Use separate secrets per environment, store them only in CI, and automate expiry reminders. The ALM4Dataverse extension supports WIF and client secret; Build Tools task mode supports client secret only.
 
-**Certificates** can be stronger than shared secrets when the private key is protected, but they add key management; Entra accepts a signed assertion instead of a secret. **Managed identities** suit Azure infrastructure such as a self-hosted agent on an Azure VM, with no secret to store or rotate. Hosted runners can't use managed identity, and a pipeline managed identity is different from the Power Platform managed identity that plug-ins use.
-
-## Least privilege and per-environment isolation
+## One identity per environment
 
 Use a distinct application identity and process owner per environment to limit blast radius and keep production permissions in production only; ALM4Dataverse setup warns when identities are reused until you separate them.
 
@@ -54,34 +44,23 @@ Use a distinct application identity and process owner per environment to limit b
 
 *Figure 2. A network firewall sees the central Power Platform API host, not the individual environment. Environment isolation comes from distinct identities, application users and roles, not from routing.*
 
-**A firewall rule for a shared Power Platform API host doesn't separate development from production.** Dataverse also has environment-specific endpoints. Tokens have an intended audience; the risk is that one broadly authorised identity can obtain access to several targets. Keep production credentials away from developer tools and [agent sessions](pro-code/security-with-ai-agents.md).
+**A firewall rule for a shared Power Platform API host doesn't separate development from production.** Dataverse also has environment-specific endpoints. Tokens have an intended audience; the risk is that one broadly authorised identity can obtain access to several targets. Keep production credentials away from developer tools and [agent sessions](ai-agents-in-delivery.md).
 
 ### Can you narrow the deployment role?
 
-Start in a disposable target with a separate identity. Remove the broad grants, assign the proposed role and rehearse a clean install and an upgrade. Include plug-in registration, publishing and [security assignments](artifacts/security-roles-assignments.md). Record the operation and missing privilege for each failure. Also prove that the identity can't deploy to another target.
+Start in a disposable target with a separate identity. Remove the broad grants, assign the proposed role and rehearse a clean install and an upgrade. Include plug-in registration, publishing and [security assignments](#roles-teams-and-assignments). Record the operation and missing privilege for each failure. Also prove that the identity can't deploy to another target.
 
 If an operation still needs administrative rights, restrict the connection to the reviewed deployment job, require independent approval, monitor its use and set a date to retest. Don't extend that exception to the runtime account.
 
-Start Dataverse roles from real needs; narrower roles must be validated against every enabled feature. Avoid Global Administrator and Power Platform Administrator for pipeline identities, and grant only the Power Platform API permissions and RBAC role operations require.
+Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Dependencies and the supply chain](release-supply-chain.md).
 
-Platform permissions are separate. On Azure DevOps, authorise only pipelines needing each service connection and variable group, and use approvals and exclusive locks. On GitHub, scope secrets to environments; in ALM4Dataverse, map only the secrets each stage needs, because its shared actions never enumerate all repository secrets.
-
-Anyone able to edit workflows, hooks or `alm-config.psd1` on a deployment branch influences code run with deployment credentials, so apply branch protection, reviewers and narrow write access. See [Pipeline access](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/#pipeline-access), [GitHub plan limitations](https://alm4dataverse.github.io/stable/setup/github-manual-setup/#github-licence-limitations), and [Power Platform release supply chain security](release-supply-chain.md).
-
-## Rotation, revocation, and lifecycle
+## Rotate and revoke
 
 Workload identity federation needs no secret rotation, but repository or environment renames and subject changes can break a federated credential. Document each environment's issuer, subject and audience, prefer one credential per environment, and remove unused credentials to revoke access.
 
 For client secrets, record expiry and ownership. Rotate by creating a new password credential, updating the matching environment secret or service connection, running a verification job, then removing the old credential after an overlap. If a secret leaks, create a replacement, revoke the exposed credential immediately and review audit logs.
 
-Also review certificate renewal for plug-in managed identities, Azure RBAC and Power Platform API assignments, and connection ownership when roles change. Transferring flow ownership may require sharing connections with a new service account and updating the target variable. Keep break-glass access separate.
-
-> [!IMPORTANT]
-> **Use one identity per environment.** Separate application users, owners and credentials by
-> environment. Prefer federation to stored secrets, and record expiry and rotation ownership
-> for every credential that remains.
-
-## What still needs manual or per-environment preparation
+## What you still prepare by hand
 
 | Task | Why it stays outside deployment | Practical approach |
 | --- | --- | --- |
@@ -92,43 +71,49 @@ Also review certificate renewal for plug-in managed identities, Azure RBAC and P
 | Security principals, roles, teams, profiles | Must exist before assignment rules run; names must match targets | Create via provisioning, solutions, data, or hooks; prefer Entra group teams |
 | Key Vault access, backups, change windows | Azure administration, retention, cost, human accountability | Provision separately, confirm backups, configure platform approvals |
 
-ALM4Dataverse guided setup can create or reuse the app registration and service connection, create the application user where permitted, store values, and configure hooks and settings. It doesn't create environments, connections, security principals or app packages, and pipelines neither create users nor grant sharing. Custom pipelines leave all of that preparation to your own provisioning and setup steps.
+## Roles, teams and assignments
+
+Solution packages can carry security role definitions and column security profiles, but they can't carry the users, teams and business-unit-specific principals that exist only in each target environment. Those assignments are environment configuration. Applying them explicitly after deployment closes the gap between shipped definitions and usable access. Without that step, you've shipped the roles but nobody can use them.
+
+- Role and column security profile definitions can ship as solution components, while
+  role assignments depend on principals that differ by environment.
+- User and team IDs differ across environments, and team names are unique only within a
+  business unit.
+- Default teams are tied to business units and are system-managed; assigning broad roles
+  to deployment identities or modifying default teams can create governance and support
+  problems.
+- Assignments are additive in many paths, so rerunning or layering them can grant more
+  access than intended.
+
+![Security role and profile definitions travel in the solution, while principals, direct roles, profile assignments and owner-team membership are applied per target after deployment](assets/diagrams/role-definition-vs-assignment.svg)
+
+*Figure 3. Solution packages carry security definitions; target environments receive principal assignments, profiles and owner-team membership after deployment.*
+
+### Who should gain or lose access?
+
+**Prefer group-based membership.** Use Microsoft Entra security groups or group teams for stable membership where supported, so user changes happen in Entra ID rather than in each Dataverse environment. Use business units deliberately for business-unit-specific roles.
+
+**Check effective access.** A supervisor has Reader and Case Reviewer directly in one business unit. Adding Dispatcher leaves both in place. Replacing the direct set with Dispatcher removes both within that scope. Team membership might still grant read access. Check that the supervisor can assign a case but can't read another team's restricted notes.
+
+**Make assignments idempotent and ordered.** Support add versus replace semantics where needed, leave unmanaged roles alone unless a rule explicitly manages them, and remember that assignments run after data and post-deployment hooks that may create required teams. Never create or delete system-managed default teams through data tooling.
+
+**Verify after deployment.** Check effective permissions, column security profiles, team memberships and process-owner access in the target environment. Record what was assigned without exposing personal data in broad logs. A role assigned in a pipeline log isn't the same thing as a permission that works.
 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Set the deployment identity and process owner](https://alm4dataverse.github.io/stable/setup/authentication-options/) separately for each environment. Setup warns when you reuse one but won't stop you.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Give each Azure DevOps deployment stage a named, authorised service connection. Restrict its use to the intended pipeline and check which authentication methods the task supports. In GitHub Actions, bind the deployment job to the intended environment and restrict the federated trust to its repository and subject. Use a tool that performs the token exchange.
-
-If using a client-secret action, grant only the protected job access to that environment's secret, rotate it and test revocation. [Connection binding](connections-and-connection-references.md) shows the explicit action inputs. Test a denied deployment from the wrong branch and confirm the process owner can still run the flow after the deployment credential rotates.
+[Add a security assignment](https://alm4dataverse.github.io/stable/usage/security-assignments/). Role definitions still travel in the solution. DEPLOY creates no users or teams, and replacing direct roles removes any you didn't list in that business unit.
 
 ## References and implementation resources
 
-### Identities, federation, and application users
-
 - [Workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation) — short-lived token exchange and federated credential configuration.
-- [Managed identity overview for Power Platform](https://learn.microsoft.com/en-us/power-platform/admin/managed-identity-overview) — managed identities for plug-ins and app code, including federated credentials.
 - [Manage application users in the Power Platform admin center](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) — application users, security roles, and service principals in environments.
-- [Power Platform API authentication](https://learn.microsoft.com/en-us/power-platform/admin/programmability-authentication-v2) — registering a service principal with Power Platform and acquiring API tokens.
-
-### Platform secrets and environment protection
-
-- [Configuring OpenID Connect in Azure](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) — GitHub Actions OIDC setup, `id-token: write`, and Azure login.
-- [Create and use a service connection](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints) — Azure DevOps service connection types, authorisation, and pipeline permissions.
-
-### ALM4Dataverse settings and identity documentation
-
-- [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) — application identity and service account responsibilities, WIF versus client secret, and reuse warnings.
-- [GitHub secrets and variables reference](https://alm4dataverse.github.io/stable/config/github-secrets/) — runtime names, WIF setup, secret mapping, precedence, and credential flow.
-- [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/) — Power Platform service connection setup, WIF and client secret modes, and best practices.
-- [Deploy plug-in managed identities](https://alm4dataverse.github.io/stable/usage/managed-identities/) — per-environment application IDs and federated credentials for signed plug-ins.
-- [Rotate credentials and review access](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) — operational credential review guidance.
+- [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) - Dataverse security model.
 
 ## Related reading
 
-- [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md)
-- [Connections and connection references in ALM](connections-and-connection-references.md)
-- [Securing the release supply chain](release-supply-chain.md)
+- [Settings, connections and secrets](settings-and-secrets.md): what the process owner needs.
+- [Dependencies and the supply chain](release-supply-chain.md): protect the code that uses these identities.
+- [Governance and operations](governance-and-operations.md): review access after go-live.

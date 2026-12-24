@@ -1,16 +1,12 @@
 ---
-description: "Govern Power Platform identities, environments and data, run multi-team ALM operations with ALM4Dataverse, and alert on the changes that create real risk."
+description: "Run Power Platform releases after go-live: policies that affect deployment, named owners, alerts worth reading and a way to notice when work stops."
 ---
 
-# Power Platform ALM governance and operations
+# Governance and operations
 
 Securing the release pipeline answers who can deploy. It doesn't answer what exists in each environment, who can reach it, or what happens when something drifts. That's the job of governance and operations, and the two have to agree: a tightly locked pipeline deploying into an open environment still leaves the business exposed.
 
-The platform side of ALM security covers identities, environments and data, how teams share responsibility for the release path, and the alerts and evidence that keep operations observable and repeatable. For the delivery supply chain itself — tokens, federation, secrets, runners and artefact integrity — see [securing the release supply chain](release-supply-chain.md); the [operations](operations.md) section landing connects the two.
-
-## Govern identities, environments and data
-
-The controls below matter because each one changes what a deployment can do. Read them together with their ALM consequences rather than as separate tenant administration tasks.
+## Policies that change what a release can do
 
 | Governance area | Platform controls | ALM implications |
 | --- | --- | --- |
@@ -28,11 +24,7 @@ A tightened policy can break a production app or flow without any deployment at 
 
 Auditing should cover both administration and data access. Dataverse auditing records changes and access where it's enabled, with configurable retention, whilst Power Platform admin activity logs in Microsoft Purview capture environment lifecycle and setting changes. Use both alongside platform logs so an investigator can connect a pipeline approval to the identity that changed an environment.
 
-## Make operations observable and repeatable
-
-Operations turn controls into daily practice. At a minimum you need a named owner for each part of the release path, a few alerts that people actually review, documented runbooks, and a review cycle that changes policy when evidence shows a gap.
-
-### Define a multi-team operating model
+## Who owns what
 
 - **Platform team:** owns the shared automation version, platform organisation policies, runner images, and pipeline patterns; reviews template changes; supports onboarding.
 - **Application team:** owns its repository, solutions, hooks, data definitions, environment values, tests, and release decisions; keeps hooks repeatable and avoids exporting personal data.
@@ -41,86 +33,38 @@ Operations turn controls into daily practice. At a minimum you need a named owne
 
 Version and pin shared templates, review updates, test them on representative applications, and roll them out deliberately. Onboarding covers repository and environment access, approved identities, and runbook training. Before offboarding, transfer ownership of flows, connections, scheduled work and alerts. Run them as the successor and check that support receives failures. Only then remove obsolete repository access, approver membership, application users, service accounts, connections, scheduled jobs, and stale environments or backups. Document deployment, recovery, rotation, and incident procedures, and revisit them after incidents.
 
-**Make room for AI tools and new contributors.** When AI assistants and teams new to pro-code enter delivery, extend the operating model rather than pretending the old gate still holds. The platform team selects and pins approved assistants, MCP tools and helpers; security and governance approve their identities, allowlists and residual risk; application teams own their source, tests, hooks and values; and reviewers pair with less-experienced contributors on high-risk work. Do not count confirmation clicks as evidence of review. [Security when AI agents and new contributors join](pro-code/security-with-ai-agents.md) and [Teams without a pro-code background](pro-code/skills-and-support.md) cover the team design.
-
-### Alert on what changes risk
+## Alert on what changes risk
 
 Monitor failed or unexpected production deployments, approval rejections or bypass attempts, workflow or environment setting changes, elevated identity permissions, secret expiry, policy changes, confirmed drift, and retention settings that remove packages too soon. Platform audit logs, deployment run history, environment comparison reports and Purview activity logs are evidence sources; route them where people review them.
-
-### When nothing fails but nothing arrives
-
-For the [supplier app](recovery.md#when-the-deployment-is-green-but-work-has-stopped), compare approved suppliers with the references finance sends back. If an approved supplier has no reference after an hour, tell the duty operator. That's an example threshold: agree it with the service owner. Alert separately if the check itself stops reporting. No approvals over a weekend is quite different from a broken monitor.
-
-The operator checks the last successful run, owner access, policy changes and the receiving system. Pause automatic replay if you can't tell whether a request was accepted. Once repaired, reconcile the backlog by supplier and follow one new record end to end. Record how many were affected, how long they waited and who agreed service was restored.
-
-![Policy, pipeline and deployment evidence review loop feeding policy changes, control changes and remediation back into the pipeline](assets/diagrams/security-feedback-loop.svg)
-
-*Figure 1. Governance is a feedback loop. Policies shape pipeline configuration and runtime controls; evidence from releases and audits shows whether the controls work and where policy must change.*
-
-Useful measures include deployment frequency, lead time from merge to production, failed or reversed changes, time to restore service, approval waiting time, confirmed drift findings, secret age and expiry, unmanaged solutions, active warning suppressions and their age or justification, contributor onboarding time and help load, and whether recovery packages are still retained. Choose a small set, review trends, and avoid using them as individual performance targets.
 
 > [!TIP]
 > **Review a few meaningful signals.** Failed production deployments, approval bypasses,
 > unexpected permission changes, confirmed drift and expiring credentials are more useful
 > than a large dashboard nobody reads.
 
+### When nothing fails but nothing arrives
+
+For the [supplier app](release-story.md#monday-morning), compare approved suppliers with the references finance sends back. If an approved supplier has no reference after an hour, tell the duty operator. That's an example threshold: agree it with the service owner. Alert separately if the check itself stops reporting. No approvals over a weekend is quite different from a broken monitor.
+
+The operator checks the last successful run, owner access, policy changes and the receiving system. Pause automatic replay if you can't tell whether a request was accepted. Once repaired, reconcile the backlog by supplier and follow one new record end to end. Record how many were affected, how long they waited and who agreed service was restored.
+
+## Measure a few things
+
+Useful measures include deployment frequency, lead time from merge to production, failed or reversed changes, time to restore service, approval waiting time, confirmed drift findings, secret age and expiry, unmanaged solutions, active warning suppressions and their age or justification, contributor onboarding time and help load, and whether recovery packages are still retained. Choose a small set, review trends, and avoid using them as individual performance targets.
+
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
 [Compare a deployed environment with its build](https://alm4dataverse.github.io/stable/usage/environment-analysis/) (**PREVIEW**) and [add checks around DEPLOY](https://alm4dataverse.github.io/stable/usage/deployment-assurance/) (**PREVIEW**, off by default). Either can miss things. Neither watches whether work is flowing between deployments.
 
-## Implementing this in your own Azure DevOps or GitHub pipelines
-
-Configure Azure DevOps approvals and checks on the environment or service connection. Reference the environment from a deployment job. In GitHub, configure environment reviewers, branch restrictions and access to secrets in repository settings, subject to your plan. The workflow's `environment` field names the resource. It doesn't create those rules.
-
-Test that a disallowed branch can't reach the production credential. Review who can change the rules or use the credential from another pipeline. Export approval and deployment history to the team that investigates incidents. Monitor business outcomes independently so a quiet pipeline can't hide a failed service.
-
 ## References and implementation resources
 
-These official references cover platform governance, data policy, audit, monitoring and the ALM4Dataverse operations and limits behind the implementation guidance. Platform-side supply-chain and identity references live in [securing the release supply chain](release-supply-chain.md#references-and-implementation-resources).
-
-### Power Platform identity, environment governance and data policy
-
-- [Power Platform security overview](https://learn.microsoft.com/en-us/power-platform/admin/security/security-overview) — platform security model, environments, and administrative roles.
-- [Security roles and privileges](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges) — Dataverse role design and privilege scopes.
-- [Manage application users](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) — creating and securing application users for automation.
 - [Data loss prevention policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention) — connector and endpoint policy design and enforcement.
-- [Managed environments overview](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview) — premium governance, security, and operational capabilities.
-- [Managed environment licensing](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-licensing) — licensing requirements and entitlements.
-- [Managed environment sharing limits](https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-sharing-limits) — restricting how apps and flows are shared.
-- [Environment groups](https://learn.microsoft.com/en-us/power-platform/admin/environment-groups) — grouping environments and enforcing rules at scale.
-- [Environment strategy guidance](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/environment-strategy) — designing environments and security boundaries.
-- [Configure identity and access management](https://learn.microsoft.com/en-us/power-platform/guidance/adoption/conditional-access) — Conditional Access, security groups, guest access, and environment access.
-- [Security baseline for Power Platform workloads](https://learn.microsoft.com/en-us/power-platform/well-architected/security/establish-baseline) — Well-Architected security recommendations.
-- [Identity and access recommendation](https://learn.microsoft.com/en-us/power-platform/well-architected/security/identity-access) — least privilege and conditional access guidance.
-
-### Audit, monitoring and administration APIs
-
 - [Manage Dataverse auditing](https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing) — enabling auditing, retention, and retrieving audit history.
 - [View Power Platform admin logs in Microsoft Purview](https://learn.microsoft.com/en-us/power-platform/admin/activity-logging-auditing/activity-logs-power-platform-admin) — admin activity categories and Purview access.
-- [Overview of Power Platform activity logging and auditing](https://learn.microsoft.com/en-us/power-platform/admin/activity-logging-auditing/activity-logs-overview) — log sources across Power Platform components.
-- [Programmability and extensibility overview](https://learn.microsoft.com/en-us/power-platform/admin/programmability-extensibility-overview) — Power Platform API, SDKs, CLI, and PowerShell for admin automation.
-- [Power Platform API authentication](https://learn.microsoft.com/en-us/power-platform/admin/programmability-authentication-v2) — registering apps and obtaining tokens for admin APIs.
-- [Power Platform API permission reference](https://learn.microsoft.com/en-us/power-platform/admin/programmability-permission-reference) — granular permission names and scopes.
-- [Power Platform API REST reference](https://learn.microsoft.com/en-us/rest/api/power-platform/) — environment, governance, licensing, and app-management endpoints.
-- [Business continuity and disaster recovery](https://learn.microsoft.com/en-us/power-platform/admin/business-continuity-disaster-recovery) — continuity and recovery planning.
-
-### ALM4Dataverse operations
-
-- [Responsibilities and limits](https://alm4dataverse.github.io/stable/concepts/responsibilities/) — ALM4Dataverse operational responsibilities.
-- [Authentication options](https://alm4dataverse.github.io/stable/setup/authentication-options/) — application identities, service accounts, and federation.
-- [GitHub secrets and variables reference](https://alm4dataverse.github.io/stable/config/github-secrets/) — credential storage, explicit mapping, and OIDC subjects.
-- [Azure DevOps service connections](https://alm4dataverse.github.io/stable/config/azdo-environment-service-connection/) — connection types, permissions, and federation.
-- [Azure DevOps environment variable groups](https://alm4dataverse.github.io/stable/config/azdo-environment-variable-group/) — variable groups, secrets, and checks.
-- [Security assignments](https://alm4dataverse.github.io/stable/usage/security-assignments/) and [configure security assignments](https://alm4dataverse.github.io/stable/setup/security-assignments/) — declarative role, profile, and team membership rules.
-- [Updating and customizing ALM4Dataverse](https://alm4dataverse.github.io/stable/usage/updating/#rotate-credentials-and-review-access) — shared-version review, upstream updates, and credential rotation.
-- [Pipeline, action, and script reference](https://alm4dataverse.github.io/stable/config/pipelines/#workflow-settings-and-permissions) — declared workflow permissions and runner configuration.
-- [Platform pricing and runner limits](https://alm4dataverse.github.io/stable/setup/platform-pricing-and-limits/) — plan features, job limits, and runner costs.
-- [Advanced settings](https://alm4dataverse.github.io/stable/setup/advanced-settings/) — runner configuration and dependency versions.
-- [Frequently asked questions](https://alm4dataverse.github.io/stable/faqs/) — managed environment, platform, and alternative comparisons.
 
 ## Related reading
 
-- [Security roles, teams and assignments in ALM](artifacts/security-roles-assignments.md)
-- [Recovering from a failed Power Platform deployment](recovery.md)
-- [Assessing an existing Power Platform ALM process](assessing-an-existing-process.md)
+- [Identities and access](deployment-identities.md): the access you're reviewing.
+- [Recovery](recovery.md): what the alerts should lead to.
+- [Solution layers](solution-layers.md#stop-unmanaged-changes-before-they-start): stop drift at the source.
