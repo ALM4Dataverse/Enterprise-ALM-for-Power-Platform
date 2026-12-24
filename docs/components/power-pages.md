@@ -45,7 +45,7 @@ Then try two requests: one anonymous, and one to a restricted page with the web 
 ## Configuring in ALM4Dataverse
 <span id="how-alm4dataverse-approaches-this"></span>
 
-[Add a classic site](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) or [a code site](https://alm4dataverse.github.io/stable/config/alm-config/#power-pages-code-sites). A site already carried as solution components needs neither. Code sites have no deployment profiles, so they must read environment values at runtime.
+[Add a classic site](https://alm4dataverse.github.io/stable/setup/classic-power-pages/) or [a code site](https://alm4dataverse.github.io/stable/setup/classic-power-pages/). A site already carried as solution components needs neither. Code sites have no deployment profiles, so they must read environment values at runtime.
 
 ## References and implementation resources
 
